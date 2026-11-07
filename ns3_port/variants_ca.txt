@@ -1,0 +1,3 @@
+laqr_ca --protocol=laqr --ackMode=3 --ackWait=0.5 --rho=0.9999
+qlfr_retx1 --protocol=qlfr --retx=1 --ackWait=0.5
+laqr_ca_r --protocol=laqr --ackMode=3 --ackWait=0.5 --rho=0.95 --retx=1

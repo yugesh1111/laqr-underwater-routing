@@ -128,6 +128,9 @@ struct Params
     bool ackLearn{false}; // superseded by ackMode, kept for CLI compatibility
     double ackWait{1.0}, ackBeta{0.1};
     int ackMode{0};
+    double betaD{0.2};         // ackMode 3: EWMA rate of data-plane samples
+    uint32_t minDataSamples{3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
+    uint32_t retx{0};          // implicit-ACK retransmissions allowed per hop (any protocol)
     bool cutHolds{false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
     std::string mac{"aloha"}; // aloha | cw
     uint32_t cw{10}, maxAttempts{20};
@@ -143,6 +146,8 @@ struct Nbr
     uint32_t lastRound{0};
     double p{0.9};
     int64_t lastSeq{-1};
+    double pd{0.0};   // ackMode 3: data-plane delivery estimate from rank-attributed implicit ACKs
+    uint32_t nd{0};   // number of data-plane samples behind pd
 };
 
 struct NodeState
@@ -157,6 +162,8 @@ struct NodeState
     std::map<uint32_t, double> Q;
     std::set<uint64_t> forwarded;
     std::map<uint64_t, EventId> held;
+    double obsRate{1.0}, predRate{1.0}; // ackMode 3: node-level observed vs beacon-predicted delivery
+    std::map<uint64_t, uint32_t> retxDone; // ackMode 3 + retx: retransmissions used per packet
     double ackRate{1.0}, headRate{1.0}; // node-level EWMA: observed vs predicted top-candidate success
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
 };
@@ -224,6 +231,9 @@ class LaqrSim
     bool Receive(Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t proto, const Address& from);
     void LearnLink(Nbr& n, double ok);
     void CheckAck(uint32_t i, uint64_t key, uint32_t j0);
+    void CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list);
+    double Peff(uint32_t i, uint32_t j);
+    uint32_t retxTx{0}, attrSamples{0};
     uint32_t ackOk{0}, ackFail{0}, holdsCut{0}, lateDeliv{0};
 };
 
@@ -498,7 +508,7 @@ LaqrSim::PriorityList(uint32_t i)
         for (auto& [q, j] : c)
         {
             out.push_back(j);
-            double pj = std::clamp(S[i].nbr[j].p, 0.0, 1.0);
+            double pj = Peff(i, j);
             if (P.ackMode == 2) // scale beacon-based estimates by the observed/predicted data-plane success
             {
                 pj *= std::min(1.0, S[i].ackRate / std::max(1e-3, S[i].headRate));
@@ -575,7 +585,14 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     {
         P.ackMode = 1;
     }
-    if (P.ackMode > 0 && P.protocol == "laqr" && !S[h.plist[0]].sink)
+    if ((P.ackMode == 3 && P.protocol == "laqr") || P.retx > 0) // retx is also offered to QLFR, for a fair baseline
+    {
+        // wait for the last-ranked candidate's holding time plus two propagation delays and the airtime
+        uint64_t key = (uint64_t(src) << 32) | pktId;
+        double wait = P.k * (h.plist.size() - 1) + P.ackWait;
+        Simulator::Schedule(Seconds(wait), &LaqrSim::CheckList, this, i, key, h.plist);
+    }
+    else if (P.ackMode > 0 && P.protocol == "laqr" && !S[h.plist[0]].sink)
     {
         // The top-ranked candidate has holding time 0 and is never suppressed, so whether it forwards
         // is an unbiased (or, if the reverse link also fails, conservative) sample of this link.
@@ -623,7 +640,7 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     dataRx++;
     uint64_t key = (uint64_t(h.src) << 32) | h.pktId;
-    if (P.ackMode > 0)
+    if (P.ackMode > 0 || P.retx > 0)
     {
         S[j].heardFwd.insert({key, s});
     }
@@ -658,6 +675,71 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     return true;
 }
 
+double
+LaqrSim::Peff(uint32_t i, uint32_t j)
+{
+    const Nbr& n = S[i].nbr[j];
+    double pb = std::clamp(n.p, 0.0, 1.0);
+    if (P.ackMode != 3 || S[j].sink)
+    {
+        return pb;
+    }
+    if (n.nd >= P.minDataSamples)
+    {
+        return std::clamp(n.pd, 0.0, 1.0);
+    }
+    // too few samples on this link: scale the beacon estimate by this node's observed/predicted ratio
+    return pb * std::min(1.0, S[i].obsRate / std::max(1e-3, S[i].predRate));
+}
+
+void
+LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
+{
+    // Holding-time anypath: a candidate is suppressed only by overhearing a higher-ranked forward.
+    // If the first forward heard is rank m, ranks < m did not receive (else they would have forwarded
+    // first): failure samples. Rank m: success sample. Ranks > m: censored. Sinks never forward and
+    // are unobservable. Missing a forward because of a collision at i biases estimates downward only.
+    int m = -1;
+    bool hasSink = false;
+    for (uint32_t r = 0; r < list.size(); ++r)
+    {
+        if (S[list[r]].sink)
+        {
+            hasSink = true;
+            continue;
+        }
+        if (S[i].heardFwd.count({key, list[r]}))
+        {
+            m = int(r);
+            break;
+        }
+    }
+    uint32_t last = m >= 0 ? uint32_t(m) : uint32_t(list.size()) - 1;
+    for (uint32_t r = 0; r <= last && r < list.size(); ++r)
+    {
+        uint32_t j = list[r];
+        if (S[j].sink)
+        {
+            continue;
+        }
+        double y = (int(r) == m) ? 1.0 : 0.0;
+        Nbr& n = S[i].nbr[j];
+        n.pd = n.nd == 0 ? y : n.pd + P.betaD * (y - n.pd);
+        n.nd++;
+        S[i].obsRate += P.betaD * (y - S[i].obsRate);
+        S[i].predRate += P.betaD * (std::clamp(n.p, 0.0, 1.0) - S[i].predRate);
+        attrSamples++;
+    }
+    (m >= 0 ? ackOk : ackFail)++;
+    // optional time diversity: nobody was heard forwarding and no sink could have taken it
+    if (m < 0 && !hasSink && P.retx > 0 && S[i].retxDone[key] < P.retx)
+    {
+        S[i].retxDone[key]++;
+        retxTx++;
+        SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
+    }
+}
+
 void
 LaqrSim::CheckAck(uint32_t i, uint64_t key, uint32_t j0)
 {
@@ -690,6 +772,7 @@ LaqrSim::EndRound()
     for (auto& s : S)
     {
         s.heardFwd.clear();
+        s.retxDone.clear();
         for (auto& [k, e] : s.held)
         {
             holdsCut += e.IsPending();
@@ -740,7 +823,7 @@ LaqrSim::Report() const
     std::cerr << "debug helloRx=" << helloRx << " dataRx=" << dataRx << " candRx=" << candRx
               << " voidDrops=" << voidDrops << " gen=" << gen << " meanList=" << listSum / std::max(1u, dataTx)
               << " headDist=" << headDist / std::max(1u, dataTx) << " headP=" << headP / std::max(1u, dataTx)
-              << " candDist=" << candDist / std::max(1u, candRx) << " headOut=" << headOut / std::max(1u, dataTx) << " holdsCut=" << holdsCut << " lateDeliv=" << lateDeliv << " ackOk=" << ackOk << " ackFail=" << ackFail << std::endl;
+              << " candDist=" << candDist / std::max(1u, candRx) << " headOut=" << headOut / std::max(1u, dataTx) << " holdsCut=" << holdsCut << " lateDeliv=" << lateDeliv << " retxTx=" << retxTx << " attr=" << attrSamples << " ackOk=" << ackOk << " ackFail=" << ackFail << std::endl;
 }
 
 // ------------------------------------------------------------------------------------------ calibration
@@ -814,7 +897,10 @@ main(int argc, char* argv[])
     cmd.AddValue("cw", "UanMacCw contention window (slots)", P.cw);
     cmd.AddValue("cwSlot", "UanMacCw slot time (s)", P.cwSlot);
     cmd.AddValue("maxAttempts", "routing-layer retries when the MAC refuses a packet", P.maxAttempts);
-    cmd.AddValue("ackMode", "0 off, 1 per-link samples, 2 node-level calibration of p_hat", P.ackMode);
+    cmd.AddValue("ackMode", "0 off, 1 per-link samples, 2 node-level calibration, 3 rank-attributed implicit-ACK estimator", P.ackMode);
+    cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
+    cmd.AddValue("minDataSamples", "ackMode 3: samples before per-link pd is trusted", P.minDataSamples);
+    cmd.AddValue("retx", "implicit-ACK retransmissions per hop (any protocol)", P.retx);
     cmd.AddValue("ackBeta", "EWMA rate of the node-level calibration", P.ackBeta);
     cmd.AddValue("ackWait", "time to wait for the top candidate's forward (s)", P.ackWait);
     cmd.AddValue("resetP", "reset p_hat when a neighbour times out", P.resetP);
