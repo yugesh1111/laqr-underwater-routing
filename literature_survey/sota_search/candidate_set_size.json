@@ -1,0 +1,324 @@
+{
+ "query": "candidate forwarder set size selection opportunistic routing underwater",
+ "results": [
+  {
+   "title": "RLFS-OR: Reinforcement Learning-Based Forwarder Selection for Opportunistic Routing in Wireless Sensor Networks",
+   "year": 2026,
+   "venue": "Electronics",
+   "doi": "10.3390/electronics15050910",
+   "type": "journal-article",
+   "cited": 3,
+   "authors": [
+    "Lata",
+    "Kang"
+   ]
+  },
+  {
+   "title": "Task Aware Cross-Domain Opportunistic Routing for Underwater Networks",
+   "year": 2025,
+   "venue": "Proceedings of the 19th International Conference on Underwater Networks and Systems",
+   "doi": "10.1145/3784941.3785426",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Chu",
+    "Wang"
+   ]
+  },
+  {
+   "title": "Energy Efficient Routing for Underwater Sensor Network Using Eco-Aware Routing Protocol in Comparison with opportunistic Routing Protocol",
+   "year": 2024,
+   "venue": "2024 International Conference on Emerging Research in Computational Science (ICERCS)",
+   "doi": "10.1109/icercs63125.2024.10895422",
+   "type": "proceedings-article",
+   "cited": 7,
+   "authors": [
+    "Ayyadurai",
+    "KP"
+   ]
+  },
+  {
+   "title": "Adaptively Tuning Candidates Forwarding Set Sizes Via Extended Q-Learning in Opportunistic Vehicular Routing Schemes",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5334061",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Naderi",
+    "Ghanbari"
+   ]
+  },
+  {
+   "title": "Cross-Layer-based Opportunistic Routing for Underwater Acoustic-Optical Hybrid Networks",
+   "year": 2024,
+   "venue": "OCEANS 2024 - Singapore",
+   "doi": "10.1109/oceans51537.2024.10682255",
+   "type": "proceedings-article",
+   "cited": 3,
+   "authors": [
+    "Zhang",
+    "Zhao",
+    "Li",
+    "Yi"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning-Based Opportunistic Routing Protocol for Underwater Acoustic Sensor Network",
+   "year": 2025,
+   "venue": "2025 5th International Conference on Electronic Materials and Information Engineering (EMIE)",
+   "doi": "10.1109/emie67682.2025.11369361",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yu",
+    "Liu"
+   ]
+  },
+  {
+   "title": "Research on Vulnerabilities of the Opportunistic Routing in Underwater Acoustic Sensor Networks",
+   "year": 2024,
+   "venue": "2024 IEEE/OES Thirteenth Current, Waves and Turbulence Measurement (CWTM)",
+   "doi": "10.1109/cwtm61020.2024.10526343",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Zhao",
+    "He"
+   ]
+  },
+  {
+   "title": "A reliable cluster-based opportunistic routing protocol for underwater wireless sensor networks",
+   "year": 2024,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110622",
+   "type": "journal-article",
+   "cited": 21,
+   "authors": [
+    "Zhu",
+    "Boukerche",
+    "Chen",
+    "Yang"
+   ]
+  },
+  {
+   "title": "Retraction Note: Secure opportunistic based void-hold routing for underwater acoustic sensor networks",
+   "year": 2024,
+   "venue": "Optical and Quantum Electronics",
+   "doi": "10.1007/s11082-024-07873-8",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Battula",
+    "Roslin"
+   ]
+  },
+  {
+   "title": "An Efficient Framework for Localization Based Optimized Opportunistic Routing Protocol in Underwater Acoustic Sensor Networks",
+   "year": 2024,
+   "venue": "SN Computer Science",
+   "doi": "10.1007/s42979-024-02814-4",
+   "type": "journal-article",
+   "cited": 4,
+   "authors": [
+    "Rajshekhar",
+    "Biradar"
+   ]
+  },
+  {
+   "title": "Mitigating jamming attacks in underwater sensor networks using M\u2010Qubed\u2010based opportunistic routing protocol",
+   "year": 2024,
+   "venue": "ETRI Journal",
+   "doi": "10.4218/etrij.2023-0526",
+   "type": "journal-article",
+   "cited": 3,
+   "authors": [
+    "Ryu",
+    "Kim"
+   ]
+  },
+  {
+   "title": "A Quantum\u2010Inspired Source\u2010Distributed Opportunistic Routing Protocol for Reliable Routing in Underwater Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "Concurrency and Computation: Practice and Experience",
+   "doi": "10.1002/cpe.8330",
+   "type": "journal-article",
+   "cited": 3,
+   "authors": [
+    "Chenthil",
+    "Balachandran",
+    "Ranjith",
+    "Sakthivel"
+   ]
+  },
+  {
+   "title": "Fuzzy Optimization in Heterogeneous VANET Routing for Trusted Contention Window and Forwarder Selection",
+   "year": 2024,
+   "venue": "2024 2nd International Conference on Sustainable Computing and Smart Systems (ICSCSS)",
+   "doi": "10.1109/icscss60660.2024.10625655",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "C",
+    "Karthikeyan",
+    "Vijayalakshmi",
+    "P"
+   ]
+  },
+  {
+   "title": "EVAOR: An Efficient and Void-Avoidable Opportunistic Routing Protocol for Underwater Wireless Sensor Networks",
+   "year": 2025,
+   "venue": "2025 IEEE Symposium on Computers and Communications (ISCC)",
+   "doi": "10.1109/iscc65549.2025.11326454",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Mai",
+    "Zhu",
+    "Boukerche",
+    "Yang"
+   ]
+  },
+  {
+   "title": "AR2PS - Adaptive Opportunistic Routing With an Analytical Hierarchy Process for Reliable and Efficient Path Selection in Wireless Ad Hoc Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.21203/rs.3.rs-4634120/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Immanuvel",
+    "Sureshkumar"
+   ]
+  },
+  {
+   "title": "Adaptively tuning candidates forwarding set sizes via extended Q-learning in opportunistic vehicular routing schemes",
+   "year": 2026,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2026.112123",
+   "type": "journal-article",
+   "cited": 2,
+   "authors": [
+    "Naderi",
+    "Ghanbari",
+    "Arghavani"
+   ]
+  },
+  {
+   "title": "Hybrid GA-DQN for opportunistic cluster head selection and routing in resource constraint Internet of Things networks",
+   "year": 2026,
+   "venue": "Scientific Reports",
+   "doi": "10.1038/s41598-026-72565-0",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Thalaimalaichamy",
+    "Baskaradas"
+   ]
+  },
+  {
+   "title": "Bargaining Game-Based Opportunistic Routing Protocol for Underwater Sensor Networks",
+   "year": 2025,
+   "venue": "IEEE Transactions on Communications",
+   "doi": "10.1109/tcomm.2025.3571905",
+   "type": "journal-article",
+   "cited": 10,
+   "authors": [
+    "Wang",
+    "Xia",
+    "Yin",
+    "Wei"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "Energy-Efficient Opportunistic Routing Algorithm for Clustered Underwater Optical Wireless Sensor Networks",
+   "year": 2025,
+   "venue": "2025 4th International Symposium on Semiconductor and Electronic Technology (ISSET)",
+   "doi": "10.1109/isset66828.2025.11185027",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "He",
+    "Wang",
+    "Guo",
+    "Zhang"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397.v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "A Multilayer Energy-Balanced Opportunistic Routing Protocol for Underwater Optical Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "IEEE Sensors Journal",
+   "doi": "10.1109/jsen.2024.3405394",
+   "type": "journal-article",
+   "cited": 11,
+   "authors": [
+    "Yan",
+    "Li",
+    "Zhang",
+    "Qiu"
+   ]
+  },
+  {
+   "title": "Secure Opportunistic Routing Protocol in VANETs",
+   "year": 2025,
+   "venue": "Proceedings of the 11th International Conference on Information Systems Security and Privacy",
+   "doi": "10.5220/0013371500003899",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Darraji",
+    "Phillips",
+    "Adnane"
+   ]
+  },
+  {
+   "title": "PPO-AquaRoute: Latency-Aware Opportunistic Routing in Underwater Acoustic Sensing Networks",
+   "year": 2026,
+   "venue": "2026 9th International Conference on Trends in Electronics and Informatics (ICOEI)",
+   "doi": "10.1109/icoei68323.2026.11541814",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Battula",
+    "Jayaprakash",
+    "Rao",
+    "Kumar Koona"
+   ]
+  },
+  {
+   "title": "RETRACTED ARTICLE: HOCOR: Hybrid\n         Optimization-Based Cooperative Opportunistic Routing for Underwater Wireless Sensor\n         Networks",
+   "year": 2024,
+   "venue": "Wireless Personal Communications",
+   "doi": "10.1007/s11277-024-11106-2",
+   "type": "journal-article",
+   "cited": 7,
+   "authors": [
+    "Gavali",
+    "Vaze",
+    "Ubale"
+   ]
+  }
+ ]
+}

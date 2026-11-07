@@ -1,0 +1,322 @@
+{
+ "query": "correlated packet loss opportunistic routing candidate independence assumption",
+ "results": [
+  {
+   "title": "Persistent Packet Loss in LoRaWAN: Empirical Evidence Against Independence in Operational LoRaWAN Deployments",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.2139/ssrn.7066625",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Zinonos",
+    "Lavdas",
+    "El Hajj"
+   ]
+  },
+  {
+   "title": "Robust Stability for Multiagent Systems with Spatio-Temporally Correlated Packet Loss",
+   "year": 2024,
+   "venue": "2024 European Control Conference (ECC)",
+   "doi": "10.23919/ecc64448.2024.10591287",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Hespe",
+    "Datar",
+    "Werner"
+   ]
+  },
+  {
+   "title": "A Dynamic Context-Based Routing Protocol for Effective Packet Forwarding in Opportunistic Network",
+   "year": 2025,
+   "venue": "International Journal of Sensor Networks",
+   "doi": "10.1504/ijsnet.2025.10070711",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Singh",
+    "Borah",
+    "Dutta",
+    "Mor"
+   ]
+  },
+  {
+   "title": "A dynamic context-based routing protocol for effective packet forwarding in opportunistic network",
+   "year": 2025,
+   "venue": "International Journal of Sensor Networks",
+   "doi": "10.1504/ijsnet.2025.146782",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Dutta",
+    "Borah",
+    "Singh",
+    "Mor"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397.v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "Secure Opportunistic Routing Protocol in VANETs",
+   "year": 2025,
+   "venue": "Proceedings of the 11th International Conference on Information Systems Security and Privacy",
+   "doi": "10.5220/0013371500003899",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Darraji",
+    "Phillips",
+    "Adnane"
+   ]
+  },
+  {
+   "title": "Redundancy-Aware, Delay-Constrained Candidate Coordination for Opportunistic Routing in Low-Altitude Networks",
+   "year": 2026,
+   "venue": "2026 IEEE Wireless Communications and Networking Conference (WCNC)",
+   "doi": "10.1109/wcnc65185.2026.11555135",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Ye",
+    "Zhang",
+    "Ma",
+    "Yu"
+   ]
+  },
+  {
+   "title": "Violating independence assumption in medical statistics",
+   "year": 2024,
+   "venue": "The Lancet",
+   "doi": "10.1016/s0140-6736(24)01649-0",
+   "type": "journal-article",
+   "cited": 4,
+   "authors": [
+    "Panos"
+   ]
+  },
+  {
+   "title": "Efficient Routing in MANETs by Optimizing Packet Loss",
+   "year": 2024,
+   "venue": "Ing\u00e9nierie des syst\u00e8mes d information",
+   "doi": "10.18280/isi.290316",
+   "type": "journal-article",
+   "cited": 2,
+   "authors": [
+    "Nizamuddin",
+    "Mohammad",
+    "Hashmi",
+    "HariKrishna"
+   ]
+  },
+  {
+   "title": "Exploring Bayesian approximate inference for classification Based on Independence Assumption",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5546073",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Cheng",
+    "Wang",
+    "Wang",
+    "Sun"
+   ]
+  },
+  {
+   "title": "Correlation-Shift Interaction Screening for Feature-Enriched Classification: A Sparse,Closed-Form Approach Beyond the Naive Independence Assumption",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.2139/ssrn.6993495",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khare",
+    "Khare"
+   ]
+  },
+  {
+   "title": "Enhancing Packet Delivery Reliability in Opportunistic Networks Using Supervised Learning Techniques",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5674452",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Kotva Goudoungou",
+    "Moskola\u00ef Ngossaha",
+    "Dayang",
+    "Mitton"
+   ]
+  },
+  {
+   "title": "Enhancing Security in Correlated Multicasting System with Diversity Combining and Opportunistic Relaying Techniques",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.2139/ssrn.5074840",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Shabab",
+    "Islam"
+   ]
+  },
+  {
+   "title": "Energy Efficient Routing for Underwater Sensor Network Using Eco-Aware Routing Protocol in Comparison with opportunistic Routing Protocol",
+   "year": 2024,
+   "venue": "2024 International Conference on Emerging Research in Computational Science (ICERCS)",
+   "doi": "10.1109/icercs63125.2024.10895422",
+   "type": "proceedings-article",
+   "cited": 7,
+   "authors": [
+    "Ayyadurai",
+    "KP"
+   ]
+  },
+  {
+   "title": "Performance Comparison of MANETs under Congestion and Packet Loss using Distance based Geographic Routing Protocols",
+   "year": 2024,
+   "venue": "2024 11th International Conference on Computing for Sustainable Global Development (INDIACom)",
+   "doi": "10.23919/indiacom61295.2024.10499121",
+   "type": "proceedings-article",
+   "cited": 3,
+   "authors": [
+    "Ganesan",
+    "Murali",
+    "Manojkumar",
+    "Priya"
+   ]
+  },
+  {
+   "title": "Overview of the ZPL Policy Language",
+   "year": 2025,
+   "venue": "Zero-trust Packet Routing",
+   "doi": "10.21428/60abf910.3c86f012",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Dubno",
+    "Kolehmainen",
+    "Hillis"
+   ]
+  },
+  {
+   "title": "Detecting departures from the conditional independence assumption in diagnostic latent class models: A simulation study",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.21203/rs.3.rs-4764167/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Okkaoglu",
+    "Welton",
+    "Jones"
+   ]
+  },
+  {
+   "title": "Using Neural Networks for Packet Routing",
+   "year": 2025,
+   "venue": "International Conference on Recent Trends in Computer Science and Information Technology",
+   "doi": "10.63282/3050-9246/icrtcsit-126",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Opportunistic Packet Forwarding for Proactive Transport in Datacenters",
+   "year": 2024,
+   "venue": "2024 IFIP Networking Conference (IFIP Networking)",
+   "doi": "10.23919/ifipnetworking62109.2024.10619903",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Shani",
+    "Sadrhaghighi",
+    "Dolati",
+    "Ghaderi"
+   ]
+  },
+  {
+   "title": "Cross-Layer Optimization for Enhanced IoT Connectivity: A Novel Routing Protocol for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.20944/preprints202404.0342.v1",
+   "type": "posted-content",
+   "cited": 3,
+   "authors": [
+    "Khalil",
+    "Zeddini"
+   ]
+  },
+  {
+   "title": "Relaxing the assumption of conditional independence in an asymptotic single risk factor model",
+   "year": 2024,
+   "venue": "The Journal of Risk",
+   "doi": "10.21314/jor.2024.013",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Menninger"
+   ]
+  },
+  {
+   "title": "On the Independence Assumption in Quasi-Cyclic Code-Based Cryptography",
+   "year": 2025,
+   "venue": "2025 IEEE International Symposium on Information Theory (ISIT)",
+   "doi": "10.1109/isit63088.2025.11195347",
+   "type": "proceedings-article",
+   "cited": 3,
+   "authors": [
+    "Bombar",
+    "Resch",
+    "Wiedijk"
+   ]
+  },
+  {
+   "title": "Adaptively Tuning Candidates Forwarding Set Sizes Via Extended Q-Learning in Opportunistic Vehicular Routing Schemes",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5334061",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Naderi",
+    "Ghanbari"
+   ]
+  },
+  {
+   "title": "Design and Implementation of the Dynamic Source Routing Protocol with Packet Numbering for Efficient Route Discovery, Improved Packet Delivery and Routing Optimization in Dynamic Network Scenarios",
+   "year": 2024,
+   "venue": "2024 IEEE 13th International Conference on Communication Systems and Network Technologies (CSNT)",
+   "doi": "10.1109/csnt60213.2024.10545945",
+   "type": "proceedings-article",
+   "cited": 2,
+   "authors": [
+    "Kannan",
+    "Suryamritha",
+    "Balaji",
+    "Rajesh"
+   ]
+  }
+ ]
+}

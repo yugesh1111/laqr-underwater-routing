@@ -1,0 +1,165 @@
+{
+ "query": "implicit acknowledgment overhearing forwarding link quality estimation wireless",
+ "results": [
+  {
+   "id": "JP4617344B2",
+   "title": " Relay device for relaying a data packet transmitted from a first partner \u2026",
+   "assignee": "\u682a\u5f0f\u4f1a\u793e\u30a8\u30cc\u30fb\u30c6\u30a3\u30fb\u30c6\u30a3\u30fb\u30c9\u30b3\u30e2",
+   "priority": "2006-11-20",
+   "filing": "2007-11-20",
+   "snippet": " The present invention relates to the field of wireless networks. Here, the network is considered a fixed infrastructure network, an ad hoc network or a multi-hop network, and combinations thereof, also known as a wireless local area network, a wireless mesh network or a wireless multi-hop network."
+  },
+  {
+   "id": "US8099042B2",
+   "title": " Method and system for a reliable relay-associated and opportunistic cooperative \u2026",
+   "assignee": "Ntt Docomo, Inc.",
+   "priority": "2007-06-29",
+   "filing": "2011-05-05",
+   "snippet": " A cooperative communication scheme is provided for a base station (BS) to communicate with a mobile station (MS) through a group of relay stations (RSs). The RSs, collectively referred to as a relay-associated group of RSs (R-group), serve the same target MS. The R-group may be formed during &helli"
+  },
+  {
+   "id": "US7890049B2",
+   "title": " Retransmission apparatus and method in wireless relay communication system",
+   "assignee": "Samsung Electronics Co., Ltd.",
+   "priority": "2006-05-29",
+   "filing": "2007-05-29",
+   "snippet": " Apparatus and method for performing Automatic Retransmission reQuest (ARQ) in a wireless relay communication system are provided, which include performing ARQ with the base station (BS), transmitting data successfully received from the BS to mobile station (MS), and retransmitting corresponding &he"
+  },
+  {
+   "id": "EP2383924B1",
+   "title": " Transmission in a relay node-based wireless communication system",
+   "assignee": "BlackBerry Limited",
+   "priority": "2010-04-27",
+   "filing": "2011-03-11",
+   "snippet": " FIELD The invention generally relates to wireless communication and in particular to improved transmission in a wireless communication system using relay nodes. BACKGROUND Wireless communication systems are widely deployed to provide, for example, a broad range of voice and data-related services."
+  },
+  {
+   "id": "US8149757B2",
+   "title": " Bandwidth efficient HARQ scheme in relay network",
+   "assignee": "Nokia Corporation",
+   "priority": "2006-01-17",
+   "filing": "2007-01-17",
+   "snippet": " The present invention provides an enhanced H-ARQ scheme that optimizes bandwidth utilization and spectrum efficiency. When an H-ARQ attempt is unsuccessful due to loss or error over a hop between the BS and MS/SS, then only the first node in the hop chain that fails to decode the packet transmits &"
+  },
+  {
+   "id": "EP2844000A1",
+   "title": " Cooperative relaying for dynamic networks",
+   "assignee": "SITILabs - I&D em Sistemas e Tecnologias Inform\u00e1ticas",
+   "priority": "2013-08-30",
+   "filing": "2013-08-30",
+   "snippet": " A method for enhancing data communication between a source and a destination in a wireless network, wherein a data packet is transmitted from the source to the destination via a relay node, the method being performed in the relay node and comprising the steps of: overhearing by said relay node a &h"
+  },
+  {
+   "id": "CN101527621A",
+   "title": " Method for requesting descending link-to-link hybrid auto-repeat in relay \u2026",
+   "assignee": "\u4e2d\u5174\u901a\u8baf\u80a1\u4efd\u6709\u9650\u516c\u53f8",
+   "priority": "2008-03-06",
+   "filing": "2008-03-06",
+   "snippet": " The invention discloses a method for downlink-to-link hybrid automatic repeat request in a relay network, which comprises the following steps: dividing the communication path between a multi-hop relay base station and a mobile station into several links, and in each link The road contains several &"
+  },
+  {
+   "id": "WO2009089664A1",
+   "title": " A method for relaying and forwarding the feedback information in harq scene",
+   "assignee": "Zte Corporation",
+   "priority": "2008-01-11",
+   "filing": "2008-03-17",
+   "snippet": " A method for relaying and forwarding the feedback information in hybrid automatic repeat request scene is provided, wherein, the method for sending the feedback information includes that: the relay station receives the resource allocation message; the relay station determines the time of sending &h"
+  },
+  {
+   "id": "CN101568143A",
+   "title": " Data transmission method",
+   "assignee": "\u4e2d\u5174\u901a\u8baf\u80a1\u4efd\u6709\u9650\u516c\u53f8",
+   "priority": "2008-04-21",
+   "filing": "2008-04-21",
+   "snippet": " The invention discloses a data transmission method which comprises the following steps: in the process that a multi-hop relaying base station uses an end-to-end mode for sending data to a mobile terminal by an n-hop relaying station, and under the condition that a k-hop relaying station in the n- &"
+  },
+  {
+   "id": "US7978672B2",
+   "title": " System and method for link quality source routing",
+   "assignee": "Microsoft Corporation",
+   "priority": "2004-02-23",
+   "filing": "2010-01-19",
+   "snippet": " Systems and methods for routing packets by nodes in an ad hoc network in accordance with a link quality source routing protocol are disclosed. Route discovery, route maintenance, and metric maintenance are designed to propagate and keep current link quality measurements. Metric maintenance &hellip;"
+  },
+  {
+   "id": "JP2025510554A",
+   "title": " Network Coding for Multi-Link Device Networks",
+   "assignee": "\u30af\u30a5\u30a2\u30eb\u30b3\u30e0\u30fb\u30a4\u30f3\u30b3\u30fc\u30dd\u30ec\u30a4\u30c6\u30c3\u30c9",
+   "priority": "2022-04-04",
+   "filing": "2023-03-17",
+   "snippet": " Certain aspects of the present disclosure provide a method of wireless communication by a first multi-link device (MLD), the method generally including: establishing a plurality of links with at least one second MLD, obtaining network-coded packets over at least one of the plurality of links, &hell"
+  },
+  {
+   "id": "WO2009059469A1",
+   "title": " A hybrid automatic repeat request method of the downstream tunnel",
+   "assignee": "Zte Corporation",
+   "priority": "2007-11-05",
+   "filing": "2007-11-20",
+   "snippet": " A hybrid automatic repeat request method of the downstream tunnel comprises the steps: the base station transmits the tunnel data of the protocol data unit comprising a plurality of terminals to the access relay station via the tunnel link, and receives the feedback from the relay station until &he"
+  },
+  {
+   "id": "CN110099387B",
+   "title": " A Multi-AP information transmission system and transmission method in a 6GHz \u2026",
+   "assignee": "\u534e\u4e2d\u79d1\u6280\u5927\u5b66",
+   "priority": "2019-05-05",
+   "filing": "2019-05-05",
+   "snippet": " Multi-AP information transmission system and transmission method in 6GHz scene Technical Field The invention belongs to the technical field of network information processing, and particularly relates to a Multi-AP information transmission system and a transmission method in a 6GHz scene."
+  },
+  {
+   "id": "WO2010005951A2",
+   "title": " Method and apparatus for cooperative relaying in wireless communications",
+   "assignee": "Interdigital Patent Holdings, Inc.",
+   "priority": "2008-07-07",
+   "filing": "2009-07-07",
+   "snippet": " A method and apparatus for cooperative relaying in wireless communications is provided. An efficient and simplified relay scheme is disclosed that transitions between different modes on a per packet basis using scheduling information or switching information included in the packet, without &hellip;"
+  },
+  {
+   "id": "KR20130023389A",
+   "title": " Method for transmission of data in a radio communication system, first network \u2026",
+   "assignee": "\uc54c\uae4c\ub5c4 \ub8e8\uc2a8\ud2b8",
+   "priority": "2010-08-02",
+   "filing": "2011-05-31",
+   "snippet": " The present invention relates to a method (MET1) for transmitting data from a first network node (BS) of a radio access network of a wireless communication system to a second network node (MS) of the radio access network, (M1 / 6) of transmitting a first negative acknowledgment (N1) from the &helli"
+  },
+  {
+   "id": "EP4352898A1",
+   "title": " Method for operating a secondary station",
+   "assignee": "Koninklijke Philips N.V.",
+   "priority": "2021-06-08",
+   "filing": "2022-06-08",
+   "snippet": " Method for operating a wireless terminal to communicate in a cellular network, said cellular network comprising at least one first cell station, said first cell station serving a first cell, and at least one relay station served by a second cell station serving a second cell, the method comprising "
+  },
+  {
+   "id": "US8582493B2",
+   "title": " Implicit wireless relay station based upon observed communications between a \u2026",
+   "assignee": "Intel Corporation",
+   "priority": "2010-05-17",
+   "filing": "2010-05-17",
+   "snippet": " Disclosed in some examples is a method performed by a relay station, the method including receiving at a relay station a data packet transmitted from a base station to a subscriber station; receiving a non-acknowledgement (NACK) message transmitted from the subscriber station to the base station &h"
+  },
+  {
+   "id": "KR20100002578A",
+   "title": " Apparatus and method for retransmitting of data in wireless communication \u2026",
+   "assignee": "\uc0bc\uc131\uc804\uc790\uc8fc\uc2dd\ud68c\uc0ac",
+   "priority": "2008-06-30",
+   "filing": "2008-06-30",
+   "snippet": " The present invention relates to an apparatus and method for retransmitting data in a relay-based wireless communication system. The present invention relates to a method for determining whether a first local ARQ link is established when receiving data from an upper node, and the first local ARQ &h"
+  },
+  {
+   "id": "WO2024074343A1",
+   "title": " Communication devices and methods",
+   "assignee": "Sony Group Corporation",
+   "priority": "2022-10-06",
+   "filing": "2023-09-26",
+   "snippet": " A first communication device that is configured to operate as source node and communicate with two or more second communication devices that are configured to operate as relay nodes and communicate with one or more third communication devices. The first communication device comprises circuitry &hel"
+  },
+  {
+   "id": "JP2024153866A",
+   "title": " Method and apparatus for HARQ in wireless networks - Patents.com",
+   "assignee": "\u30a4\u30f3\u30bf\u30fc\u30c7\u30a4\u30b8\u30bf\u30eb \u30d1\u30c6\u30f3\u30c8 \u30db\u30fc\u30eb\u30c7\u30a3\u30f3\u30b0\u30b9 \u30a4\u30f3\u30b3\u30fc\u30dd\u30ec\u30a4\u30c6\u30c3\u30c9",
+   "priority": "2018-11-08",
+   "filing": "2024-08-01",
+   "snippet": " A method and apparatus are described for HARQ signaling and acknowledgment as well as HARQ MAC procedures in wireless networks. [Solution] A method for receiving a first MU transmission including at least a first set of HARQ bits, a first set of user data for multiple STAs including the STA, a &hel"
+  }
+ ]
+}

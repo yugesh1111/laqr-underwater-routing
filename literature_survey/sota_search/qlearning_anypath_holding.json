@@ -1,0 +1,314 @@
+{
+ "query": "Q-learning anypath routing holding time underwater",
+ "results": [
+  {
+   "title": "Smart Routing with Precise Link Estimation: DSEE-Based Anypath Routing for Reliable Wireless Networking",
+   "year": 2024,
+   "venue": "2024 IEEE International Conference on Machine Learning for Communication and Networking (ICMLCN)",
+   "doi": "10.1109/icmlcn59089.2024.10624789",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Nourzad",
+    "Krishnamachari"
+   ]
+  },
+  {
+   "title": "Is a lack of protected learning time holding back hospital pharmacists\u2019 career development?",
+   "year": 2025,
+   "venue": "Pharmaceutical Journal",
+   "doi": "10.1211/pj.2025.1.374457",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Q-Learning-Based Energy-Efficient Routing Protocol for Underwater Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "2024 OES China Ocean Acoustics (COA)",
+   "doi": "10.1109/coa58979.2024.10723718",
+   "type": "proceedings-article",
+   "cited": 2,
+   "authors": [
+    "Liu",
+    "Zhou"
+   ]
+  },
+  {
+   "title": "QLMR-PO: Intelligent routing algorithm for underwater acoustic sensor networks combining learning automaton and Q-learning",
+   "year": 2025,
+   "venue": "2025 IEEE International Conference on Systems, Man, and Cybernetics (SMC)",
+   "doi": "10.1109/smc58881.2025.11343524",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Cheng",
+    "Bai"
+   ]
+  },
+  {
+   "title": "Real-Time Routing Reconfiguration in Software Defined Networks Using Predictive Learning Models",
+   "year": 2025,
+   "venue": "Proceedings of the 1st International Conference on Intelligent Methods and Advanced Computer Scientific Innovations",
+   "doi": "10.5220/0014197300004932",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Alkwzahy"
+   ]
+  },
+  {
+   "title": "Eco-Friendly Reinforcement Learning-Based Dynamic Range Allocation (EFRL) for Underwater Acoustic Routing",
+   "year": 2026,
+   "venue": "IEEE INFOCOM 2026 - IEEE Conference on Computer Communications",
+   "doi": "10.1109/infocom59046.2026.11571314",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Fazli",
+    "Ji"
+   ]
+  },
+  {
+   "title": "Service-aware Q-learning-based routing protocol in the underwater acoustic sensor network",
+   "year": 2025,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110986",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning-Based Opportunistic Routing Protocol for Underwater Acoustic Sensor Network",
+   "year": 2025,
+   "venue": "2025 5th International Conference on Electronic Materials and Information Engineering (EMIE)",
+   "doi": "10.1109/emie67682.2025.11369361",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yu",
+    "Liu"
+   ]
+  },
+  {
+   "title": "Mobility-Aware Routing in Underwater Wireless Sensor Networks using Q-Learning Algorithm",
+   "year": 2025,
+   "venue": "2025 6th International Conference on Electronics and Sustainable Communication Systems (ICESC)",
+   "doi": "10.1109/icesc65114.2025.11212554",
+   "type": "proceedings-article",
+   "cited": 8,
+   "authors": [
+    "Kapileswar",
+    "Simon"
+   ]
+  },
+  {
+   "title": "Routing by Hurst: Matching Decomposed Modes to Inductive Biases for Time-Series Learning",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.21203/rs.3.rs-10030635/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Shi"
+   ]
+  },
+  {
+   "title": "Deep reinforcement learning for dynamic bus holding control with non-headway proxy waiting-time objective",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.2139/ssrn.7199968",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Pradana",
+    "Jaroonrak",
+    "Chew"
+   ]
+  },
+  {
+   "title": "Q-Learning-Based Routing Protocol for Underwater Acoustic Sensor Networks",
+   "year": 2024,
+   "venue": "2024 OES China Ocean Acoustics (COA)",
+   "doi": "10.1109/coa58979.2024.10723583",
+   "type": "proceedings-article",
+   "cited": 2,
+   "authors": [
+    "Yang",
+    "Wang",
+    "Huang",
+    "Peng"
+   ]
+  },
+  {
+   "title": "Intelligent Energy Aware Routing Framework for Underwater Wireless Sensor Networks using Machine Learning",
+   "year": 2026,
+   "venue": "2026 7th International Conference on Electronics and Sustainable Communication Systems (ICESC)",
+   "doi": "10.1109/icesc70182.2026.11687032",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Shanthini",
+    "Rajesh"
+   ]
+  },
+  {
+   "title": "Energy-Efficient Routing Optimization for Underwater Internet of Things using Hybrid Q-Learning and Predictive Learning Approach",
+   "year": 2024,
+   "venue": "Procedia Computer Science",
+   "doi": "10.1016/j.procs.2024.04.005",
+   "type": "journal-article",
+   "cited": 11,
+   "authors": [
+    "Gupta",
+    "Bajpai",
+    "Tiwari",
+    "Yadav"
+   ]
+  },
+  {
+   "title": "Fair Distribution Routing Algorithm for Underwater Wireless Communication using Machine Learning",
+   "year": 2025,
+   "venue": "2025 6th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV)",
+   "doi": "10.1109/icicv64824.2025.11085675",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "title": "High Skill, Shallow Learning: Why Hydrological Routing Is Not Learnable from Raw Time Series by LSTMs",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.5194/egusphere-egu26-13955",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Korving"
+   ]
+  },
+  {
+   "title": "Lightweight Energy-and Link-Aware Q-Learning Routing for Underwater Acoustic Sensor Networks",
+   "year": 2025,
+   "venue": "2025 8th International Conference on Advanced Communication Technologies and Networking (CommNet)",
+   "doi": "10.1109/commnet68224.2025.11288881",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Zradgui",
+    "Ibrahimi",
+    "Mohamed"
+   ]
+  },
+  {
+   "title": "Q-Learning-based Energy-Efficient Custom Cooperative Routing Protocol for Underwater Wireless Sensor Network",
+   "year": 2025,
+   "venue": "Science &amp; Technology Journal",
+   "doi": "10.22232/stj.2025.13.01.20",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Payal Karmakar",
+    "Rajshekhar Rakshit",
+    "Alak Roy",
+    "Paresh Kumar Palai"
+   ]
+  },
+  {
+   "title": "A Q-Learning-Based Hierarchical Routing Protocol for Underwater Wireless Sensor Networks",
+   "year": 2026,
+   "venue": "2026 International Conference on Microwave and Millimeter Wave Technology (ICMMT)",
+   "doi": "10.1109/icmmt69626.2026.11678665",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Luan",
+    "Ye",
+    "Meng",
+    "Li"
+   ]
+  },
+  {
+   "title": "Real-time underwater video feed enhancement for autonomous underwater vehicles (AUV)",
+   "year": 2024,
+   "venue": "Multimodal Image Exploitation and Learning 2024",
+   "doi": "10.1117/12.3013661",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Hasan",
+    "Ali"
+   ]
+  },
+  {
+   "title": "Real-time underwater fish identification and biomonitoring via machine learning-based compression of video to text",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.18258/77387",
+   "type": "report",
+   "cited": 0,
+   "authors": [
+    "Justin Olsson"
+   ]
+  },
+  {
+   "title": "SQMCR: Stackelberg Q-Learning-Based Multi-Hop Cooperative Routing Algorithm for Underwater Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "IEEE Access",
+   "doi": "10.1109/access.2024.3391386",
+   "type": "journal-article",
+   "cited": 18,
+   "authors": [
+    "Bin",
+    "Kerong",
+    "Yixue",
+    "Mingjiu"
+   ]
+  },
+  {
+   "title": "Routing strategies for 6G underwater communication networks",
+   "year": 2025,
+   "venue": "Advances in Underwater Communication and Networking",
+   "doi": "10.1049/sbra563e_ch7",
+   "type": "book-chapter",
+   "cited": 0,
+   "authors": [
+    "Jameel",
+    "Rukhsar",
+    "Hassan"
+   ]
+  },
+  {
+   "title": "A Q-Learning-Based Link-Aware Routing Protocol for Underwater Wireless Sensor Networks",
+   "year": 2025,
+   "venue": "Journal of Marine Science and Engineering",
+   "doi": "10.3390/jmse13122374",
+   "type": "journal-article",
+   "cited": 6,
+   "authors": [
+    "Li",
+    "Wu",
+    "Zhu",
+    "Ren"
+   ]
+  },
+  {
+   "title": "Degradation-Aware Dynamic Frequency Routing for Underwater Image Enhancement",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.21203/rs.3.rs-10486869/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Shi",
+    "Liu"
+   ]
+  }
+ ]
+}

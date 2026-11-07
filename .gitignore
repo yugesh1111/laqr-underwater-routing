@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+literature_survey/paper_downloads/pdfs/
+literature_survey/paper_downloads/pdfs.zip
+ns3_port/results/*.log

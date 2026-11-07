@@ -2,7 +2,7 @@
 
 Put the PDFs into one folder named `papers`, zip it as `papers.zip`, and either:
 - **upload `papers.zip` in this chat**, or
-- **upload the PDFs on GitHub** to `amritha902/underwater`, branch `claude/nice-lamport-w2ykc7`, folder `papers/` (Add file → Upload files).
+- **upload the PDFs on GitHub** to `amritha902/underwater`, branch `claude/nice-lamport-w2ykc7`, folder `literature_survey/paper_downloads/pdfs/` (Add file → Upload files).
 
 Use exactly the file names below, so the scripts find them.
 

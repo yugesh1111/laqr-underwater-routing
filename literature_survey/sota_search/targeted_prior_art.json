@@ -1,0 +1,639 @@
+{
+ "PAT: opportunistic routing number of candidate forwarders determined from link delivery probability target": [
+  [
+   "US20210186329A1",
+   "Mesh network personal emergency response appliance",
+   "Koninklijke Philips N.V.",
+   "2006-06-30"
+  ],
+  [
+   "EP3319369B1",
+   "Methods and systems for node selection in multihop wireless sensor networks",
+   "Wipro Limited",
+   "2016-11-02"
+  ],
+  [
+   "US9143392B2",
+   "Computing infrastructure",
+   "David D Duchesneau",
+   "2007-04-23"
+  ],
+  [
+   "JP2022071204A",
+   "Methods and devices for wireless communication",
+   "\u30a4\u30f3\u30c6\u30eb \u30b3\u30fc\u30dd\u30ec\u30a4\u30b7\u30e7\u30f3",
+   "2016-12-30"
+  ],
+  [
+   "USRE44606E1",
+   "Method and apparatus for establishing ad hoc communications pathways between &hellip;",
+   "Perdiso Co. Limited Liability Company",
+   "2001-07-24"
+  ],
+  [
+   "US20260113711A1",
+   "Methods and systems for chained and opportunistically delayed wake-up",
+   "Interdigital Patent Holdings, Inc.",
+   "2021-02-08"
+  ],
+  [
+   "US12477165B2",
+   "Targeting content based on location",
+   "Invidi Technologies Corporation",
+   "2007-02-01"
+  ],
+  [
+   "US10244053B2",
+   "Multicast collaborative erasure encoding and distributed parity protection",
+   "Nexenta Systems, Inc.",
+   "2014-08-22"
+  ],
+  [
+   "JP7832953B2",
+   "Method for targeted wake-up and 802.11 frame extension for energy harvesting",
+   "\u30a4\u30f3\u30bf\u30fc\u30c7\u30a4\u30b8\u30bf\u30eb \u30d1\u30c6\u30f3\u30c8 \u30db\u30fc\u30eb\u30c7\u30a3\u30f3\u30b0\u30b9 \u30a4\u30f3\u30b3\u30fc\u30dd\u30ec\u30a4\u30c6\u30c3\u30c9",
+   "2021-02-08"
+  ],
+  [
+   "NL2033617B1",
+   "Resilient radio resource provisioning for network slicing",
+   "Intel Corp",
+   "2021-12-25"
+  ],
+  [
+   "US20210345075A1",
+   "Content centric dynamic ad hoc networking",
+   "Intel Corporation",
+   "2018-12-29"
+  ],
+  [
+   "US7878416B2",
+   "Product item registration",
+   "Silverbrook Research Pty Ltd",
+   "2003-04-07"
+  ],
+  [
+   "US11375527B1",
+   "Wireless mesh network",
+   "Verana Networks, Inc.",
+   "2017-11-09"
+  ],
+  [
+   "US9813494B2",
+   "Context-aware peer-to-peer communication",
+   "Interdigital Patent Holdings, Inc.",
+   "2012-05-11"
+  ],
+  [
+   "US11490299B2",
+   "Distributed processing for determining network paths",
+   "Vapor IO Inc.",
+   "2017-04-07"
+  ]
+ ],
+ "PAT: overhearing forwarding of candidate node used to estimate link delivery probability opportunistic routing": [
+  [
+   "EP2106073A1",
+   "Method and apparatus for increasing throughput in a communication network",
+   "NTT DoCoMo, Inc.",
+   "2008-03-28"
+  ],
+  [
+   "US20240147370A1",
+   "Methods and systems for chained and opportunistically delayed wake-up",
+   "Interdigital Patent Holdings, Inc.",
+   "2021-02-08"
+  ],
+  [
+   "US11665777B2",
+   "System and method using collaborative learning of interference environment and &hellip;",
+   "Intel Corporation",
+   "2018-09-28"
+  ],
+  [
+   "US20240114456A1",
+   "Methods for targeted wake-up and 802.11 frame enhancements for energy &hellip;",
+   "Interdigital Patent Holdings, Inc.",
+   "2021-02-08"
+  ],
+  [
+   "US8630222B2",
+   "Delay-constrained and energy-efficient online routing for asynchronous sensor &hellip;",
+   "The Hong Kong University Of Science And Technology",
+   "2011-02-24"
+  ],
+  [
+   "US12465292B2",
+   "Multiple partially redundant biometric sensing devices",
+   "Poltorak Technologies Llc",
+   "2020-11-20"
+  ],
+  [
+   "US20200221506A1",
+   "Random Access Backoff Indicator",
+   "Hyoungsuk Jeon",
+   "2019-01-09"
+  ],
+  [
+   "US11228990B2",
+   "Random access power control",
+   "Ofinno, Llc",
+   "2019-03-28"
+  ],
+  [
+   "US20200229157A1",
+   "Two-Stage Preamble Transmission",
+   "Nazanin Rastegardoost",
+   "2019-01-10"
+  ],
+  [
+   "US11729440B2",
+   "Automated resource management for distributed computing",
+   "Intel Corporation",
+   "2019-06-27"
+  ],
+  [
+   "US10187568B1",
+   "Video smart phone",
+   "Bao Tran",
+   "2016-05-02"
+  ],
+  [
+   "US20220222397A1",
+   "Parallel memory model for distributed functional simulations",
+   "Intel Corporation",
+   "2021-12-30"
+  ],
+  [
+   "US9491684B2",
+   "Density-aware zone-based packet forwarding in vehicular networks",
+   "Universidade Do Porto",
+   "2012-11-06"
+  ],
+  [
+   "US20200305042A1",
+   "Interest packet routing in information centric networks",
+   "Intel Corporation",
+   "2019-06-28"
+  ],
+  [
+   "US8042017B2",
+   "Apparatus and method for practical and efficient broadcast in mobile ad hoc &hellip;",
+   "Alcatel Lucent",
+   "2007-04-24"
+  ]
+ ],
+ "PAT: anypath routing forwarder list length adaptive link reliability": [
+  [
+   "US9647944B2",
+   "Segment routing based wide area network orchestration in a network environment",
+   "Cisco Technology, Inc.",
+   "2013-10-24"
+  ],
+  [
+   "US10023117B2",
+   "Universal vehicle notification system",
+   "Autoconnect Holdings Llc",
+   "2012-03-14"
+  ],
+  [
+   "EP1730907B1",
+   "Data network, method and feedback node for assigning and providing path &hellip;",
+   "British Telecommunications Public Limited Company",
+   "2004-03-30"
+  ],
+  [
+   "US9602296B2",
+   "Adaptive multicast network communications",
+   "Architecture Technology Corporation",
+   "2013-11-27"
+  ],
+  [
+   "US8064432B2",
+   "System for utilizing genetic algorithm to provide constraint-based routing of &hellip;",
+   "At&T Intellectual Property Ii, L.P.",
+   "2001-12-10"
+  ],
+  [
+   "ES2799713T3",
+   "Network architecture, methods, and devices for a wireless communications &hellip;",
+   "Ericsson Telefon Ab L M",
+   "2016-05-13"
+  ],
+  [
+   "KR102455895B1",
+   "Multiplexing of subframes with different subcarrier spacings",
+   "\ud154\ub808\ud3f0\uc545\ud2f0\uc5d0\ubcfc\ub77c\uac9f\uc5d8\uc5e0\uc5d0\ub9ad\uc2a8(\ud38d)",
+   "2016-05-13"
+  ],
+  [
+   "US20210058826A1",
+   "Techniques for integrated access and backhaul (iab) nodes",
+   "Intel Corporation",
+   "2019-09-10"
+  ],
+  [
+   "DE102018127751B4",
+   "Unified address space for multiple connections",
+   "Intel Corporation",
+   "2017-12-09"
+  ],
+  [
+   "US20210320820A1",
+   "Fabric control protocol for large-scale multi-stage data center networks",
+   "Fungible, Inc.",
+   "2017-09-29"
+  ],
+  [
+   "US11194753B2",
+   "Platform interface layer and protocol for accelerators",
+   "Intel Corporation",
+   "2017-09-01"
+  ],
+  [
+   "CN107924380B",
+   "Method, apparatus and system for allocating cache using business class",
+   "\u82f1\u7279\u5c14\u516c\u53f8",
+   "2015-09-26"
+  ],
+  [
+   "KR102322191B1",
+   "Methods and devices for secure last mile communication",
+   "\ub9ac\uc2a4\ud0dc\ud2b8 \ub9ac\ubbf8\ud2f0\ub4dc",
+   "2017-04-03"
+  ],
+  [
+   "US12348390B2",
+   "Overlay network for improved real-time packet flows",
+   "Neoatomic LLC",
+   "2021-08-18"
+  ],
+  [
+   "US20240235984A1",
+   "Traffic engineering in fabric topologies with deterministic services",
+   "Intel Corporation",
+   "2021-10-22"
+  ]
+ ],
+ "PAPER: passive link quality estimation overhearing wireless sensor network": [
+  [
+   2023,
+   "Improving Accuracy and Robustness of Clock Parameters Estimation Using Multi-Link Overhearing in Wireless Sens",
+   [
+    "Liu",
+    "Wang"
+   ],
+   "ICC 2023 - IEEE International Conference on Commun",
+   "10.1109/icc45041.2023.10279328",
+   3
+  ],
+  [
+   2024,
+   "BROF : An Efficient Tree Construction Method Using Passive Link Quality Estimation for a Wireless Sensor Netwo",
+   [
+    "Fujita",
+    "Tanaka",
+    "Mori"
+   ],
+   "Journal of Information Processing",
+   "10.2197/ipsjjip.32.319",
+   1
+  ],
+  [
+   2023,
+   "A Real-Time Link Quality Estimation Method for IEEE 802.15.4 Based Wireless Sensor Network and IoT Devices",
+   [
+    "Okdem",
+    "Shi"
+   ],
+   "2023 International Wireless Communications and Mob",
+   "10.1109/iwcmc58020.2023.10182660",
+   4
+  ],
+  [
+   2021,
+   "A Novel Routing Algorithm with Bernoulli Sampling-based Link Quality Estimation in Wireless Sensor Networks",
+   [
+    "Meng"
+   ],
+   "",
+   "10.21203/rs.3.rs-207678/v1",
+   0
+  ],
+  [
+   2021,
+   "A Link Quality Estimation Method for Wireless Sensor Networks Based on the Ladder Network",
+   [
+    "Hui",
+    "LinLan"
+   ],
+   "2021 IEEE 4th International Conference on Computer",
+   "10.1109/ccet52649.2021.9544465",
+   1
+  ],
+  [
+   null,
+   "Link Quality in Wireless Sensor Networks",
+   [
+    "Bildea"
+   ],
+   "",
+   "10.70675/67662b6bzc6caz4087z90eeza020e947179c",
+   0
+  ],
+  [
+   null,
+   "A Wireless Dual-Link System for Sensor Network Applications",
+   [],
+   "",
+   "10.1109/isscc.2008.4523293/mm1",
+   0
+  ],
+  [
+   2018,
+   "Link quality evaluation of a wireless sensor network in metal marine environments",
+   [
+    "Rojas",
+    "Barrett"
+   ],
+   "Wireless Networks",
+   "10.1007/s11276-018-1726-z",
+   3
+  ]
+ ],
+ "PAPER: four-bit wireless link estimation": [
+  [
+   2002,
+   "Wireless Link Statistical Bit Error Model",
+   [
+    "Lemmon"
+   ],
+   "",
+   "10.70220/bndkz2jh",
+   6
+  ],
+  [
+   null,
+   "Bit-error-rate and capacity estimation in wireless networks",
+   [
+    "Anderson",
+    "Kam"
+   ],
+   "",
+   "10.17918/etd-3430",
+   0
+  ],
+  [
+   2007,
+   "Optical Wireless Link Availability and Bit Error Ratio",
+   [
+    "Kvicala"
+   ],
+   "2007 17th International Conference Radioelektronik",
+   "10.1109/radioelek.2007.371433",
+   0
+  ],
+  [
+   2015,
+   "SLQE: An Improved Link Quality Estimation based on Four-bit LQE",
+   [
+    "Zhou",
+    "Wang",
+    "Sun"
+   ],
+   "International Journal of Future Generation Communi",
+   "10.14257/ijfgcn.2015.8.1.16",
+   2
+  ],
+  [
+   2008,
+   "Bit-rate estimation for bit-rate reduction H.264/AVC video transcoding in wireless networks",
+   [
+    "Tang",
+    "Mansour",
+    "Nasiopoulos"
+   ],
+   "2008 3rd International Symposium on Wireless Perva",
+   "10.1109/iswpc.2008.4556251",
+   2
+  ],
+  [
+   2008,
+   "On biased link sampling in data-driven link estimation and routing in low-power wireless networks",
+   [
+    "Zhang",
+    "Sang",
+    "Arora"
+   ],
+   "Proceedings of the 4th International ICST Conferen",
+   "10.4108/icst.wicon2008.4882",
+   0
+  ],
+  [
+   2006,
+   "Power and bit allocation for link adaptation in MIMO-OFDM wireless systems",
+   [
+    "Filho",
+    "Cavalcante"
+   ],
+   "2006 International Telecommunications Symposium",
+   "10.1109/its.2006.4433355",
+   0
+  ],
+  [
+   null,
+   "Robust Distributed Estimation via Equalization-Consistent Soft-Weighting for Mitigating Wireless Link Impairme",
+   [
+    "Jia"
+   ],
+   "",
+   "10.1109/lsp.2026.3727945/mm1",
+   0
+  ]
+ ],
+ "PAPER: opportunistic routing candidate selection link correlation": [
+  [
+   2011,
+   "Medium Access Control for Opportunistic Routing \u2013 Candidate Coordination",
+   [],
+   "Multihop Wireless Networks",
+   "10.1002/9781119973607.ch6",
+   0
+  ],
+  [
+   2010,
+   "Optimal Constrained Candidate Selection for Opportunistic Routing",
+   [
+    "Cacciapuoti",
+    "Caleffi",
+    "Paura"
+   ],
+   "2010 IEEE Global Telecommunications Conference GLO",
+   "10.1109/glocom.2010.5683490",
+   22
+  ],
+  [
+   2012,
+   "Link correlation aware opportunistic routing",
+   [
+    "Basalamah",
+    "Kim",
+    "Guo"
+   ],
+   "2012 Proceedings IEEE INFOCOM",
+   "10.1109/infcom.2012.6195754",
+   26
+  ],
+  [
+   2014,
+   "An efficient heuristic candidate selection algorithm for Opportunistic Routing in wireless multihop networks",
+   [
+    "Darehshoorzadeh",
+    "Boukerche"
+   ],
+   "2014 IEEE Symposium on Computers and Communication",
+   "10.1109/iscc.2014.6912513",
+   5
+  ],
+  [
+   2011,
+   "Modeling and comparison of candidate selection algorithms in opportunistic routing",
+   [
+    "Darehshoorzadeh",
+    "Cerd\u00e0-Alabern",
+    "Pla"
+   ],
+   "Computer Networks",
+   "10.1016/j.comnet.2011.06.009",
+   29
+  ],
+  [
+   2018,
+   "An Optimized Link Correlation Model for Opportunistic Routing",
+   [
+    "Kamari",
+    "Bag-Mohammadi"
+   ],
+   "IEEE Communications Letters",
+   "10.1109/lcomm.2018.2875085",
+   6
+  ],
+  [
+   2010,
+   "Candidate selection algorithms in opportunistic routing",
+   [
+    "Darehshoorzadeh",
+    "Cerd\u00e0-Alabern"
+   ],
+   "Proceedings of the 5th ACM workshop on Performance",
+   "10.1145/1868612.1868621",
+   12
+  ],
+  [
+   2022,
+   "Adaptively Prioritizing Candidate Forwarding Set in Opportunistic Routing in Vanets",
+   [
+    "Naderi",
+    "Ghanbari"
+   ],
+   "",
+   "10.2139/ssrn.4130830",
+   0
+  ]
+ ],
+ "PAPER: ExOR opportunistic routing multi-hop wireless": [
+  [
+   2005,
+   "ExOR",
+   [
+    "Biswas",
+    "Morris"
+   ],
+   "ACM SIGCOMM Computer Communication Review",
+   "10.1145/1090191.1080108",
+   527
+  ],
+  [
+   2005,
+   "ExOR",
+   [
+    "Biswas",
+    "Morris"
+   ],
+   "Proceedings of the 2005 conference on Applications",
+   "10.1145/1080091.1080108",
+   536
+  ],
+  [
+   2010,
+   "Opportunistic Routing in Multi-radio Multi-channel Multi-hop Wireless Networks",
+   [
+    "Zeng",
+    "Yang",
+    "Lou"
+   ],
+   "2010 Proceedings IEEE INFOCOM",
+   "10.1109/infcom.2010.5462187",
+   20
+  ],
+  [
+   2010,
+   "Opportunistic Routing with Congestion Diversity in Wireless Multi-hop Networks",
+   [
+    "Naghshvar",
+    "Javidi"
+   ],
+   "2010 Proceedings IEEE INFOCOM",
+   "10.1109/infcom.2010.5462183",
+   19
+  ],
+  [
+   2010,
+   "Opportunistic Routing in Multi-Radio Multi-Channel Multi-Hop Wireless Networks",
+   [
+    "Zeng",
+    "Yang",
+    "Lou"
+   ],
+   "IEEE Transactions on Wireless Communications",
+   "10.1109/twc.2010.092410.100118",
+   31
+  ],
+  [
+   2009,
+   "Multi-Stream Opportunistic Routing Protocol for Multi-Hop Wireless Networks",
+   [
+    "Yuan",
+    "Wu",
+    "Zhen"
+   ],
+   "2009 5th International Conference on Wireless Comm",
+   "10.1109/wicom.2009.5302409",
+   0
+  ],
+  [
+   2010,
+   "Trust opportunistic routing protocol in multi-hop wireless networks",
+   [
+    "WangBo",
+    "HuangChuanhe",
+    "YangWenzhong"
+   ],
+   "2010 IEEE International Conference on Wireless Com",
+   "10.1109/wcins.2010.5541842",
+   6
+  ],
+  [
+   2008,
+   "Capacity of opportunistic routing in multi-rate and multi-hop wireless networks",
+   [
+    "Zeng",
+    "Lou",
+    "Zhai"
+   ],
+   "IEEE Transactions on Wireless Communications",
+   "10.1109/t-wc.2008.071239",
+   50
+  ]
+ ]
+}

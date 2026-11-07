@@ -1,0 +1,165 @@
+{
+ "query": "opportunistic routing candidate forwarder set link quality reliability threshold",
+ "results": [
+  {
+   "id": "US9537769B2",
+   "title": " Opportunistic compression of routing segment identifier stacks",
+   "assignee": "Cisco Technology, Inc.",
+   "priority": "2013-03-15",
+   "filing": "2014-08-01",
+   "snippet": " RELATED APPLICATIONS This application is a continuation-in-part of U.S. patent application Ser. No. 14/210,837, entitled \u201cSeamless Segment Routing,\u201d filed Mar. 14, 2014, which in turn claims priority to U.S. Provisional Patent Application Ser. No. 61/791,242, entitled \u201cSegment Routing,\u201d filed Mar."
+  },
+  {
+   "id": "US20210186329A1",
+   "title": " Mesh network personal emergency response appliance",
+   "assignee": "Koninklijke Philips N.V.",
+   "priority": "2006-06-30",
+   "filing": "2021-02-17",
+   "snippet": " A monitoring system a user activity sensor to determine patterns of activity based upon the user activity occurring over time."
+  },
+  {
+   "id": "US9654937B2",
+   "title": " System and method for routing, mobility, application services, discovery, and \u2026",
+   "assignee": "Cisco Technology, Inc.",
+   "priority": "2011-01-14",
+   "filing": "2015-03-20",
+   "snippet": " A method includes selecting a path for routing a data packet from a source node to a destination node in a vehicular ad hoc network, storing the data packet if the selected path is identified as a dead end, and establishing a communication link with a first node. The method also includes &hellip;"
+  },
+  {
+   "id": "CN109936866B",
+   "title": " A QoS-Based Opportunistic Routing Method for Wireless Mesh Networks",
+   "assignee": "\u5357\u4eac\u90ae\u7535\u5927\u5b66",
+   "priority": "2018-03-09",
+   "filing": "2018-03-09",
+   "snippet": " The invention provides a wireless mesh network opportunistic routing method based on quality of service guarantee, which belongs to the technical field of wireless communication. Each node in the network periodically exchanges information to obtain the real-time state of the network. When a node &h"
+  },
+  {
+   "id": "US7689693B2",
+   "title": " Primary/restoration path calculation in mesh networks based on multiple-cost \u2026",
+   "assignee": "Alcatel-Lucent Usa Inc.",
+   "priority": "2003-03-31",
+   "filing": "2003-09-26",
+   "snippet": " A method for determining primary and restoration paths for a new service in a mesh network involves (1) for each of a plurality of candidate primary/restoration path pairs for the new service, generating a path cost for each candidate pair, where the path cost for each restoration path is a &hellip"
+  },
+  {
+   "id": "JP7556579B2",
+   "title": " Packet transmission system and method",
+   "assignee": "\u30c7\u30b8\u30a7\u30ed \u30e9\u30d6\u30b9 \u30a4\u30f3\u30b3\u30fc\u30dd\u30ec\u30a4\u30c6\u30c3\u30c9",
+   "priority": "2016-12-21",
+   "filing": "2022-10-27",
+   "snippet": " 1. A network gateway for routing a data flow through a plurality of network connections, the network gateway comprising: a plurality of network interfaces for transmitting data over said plurality of network connections; At least one processor, monitoring time-varying network transmission &hellip;"
+  },
+  {
+   "id": "US11627516B2",
+   "title": " Controlling data communication quality in software-defined heterogenous multi- \u2026",
+   "assignee": "Trellisware Technologies, Inc.",
+   "priority": "2019-01-22",
+   "filing": "2022-01-31",
+   "snippet": " Methods, devices and systems that use a control channel to coordinate quality of data communications in software-defined heterogenous multi-hop ad hoc networks are described. In some embodiments, an example apparatus for wireless communication in a network includes performing, using a control &hell"
+  },
+  {
+   "id": "US11715473B2",
+   "title": " Intuitive computing methods and systems",
+   "assignee": "Digimarc Corporation",
+   "priority": "2009-10-28",
+   "filing": "2020-09-01",
+   "snippet": " A smart phone senses audio, imagery, and/or other stimulus from a user&#39;s environment, and acts autonomously to fulfill inferred or anticipated user desires. In one aspect, the detailed technology concerns phone-based cognition of a scene viewed by the phone&#39;s camera. The image processing ta"
+  },
+  {
+   "id": "EP3455951B1",
+   "title": " Distributed control in wireless systems",
+   "assignee": "Sony Corporation",
+   "priority": "2016-05-11",
+   "filing": "2017-05-11",
+   "snippet": " A wireless transmit/receive unit, WTRU, in communication with a communication network, the WTRU (102) comprising: a memory (130, 132); a processor (118), the processor configured at least to: determine to request one or more system information, SI, messages from the communication network; and &hell"
+  },
+  {
+   "id": "US12284675B2",
+   "title": " Channelization and BWP",
+   "assignee": "Interdigital Patent Holdings, Inc.",
+   "priority": "2018-05-10",
+   "filing": "2024-02-09",
+   "snippet": " Methods, systems, and apparatus designed to support flexible carrier bandwidths in new radio. Multiple carrier bands may be combined into a single composite carrier depending on channel availability in the carrier bands. A composite carrier indicator (CCI) indicates to network devices, the &hellip;"
+  },
+  {
+   "id": "US9246825B2",
+   "title": " Accelerated processing of aggregate data flows in a network environment",
+   "assignee": "Cisco Technology, Inc.",
+   "priority": "2011-06-14",
+   "filing": "2014-04-21",
+   "snippet": " At least one first frame of a first data flow is inspected by a general processing unit to associate the first data flow with an aggregate session, the aggregate session corresponding to a first set of aggregate data flows including the first data flow and at least one other data flow."
+  },
+  {
+   "id": "KR102519401B1",
+   "title": " Method and apparatus for performing physical layer mobility procedures",
+   "assignee": "\uc544\uc774\ub514\uc5d0\uc774\uc528 \ud640\ub529\uc2a4, \uc778\ud06c.",
+   "priority": "2016-03-30",
+   "filing": "2017-03-30",
+   "snippet": " A method for performing, maintaining, and reporting measurements on a transmit/receive point (TRP) using limited reference signal transmission is described herein. Mobility measurement reporting may utilize a physical channel. A method of obtaining a measurement for a neighbor TRP using limited RS "
+  },
+  {
+   "id": "NL2033617B1",
+   "title": " Resilient radio resource provisioning for network slicing",
+   "assignee": "Intel Corp",
+   "priority": "2021-12-25",
+   "filing": "2022-11-25",
+   "snippet": " The present disclosure provides a resilient (radio) access network ((R)AN) slicing framework encompassing a resource planning engine and distributed dynamic slice-aware scheduling modules at one or more network access nodes, edge compute nodes, or cloud 5 computing service. The resilient (R)AN &hel"
+  },
+  {
+   "id": "JP7638537B2",
+   "title": " System and method for managing data packet communications - Patents.com",
+   "assignee": "\u30c7\u30b8\u30a7\u30ed \u30e9\u30d6\u30b9 \u30a4\u30f3\u30b3\u30fc\u30dd\u30ec\u30a4\u30c6\u30c3\u30c9",
+   "priority": "2019-08-08",
+   "filing": "2020-08-07",
+   "snippet": " 1. A system for managing a data packet delivery flow in which one or more data packets are communicated across a set of multipath network links, the system comprising: 1. A processor comprising: monitoring an aggregate throughput provided over a set of said multipath network links operating &hellip"
+  },
+  {
+   "id": "JP7122327B2",
+   "title": " Submit Conformance and Grant Free Access",
+   "assignee": "\u30a2\u30a4\u30c7\u30a3\u30fc\u30a8\u30fc\u30b7\u30fc \u30db\u30fc\u30eb\u30c7\u30a3\u30f3\u30b0\u30b9 \u30a4\u30f3\u30b3\u30fc\u30dd\u30ec\u30a4\u30c6\u30c3\u30c9",
+   "priority": "2017-05-03",
+   "filing": "2018-04-25",
+   "snippet": " A wireless transmit/receive unit (WTRU) comprising a processor, The processor at least: receiving a set of candidate resources; Determining whether a channel is clear for transmission by periodically performing a clear channel assessment (CCA) or listen-before-talk (LBT) on the channel within a &he"
+  },
+  {
+   "id": "US11490299B2",
+   "title": " Distributed processing for determining network paths",
+   "assignee": "Vapor IO Inc.",
+   "priority": "2017-04-07",
+   "filing": "2021-02-04",
+   "snippet": " Provided is a process including: advertising a plurality of values corresponding to computing components to peer nodes of a peer-to-peer network; storing the plurality of values in a tamper-evident, distributed ledger; determining a target data center in the distributed computing environment, &hell"
+  },
+  {
+   "id": "US20250390352A1",
+   "title": " AI Serving Hardware and Software Frontier Enhancements",
+   "assignee": "Qomplx Llc",
+   "priority": "2024-02-08",
+   "filing": "2025-08-24",
+   "snippet": " A computer system implements a unified framework integrating an adaptive elastic funnel (AEF) with a convergent intelligence fabric (CIF) for multi-agent AI collaboration. The system provides a universal multi-modal key-value subsystem for sharing partial computations, implements hybrid placement &"
+  },
+  {
+   "id": "US12061957B2",
+   "title": " Technologies for distributing gradient descent computation in a heterogeneous \u2026",
+   "assignee": "Intel Corporation",
+   "priority": "2018-09-07",
+   "filing": "2022-02-04",
+   "snippet": " Systems, apparatuses, methods, and computer-readable media, are provided for distributed machine learning (ML) training using heterogeneous compute nodes in a heterogeneous computing environment, where the heterogeneous compute nodes are connected to a master node via respective wireless links. ML "
+  },
+  {
+   "id": "US11184816B2",
+   "title": " 3GPP mmW access link system architecture",
+   "assignee": "Idac Holdings, Inc.",
+   "priority": "2014-01-17",
+   "filing": "2019-11-12",
+   "snippet": " Systems, methods, and instrumentalities are disclosed for a wireless transmit/receive unit (WTRU) comprising a processor configured to receive a set of gap patterns, and measurement activities associated therewith, wherein each of the gap patterns includes an identifier for the measurement &hellip;"
+  },
+  {
+   "id": "JP7150825B2",
+   "title": " Beam management for connection discontinuous reception with altitude grant \u2026",
+   "assignee": "\u30af\u30a2\u30eb\u30b3\u30e0\uff0c\u30a4\u30f3\u30b3\u30fc\u30dd\u30ec\u30a4\u30c6\u30c3\u30c9",
+   "priority": "2017-08-21",
+   "filing": "2018-08-20",
+   "snippet": " A method for wireless communication, comprising: sending a wake-up signal to a user equipment (UE) operating in discontinuous reception (DRX) mode indicating whether data is available for transmission to said UE, said wake-up the signal is transmitted using a first set of transmit beams according &"
+  }
+ ]
+}

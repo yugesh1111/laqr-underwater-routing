@@ -51,7 +51,7 @@
 | Risk | Mitigation |
 |---|---|
 | Double Q still adds little | The link-quality term and adaptive L can carry the contribution alone; report the bias measurement either way. |
-| Baselines are approximations (EEDBR, DVOR, QELAR) | Get those papers' PDFs and implement them exactly (`papers/DOWNLOAD_LIST.md`). |
+| Baselines are approximations (EEDBR, DVOR, QELAR) | Get those papers' PDFs and implement them exactly (`literature_survey/paper_downloads/DOWNLOAD_LIST.md`). |
 | Absolute lifetime and energy units differ from the paper | Compare normalised trends, as in the report, and state the assumptions. |
 | QLFR is from 2021 | Add QTRU (2025) as a second, recent baseline once its PDF is available. |
 

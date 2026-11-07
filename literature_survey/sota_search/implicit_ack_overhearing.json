@@ -1,0 +1,301 @@
+{
+ "query": "implicit acknowledgement overhearing link quality estimation opportunistic routing",
+ "results": [
+  {
+   "title": "Enhancement of the AODV routing protocol for VANET based on intelligent link quality estimation",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.21203/rs.3.rs-10165760/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Ikhlef",
+    "Melit"
+   ]
+  },
+  {
+   "title": "Retraction Note: Link Quality Based Opportunistic Routing Algorithm for QOS: Aware Wireless Sensor Networks Security",
+   "year": 2026,
+   "venue": "Wireless Personal Communications",
+   "doi": "10.1007/s11277-026-11990-w",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Bapu",
+    "Gowd"
+   ]
+  },
+  {
+   "title": "Maritime Opportunistic Network Routing Strategies for Assessing Link Connectivity Based on Deep Learning",
+   "year": 2025,
+   "venue": "Electronics",
+   "doi": "10.3390/electronics14061187",
+   "type": "journal-article",
+   "cited": 3,
+   "authors": [
+    "Xie",
+    "Jiang"
+   ]
+  },
+  {
+   "title": "Link Quality Estimation VBF Routing for Underwater Wireless Sensor Networks (UWSNs)",
+   "year": 2026,
+   "venue": "Journal of Kufa for Mathematics and Computer",
+   "doi": "10.31642/jokmc/2018/120107",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Khudhair"
+   ]
+  },
+  {
+   "title": "Accurate and Robust Clock Parameters Estimation for Energy-Efficient Time Synchronization With Multi-Link Overhearing in Wireless Networks",
+   "year": 2025,
+   "venue": "IEEE Transactions on Wireless Communications",
+   "doi": "10.1109/twc.2025.3578307",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Liu",
+    "Wang"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "Smart Routing with Precise Link Estimation: DSEE-Based Anypath Routing for Reliable Wireless Networking",
+   "year": 2024,
+   "venue": "2024 IEEE International Conference on Machine Learning for Communication and Networking (ICMLCN)",
+   "doi": "10.1109/icmlcn59089.2024.10624789",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Nourzad",
+    "Krishnamachari"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397.v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "Estimation and Scrutiny of the Routing Protocols in Opportunistic Networks",
+   "year": 2026,
+   "venue": "2026 1st International Conference on Computational Intelligence: Methods, Models, and Real-World Applications (ICCIMMR)",
+   "doi": "10.1109/iccimmr71310.2026.11731622",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Singh",
+    "Dalal"
+   ]
+  },
+  {
+   "title": "Secure Opportunistic Routing Protocol in VANETs",
+   "year": 2025,
+   "venue": "Proceedings of the 11th International Conference on Information Systems Security and Privacy",
+   "doi": "10.5220/0013371500003899",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Darraji",
+    "Phillips",
+    "Adnane"
+   ]
+  },
+  {
+   "title": "Link delay estimation under undeterministic routing using neural network",
+   "year": 2024,
+   "venue": "IEICE Communications Express",
+   "doi": "10.23919/comex.2023xbl0132",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Ushizuka",
+    "Kawahara"
+   ]
+  },
+  {
+   "title": "Evaluating the Quality of Service of Opportunistic Mobile Ad Hoc Network Routing Algorithms on Real Devices: A Software-Driven Approach",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.2139/ssrn.4744614",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Jes\u00fas Azabal",
+    "Garcia-Alonso",
+    "Gal\u00e1n-Jim\u00e9nez"
+   ]
+  },
+  {
+   "title": "Routing with Interference Reduction and Opportunistic Estimation Against Multiple Jammers in MANETs with Energy Harvesting",
+   "year": 2024,
+   "venue": "2024 IEEE International Conference on Information Technology, Electronics and Intelligent Communication Systems (ICITEICS)",
+   "doi": "10.1109/iciteics61368.2024.10625131",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Truyen Thai"
+   ]
+  },
+  {
+   "title": "An empirical evaluation of link quality utilization in ETX routing for VANETs",
+   "year": 2024,
+   "venue": "PeerJ Computer Science",
+   "doi": "10.7717/peerj-cs.2259",
+   "type": "journal-article",
+   "cited": 4,
+   "authors": [
+    "Al-Qassas",
+    "Qasaimeh"
+   ]
+  },
+  {
+   "title": "Acknowledgement",
+   "year": 2026,
+   "venue": "Event-Driven State Estimation for Stochastic Networked Systems",
+   "doi": "10.1016/b978-0-44-345014-3.00020-2",
+   "type": "book-chapter",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Energy Efficient Routing for Underwater Sensor Network Using Eco-Aware Routing Protocol in Comparison with opportunistic Routing Protocol",
+   "year": 2024,
+   "venue": "2024 International Conference on Emerging Research in Computational Science (ICERCS)",
+   "doi": "10.1109/icercs63125.2024.10895422",
+   "type": "proceedings-article",
+   "cited": 7,
+   "authors": [
+    "Ayyadurai",
+    "KP"
+   ]
+  },
+  {
+   "title": "Wireless Link Quality Estimation Using LSTM Model",
+   "year": 2024,
+   "venue": "NOMS 2024-2024 IEEE Network Operations and Management Symposium",
+   "doi": "10.1109/noms59830.2024.10575638",
+   "type": "proceedings-article",
+   "cited": 15,
+   "authors": [
+    "Kanto",
+    "Watabe"
+   ]
+  },
+  {
+   "title": "Link-Quality Aware Routing for Software-Defined Vehicular Networks",
+   "year": 2024,
+   "venue": "IETE Journal of Research",
+   "doi": "10.1080/03772063.2024.2402001",
+   "type": "journal-article",
+   "cited": 4,
+   "authors": [
+    "Malakar",
+    "Mahapatro"
+   ]
+  },
+  {
+   "title": "A link-quality-aware grouping-based efficient routing scheme in Software-Defined Vehicular Networks",
+   "year": 2025,
+   "venue": "2025 17th International Conference on COMmunication Systems and NETworks (COMSNETS)",
+   "doi": "10.1109/comsnets63942.2025.10885549",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Malakar",
+    "Mahapatro"
+   ]
+  },
+  {
+   "title": "Cross-Layer Optimization for Enhanced IoT Connectivity: A Novel Routing Protocol for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.20944/preprints202404.0342.v1",
+   "type": "posted-content",
+   "cited": 3,
+   "authors": [
+    "Khalil",
+    "Zeddini"
+   ]
+  },
+  {
+   "title": "Evaluating the quality of service of Opportunistic Mobile Ad Hoc Network routing algorithms on real devices: A software-driven approach",
+   "year": 2024,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2024.103591",
+   "type": "journal-article",
+   "cited": 8,
+   "authors": [
+    "Jes\u00fas-Azabal",
+    "Garc\u00eda-Alonso",
+    "Gal\u00e1n-Jim\u00e9nez"
+   ]
+  },
+  {
+   "title": "Optimal Routing Protocol to Reduce Frequent Disconnection Problem with Improvement of Link Quality in Vehicle Network",
+   "year": 2024,
+   "venue": "Journal of Information Systems Engineering and Management",
+   "doi": "10.52783/jisem.v10i1s.111",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Mani.J"
+   ]
+  },
+  {
+   "title": "LQSLR: A link quality and stability based layered routing protocol for underwater acoustic networks",
+   "year": 2026,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2026.112717",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Du",
+    "Li",
+    "Wang",
+    "Tian"
+   ]
+  },
+  {
+   "title": "Adaptively Tuning Candidates Forwarding Set Sizes Via Extended Q-Learning in Opportunistic Vehicular Routing Schemes",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5334061",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Naderi",
+    "Ghanbari"
+   ]
+  },
+  {
+   "title": "Impacts of Transmission Power Control on Link Quality Estimation in Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "IEEE Access",
+   "doi": "10.1109/access.2024.3368381",
+   "type": "journal-article",
+   "cited": 4,
+   "authors": [
+    "Hu"
+   ]
+  }
+ ]
+}

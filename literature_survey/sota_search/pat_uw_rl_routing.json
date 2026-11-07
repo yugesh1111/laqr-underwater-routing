@@ -1,0 +1,165 @@
+{
+ "query": "underwater acoustic network routing reinforcement learning",
+ "results": [
+  {
+   "id": "CN119996290A",
+   "title": " Reinforcement learning routing algorithm for air-sea cross-domain network based \u2026",
+   "assignee": "\u54c8\u5c14\u6ee8\u5de5\u7a0b\u5927\u5b66\u4e09\u4e9a\u5357\u6d77\u521b\u65b0\u53d1\u5c55\u57fa\u5730",
+   "priority": "2025-04-14",
+   "filing": "2025-04-14",
+   "snippet": " The present invention relates to the field of wireless communication technology, and discloses an air-sea cross-domain network reinforcement learning routing algorithm based on SDN. It mainly aims at the problems of poor dynamic environment adaptability and insufficient multi-task QoS demand &helli"
+  },
+  {
+   "id": "CN121585594A",
+   "title": " A Path-Aware Routing Method for Underwater Wireless Sensor Networks Based on \u2026",
+   "assignee": "\u6cb3\u6d77\u5927\u5b66",
+   "priority": "2025-11-20",
+   "filing": "2025-11-20",
+   "snippet": " The invention relates to an underwater wireless sensor network route perception routing method based on deep reinforcement learning, which comprises the steps of firstly constructing and periodically updating a transmission preference model by nodes based on local and neighbor node interaction &hel"
+  },
+  {
+   "id": "CN121283864A",
+   "title": " Method for optimizing underwater Internet of things survivable link with AMF ( \u2026",
+   "assignee": "\u5b89\u5fbd\u533b\u79d1\u5927\u5b66",
+   "priority": "2025-09-18",
+   "filing": "2025-09-18",
+   "snippet": " This invention discloses a method for optimizing survivable underwater IoT links by combining self-guided graph representation and AMF (Adaptive Multilayer Filtering), comprising: 1) generating a scale-free topology and a set of candidate links based on node location, remaining energy, and &hellip;"
+  },
+  {
+   "id": "CN111065145B",
+   "title": " Q learning ant colony routing method for underwater multi-agent",
+   "assignee": "\u6e05\u534e\u5927\u5b66",
+   "priority": "2020-01-13",
+   "filing": "2020-01-13",
+   "snippet": " The invention provides a Q-learning ant colony routing method oriented to underwater multi-agent, which combines reinforcement learning and ant colony algorithm to adapt and learn the characteristics of dynamic underwater environment, including the following steps: route discovery stage, route &hel"
+  },
+  {
+   "id": "US11146479B2",
+   "title": " Reinforcement learning-based intelligent control of packet transmissions within \u2026",
+   "assignee": "United States Of America As Represented By The Secretary Of The Navy",
+   "priority": "2019-10-10",
+   "filing": "2019-10-10",
+   "snippet": " At a source node, a plurality of packets may be determined for transmission to a destination node in a network comprising a plurality of network nodes. A transmission rate of the plurality of packets from the source node to a neighbor node in the network may be adaptively controlled, based on a &he"
+  },
+  {
+   "id": "ES2770753T3",
+   "title": " Method to adaptively and jointly manage the routing policy and the \u2026",
+   "assignee": "Wsense S R L",
+   "priority": "2015-10-16",
+   "filing": "2016-10-14",
+   "snippet": " A method for selecting, in an underwater communication sensor network composed of a plurality of nodes, each node being equipped with sensors and one or more communication apparatuses, in each transmission / retransmission of a packet, a set of nodes to which that said packet will be sent, where &h"
+  },
+  {
+   "id": "CN115843083B",
+   "title": " Underwater wireless sensor network routing method based on multi-agent \u2026",
+   "assignee": "\u9752\u5c9b\u79d1\u6280\u5927\u5b66",
+   "priority": "2023-02-24",
+   "filing": "2023-02-24",
+   "snippet": " The invention discloses an underwater wireless sensor network routing method based on multi-agent reinforcement learning, and belongs to the technical field of underwater wireless sensor network routing. The present invention first regards each sensor node in the underwater environment as a &hellip"
+  },
+  {
+   "id": "CN109362113B",
+   "title": " Underwater acoustic sensor network cooperation exploration reinforcement \u2026",
+   "assignee": "\u54c8\u5c14\u6ee8\u5de5\u7a0b\u5927\u5b66",
+   "priority": "2018-11-06",
+   "filing": "2018-11-06",
+   "snippet": " The invention relates to the technical fields of underwater acoustic sensor networks and underwater acoustic routing protocols, in particular to a method of reinforcement learning routing for cooperative exploration of underwater acoustic sensor networks. The present invention includes the &hellip;"
+  },
+  {
+   "id": "JP6854549B2",
+   "title": " AUV action planning and motion control methods based on reinforcement learning",
+   "assignee": "\u54c8\u723e\u6d5c\u5de5\u7a0b\u5927\u5b66",
+   "priority": "2019-08-21",
+   "filing": "2020-08-20",
+   "snippet": " A AUV action plan and the operation control of the method based on reinforcement learning, Underwater robot tunnel detection is defined as a total task, or task, and actions to complete the task include moving to a target, wall tracking, and obstacle avoidance, completing the robot-planned action &"
+  },
+  {
+   "id": "CN114707227B",
+   "title": " A dam safety early warning and alarm elimination method and system based on \u2026",
+   "assignee": "\u6c34\u5229\u90e8\u5357\u4eac\u6c34\u5229\u6c34\u6587\u81ea\u52a8\u5316\u7814\u7a76\u6240",
+   "priority": "2022-04-28",
+   "filing": "2022-04-28",
+   "snippet": " Dam safety early warning and alarm eliminating method and system based on digital twinning Technical Field The invention relates to a dam safety early warning and alarm eliminating method and system based on digital twinning, and belongs to the technical field of intelligent water conservancy."
+  },
+  {
+   "id": "KR102934266B1",
+   "title": " Repair, reinforcement, management method",
+   "assignee": "\uc5d0\ucf54\uc0b0\uc5c5 \uc8fc\uc2dd\ud68c\uc0ac",
+   "priority": "2022-02-28",
+   "filing": "2024-04-23",
+   "snippet": " The present invention relates to methods, materials, and equipment for repair, reinforcement, management, repair and reinforcement, leak prevention, maintenance, and facility management. The repair or facility management, methods, materials, and equipment are used for repairing or reinforcing &hell"
+  },
+  {
+   "id": "JP7780765B2",
+   "title": " Method and system for industrial internet of things",
+   "assignee": "\u30b9\u30c8\u30ed\u30f3\u30b0 \u30d5\u30a9\u30fc\u30b9 \u30a2\u30a4\u30aa\u30fc\u30c6\u30a3 \u30dd\u30fc\u30c8\u30d5\u30a9\u30ea\u30aa \uff12\uff10\uff11\uff16\uff0c\u30a8\u30eb\u30a8\u30eb\u30b7\u30fc",
+   "priority": "2016-05-09",
+   "filing": "2023-11-10",
+   "snippet": " 1. A system for data collection, processing and utilization of signals from machines in an industrial environment, comprising: a local data acquisition system having at least one sensor signal obtained from a machine in an industrial environment; a platform including a computing environment &hellip"
+  },
+  {
+   "id": "WO2022235973A1",
+   "title": " Misbehavior detection using data consistency checks for collective perception \u2026",
+   "assignee": "Intel Corporation",
+   "priority": "2021-05-07",
+   "filing": "2022-05-05",
+   "snippet": " The present disclosure is related to vehicle-to-everything (V2X) and Intelligent Transport System (ITS) communications technologies, and in particular, to misbehavior detection and misbehavior reporting services for Collective Perception Messages (CPMs). The misbehavior detection mechanisms &hellip"
+  },
+  {
+   "id": "CN118741573A",
+   "title": " A fault-tolerant method to improve the robustness of underwater robot \u2026",
+   "assignee": "\u5e7f\u5dde\u822a\u6d77\u5b66\u9662",
+   "priority": "2024-07-26",
+   "filing": "2024-07-26",
+   "snippet": " The present invention discloses a fault-tolerant method for improving the robustness of underwater robot networking, comprising: adopting target feature information and utilizing an improved ant colony algorithm to generate an optimal networking scheme for the role division and spatial position &he"
+  },
+  {
+   "id": "US10686691B2",
+   "title": " Intelligent high-speed unmanned vehicle communications via bio-inspired multi- \u2026",
+   "assignee": "The Board Of Trustees Of The University Of Alabama",
+   "priority": "2017-07-12",
+   "filing": "2018-07-12",
+   "snippet": " Disclosed and described herein are smart, high-speed UV communication protocols, inspired by the biological principles. The disclosed and described protocols use a \u2018pipe\u2019 routing topology to deliver large amount of data among the UVs equipped with multi-beam antennas. The disclosed and described &h"
+  },
+  {
+   "id": "EP4436142B1",
+   "title": " Platform for facilitating development of intelligence in an industrial internet \u2026",
+   "assignee": "Strong Force IoT Portfolio 2016, LLC",
+   "priority": "2019-05-06",
+   "filing": "2020-05-06",
+   "snippet": " A platform for facilitating development of intelligence in an Industrial Internet of Things, IIoT, system, comprising: a plurality of distinct data-handling layers comprising: an industrial monitoring systems layer that collects data from or about a plurality of industrial entities in the IloT &hel"
+  },
+  {
+   "id": "US9367798B2",
+   "title": " Spiking neuron network adaptive control apparatus and methods",
+   "assignee": "Brain Corporation",
+   "priority": "2012-09-20",
+   "filing": "2012-09-20",
+   "snippet": " Adaptive controller apparatus of a plant may be implemented. The controller may comprise an encoder block and a control block. The encoder may utilize basis function kernel expansion technique to encode an arbitrary combination of inputs into spike output. The controller may comprise spiking &helli"
+  },
+  {
+   "id": "US20230176550A1",
+   "title": " Quantum, biological, computer vision, and neural network systems for industrial \u2026",
+   "assignee": "Strong Force Iot Portfolio 2016, Llc",
+   "priority": "2021-05-06",
+   "filing": "2022-09-08",
+   "snippet": " Computer-implemented methods for fault diagnosis in an industrial environment generally includes processing the plurality of sensor data values to determine a recognized pattern therefrom; retrieving at least one industrial-environment digital twin corresponding to the industrial environment, the &"
+  },
+  {
+   "id": "JP2025118646A",
+   "title": " A platform for accelerating the development of intelligence in industrial \u2026",
+   "assignee": "\u30b9\u30c8\u30ed\u30f3\u30b0 \u30d5\u30a9\u30fc\u30b9 \u30a2\u30a4\u30aa\u30fc\u30c6\u30a3 \u30dd\u30fc\u30c8\u30d5\u30a9\u30ea\u30aa \uff12\uff10\uff11\uff16\uff0c\u30a8\u30eb\u30a8\u30eb\u30b7\u30fc",
+   "priority": "2019-05-06",
+   "filing": "2025-04-11",
+   "snippet": " To provide a platform for facilitating development of intelligence in an Industrial Internet of Things (IIoT) system.SOLUTION: A platform comprises an industrial monitoring systems layer that collects related data or a plurality of industrial entities in the IIoT system; an industrial entity- &hell"
+  },
+  {
+   "id": "WO2025160415A1",
+   "title": " Systems, methods, devices, and platforms for industrial internet of things",
+   "assignee": "Strong Force Iot Portfolio 2016, Llc",
+   "priority": "2024-01-26",
+   "filing": "2025-01-24",
+   "snippet": " In example embodiments, an industrial technology stack for an industrial environment includes a set of computational resources and a set of layers executed by the set of computational resources, the set of layers including a governance layer, an enterprise layer, an offering layer, a transaction &h"
+  }
+ ]
+}

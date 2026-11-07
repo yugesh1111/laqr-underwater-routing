@@ -1,0 +1,327 @@
+{
+ "query": "reinforcement learning opportunistic routing underwater acoustic sensor networks",
+ "results": [
+  {
+   "title": "Reinforcement Learning-Based Opportunistic Routing Protocol for Underwater Acoustic Sensor Network",
+   "year": 2025,
+   "venue": "2025 5th International Conference on Electronic Materials and Information Engineering (EMIE)",
+   "doi": "10.1109/emie67682.2025.11369361",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yu",
+    "Liu"
+   ]
+  },
+  {
+   "title": "Research on Vulnerabilities of the Opportunistic Routing in Underwater Acoustic Sensor Networks",
+   "year": 2024,
+   "venue": "2024 IEEE/OES Thirteenth Current, Waves and Turbulence Measurement (CWTM)",
+   "doi": "10.1109/cwtm61020.2024.10526343",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Zhao",
+    "He"
+   ]
+  },
+  {
+   "title": "Retraction Note: Secure opportunistic based void-hold routing for underwater acoustic sensor networks",
+   "year": 2024,
+   "venue": "Optical and Quantum Electronics",
+   "doi": "10.1007/s11082-024-07873-8",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Battula",
+    "Roslin"
+   ]
+  },
+  {
+   "title": "An Efficient Framework for Localization Based Optimized Opportunistic Routing Protocol in Underwater Acoustic Sensor Networks",
+   "year": 2024,
+   "venue": "SN Computer Science",
+   "doi": "10.1007/s42979-024-02814-4",
+   "type": "journal-article",
+   "cited": 4,
+   "authors": [
+    "Rajshekhar",
+    "Biradar"
+   ]
+  },
+  {
+   "title": "RLFS-OR: Reinforcement Learning-Based Forwarder Selection for Opportunistic Routing in Wireless Sensor Networks",
+   "year": 2026,
+   "venue": "Electronics",
+   "doi": "10.3390/electronics15050910",
+   "type": "journal-article",
+   "cited": 3,
+   "authors": [
+    "Lata",
+    "Kang"
+   ]
+  },
+  {
+   "title": "Deep Reinforcement Learning-based Secure and Reliable Opportunistic Routing for VANETs",
+   "year": 2025,
+   "venue": "International Journal of Sensor Networks",
+   "doi": "10.1504/ijsnet.2025.10077459",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Xu"
+   ]
+  },
+  {
+   "title": "CLORP: Cross-Layer Opportunistic Routing Protocol for Underwater Sensor Networks Based on Multiagent Reinforcement Learning",
+   "year": 2024,
+   "venue": "IEEE Sensors Journal",
+   "doi": "10.1109/jsen.2024.3383035",
+   "type": "journal-article",
+   "cited": 28,
+   "authors": [
+    "Liu",
+    "Wang",
+    "Shi",
+    "Han"
+   ]
+  },
+  {
+   "title": "Service-aware Q-learning-based routing protocol in the underwater acoustic sensor network",
+   "year": 2025,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110986",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "A secure routing protocol for underwater acoustic sensor networks using reinforcement learning",
+   "year": 2025,
+   "venue": "2025 IEEE International Conference on Emerging Trends in Engineering and Computing (ETECOM)",
+   "doi": "10.1109/etecom66111.2025.11319130",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Saleh",
+    "Takruri",
+    "Ujjan",
+    "Thankappan"
+   ]
+  },
+  {
+   "title": "Cross-Layer-based Opportunistic Routing for Underwater Acoustic-Optical Hybrid Networks",
+   "year": 2024,
+   "venue": "OCEANS 2024 - Singapore",
+   "doi": "10.1109/oceans51537.2024.10682255",
+   "type": "proceedings-article",
+   "cited": 3,
+   "authors": [
+    "Zhang",
+    "Zhao",
+    "Li",
+    "Yi"
+   ]
+  },
+  {
+   "title": "A reliable cluster-based opportunistic routing protocol for underwater wireless sensor networks",
+   "year": 2024,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110622",
+   "type": "journal-article",
+   "cited": 21,
+   "authors": [
+    "Zhu",
+    "Boukerche",
+    "Chen",
+    "Yang"
+   ]
+  },
+  {
+   "title": "ADRP-DQL: An adaptive distributed routing protocol for underwater acoustic sensor networks using deep Q-learning",
+   "year": 2025,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2024.103692",
+   "type": "journal-article",
+   "cited": 9,
+   "authors": [
+    "M.",
+    "Lokam"
+   ]
+  },
+  {
+   "title": "Reinforcement learning and movement prediction for adaptive routing in opportunistic networks",
+   "year": 2026,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2026.112084",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Schindlegger",
+    "Hupperich"
+   ]
+  },
+  {
+   "title": "Intelligent Reinforcement-Learning Routing Protocol With Integrated Power Control for Underwater Acoustic Sensor Networks",
+   "year": 2026,
+   "venue": "IEEE Internet of Things Journal",
+   "doi": "10.1109/jiot.2026.3661284",
+   "type": "journal-article",
+   "cited": 5,
+   "authors": [
+    "Yang",
+    "Huang",
+    "Wang",
+    "Chen"
+   ]
+  },
+  {
+   "title": "Cross-Layer Cooperative Design of Network Coding and Distributed Opportunistic Routing for Underwater Acoustic Sensor Networks",
+   "year": 2026,
+   "venue": "IEEE Sensors Journal",
+   "doi": "10.1109/jsen.2025.3633275",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Ren",
+    "Wu",
+    "Zhu",
+    "Li"
+   ]
+  },
+  {
+   "title": "QLMR-PO: Intelligent routing algorithm for underwater acoustic sensor networks combining learning automaton and Q-learning",
+   "year": 2025,
+   "venue": "2025 IEEE International Conference on Systems, Man, and Cybernetics (SMC)",
+   "doi": "10.1109/smc58881.2025.11343524",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Cheng",
+    "Bai"
+   ]
+  },
+  {
+   "title": "AUV-Assisted data collection using hybrid clustering and reinforcement learning in underwater acoustic sensor networks",
+   "year": 2025,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2025.103877",
+   "type": "journal-article",
+   "cited": 10,
+   "authors": [
+    "Chen",
+    "Zhu",
+    "Boukerche",
+    "Yang"
+   ]
+  },
+  {
+   "title": "Q-Learning-Based Routing Protocol for Underwater Acoustic Sensor Networks",
+   "year": 2024,
+   "venue": "2024 OES China Ocean Acoustics (COA)",
+   "doi": "10.1109/coa58979.2024.10723583",
+   "type": "proceedings-article",
+   "cited": 2,
+   "authors": [
+    "Yang",
+    "Wang",
+    "Huang",
+    "Peng"
+   ]
+  },
+  {
+   "title": "Dual-Temporal Trust-Based Opportunistic Routing via Deep Reinforcement Learning for Farmland Wireless Sensor Networks",
+   "year": 2026,
+   "venue": "2026 7th Information Communication Technologies Conference (ICTC)",
+   "doi": "10.1109/ictc70246.2026.11650444",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Yuan",
+    "Huang",
+    "Wang",
+    "Qin"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning-Based ALOHA-Q Protocol with Slot Subdivision for Underwater Acoustic Sensor Networks",
+   "year": 2025,
+   "venue": "2025 29th International Conference on Information Technology (IT)",
+   "doi": "10.1109/it64745.2025.10930271",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Albijanic",
+    "Tomovic",
+    "Radusinovic"
+   ]
+  },
+  {
+   "title": "A Multipath Source Location Privacy Protection Protocol for Underwater Acoustic Sensor Networks Based on Regional Dispersion and Reinforcement Learning",
+   "year": 2026,
+   "venue": "2026 14th International Conference on Information and Communication Networks (ICICN)",
+   "doi": "10.1109/icicn71760.2026.11745020",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Sun",
+    "Wang"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning and Vector-based Clustering Method to Achieve Energy Balanced in Underwater Acoustic Sensor Networks",
+   "year": 2024,
+   "venue": "2024 International Conference on Cloud and Network Computing (ICCNC)",
+   "doi": "10.1109/iccnc63989.2024.00014",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Xiong",
+    "Hou"
+   ]
+  },
+  {
+   "title": "Multi-Agent Q-Learning-Based Efficient Opportunistic Routing for Underwater Acoustic-Optical Hybrid Networks",
+   "year": 2026,
+   "venue": "IEEE Internet of Things Journal",
+   "doi": "10.1109/jiot.2026.3705497",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Zhao",
+    "Wang",
+    "Yu",
+    "Yi"
+   ]
+  },
+  {
+   "title": "Lightweight Energy-and Link-Aware Q-Learning Routing for Underwater Acoustic Sensor Networks",
+   "year": 2025,
+   "venue": "2025 8th International Conference on Advanced Communication Technologies and Networking (CommNet)",
+   "doi": "10.1109/commnet68224.2025.11288881",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Zradgui",
+    "Ibrahimi",
+    "Mohamed"
+   ]
+  },
+  {
+   "title": "Deep Reinforcement Learning-enabled energyefficient routing protocol for underwater wireless sensor networks",
+   "year": 2026,
+   "venue": "International Journal of Electronics and Telecommunications",
+   "doi": "10.24425/ijet.2026.157924",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Huchegowda",
+    "Prasad M"
+   ]
+  }
+ ]
+}

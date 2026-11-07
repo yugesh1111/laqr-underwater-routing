@@ -1,0 +1,331 @@
+{
+ "query": "forwarding candidate set delivery probability reliability opportunistic routing",
+ "results": [
+  {
+   "title": "Adaptively Tuning Candidates Forwarding Set Sizes Via Extended Q-Learning in Opportunistic Vehicular Routing Schemes",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5334061",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Naderi",
+    "Ghanbari"
+   ]
+  },
+  {
+   "title": "Adaptively tuning candidates forwarding set sizes via extended Q-learning in opportunistic vehicular routing schemes",
+   "year": 2026,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2026.112123",
+   "type": "journal-article",
+   "cited": 2,
+   "authors": [
+    "Naderi",
+    "Ghanbari",
+    "Arghavani"
+   ]
+  },
+  {
+   "title": "A QoS-Aware Utility-Based Forwarding Strategy for Opportunistic Routing in Vehicular Ad Hoc Networks (VANETs)",
+   "year": 2026,
+   "venue": "UMYU Scientifica",
+   "doi": "10.56919/usci.2651.042",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Adam",
+    "Zubairu",
+    "Adamu"
+   ]
+  },
+  {
+   "title": "A Dynamic Context-Based Routing Protocol for Effective Packet Forwarding in Opportunistic Network",
+   "year": 2025,
+   "venue": "International Journal of Sensor Networks",
+   "doi": "10.1504/ijsnet.2025.10070711",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Singh",
+    "Borah",
+    "Dutta",
+    "Mor"
+   ]
+  },
+  {
+   "title": "A dynamic context-based routing protocol for effective packet forwarding in opportunistic network",
+   "year": 2025,
+   "venue": "International Journal of Sensor Networks",
+   "doi": "10.1504/ijsnet.2025.146782",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Dutta",
+    "Borah",
+    "Singh",
+    "Mor"
+   ]
+  },
+  {
+   "title": "Optimizing Message Delivery in Opportunistic Networks with Replication-Based Forwarding",
+   "year": 2024,
+   "venue": "2024 International Conference on Engineering &amp;amp; Computing Technologies (ICECT)",
+   "doi": "10.1109/icect61618.2024.10581130",
+   "type": "proceedings-article",
+   "cited": 2,
+   "authors": [
+    "Ashfaq",
+    "Ahmad",
+    "Anwar",
+    "Irshad"
+   ]
+  },
+  {
+   "title": "AA-BOR: An Adaptive and Autonomous QoS-Aware Forwarding Strategy for Opportunistic Routing in Vehicular Ad Hoc Networks",
+   "year": 2026,
+   "venue": "2026 7th International Conference on Electronics and Sustainable Communication Systems (ICESC)",
+   "doi": "10.1109/icesc70182.2026.11687204",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Kumar",
+    "Kumar",
+    "Kumar",
+    "Rajasekaran"
+   ]
+  },
+  {
+   "title": "Enhancing Packet Delivery Reliability in Opportunistic Networks Using Supervised Learning Techniques",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5674452",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Kotva Goudoungou",
+    "Moskola\u00ef Ngossaha",
+    "Dayang",
+    "Mitton"
+   ]
+  },
+  {
+   "title": "An Adaptive Multi-Metric Forwarding Strategy for Vehicular Named Data Networking with Hybrid Contention and Opportunistic Delivery",
+   "year": 2026,
+   "venue": "2026 IEEE/ACM International Symposium on Quality of Service (IWQoS)",
+   "doi": "10.1109/iwqos70441.2026.11661072",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Yuan",
+    "Hou",
+    "Li",
+    "Xie"
+   ]
+  },
+  {
+   "title": "CBAR: A Cooperative Buffer-Aware Routing using node reliability for Opportunistic IoT Networks",
+   "year": 2026,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2026.104229",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Phutela",
+    "Pal",
+    "Sampalli"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "Efficient Geocast Routing Protocols for Opportunistic Networks",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.32920/26871397.v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Khalid"
+   ]
+  },
+  {
+   "title": "A physics-cognitive proactive opportunistic maintenance and routing collaborative framework for offshore wind farms under extreme met-ocean conditions",
+   "year": 2027,
+   "venue": "Reliability Engineering &amp; System Safety",
+   "doi": "10.1016/j.ress.2026.113605",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Wu",
+    "Rong",
+    "Chen",
+    "Zhang"
+   ]
+  },
+  {
+   "title": "Secure Opportunistic Routing Protocol in VANETs",
+   "year": 2025,
+   "venue": "Proceedings of the 11th International Conference on Information Systems Security and Privacy",
+   "doi": "10.5220/0013371500003899",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Darraji",
+    "Phillips",
+    "Adnane"
+   ]
+  },
+  {
+   "title": "Redundancy-Aware, Delay-Constrained Candidate Coordination for Opportunistic Routing in Low-Altitude Networks",
+   "year": 2026,
+   "venue": "2026 IEEE Wireless Communications and Networking Conference (WCNC)",
+   "doi": "10.1109/wcnc65185.2026.11555135",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Ye",
+    "Zhang",
+    "Ma",
+    "Yu"
+   ]
+  },
+  {
+   "title": "A Review of Four Information\u2010Theoretic Criteria for Selecting the Best Probability Distribution from a Set of Candidate Distributions Fitted to Observed Data",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.20944/preprints202609.1204.v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Huang"
+   ]
+  },
+  {
+   "title": "Opportunistic Packet Forwarding for Proactive Transport in Datacenters",
+   "year": 2024,
+   "venue": "2024 IFIP Networking Conference (IFIP Networking)",
+   "doi": "10.23919/ifipnetworking62109.2024.10619903",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Shani",
+    "Sadrhaghighi",
+    "Dolati",
+    "Ghaderi"
+   ]
+  },
+  {
+   "title": "A Publish/Subscribe Forwarding Scheme Based on Mobility Information for Opportunistic Networks",
+   "year": 2024,
+   "venue": "2024 IEEE 29th Asia Pacific Conference on Communications (APCC)",
+   "doi": "10.1109/apcc62576.2024.10768049",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Soelistijanto"
+   ]
+  },
+  {
+   "title": "Efficient Privacy-Aware Forwarding for Enhanced Communication Privacy in Opportunistic Mobile Social Networks",
+   "year": 2024,
+   "venue": "Future Internet",
+   "doi": "10.3390/fi16020048",
+   "type": "journal-article",
+   "cited": 10,
+   "authors": [
+    "Assiri",
+    "Sallay"
+   ]
+  },
+  {
+   "title": "Fixed-Candidate Reliability Auditing for Closed-Set Binary Function Retrieval Under Known-Source Cross-Compilation Protocols",
+   "year": 2026,
+   "venue": "Entropy",
+   "doi": "10.3390/e28080938",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "An",
+    "Yu",
+    "Li",
+    "Kochan"
+   ]
+  },
+  {
+   "title": "Error Correction for SDN Routing and Forwarding",
+   "year": 2024,
+   "venue": "2024 International Conference on Ubiquitous Communication (Ucom)",
+   "doi": "10.1109/ucom62433.2024.10695845",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Wang",
+    "Lin"
+   ]
+  },
+  {
+   "title": "Performance Evaluation of\u00a0Fuzzy-Based Routing System for\u00a0Vehicular Opportunistic Networks Considering Delivery Probability and\u00a0Overhead Metrics",
+   "year": 2024,
+   "venue": "Lecture Notes on Data Engineering and Communications Technologies",
+   "doi": "10.1007/978-3-031-76452-3_33",
+   "type": "book-chapter",
+   "cited": 1,
+   "authors": [
+    "Qafzezi",
+    "Bylykbashi",
+    "Higashi",
+    "Ampririt"
+   ]
+  },
+  {
+   "title": "A Meta Meeting Mountain based opportunistic message forwarding strategy",
+   "year": 2024,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2023.103374",
+   "type": "journal-article",
+   "cited": 7,
+   "authors": [
+    "Tu",
+    "Wang",
+    "Liu",
+    "Li"
+   ]
+  },
+  {
+   "title": "Energy Efficient Routing for Underwater Sensor Network Using Eco-Aware Routing Protocol in Comparison with opportunistic Routing Protocol",
+   "year": 2024,
+   "venue": "2024 International Conference on Emerging Research in Computational Science (ICERCS)",
+   "doi": "10.1109/icercs63125.2024.10895422",
+   "type": "proceedings-article",
+   "cited": 7,
+   "authors": [
+    "Ayyadurai",
+    "KP"
+   ]
+  },
+  {
+   "title": "An Improved Ant Colony Optimization Based on Candidate Strategy and Grid Search for the Vehicle Routing Problem with Simultaneous Pickup and Delivery",
+   "year": 2026,
+   "venue": "Mathematics",
+   "doi": "10.3390/math14132264",
+   "type": "journal-article",
+   "cited": 2,
+   "authors": [
+    "Wu",
+    "Gao",
+    "Yang",
+    "Gao"
+   ]
+  }
+ ]
+}

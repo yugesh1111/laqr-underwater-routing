@@ -1,0 +1,298 @@
+{
+ "query": "deep reinforcement learning routing protocol underwater sensor networks energy",
+ "results": [
+  {
+   "title": "Deep Reinforcement Learning-enabled energyefficient routing protocol for underwater wireless sensor networks",
+   "year": 2026,
+   "venue": "International Journal of Electronics and Telecommunications",
+   "doi": "10.24425/ijet.2026.157924",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Huchegowda",
+    "Prasad M"
+   ]
+  },
+  {
+   "title": "Q-Learning-Based Energy-Efficient Routing Protocol for Underwater Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "2024 OES China Ocean Acoustics (COA)",
+   "doi": "10.1109/coa58979.2024.10723718",
+   "type": "proceedings-article",
+   "cited": 2,
+   "authors": [
+    "Liu",
+    "Zhou"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning Based Energy-Efficient Routing Protocol for IoT Sensor Networks",
+   "year": 2025,
+   "venue": "Universal Research Reports",
+   "doi": "10.36676/urr.v12.i4.1648",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Tobias Reinhardt"
+   ]
+  },
+  {
+   "title": "Energy-efficient multi-agent reinforcement learning-based routing protocol for underwater optical wireless sensor networks",
+   "year": 2025,
+   "venue": "Sixteenth International Conference on Information Optics and Photonics (CIOP 2025)",
+   "doi": "10.1117/12.3087117",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Zhang",
+    "Guo",
+    "Wang",
+    "Yang"
+   ]
+  },
+  {
+   "title": "ADRP-DQL: An adaptive distributed routing protocol for underwater acoustic sensor networks using deep Q-learning",
+   "year": 2025,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2024.103692",
+   "type": "journal-article",
+   "cited": 9,
+   "authors": [
+    "M.",
+    "Lokam"
+   ]
+  },
+  {
+   "title": "EDRP-GTDQN: An adaptive routing protocol for energy and delay optimization in wireless sensor networks using game theory and deep reinforcement learning",
+   "year": 2025,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2024.103687",
+   "type": "journal-article",
+   "cited": 19,
+   "authors": [
+    "Liu",
+    "Wang",
+    "Tao",
+    "Fu"
+   ]
+  },
+  {
+   "title": "AN ENERGY-EFFICIENT QOS-AWARE CLUSTERED ROUTING PROTOCOL USING REINFORCEMENT LEARNING FOR WIRELESS SENSOR NETWORKS",
+   "year": 2024,
+   "venue": "Journal of Southwest Jiaotong University",
+   "doi": "10.35741/issn.0258-2724.59.1.14",
+   "type": "journal-article",
+   "cited": 2,
+   "authors": [
+    "Kim"
+   ]
+  },
+  {
+   "title": "Intelligent clustering and routing protocol for wireless sensor networks using quantum inspired Harris Hawk optimizer and deep reinforcement learning",
+   "year": 2025,
+   "venue": "Ad Hoc Networks",
+   "doi": "10.1016/j.adhoc.2025.103914",
+   "type": "journal-article",
+   "cited": 14,
+   "authors": [
+    "Wang",
+    "Hu",
+    "Fan"
+   ]
+  },
+  {
+   "title": "Oleer: optimized layer-based and energy-efficient routing protocol with enabled Q-learning for underwater sensor networks",
+   "year": 2026,
+   "venue": "Wireless Networks",
+   "doi": "10.1007/s11276-026-04233-0",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Solagudi",
+    "Raja",
+    "Begum"
+   ]
+  },
+  {
+   "title": "Review for \"EEERP\u2010RL: Enhanced energy\u2010efficient routing protocol based on reinforcement learning for wireless sensor network\"",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.1002/itl2.548/v1/review2",
+   "type": "peer-review",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Regional Energy Level-Based Routing Protocol for Underwater Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "2024 11th International Conference on Wireless Communication and Sensor Networks (icWCSN)",
+   "doi": "10.1145/3657529.3657540",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Gao",
+    "Li"
+   ]
+  },
+  {
+   "title": "Review for \"EEERP\u2010RL: Enhanced energy\u2010efficient routing protocol based on reinforcement learning for wireless sensor network\"",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.1002/itl2.548/v2/review1",
+   "type": "peer-review",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Review for \"EEERP\u2010RL: Enhanced energy\u2010efficient routing protocol based on reinforcement learning for wireless sensor network\"",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.1002/itl2.548/v2/review2",
+   "type": "peer-review",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "QPSODRL: an improved quantum particle swarm optimization and deep reinforcement learning based intelligent clustering and routing protocol for wireless sensor networks",
+   "year": 2026,
+   "venue": "Scientific Reports",
+   "doi": "10.1038/s41598-026-35365-0",
+   "type": "journal-article",
+   "cited": 5,
+   "authors": [
+    "Guangjie"
+   ]
+  },
+  {
+   "title": "Review for \"EEERP\u2010RL: Enhanced energy\u2010efficient routing protocol based on reinforcement learning for wireless sensor network\"",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.1002/itl2.548/v1/review1",
+   "type": "peer-review",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Decision letter for \"EEERP\u2010RL: Enhanced energy\u2010efficient routing protocol based on reinforcement learning for wireless sensor network\"",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.1002/itl2.548/v1/decision1",
+   "type": "peer-review",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Decision letter for \"EEERP\u2010RL: Enhanced energy\u2010efficient routing protocol based on reinforcement learning for wireless sensor network\"",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.1002/itl2.548/v2/decision1",
+   "type": "peer-review",
+   "cited": 0,
+   "authors": []
+  },
+  {
+   "title": "Reinforcement Learning-Based Opportunistic Routing Protocol for Underwater Acoustic Sensor Network",
+   "year": 2025,
+   "venue": "2025 5th International Conference on Electronic Materials and Information Engineering (EMIE)",
+   "doi": "10.1109/emie67682.2025.11369361",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yu",
+    "Liu"
+   ]
+  },
+  {
+   "title": "Adaptive Energy-Efficient Routing Protocol for Underwater Wireless Sensor Networks Using Digital Twin Synchronization",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.20944/preprints202511.0328.v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Lestari",
+    "Amalia",
+    "Pratama"
+   ]
+  },
+  {
+   "title": "Energy-Efficient Fuzzy Logic Routing Protocol with Mathematical Optimization for Underwater Wireless Sensor Networks",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.20944/preprints202510.0666.v1",
+   "type": "posted-content",
+   "cited": 1,
+   "authors": [
+    "Sharma",
+    "Kumar",
+    "Singh"
+   ]
+  },
+  {
+   "title": "Adaptive Fuzzy Routing Protocol for Dynamic Underwater Sensor Networks",
+   "year": 2025,
+   "venue": "",
+   "doi": "10.2139/ssrn.5522279",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Oliveira",
+    "Mendes",
+    "Silva"
+   ]
+  },
+  {
+   "title": "Service-aware Q-learning-based routing protocol in the underwater acoustic sensor network",
+   "year": 2025,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110986",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "A secure routing protocol for underwater acoustic sensor networks using reinforcement learning",
+   "year": 2025,
+   "venue": "2025 IEEE International Conference on Emerging Trends in Engineering and Computing (ETECOM)",
+   "doi": "10.1109/etecom66111.2025.11319130",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Saleh",
+    "Takruri",
+    "Ujjan",
+    "Thankappan"
+   ]
+  },
+  {
+   "title": "Energy Optimized Cross-Layer Routing Protocol for Underwater Acoustic Sensor Networks",
+   "year": 2026,
+   "venue": "International Journal For Multidisciplinary Research",
+   "doi": "10.36948/ijfmr.2026.v08i01.70053",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "SOMANI",
+    "CHAUBBEY"
+   ]
+  },
+  {
+   "title": "REAM: A Reinforcement Learning-based Energy-Efficient and Adaptive Multi-Modal Routing Protocol for Underwater Acoustic Networks",
+   "year": 2025,
+   "venue": "2025 IEEE Wireless Communications and Networking Conference (WCNC)",
+   "doi": "10.1109/wcnc61545.2025.10978197",
+   "type": "proceedings-article",
+   "cited": 4,
+   "authors": [
+    "Qadar",
+    "Qaim",
+    "Tan",
+    "Nurmi"
+   ]
+  }
+ ]
+}

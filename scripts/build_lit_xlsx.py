@@ -4,7 +4,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
-OUT = "literature_survey_IF5plus.xlsx"
+OUT = str(__import__("pathlib").Path(__file__).resolve().parents[1] / "literature_survey" / "literature_survey_IF5plus.xlsx")
 OUR_WORK = ("Our Work: LAQR - Link-Aware Adaptive-List Q-Learning Anypath Routing for Underwater Acoustic "
             "Sensor Networks, evaluated in Python and ns-3")
 
@@ -42,7 +42,7 @@ ROWS = [
      "Khoshvaght, Haider, Rahmani, Altulyan, et al.", "Engineering Applications of Artificial Intelligence", 95,
      "Uses standard single-estimator Q-learning, which is known to overestimate values under noisy rewards; tree topology; evaluated in NS-2.",
      "We keep tabular Q-learning (we tested Double Q-learning and found no bias benefit), add learned link quality and per-hop adaptive candidate sets, and evaluate in Python and ns-3.",
-     "https://www.sciencedirect.com/science/article/abs/pii/S0952197625007535"),
+     "https://doi.org/10.1016/j.engappai.2025.110753"),
     (2025, "Joint Power Control and Multi-Path Routing for Internet of Underwater Things in Varying Environments (CAMP)",
      "Xu, Song, Liu, Pan, Xu, Cui", "IEEE Internet of Things Journal", 80,
      "Uses analytical reliability models with multipath at the source and power control; no learning component is described.",

@@ -1,0 +1,337 @@
+{
+ "query": "collision aware routing underwater acoustic MAC interference",
+ "results": [
+  {
+   "title": "RACA-MAC: A Routing-Aware and Collision-Avoidance MAC for Distributed Underwater Acoustic Networks",
+   "year": 2026,
+   "venue": "Applied Sciences",
+   "doi": "10.3390/app162010033",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Li",
+    "Pu",
+    "Zhu",
+    "He"
+   ]
+  },
+  {
+   "title": "UPNC-MAC: A Collision-Aware and PD-NOMA-Enabled MAC Protocol for Distributed Underwater Acoustic Networks",
+   "year": 2025,
+   "venue": "IEEE Internet of Things Journal",
+   "doi": "10.1109/jiot.2025.3611652",
+   "type": "journal-article",
+   "cited": 2,
+   "authors": [
+    "Li",
+    "Pu",
+    "Wang",
+    "Chi"
+   ]
+  },
+  {
+   "title": "An Interference-aware and Collision-free MAC Protocol for Underwater Wireless Sensor Networks",
+   "year": 2025,
+   "venue": "ACM Transactions on Sensor Networks",
+   "doi": "10.1145/3724121",
+   "type": "journal-article",
+   "cited": 8,
+   "authors": [
+    "Zhu",
+    "Boukerche",
+    "Yang"
+   ]
+  },
+  {
+   "title": "A heuristic collision avoidance MAC protocol for mobile underwater acoustic network",
+   "year": 2025,
+   "venue": "Proceedings of the 19th International Conference on Underwater Networks and Systems",
+   "doi": "10.1145/3784941.3784960",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Yang",
+    "Zhao"
+   ]
+  },
+  {
+   "title": "Service-aware Q-learning-based routing protocol in the underwater acoustic sensor network",
+   "year": 2025,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110986",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "SSH-MAC: Service-Aware and Scheduling-Based Media Access Control Protocol in Underwater Acoustic Sensor Network",
+   "year": 2024,
+   "venue": "Remote Sensing",
+   "doi": "10.3390/rs16152718",
+   "type": "journal-article",
+   "cited": 3,
+   "authors": [
+    "Zhao",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "Delay-Aware MADDPG-Based MAC Protocol for Underwater Acoustic Networks with Limited Feedback",
+   "year": 2026,
+   "venue": "2026 IEEE 6th International Conference on Electronic Technology, Communication and Information (ICETCI)",
+   "doi": "10.1109/icetci68937.2026.11610818",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Guo",
+    "Wang"
+   ]
+  },
+  {
+   "title": "A Link Quality-Aware Adaptive MAC Protocol Based on Clustering for Underwater Acoustic Network",
+   "year": 2024,
+   "venue": "OCEANS 2024 - Singapore",
+   "doi": "10.1109/oceans51537.2024.10682380",
+   "type": "proceedings-article",
+   "cited": 6,
+   "authors": [
+    "Yang",
+    "Cheng",
+    "Chen",
+    "Feng"
+   ]
+  },
+  {
+   "title": "DC-MAC: A Delay-Aware and Collision-Free MAC Protocol Based on Game Theory for Underwater Wireless Sensor Networks",
+   "year": 2024,
+   "venue": "IEEE Sensors Journal",
+   "doi": "10.1109/jsen.2024.3350041",
+   "type": "journal-article",
+   "cited": 36,
+   "authors": [
+    "Zhu",
+    "Liu",
+    "Li",
+    "Chen"
+   ]
+  },
+  {
+   "title": "GNC-MAC: An Efficient Georouting-Aware and Cross-Layer MAC Protocol Based on NOMA for Underwater Acoustic Networks",
+   "year": 2026,
+   "venue": "IEEE Internet of Things Journal",
+   "doi": "10.1109/jiot.2026.3666392",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Zheng",
+    "Jiang",
+    "Shen",
+    "Ning"
+   ]
+  },
+  {
+   "title": "Underwater Multi-Channel MAC with Cognitive Acoustics for Distributed Underwater Acoustic Networks",
+   "year": 2024,
+   "venue": "Sensors",
+   "doi": "10.3390/s24103027",
+   "type": "journal-article",
+   "cited": 13,
+   "authors": [
+    "Yun"
+   ]
+  },
+  {
+   "title": "Lightweight Energy-and Link-Aware Q-Learning Routing for Underwater Acoustic Sensor Networks",
+   "year": 2025,
+   "venue": "2025 8th International Conference on Advanced Communication Technologies and Networking (CommNet)",
+   "doi": "10.1109/commnet68224.2025.11288881",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Zradgui",
+    "Ibrahimi",
+    "Mohamed"
+   ]
+  },
+  {
+   "title": "REE-MAC: A Receiver-Initiated Energy-Efficient MAC Protocol for Underwater Acoustic Networks",
+   "year": 2025,
+   "venue": "Proceedings of the 19th International Conference on Underwater Networks and Systems",
+   "doi": "10.1145/3784941.3785436",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Wei",
+    "Peng",
+    "Cui"
+   ]
+  },
+  {
+   "title": "RAPS-MAC: A Ranging Adaptive Probability Slotted MAC for Underwater Acoustic Networks",
+   "year": 2026,
+   "venue": "OCEANS 2026 Sanya",
+   "doi": "10.1109/oceans66983.2026.11617057",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Wang",
+    "Ji",
+    "Wang",
+    "Zhao"
+   ]
+  },
+  {
+   "title": "A Traffic-Aware MAC Protocol for Underwater Acoustic Sensor Networks Based on DSATUR Graph Coloring",
+   "year": 2026,
+   "venue": "2026 IEEE 16th International Conference on Signal Processing, Communications and Computing (ICSPCC)",
+   "doi": "10.1109/icspcc70129.2026.11754406",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Gou",
+    "Shen",
+    "Xie",
+    "Wang"
+   ]
+  },
+  {
+   "title": "Degradation-Aware Dynamic Frequency Routing for Underwater Image Enhancement",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.21203/rs.3.rs-10486869/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Shi",
+    "Liu"
+   ]
+  },
+  {
+   "title": "A Systematic Review of Energy Aware Routing Protocols for Underwater Acoustic Sensor Networks",
+   "year": 2026,
+   "venue": "International Journal of Integrated Engineering",
+   "doi": "10.30880/ijie.2026.18.01.003",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Sakthivel",
+    "Venkatesan",
+    "Reddy",
+    "Muthulakshmi"
+   ]
+  },
+  {
+   "title": "Leveraging Propagation Delays: A Delay-Aware Multiagent Reinforcement Learning MAC Protocol for Underwater Acoustic Networks",
+   "year": 2025,
+   "venue": "IEEE Internet of Things Journal",
+   "doi": "10.1109/jiot.2025.3595133",
+   "type": "journal-article",
+   "cited": 5,
+   "authors": [
+    "Huang",
+    "Ye",
+    "Wang",
+    "Fu"
+   ]
+  },
+  {
+   "title": "Reliable, Energy-Optimized, and Void-Aware (REOVA), Routing Protocol with Strategic Deployment in Mobile Underwater Acoustic Communications",
+   "year": 2024,
+   "venue": "Journal of Marine Science and Engineering",
+   "doi": "10.3390/jmse12122215",
+   "type": "journal-article",
+   "cited": 11,
+   "authors": [
+    "Khan",
+    "Aamir",
+    "Otero"
+   ]
+  },
+  {
+   "title": "Full-Duplex Underwater Acoustic Networking: The Impact of  Residual Self-Interference on the MAC Layer Performance",
+   "year": 2024,
+   "venue": "Proceedings of the 10th Convention of the European Acoustics Association Forum Acusticum 2023",
+   "doi": "10.61782/fa.2023.0058",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Morozs",
+    "Shen",
+    "Henson",
+    "Mitchell"
+   ]
+  },
+  {
+   "title": "PPO-AquaRoute: Latency-Aware Opportunistic Routing in Underwater Acoustic Sensing Networks",
+   "year": 2026,
+   "venue": "2026 9th International Conference on Trends in Electronics and Informatics (ICOEI)",
+   "doi": "10.1109/icoei68323.2026.11541814",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Battula",
+    "Jayaprakash",
+    "Rao",
+    "Kumar Koona"
+   ]
+  },
+  {
+   "title": "Service-Priority-Aware Slot Access MAC Protocol for Underwater Acoustic Communication Networks",
+   "year": 2026,
+   "venue": "IEEE Internet of Things Journal",
+   "doi": "10.1109/jiot.2026.3706815",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Zhang",
+    "Pu",
+    "Zhu",
+    "Chi"
+   ]
+  },
+  {
+   "title": "MAC and Cross-Layer Routing Designs for a Large-Scale Underwater Acoustic Cellular Network",
+   "year": 2026,
+   "venue": "IEEE Internet of Things Journal",
+   "doi": "10.1109/jiot.2026.3730747",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Li",
+    "Chen",
+    "Wang",
+    "Jiang"
+   ]
+  },
+  {
+   "title": "Task Aware Cross-Domain Opportunistic Routing for Underwater Networks",
+   "year": 2025,
+   "venue": "Proceedings of the 19th International Conference on Underwater Networks and Systems",
+   "doi": "10.1145/3784941.3785426",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Chu",
+    "Wang"
+   ]
+  },
+  {
+   "title": "Enhanced Energy Aware and Void Avoidance Routing Protocol Based on Vector Based Forwarding for Underwater Acoustic Wireless Sensor Network",
+   "year": 2024,
+   "venue": "2024 14th International Symposium on Communication Systems, Networks and Digital Signal Processing (CSNDSP)",
+   "doi": "10.1109/csndsp60683.2024.10636466",
+   "type": "proceedings-article",
+   "cited": 4,
+   "authors": [
+    "Saleh",
+    "Takruri",
+    "Ismail"
+   ]
+  }
+ ]
+}

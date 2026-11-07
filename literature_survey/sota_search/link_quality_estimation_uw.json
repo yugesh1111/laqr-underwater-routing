@@ -1,0 +1,330 @@
+{
+ "query": "link quality estimation underwater acoustic network routing",
+ "results": [
+  {
+   "title": "A Fair and Energy Efficient Cooperative Routing Protocol Based on Link Quality for Underwater Acoustic Sensor Network",
+   "year": 2024,
+   "venue": "2024 27th International Conference on Computer Supported Cooperative Work in Design (CSCWD)",
+   "doi": "10.1109/cscwd61410.2024.10580182",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yang",
+    "Chen",
+    "Feng",
+    "Cheng"
+   ]
+  },
+  {
+   "title": "LQSLR: A link quality and stability based layered routing protocol for underwater acoustic networks",
+   "year": 2026,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2026.112717",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Du",
+    "Li",
+    "Wang",
+    "Tian"
+   ]
+  },
+  {
+   "title": "Link Quality Estimation VBF Routing for Underwater Wireless Sensor Networks (UWSNs)",
+   "year": 2026,
+   "venue": "Journal of Kufa for Mathematics and Computer",
+   "doi": "10.31642/jokmc/2018/120107",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Khudhair"
+   ]
+  },
+  {
+   "title": "Optimizing Underwater Acoustic Sensor Networks: A Novel Metric for Link Quality Estimation Considering Energy Consumption and Propagation Speed",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.2139/ssrn.4860734",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Padhi",
+    "Muduli",
+    "dash",
+    "Panda"
+   ]
+  },
+  {
+   "title": "A Link Quality-Aware Adaptive MAC Protocol Based on Clustering for Underwater Acoustic Network",
+   "year": 2024,
+   "venue": "OCEANS 2024 - Singapore",
+   "doi": "10.1109/oceans51537.2024.10682380",
+   "type": "proceedings-article",
+   "cited": 6,
+   "authors": [
+    "Yang",
+    "Cheng",
+    "Chen",
+    "Feng"
+   ]
+  },
+  {
+   "title": "Enhancement of the AODV routing protocol for VANET based on intelligent link quality estimation",
+   "year": 2026,
+   "venue": "",
+   "doi": "10.21203/rs.3.rs-10165760/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Ikhlef",
+    "Melit"
+   ]
+  },
+  {
+   "title": "Lightweight Energy-and Link-Aware Q-Learning Routing for Underwater Acoustic Sensor Networks",
+   "year": 2025,
+   "venue": "2025 8th International Conference on Advanced Communication Technologies and Networking (CommNet)",
+   "doi": "10.1109/commnet68224.2025.11288881",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Zradgui",
+    "Ibrahimi",
+    "Mohamed"
+   ]
+  },
+  {
+   "title": "Redefining Channel Estimation in Underwater Acoustic OFDM Systems with Deep Neural Network",
+   "year": 2025,
+   "venue": "OCEANS 2025 Brest",
+   "doi": "10.1109/oceans58557.2025.11104655",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Gahlot",
+    "Joshi"
+   ]
+  },
+  {
+   "title": "Service-aware Q-learning-based routing protocol in the underwater acoustic sensor network",
+   "year": 2025,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110986",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning-Based Opportunistic Routing Protocol for Underwater Acoustic Sensor Network",
+   "year": 2025,
+   "venue": "2025 5th International Conference on Electronic Materials and Information Engineering (EMIE)",
+   "doi": "10.1109/emie67682.2025.11369361",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yu",
+    "Liu"
+   ]
+  },
+  {
+   "title": "A Q-Learning Based Link-Related Routing Protocol for Underwater Acoustic Sensor Networks",
+   "year": 2025,
+   "venue": "2025 IEEE 15th International Conference on Signal Processing, Communications and Computing (ICSPCC)",
+   "doi": "10.1109/icspcc66825.2025.11194557",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Lin",
+    "Zhao",
+    "Wang",
+    "Chen"
+   ]
+  },
+  {
+   "title": "Cognitive intelligence routing protocol for disaster management and underwater communication system in underwater acoustic network",
+   "year": 2025,
+   "venue": "Scientific Reports",
+   "doi": "10.1038/s41598-025-94561-6",
+   "type": "journal-article",
+   "cited": 12,
+   "authors": [
+    "Saleem",
+    "Wang",
+    "Almogren",
+    "Ntizikira"
+   ]
+  },
+  {
+   "title": "AI-DRIVEN ROUTING PROTOCOL IN THE UNDERWATER ACOUSTIC SENSOR NETWORK FOR COMMUNICATION SYSTEMS",
+   "year": 2025,
+   "venue": "International Journal of Applied Mathematics",
+   "doi": "10.12732/ijam.v38i5s.315",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "L. R. Aravind Babu"
+   ]
+  },
+  {
+   "title": "Link delay estimation under undeterministic routing using neural network",
+   "year": 2024,
+   "venue": "IEICE Communications Express",
+   "doi": "10.23919/comex.2023xbl0132",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Ushizuka",
+    "Kawahara"
+   ]
+  },
+  {
+   "title": "A Spatio-Temporal Evolution Network Graph Prediction-Based Routing Protocol for Mobile Underwater Acoustic Network",
+   "year": 2026,
+   "venue": "IEICE Transactions on Communications",
+   "doi": "10.23919/transcom.2025ebp3155",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Shi",
+    "Li",
+    "Hu"
+   ]
+  },
+  {
+   "title": "A RELIABLE UNDERWATER ACOUSTIC DATA LINK EMPLOYING AN ADAPTIVE RECEIVING ARRAY",
+   "year": 2024,
+   "venue": "Underwater Communication and Position Fixing 1987",
+   "doi": "10.25144/22002",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "DAVIDSON",
+    "MULHOLLAND",
+    "HOLT"
+   ]
+  },
+  {
+   "title": "Cross-Layer Routing Protocol Based on Channel Quality for Underwater Acoustic Communication Networks",
+   "year": 2024,
+   "venue": "Applied Sciences",
+   "doi": "10.3390/app14219778",
+   "type": "journal-article",
+   "cited": 4,
+   "authors": [
+    "He",
+    "Tian",
+    "Pu",
+    "Wang"
+   ]
+  },
+  {
+   "title": "GNN-IR: An Intelligent Routing Method Based on Graph Neural Network in the Underwater Acoustic Sensor Network",
+   "year": 2024,
+   "venue": "IEEE Sensors Journal",
+   "doi": "10.1109/jsen.2024.3398375",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "THE DEVELOPMENT OF A RELIABLE HIGH SPEED DIGITAL COMMUNICATIONS LINK FOR UNDERWATER APPLICATIONS",
+   "year": 2024,
+   "venue": "Underwater Acoustic Communication 1993",
+   "doi": "10.25144/20684",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "HENDERSON",
+    "TWEEDY",
+    "HINTON",
+    "ADAMS"
+   ]
+  },
+  {
+   "title": "IMAGES AND DATA TRANSMISSION OVER A HIGH BAUD RATE ACOUSTIC LINK FROM AN OCEAN BOTTOM STATION",
+   "year": 2024,
+   "venue": "Underwater Acoustic Communication 1993",
+   "doi": "10.25144/20682",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "AYELA",
+    "LEDUC"
+   ]
+  },
+  {
+   "title": "Wireless Link Quality Estimation Using LSTM Model",
+   "year": 2024,
+   "venue": "NOMS 2024-2024 IEEE Network Operations and Management Symposium",
+   "doi": "10.1109/noms59830.2024.10575638",
+   "type": "proceedings-article",
+   "cited": 15,
+   "authors": [
+    "Kanto",
+    "Watabe"
+   ]
+  },
+  {
+   "title": "Energy-efficient routing protocols in underwater acoustic networks",
+   "year": 2025,
+   "venue": "Advances in Underwater Communication and Networking",
+   "doi": "10.1049/sbra563e_ch8",
+   "type": "book-chapter",
+   "cited": 0,
+   "authors": [
+    "Ali",
+    "Masood Khan",
+    "Mirza",
+    "Nawaz"
+   ]
+  },
+  {
+   "title": "Q-learned Uneven Linear Routing for Underwater Acoustic Networks",
+   "year": 2026,
+   "venue": "2026 Eighth Underwater Communications and Networking Conference (UComms)",
+   "doi": "10.1109/ucomms71328.2026.11726145",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Mahieu",
+    "Morozs",
+    "Mitchell",
+    "Tozer"
+   ]
+  },
+  {
+   "title": "Bidirectional joint iteration adaptive estimation of underwater acoustic channel",
+   "year": 2024,
+   "venue": "",
+   "doi": "10.36227/techrxiv.171625932.21280292/v1",
+   "type": "posted-content",
+   "cited": 0,
+   "authors": [
+    "Zhu",
+    "Tong",
+    "Jiang"
+   ]
+  },
+  {
+   "title": "Sparsity-Aware Channel Estimation for Underwater Acoustic Wireless Networks: A Generative Adversarial Network Enabled Approach",
+   "year": 2024,
+   "venue": "2024 International Wireless Communications and Mobile Computing (IWCMC)",
+   "doi": "10.1109/iwcmc61514.2024.10592317",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Liu",
+    "Mou",
+    "Zhang"
+   ]
+  }
+ ]
+}

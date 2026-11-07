@@ -1,7 +1,7 @@
 # II. Related Work
 
 > **Draft v2 (3 Nov 2026; v1 of 31 Oct pitched DQ-EVDR, which our experiments replaced with LAQR).** Working title: *Link-Aware Adaptive Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks.*
-> Reference numbers below are local to this section and map to `literature_survey.md` (the "Survey #" column in the reference list). Every factual claim is taken from the paper's abstract or metadata as returned by search. Items tagged **[TBC]** still need the exact title or author list checked against the publisher page before submission.
+> Reference numbers below are local to this section and map to `literature_survey/scan_155_original.md` (the "Survey #" column in the reference list). Every factual claim is taken from the paper's abstract or metadata as returned by search. Items tagged **[TBC]** still need the exact title or author list checked against the publisher page before submission.
 
 Routing in underwater acoustic sensor networks (UASNs) is hard for three reasons. Acoustic links have low bandwidth and long propagation delay, nodes run on batteries that are difficult to recharge, and ocean currents keep moving nodes, so the topology changes all the time. This section reviews the five lines of work our protocol builds on: (A) classic geographic and depth-based routing, (B) energy-aware and void-aware extensions of those schemes, (C) fuzzy-logic and metaheuristic clustering approaches, (D) reinforcement-learning (RL) based routing, and (E) simulation tools and evaluation practice. It ends with (F) the research gap this paper addresses.
 

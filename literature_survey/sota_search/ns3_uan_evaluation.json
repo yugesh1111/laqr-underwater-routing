@@ -1,0 +1,325 @@
+{
+ "query": "ns-3 underwater acoustic network simulation routing evaluation",
+ "results": [
+  {
+   "title": "Service-aware Q-learning-based routing protocol in the underwater acoustic sensor network",
+   "year": 2025,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2024.110986",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "Reinforcement Learning-Based Opportunistic Routing Protocol for Underwater Acoustic Sensor Network",
+   "year": 2025,
+   "venue": "2025 5th International Conference on Electronic Materials and Information Engineering (EMIE)",
+   "doi": "10.1109/emie67682.2025.11369361",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yu",
+    "Liu"
+   ]
+  },
+  {
+   "title": "Simulation-Based Evaluation of Multisink Routing Protocol in Underwater Network Environments",
+   "year": 2024,
+   "venue": "2024 International Conference on Smart Systems for applications in Electrical Sciences (ICSSES)",
+   "doi": "10.1109/icsses62373.2024.10561405",
+   "type": "proceedings-article",
+   "cited": 3,
+   "authors": [
+    "Chaudhari",
+    "Aisiri",
+    "Patil",
+    "Kanavalli"
+   ]
+  },
+  {
+   "title": "Cognitive intelligence routing protocol for disaster management and underwater communication system in underwater acoustic network",
+   "year": 2025,
+   "venue": "Scientific Reports",
+   "doi": "10.1038/s41598-025-94561-6",
+   "type": "journal-article",
+   "cited": 12,
+   "authors": [
+    "Saleem",
+    "Wang",
+    "Almogren",
+    "Ntizikira"
+   ]
+  },
+  {
+   "title": "AI-DRIVEN ROUTING PROTOCOL IN THE UNDERWATER ACOUSTIC SENSOR NETWORK FOR COMMUNICATION SYSTEMS",
+   "year": 2025,
+   "venue": "International Journal of Applied Mathematics",
+   "doi": "10.12732/ijam.v38i5s.315",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "L. R. Aravind Babu"
+   ]
+  },
+  {
+   "title": "A Spatio-Temporal Evolution Network Graph Prediction-Based Routing Protocol for Mobile Underwater Acoustic Network",
+   "year": 2026,
+   "venue": "IEICE Transactions on Communications",
+   "doi": "10.23919/transcom.2025ebp3155",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Shi",
+    "Li",
+    "Hu"
+   ]
+  },
+  {
+   "title": "GNN-IR: An Intelligent Routing Method Based on Graph Neural Network in the Underwater Acoustic Sensor Network",
+   "year": 2024,
+   "venue": "IEEE Sensors Journal",
+   "doi": "10.1109/jsen.2024.3398375",
+   "type": "journal-article",
+   "cited": 16,
+   "authors": [
+    "Zhang",
+    "Chen",
+    "Xie"
+   ]
+  },
+  {
+   "title": "Energy-efficient routing protocols in underwater acoustic networks",
+   "year": 2025,
+   "venue": "Advances in Underwater Communication and Networking",
+   "doi": "10.1049/sbra563e_ch8",
+   "type": "book-chapter",
+   "cited": 0,
+   "authors": [
+    "Ali",
+    "Masood Khan",
+    "Mirza",
+    "Nawaz"
+   ]
+  },
+  {
+   "title": "Q-learned Uneven Linear Routing for Underwater Acoustic Networks",
+   "year": 2026,
+   "venue": "2026 Eighth Underwater Communications and Networking Conference (UComms)",
+   "doi": "10.1109/ucomms71328.2026.11726145",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Mahieu",
+    "Morozs",
+    "Mitchell",
+    "Tozer"
+   ]
+  },
+  {
+   "title": "Towards Efficient Data Collection in Internet of Underwater Things: A Review on Routing Techniques, Acoustic Modems and Simulation Tools",
+   "year": 2026,
+   "venue": "IET Wireless Sensor Systems",
+   "doi": "10.1049/wss2.70036",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Bharathi R",
+    "Thyagarajan"
+   ]
+  },
+  {
+   "title": "PIA-GAN: A Physics-Informed Attention generative adversarial network for underwater acoustic channel simulation",
+   "year": 2026,
+   "venue": "Computer Networks",
+   "doi": "10.1016/j.comnet.2026.112397",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Zhu",
+    "Qin",
+    "Boukerche",
+    "Yang"
+   ]
+  },
+  {
+   "title": "EVALUATING ROUTING ALGORITHMS ACROSS DIFFERENT WIRELESS MESH NETWORK TOPOLOGIES USING NS-3 SIMULATOR",
+   "year": 2024,
+   "venue": "Eurasian Physical Technical Journal",
+   "doi": "10.31489/2024no2/70-82",
+   "type": "journal-article",
+   "cited": 8,
+   "authors": [
+    "",
+    "Turlykozhayeva"
+   ]
+  },
+  {
+   "title": "Cross-Layer Cooperative Design of Network Coding and Distributed Opportunistic Routing for Underwater Acoustic Sensor Networks",
+   "year": 2026,
+   "venue": "IEEE Sensors Journal",
+   "doi": "10.1109/jsen.2025.3633275",
+   "type": "journal-article",
+   "cited": 1,
+   "authors": [
+    "Ren",
+    "Wu",
+    "Zhu",
+    "Li"
+   ]
+  },
+  {
+   "title": "A Fair and Energy Efficient Cooperative Routing Protocol Based on Link Quality for Underwater Acoustic Sensor Network",
+   "year": 2024,
+   "venue": "2024 27th International Conference on Computer Supported Cooperative Work in Design (CSCWD)",
+   "doi": "10.1109/cscwd61410.2024.10580182",
+   "type": "proceedings-article",
+   "cited": 1,
+   "authors": [
+    "Yang",
+    "Chen",
+    "Feng",
+    "Cheng"
+   ]
+  },
+  {
+   "title": "A Review of Energy-Efficient Routing Protocols for Underwater Acoustic Wireless Sensor Networks",
+   "year": 2026,
+   "venue": "Informatics",
+   "doi": "10.3390/informatics13100168",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Saleh"
+   ]
+  },
+  {
+   "title": "APPLYING STOCHASTIC NETWORK CALCULUS FOR PERFORMANCE EVALUATION OF HARQ PROTOCOLS IN UNDERWATER ACOUSTIC WIRELESS SENSOR NETWORKS",
+   "year": 2025,
+   "venue": "International Journal of Applied Mathematics",
+   "doi": "10.12732/ijam.v38i4s.273",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Sivajayaprakash A"
+   ]
+  },
+  {
+   "title": "Review of underwater acoustic-optic hybrid routing algorithms",
+   "year": 2024,
+   "venue": "Journal of Computing and Electronic Information Management",
+   "doi": "10.54097/ztft6vdg",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "Wu"
+   ]
+  },
+  {
+   "title": "Cross-Layer-based Opportunistic Routing for Underwater Acoustic-Optical Hybrid Networks",
+   "year": 2024,
+   "venue": "OCEANS 2024 - Singapore",
+   "doi": "10.1109/oceans51537.2024.10682255",
+   "type": "proceedings-article",
+   "cited": 3,
+   "authors": [
+    "Zhang",
+    "Zhao",
+    "Li",
+    "Yi"
+   ]
+  },
+  {
+   "title": "Enhanced Energy Aware and Void Avoidance Routing Protocol Based on Vector Based Forwarding for Underwater Acoustic Wireless Sensor Network",
+   "year": 2024,
+   "venue": "2024 14th International Symposium on Communication Systems, Networks and Digital Signal Processing (CSNDSP)",
+   "doi": "10.1109/csndsp60683.2024.10636466",
+   "type": "proceedings-article",
+   "cited": 4,
+   "authors": [
+    "Saleh",
+    "Takruri",
+    "Ismail"
+   ]
+  },
+  {
+   "title": "Hybrid Bio Inspire Algorithm used for Optimum Path Communication and Improved Power Conserving Routing Protocol Design for Underwater Acoustic Sensor Network",
+   "year": 2025,
+   "venue": "Journal of Vibration Engineering &amp; Technologies",
+   "doi": "10.1007/s42417-025-01758-0",
+   "type": "journal-article",
+   "cited": 5,
+   "authors": [
+    "Kannappan",
+    "Kolagani"
+   ]
+  },
+  {
+   "title": "A QMIX-driven routing protocol for dynamic Underwater Acoustic Sensor Networks",
+   "year": 2026,
+   "venue": "Scientific Reports",
+   "doi": "10.1038/s41598-026-74771-2",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "M",
+    "Lokam",
+    "Dasari"
+   ]
+  },
+  {
+   "title": "Poster: Towards Efficient and Faithful Underwater Acoustic Network Simulation with Direct Code Execution",
+   "year": 2025,
+   "venue": "Proceedings of the 21st International Conference on emerging Networking EXperiments and Technologies",
+   "doi": "10.1145/3765515.3771751",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Sun",
+    "Weng",
+    "You"
+   ]
+  },
+  {
+   "title": "Energy Optimized Cross-Layer Routing Protocol for Underwater Acoustic Sensor Networks",
+   "year": 2026,
+   "venue": "International Journal For Multidisciplinary Research",
+   "doi": "10.36948/ijfmr.2026.v08i01.70053",
+   "type": "journal-article",
+   "cited": 0,
+   "authors": [
+    "SOMANI",
+    "CHAUBBEY"
+   ]
+  },
+  {
+   "title": "Performance Evaluation of REBAR, VBF, and HydroCast Routing Protocols for Underwater Sensor Networks Using ARGO-Aided Simulation",
+   "year": 2026,
+   "venue": "2026 IEEE Madhya Pradesh Section Conference (MPCON)",
+   "doi": "10.1109/mpcon69668.2026.11508391",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Singh",
+    "B",
+    "Putta",
+    "V"
+   ]
+  },
+  {
+   "title": "OpenCREST: PC-Based Hardware-in-the-Loop Simulation for Mobile Underwater Acoustic Modems",
+   "year": 2026,
+   "venue": "2026 Eighth Underwater Communications and Networking Conference (UComms)",
+   "doi": "10.1109/ucomms71328.2026.11726148",
+   "type": "proceedings-article",
+   "cited": 0,
+   "authors": [
+    "Voisin",
+    "Wang"
+   ]
+  }
+ ]
+}
