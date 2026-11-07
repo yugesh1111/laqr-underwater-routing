@@ -2,6 +2,8 @@
 
 **Date:** 1 Nov 2026. **Code:** `qlfr_repro/uwsim/paper_sim.py`, protocol variant `lq_al` with `lq_beta = 0.05`, `rho = 0.99`. **Evaluation:** `final_eval.py`, `final_report.py`, `confirm_final.py`. **Tables:** `qlfr_repro/results/final_summary.md`. **Figure:** `qlfr_repro/figures/final_protocol.png`.
 
+> **Update (7 Nov 2026):** this is LAQR v1 (beacon-based link estimate). Under real MAC collisions in ns-3 it under-delivers; the collision-aware version LAQR-CA (`08_…`) fixes this. The project summary is in `09_research_dossier.md`.
+
 ## 1. Protocol specification
 
 LAQR keeps QLFR's Q-learning and holding-time machinery (Zhou, Cao, Xiang, IEEE IoTJ 2021) and replaces its global multipath-suppression scheme with link-aware, per-hop candidate sets.

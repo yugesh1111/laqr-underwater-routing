@@ -2,6 +2,8 @@
 
 **Date:** 3 Nov 2026. This document records a full recheck of everything in the repository, the errors found, how each was fixed, and an honest assessment of novelty. Where it disagrees with an earlier document, this one is correct; the earlier documents have been updated to match.
 
+> **Update (7 Nov 2026):** the ns-3 delivery gap in Section 2 is closed by LAQR-CA (`08_collision_aware_estimator.md`). The novelty assessment in Section 3 is superseded by the fuller search in `09_research_dossier.md`, which adds Naderi et al. 2026, Basalamah et al. 2012 and others.
+
 ## 1. Summary of findings
 
 | # | Area | Finding | Severity | Fix |

@@ -1,0 +1,67 @@
+# LAQR: Link-Aware, Collision-Aware Q-Learning Anypath Routing for Underwater Acoustic Sensor Networks
+
+**Author:** Amritha S ([@Amritha902](https://github.com/Amritha902))
+
+This is a research project on routing in underwater acoustic sensor networks (UASNs). It contains:
+- a faithful re-implementation of the QLFR base paper;
+- a new protocol (LAQR / LAQR-CA);
+- evaluation in a Python simulator and in **ns-3** (UAN module);
+- a literature survey verified against publisher metadata.
+
+> **Start here:** [`docs/09_research_dossier.md`](docs/09_research_dossier.md). It covers the state of the art (2024–2026), what is novel, all key results, the publication plan and the patent position.
+
+## Key results
+
+| Setting | Result |
+|---|---|
+| Base paper reproduction (Python) | QLFR end-to-end delay within 0.005–0.022 s of the paper at all 9 densities ([doc 01](docs/01_base_paper_reimplementation.md)) |
+| LAQR vs QLFR, Python (fading, no MAC) | +6.9 PDR points and 1.47× lifetime on fresh seeds ([doc 05](docs/05_final_protocol_LAQR.md)) |
+| LAQR vs QLFR, ns-3 (ALOHA, collisions) | Beacon-based link estimates miss data-time collisions: −23 to −45 PDR points ([doc 06](docs/06_ns3_port.md)) |
+| **LAQR-CA** (collision-aware estimator), ns-3 | Closes the gap (+22 / +45 points over LAQR) and matches QLFR. LAQR-CA+R beats QLFR + R by +2.5 points ([doc 08](docs/08_collision_aware_estimator.md)) |
+| Ablation | Adaptive candidate lists carry the gain; Double Q-learning's benefit equals estimator smoothing ([docs 03](docs/03_dqevdr_v2_ablation.md), [04](docs/04_harsh_channel_ablation.md)) |
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [`literature_survey/`](literature_survey/) | **[`literature_survey_IF5plus.xlsx`](literature_survey/literature_survey_IF5plus.xlsx)**: 50 papers from IF ≥ 5 journals, colour-graded by relevance, every row verified against Crossref ([report](literature_survey/verification_report.md)). [`scan_verified.md`](literature_survey/scan_verified.md): 125 of 155 broad-scan papers verified. [`sota_search/`](literature_survey/sota_search/): reproducible state-of-the-art and patent searches. |
+| [`docs/`](docs/) | Numbered technical reports 01–09, from base-paper reproduction to the research dossier |
+| [`paper/`](paper/) | Paper draft (related work) |
+| [`qlfr_repro/`](qlfr_repro/) | Python simulator: faithful QLFR, baselines (DBR, EEDBR, DVOR, QELAR), LAQR, all ablations, tests ([README](qlfr_repro/README.md)) |
+| [`ns3_port/`](ns3_port/) | ns-3.44 program running QLFR, LAQR and LAQR-CA over the UAN stack (ALOHA / UanMacCw), evaluation scripts and results |
+| [`scripts/`](scripts/) | Survey builder and verifiers (`build_lit_xlsx.py`, `verify_survey.py`, `verify_scan.py`, `sota_search.py`) |
+
+## Reports
+
+1. [Base paper re-implementation (QLFR, paper vs ours)](docs/01_base_paper_reimplementation.md)
+2. [Brainstorming (historical)](docs/02_brainstorming.md)
+3. [DQ-EVDR v2 ablation](docs/03_dqevdr_v2_ablation.md)
+4. [Harsh-channel ablation](docs/04_harsh_channel_ablation.md)
+5. [Final protocol LAQR (Python)](docs/05_final_protocol_LAQR.md)
+6. [ns-3 port](docs/06_ns3_port.md)
+7. [Audit](docs/07_audit_and_novelty.md)
+8. [Collision-aware estimator (LAQR-CA)](docs/08_collision_aware_estimator.md)
+9. [**Research dossier**](docs/09_research_dossier.md)
+
+## Reproduce
+
+```bash
+# Python simulator (no extra build)
+cd qlfr_repro && python3 -m pytest -q tests && python3 final_eval.py && python3 final_report.py
+
+# ns-3 (clones and builds ns-3.44, about 10 min)
+bash ns3_port/build_ns3.sh /path/to/ns-3
+ns3_port/run_eval.sh /path/to/ns-3 4                                            # QLFR vs LAQR, ALOHA
+ns3_port/run_eval.sh /path/to/ns-3 4 cw --mac=cw --maxAttempts=400              # UanMacCw
+PROTOS_FILE=ns3_port/variants_ca.txt ns3_port/run_eval.sh /path/to/ns-3 4 ca   # LAQR-CA
+python3 ns3_port/report.py && python3 ns3_port/report.py cw && python3 ns3_port/report_ca.py
+
+# Literature survey
+python3 scripts/build_lit_xlsx.py && python3 scripts/verify_survey.py
+```
+
+All experiments use fixed seeds. Tuning seeds are kept separate from evaluation seeds.
+
+## Base paper
+
+Y. Zhou, T. Cao, W. Xiang, "Anypath Routing Protocol Design via Q-Learning for Underwater Sensor Networks," *IEEE Internet of Things Journal*, 8(10), 8173–8190, 2021. doi:[10.1109/JIOT.2020.3042901](https://doi.org/10.1109/JIOT.2020.3042901)

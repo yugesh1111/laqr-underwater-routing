@@ -42,6 +42,8 @@ All settings below were fixed on development seeds 100–101 before the evaluati
 
 **Hard range cutoff.** ns-3's UAN PHY has no small-scale fading. A link is either essentially perfect (closer than about 150 m, with no collision) or dead. Packet loss therefore comes almost entirely from **collisions** and from **neighbours moving out of range**. The Python model's random per-link losses play no role here.
 
+> **Update (7 Nov 2026):** the delivery gap reported below has since been closed by the collision-aware estimator (LAQR-CA): it matches QLFR's delivery, and LAQR-CA+R slightly beats QLFR + R. See `08_collision_aware_estimator.md`.
+
 ## 3. Results (evaluation seeds 0–9, 50 rounds of 20 s, 100–500 nodes; mean ± 95% CI)
 
 > **Correction (3 Nov 2026 audit, `07_audit_and_novelty.md`).** The first version of this document used 10 s rounds and reported LAQR *ahead* of QLFR on delivery with spread-out traffic (+0.081 ALOHA, +0.106 UanMacCw). That result was an artifact. Packets still in flight at the round boundary ran into the next round's beacon burst and a 30 m mobility jump, and pending forwards were cancelled. This hit QLFR's long-lived copies far harder than LAQR's. With 20 s rounds every packet finishes inside its round, and the conclusion reverses. The old files are in `ns3_port/results/superseded_10s_rounds/`.
