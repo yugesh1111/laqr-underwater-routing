@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAQR Vision Board</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17212b;--muted:#5d6b78;--line:#dfe4ea;--accent:#0b7285;--accent2:#e8590c;--ok:#2b8a3e;--warn:#c92a2a;--soft:#e6f4f6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1418;--card:#161d23;--ink:#e6edf3;--muted:#9aa7b3;--line:#2a343d;--accent:#4fc1d1;--accent2:#ff922b;--ok:#69db7c;--warn:#ff8787;--soft:#14313a}}
+:root[data-theme="dark"]{--bg:#0f1418;--card:#161d23;--ink:#e6edf3;--muted:#9aa7b3;--line:#2a343d;--accent:#4fc1d1;--accent2:#ff922b;--ok:#69db7c;--warn:#ff8787;--soft:#14313a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px;color:var(--accent)}h3{font-size:14.5px;margin:10px 0 4px}
+.lede{color:var(--muted);margin:0 0 18px;max-width:900px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.wide{grid-column:1/-1}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:3px 4px 0 0;font-size:13px}
+.ours{border-color:var(--accent);background:var(--soft)}
+ul{margin:4px 0 0 18px;padding:0}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--warn);font-weight:600}
+.tl{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}@media (max-width:820px){.tl{grid-template-columns:1fr 1fr}}@media (max-width:480px){.tl{grid-template-columns:1fr}}
+.rv{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}.rv b{display:block;font-size:14px}
+.done{border-color:var(--ok)}.ready{border-color:var(--accent)}.plan{border-style:dashed}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .hl{fill:var(--soft);stroke:var(--accent);stroke-width:2}svg .arrow{stroke:var(--muted);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+code{font-size:12.5px;background:var(--soft);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.card{min-width:0}td{overflow-wrap:break-word;hyphens:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>LAQR: collision-aware Q-learning anypath routing for underwater acoustic sensor networks</h1>
+<p class="lede">The project on one page: the concepts, what the literature says, what is ours, how the system fits together, the software, the evidence so far and the plan for the seven reviews. Author: Amritha S. Simulation only, no hardware.</p>
+
+<div class="grid">
+<section class="card wide ours">
+<h2>The idea in two lines</h2>
+<p style="margin:0">Every underwater node forwards packets toward the surface through a <b>ranked list of neighbours</b> (Q-learning, from the base paper QLFR). <b>Ours (LAQR-CA)</b> decides <b>how many neighbours each hop needs</b>. Each node learns how often every neighbour <em>really</em> receives data, by noticing which neighbour it hears re-forwarding first, so lists are just long enough even when packets collide.</p>
+</section>
+
+<section class="card">
+<h2>1 · Concepts</h2>
+<h3>Underwater acoustic sensor network (UASN)</h3><p style="margin:0">Sensors in a 3-D volume send data up to sinks at the surface. Sound travels at about 1,500 m/s, bandwidth is a few kbit/s, and batteries are hard to replace.</p>
+<h3>Anypath / opportunistic routing</h3><p style="margin:0">A packet names several candidate forwarders. The best-ranked one that receives it forwards first; the others overhear and stay quiet (holding time).</p>
+<h3>Q-learning routing</h3><p style="margin:0">Each node learns a value per neighbour from rewards (depth progress, residual energy) and ranks its candidates by that value.</p>
+<h3>Candidate-list size</h3><p style="margin:0">Too few candidates and packets are lost; too many and energy is wasted on duplicates and extra collisions. <b>This is the knob we work on.</b></p>
+</section>
+
+<section class="card">
+<h2>2 · What the literature says</h2>
+<ul>
+<li>Q-learning and deep-RL routing for UASNs is the most active line (2024–2026). Most papers <b>add terms to a reward</b>.</li>
+<li>Base paper: <b>QLFR</b> (IEEE IoTJ 2021). Its list length is <b>global</b>, set from end-to-end delivery feedback.</li>
+<li>Sizing a candidate set to a reliability target exists in vehicular networks (PRO, ToN 2018; Naderi et al., <i>Computer Networks</i> 2026).</li>
+<li>Correlated losses break the "independent links" assumption (Basalamah et al., INFOCOM 2012).</li>
+<li>Most RL routers are evaluated <b>without a MAC layer</b>, so collisions never happen.</li>
+</ul>
+<p style="margin:8px 0 0"><span class="pill">50 IF ≥ 5 papers, Crossref-verified 50/50</span><span class="pill">125 of 155 scan entries verified</span></p>
+</section>
+
+<section class="card">
+<h2>3 · Our novelty (honest)</h2>
+<table>
+<tr><th>Element</th><th>Status</th></tr>
+<tr><td>Q-learning anypath + holding time</td><td>Base paper (not ours)</td></tr>
+<tr><td>Link term in the reward; reliability-target list size</td><td>Prior art exists; ours is the combination for UASNs</td></tr>
+<tr><td><b>Rank-attributed implicit-ACK estimator</b>: learns each candidate's data-time reception from the <i>order</i> of overheard forwards, at zero overhead</td><td class="good">Not found in literature or patents searched</td></tr>
+<tr><td>Evidence that beacon estimates fail under MAC collisions (−23 to −45 PDR points), quantified</td><td class="good">New empirical finding</td></tr>
+<tr><td>Double Q-learning's gain equals estimator smoothing</td><td>Negative result</td></tr>
+</table>
+<p style="margin:8px 0 0;color:var(--muted);font-size:13px">To be journal-grade it still needs estimator theory (bias and consistency), a strong 2024–2026 baseline, and regime-adaptivity evidence. See <code>docs/09</code>, Section 6.</p>
+</section>
+
+<section class="card wide">
+<h2>4 · How the system fits together</h2>
+<svg viewBox="0 0 1180 250" width="100%" role="img" aria-label="Pipeline from literature survey through Python and ns-3 simulators to results, GUI and paper">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a96a3"/></marker></defs>
+<rect class="box" x="10" y="20" width="200" height="90" rx="10"/><text x="24" y="46">Literature survey</text><text x="24" y="68">50 IF≥5 + 155-entry scan</text><text x="24" y="90">Crossref-verified</text>
+<rect class="box" x="250" y="20" width="220" height="90" rx="10"/><text x="264" y="46">Python simulator</text><text x="264" y="68">QLFR reproduced (Figs 6–15)</text><text x="264" y="90">ablations → LAQR v1</text>
+<rect class="hl" x="510" y="20" width="240" height="90" rx="10"/><text x="524" y="46">ns-3.44 UAN simulator</text><text x="524" y="68">ALOHA / UanMacCw, energy</text><text x="524" y="90">QLFR · LAQR · LAQR-CA · DBR</text>
+<rect class="box" x="790" y="20" width="170" height="90" rx="10"/><text x="804" y="46">Results</text><text x="804" y="68">CSV + reports</text><text x="804" y="90">regression-tested</text>
+<rect class="box" x="1000" y="20" width="170" height="90" rx="10"/><text x="1014" y="46">Paper + patent</text><text x="1014" y="68">docs/09 plan</text><text x="1014" y="90">7 reviews</text>
+<path class="arrow" d="M210,65 L248,65"/><path class="arrow" d="M470,65 L508,65"/><path class="arrow" d="M750,65 L788,65"/><path class="arrow" d="M960,65 L998,65"/>
+<rect class="box" x="510" y="150" width="240" height="80" rx="10"/><text x="524" y="176">GUI</text><text x="524" y="198">live (real-time ns-3), replay,</text><text x="524" y="218">video, NetAnim</text>
+<path class="arrow" d="M630,110 L630,148"/>
+<rect class="box" x="250" y="150" width="220" height="80" rx="10"/><text x="264" y="176">Key finding (week 6)</text><text x="264" y="198">no-MAC gains vanish</text><text x="264" y="218">under collisions</text>
+<path class="arrow" d="M470,190 L508,190"/>
+</svg>
+</section>
+
+<section class="card">
+<h2>5 · Software stack (no hardware)</h2>
+<table>
+<tr><th>Tool</th><th>Used for</th></tr>
+<tr><td><b>ns-3.44</b> (C++)</td><td>Main evaluation: UAN module (Thorp propagation, BPSK PHY, ALOHA / CW MAC, acoustic energy model)</td></tr>
+<tr><td>Python 3 + NumPy</td><td>Base-paper reproduction and fast design iteration</td></tr>
+<tr><td>pandas, matplotlib</td><td>Reports and figures</td></tr>
+<tr><td>Browser (HTML/JS)</td><td>Live and replay GUI; no install</td></tr>
+<tr><td>NetAnim (Qt)</td><td>ns-3's official animator (optional)</td></tr>
+<tr><td>Crossref / arXiv APIs</td><td>Literature verification</td></tr>
+<tr><td>Git + GitHub</td><td>Versioning, PR, reproducibility</td></tr>
+</table>
+</section>
+
+<section class="card">
+<h2>6 · Where to see ns-3</h2>
+<ul>
+<li><b>Live:</b> <code>python3 ns3_port/gui/live.py --ns3 /path/to/ns-3</code> opens a browser and draws every transmission <i>while</i> ns-3 simulates it (real-time scheduler).</li>
+<li><b>Video:</b> <code>ns3_port/gui/ns3_simulation.mp4</code> (68 s).</li>
+<li><b>Replay:</b> open <code>ns3_port/gui/viewer.html</code>.</li>
+<li><b>NetAnim:</b> open <code>ns3_port/gui/laqr_ca_netanim.xml</code>.</li>
+</ul>
+<p style="margin:8px 0 0;color:var(--muted);font-size:13px">Panels: QLFR = base paper · LAQR v1 = our first version · <b>LAQR-CA = our protocol</b>.</p>
+</section>
+
+<section class="card">
+<h2>7 · Evidence so far</h2>
+<table>
+<tr><th>Setting</th><th>Result</th></tr>
+<tr><td>QLFR reproduction</td><td class="num">delay within 0.005–0.022 s of the paper</td></tr>
+<tr><td>Python (no MAC): LAQR v1 vs QLFR</td><td class="num good">+6.9 PDR pts, 1.47× lifetime</td></tr>
+<tr><td>ns-3 (collisions): LAQR v1 vs QLFR</td><td class="num bad">−23 to −45 PDR pts</td></tr>
+<tr><td>ns-3: LAQR-CA vs LAQR v1</td><td class="num good">+22 to +45 PDR pts</td></tr>
+<tr><td>ns-3: LAQR-CA vs QLFR</td><td class="num">equal (both MACs)</td></tr>
+<tr><td>ns-3 CW: LAQR-CA+R vs QLFR+R</td><td class="num good">+3.2 / +2.2 PDR pts</td></tr>
+</table>
+</section>
+
+<section class="card wide">
+<h2>8 · The seven reviews (six months)</h2>
+<div class="tl">
+<div class="rv done"><span class="tag">done</span><b>Review 1</b>Domain, literature survey, gap, base paper (weeks 1–2)</div>
+<div class="rv done"><span class="tag">done</span><b>Review 2</b>QLFR reproduced; first design + ablation (weeks 3–4)</div>
+<div class="rv ready"><span class="tag">ready</span><b>Review 3</b>LAQR v1; ns-3 port and audit (weeks 5–6)</div>
+<div class="rv ready"><span class="tag">ready</span><b>Review 4</b>LAQR-CA estimator; baselines, sweeps (weeks 7–8)</div>
+<div class="rv plan"><span class="tag">month 4</span><b>Review 5</b>Estimator theory + strong 2024–26 baseline + Python fading run; live demo</div>
+<div class="rv plan"><span class="tag">month 5</span><b>Review 6</b>Paper written and submitted; patent decision</div>
+<div class="rv plan"><span class="tag">month 6</span><b>Review 7</b>Final report, live demo, reproducibility package</div>
+</div>
+<p style="margin:10px 0 0;color:var(--muted);font-size:13px">Week-by-week posts are in <code>reviews/</code>. How to rerun everything: <code>docs/10_runbook.md</code>.</p>
+</section>
+</div>
+</main>
+</body>
+</html>

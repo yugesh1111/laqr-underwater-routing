@@ -1,0 +1,7 @@
+# Python dependencies (versions used for the committed results; newer versions should work)
+numpy>=2.0        # tested 2.5.3
+pandas>=2.0       # tested 3.0.5
+matplotlib>=3.8   # tested 3.11.2
+openpyxl>=3.1     # tested 3.1.5  (literature-survey spreadsheet)
+pytest>=8         # tested 9.2.0
+ruff>=0.6         # tested 0.16.9 (lint/format)
