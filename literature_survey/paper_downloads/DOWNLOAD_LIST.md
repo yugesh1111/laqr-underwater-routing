@@ -1,8 +1,6 @@
 # Papers to download for the QLFR re-implementation
 
-Put the PDFs into one folder named `papers`, zip it as `papers.zip`, and either:
-- **upload `papers.zip` in this chat**, or
-- **upload the PDFs on GitHub** to `amritha902/underwater`, branch `claude/nice-lamport-w2ykc7`, folder `literature_survey/paper_downloads/pdfs/` (Add file → Upload files).
+Run `bash download.sh` in this folder: it downloads the freely available PDFs into `pdfs/` and zips them as `pdfs.zip`. Save paywalled papers into `pdfs/` by hand. The `pdfs/` folder is not tracked in git, because of publisher copyright.
 
 Use exactly the file names below, so the scripts find them.
 
@@ -33,4 +31,4 @@ Use exactly the file names below, so the scripts find them.
 
 ## Not needed
 
-Code repositories (Aqua-Sim FG, Aqua-Sim NG, ns3-ai, DESERT). Claude can clone these directly from GitHub.
+Code repositories (Aqua-Sim FG, Aqua-Sim NG, ns3-ai, DESERT): clone them directly from GitHub.
