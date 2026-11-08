@@ -18,12 +18,15 @@
 #include "ns3/core-module.h"
 #include "ns3/energy-module.h"
 #include "ns3/mobility-module.h"
+#include "ns3/netanim-module.h"
 #include "ns3/network-module.h"
 #include "ns3/uan-module.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <fstream>
+#include <memory>
 #include <iostream>
 #include <map>
 #include <random>
@@ -117,6 +120,8 @@ class LaqrHeader : public Header
 struct Params
 {
     std::string protocol{"qlfr"}; // qlfr | laqr
+    std::string trace{""};        // event trace for the HTML viewer (positions, transmissions, deliveries, energy)
+    std::string anim{""};         // NetAnim XML output
     uint32_t nSensors{100}, nSources{5}, nSinks{5}, rounds{50}, seed{1};
     double area{500}, R{150}, speed{3}, roundS{20}, helloWindow{6.0}, dataJitter{3.5}, k{0.15};
     uint32_t freshRounds{1}, helloEvery{1};
@@ -192,6 +197,13 @@ class LaqrSim
     double headOut{0}, listSum{0}, headDist{0}, candDist{0}, headP{0};
     uint32_t gen{0}, dataTx{0}, helloTx{0}, sendFails{0}, helloRx{0}, dataRx{0}, candRx{0}, voidDrops{0};
     std::map<uint64_t, double> t0, delivered;
+    std::ofstream tr;                          // --trace output
+    std::unique_ptr<AnimationInterface> anim;  // --anim output
+    uint32_t energyCounter{0};
+    double Now() const
+    {
+        return Simulator::Now().GetSeconds();
+    }
 
     double Depth(uint32_t i) const
     {
@@ -335,6 +347,51 @@ LaqrSim::Build()
         devIndex[devs.Get(i)] = i;
         devs.Get(i)->SetReceiveCallback(MakeCallback(&LaqrSim::Receive, this));
     }
+
+    if (!P.trace.empty())
+    {
+        tr.open(P.trace);
+        tr << "# laqr-sim trace: protocol=" << P.protocol << " nodes=" << P.nSensors << " seed=" << P.seed
+           << " area=" << P.area << " R=" << P.R << " roundS=" << P.roundS << " ackMode=" << P.ackMode
+           << " rho=" << P.rho << " retx=" << P.retx << "\n";
+        tr << "# N,id,role,x,y,z | P,t,id,x,y,z | T,t,id,isData,src,pktId,listLen | G,t,src,pktId | D,t,sink,src,pktId,delay"
+              " | E,t,id,joulesLeft\n";
+        for (uint32_t i = 0; i < N; ++i)
+        {
+            Vector v = S[i].mob->GetPosition();
+            tr << "N," << i << "," << (S[i].sink ? "sink" : (i < P.nSources ? "source" : "sensor")) << "," << v.x << ","
+               << v.y << "," << v.z << "\n";
+        }
+    }
+    if (!P.anim.empty())
+    {
+        // NetAnim draws the x-y plane (a top view of the 3-D volume); depth is shown in each node's description
+        anim = std::make_unique<AnimationInterface>(P.anim);
+        anim->SetMobilityPollInterval(Seconds(1.0));
+        anim->SetMaxPktsPerTraceFile(5000000);
+        energyCounter = anim->AddNodeCounter("Residual energy (J)", AnimationInterface::DOUBLE_COUNTER);
+        for (uint32_t i = 0; i < N; ++i)
+        {
+            if (S[i].sink)
+            {
+                anim->UpdateNodeColor(nodes.Get(i), 0, 90, 255);
+                anim->UpdateNodeDescription(nodes.Get(i), "sink " + std::to_string(i));
+                anim->UpdateNodeSize(i, 14, 14);
+            }
+            else if (i < P.nSources)
+            {
+                anim->UpdateNodeColor(nodes.Get(i), 230, 30, 30);
+                anim->UpdateNodeDescription(nodes.Get(i), "source " + std::to_string(i));
+                anim->UpdateNodeSize(i, 12, 12);
+            }
+            else
+            {
+                anim->UpdateNodeColor(nodes.Get(i), 40, 170, 80);
+                anim->UpdateNodeDescription(nodes.Get(i), std::to_string(i));
+                anim->UpdateNodeSize(i, 7, 7);
+            }
+        }
+    }
 }
 
 void
@@ -393,6 +450,10 @@ LaqrSim::Move()
             c[2] = P.area; // sources stay at the bottom layer
         }
         S[i].mob->SetPosition(Vector(c[0], c[1], c[2]));
+        if (tr.is_open())
+        {
+            tr << "P," << Now() << "," << i << "," << c[0] << "," << c[1] << "," << c[2] << "\n";
+        }
     }
 }
 
@@ -428,6 +489,11 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
     if (S[i].dev->Send(out, S[i].dev->GetBroadcast(), 0))
     {
         S[i].txseq++;
+        if (tr.is_open())
+        {
+            tr << "T," << Now() << "," << i << "," << (isData ? 1 : 0) << "," << (isData ? h.src : 0) << ","
+               << (isData ? h.pktId : 0) << "," << (isData ? h.plist.size() : 0) << "\n";
+        }
         return;
     }
     sendFails++; // MAC/PHY cannot take the packet now (ALOHA: own TX; CW: backoff pending): retry later
@@ -539,6 +605,10 @@ LaqrSim::GenerateData()
         uint64_t key = (uint64_t(s) << 32) | id;
         double jitter = U() * P.dataJitter;              // de-synchronise the sources (ALOHA MAC)
         t0[key] = Simulator::Now().GetSeconds() + jitter;
+        if (tr.is_open())
+        {
+            tr << "G," << t0[key] << "," << s << "," << id << "\n";
+        }
         S[s].forwarded.insert(key);
         Simulator::Schedule(Seconds(jitter), &LaqrSim::SendData, this, s, s, id);
     }
@@ -655,6 +725,10 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         if (!delivered.count(key))
         {
             delivered[key] = Simulator::Now().GetSeconds() - t0[key];
+            if (tr.is_open())
+            {
+                tr << "D," << Now() << "," << j << "," << h.src << "," << h.pktId << "," << delivered[key] << "\n";
+            }
             lateDeliv += std::floor(Simulator::Now().GetSeconds() / P.roundS) > std::floor(t0[key] / P.roundS);
         }
         return true;
@@ -769,6 +843,21 @@ LaqrSim::Fire(uint32_t j, uint64_t key)
 void
 LaqrSim::EndRound()
 {
+    for (uint32_t i = 0; i < S.size(); ++i)
+    {
+        if (S[i].sink)
+        {
+            continue;
+        }
+        if (tr.is_open())
+        {
+            tr << "E," << Now() << "," << i << "," << Energy(i) << "\n";
+        }
+        if (anim)
+        {
+            anim->UpdateNodeCounter(energyCounter, i, Energy(i));
+        }
+    }
     for (auto& s : S)
     {
         s.heardFwd.clear();
@@ -912,6 +1001,8 @@ main(int argc, char* argv[])
     cmd.AddValue("fcHz", "carrier frequency (Hz)", P.fcHz);
     cmd.AddValue("bwHz", "bandwidth (Hz)", P.bwHz);
     cmd.AddValue("calib", "run link calibration instead", calib);
+    cmd.AddValue("trace", "write an event trace (CSV) for the HTML viewer", P.trace);
+    cmd.AddValue("anim", "write a NetAnim XML animation", P.anim);
     cmd.Parse(argc, argv);
     RngSeedManager::SetSeed(1);
     RngSeedManager::SetRun(P.seed);

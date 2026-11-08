@@ -12,5 +12,5 @@ fi
 ln -sfn "$HERE/scratch/laqr-sim" "$NS3_DIR/scratch/laqr-sim"
 cd "$NS3_DIR"
 ./ns3 configure -d release --disable-examples --disable-tests \
-  --enable-modules="core;network;mobility;energy;uan;propagation" -G Ninja
+  --enable-modules="core;network;mobility;energy;uan;propagation;netanim" -G Ninja
 ./ns3 build scratch/laqr-sim/laqr-sim
