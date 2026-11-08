@@ -8,7 +8,19 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 - evaluation in a Python simulator and in **ns-3** (UAN module);
 - a literature survey verified against publisher metadata.
 
-> **Start here:** [`docs/09_research_dossier.md`](docs/09_research_dossier.md). It covers the state of the art (2024–2026), what is novel, all key results, the publication plan and the patent position.
+**The idea in two lines.** Every underwater node forwards packets toward the surface through a ranked list of neighbours (Q-learning, from the base paper QLFR). Our protocol, **LAQR-CA**, decides how many neighbours each hop needs. Each node learns how often each neighbour really receives data, by noticing which neighbour it hears re-forwarding first, so lists are just long enough even when packets collide.
+
+**Start here:**
+- [Vision board](docs/00_vision_board.md) ([illustrated version](docs/vision_board.html)): the project on one page.
+- [Week-by-week review posts](reviews/README.md): what was built and run, in order.
+- [Research dossier](docs/09_research_dossier.md): state of the art, honest novelty, publication and patent plan.
+- [Runbook](docs/10_runbook.md): set up, verify, reproduce, demo.
+
+**Watch the simulation:**
+- Live: `python3 ns3_port/gui/live.py --ns3 /path/to/ns-3`
+- Video: [`ns3_port/gui/ns3_simulation.mp4`](ns3_port/gui/ns3_simulation.mp4)
+- Replay: [`viewer.html`](ns3_port/gui/viewer.html)
+- Details: [`ns3_port/gui/`](ns3_port/gui/README.md)
 
 ## Key results
 
@@ -18,7 +30,8 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 | LAQR vs QLFR, Python (fading, no MAC) | +6.9 PDR points and 1.47× lifetime on fresh seeds ([doc 05](docs/05_final_protocol_LAQR.md)) |
 | LAQR vs QLFR, ns-3 (ALOHA, collisions) | Beacon-based link estimates miss data-time collisions: −23 to −45 PDR points ([doc 06](docs/06_ns3_port.md)) |
 | **LAQR-CA** (collision-aware estimator), ns-3 | Closes the gap (+22 to +45 points over LAQR) and matches QLFR under both ALOHA and UanMacCw. LAQR-CA+R beats QLFR + R by +2.2 to +3.2 points under carrier sensing ([doc 08](docs/08_collision_aware_estimator.md)) |
-| **GUI** | Interactive browser replay of the ns-3 runs, plus NetAnim output ([`ns3_port/gui/`](ns3_port/gui/)) |
+| **GUI** | Live view of ns-3 running in real time, a video, an interactive replay and NetAnim output ([`ns3_port/gui/`](ns3_port/gui/README.md)) |
+| Robustness | DBR baseline, mobility (1–5 m/s), offered load (1–10 sources) and estimator ground truth ([`ns3_summary_sweeps.md`](ns3_port/results/ns3_summary_sweeps.md)) |
 | Ablation | Adaptive candidate lists carry the gain; Double Q-learning's benefit equals estimator smoothing ([docs 03](docs/03_dqevdr_v2_ablation.md), [04](docs/04_harsh_channel_ablation.md)) |
 
 ## Repository layout
@@ -26,8 +39,9 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 | Folder | Contents |
 |---|---|
 | [`literature_survey/`](literature_survey/) | **[`literature_survey_IF5plus.xlsx`](literature_survey/literature_survey_IF5plus.xlsx)**: 50 papers from IF ≥ 5 journals, colour-graded by relevance, every row verified against Crossref ([report](literature_survey/verification_report.md)). [`scan_verified.md`](literature_survey/scan_verified.md): 125 of 155 broad-scan papers verified. [`sota_search/`](literature_survey/sota_search/): reproducible state-of-the-art and patent searches. |
-| [`docs/`](docs/) | Numbered technical reports 01–09, from base-paper reproduction to the research dossier |
-| [`paper/`](paper/) | Paper draft (related work) |
+| [`docs/`](docs/) | Vision board, numbered technical reports 01–10, from base-paper reproduction to the runbook |
+| [`reviews/`](reviews/README.md) | Week-by-week progress posts and the seven-review plan |
+| [`paper/`](paper/) | Paper outline (source of every number) and related-work draft |
 | [`qlfr_repro/`](qlfr_repro/) | Python simulator: faithful QLFR, baselines (DBR, EEDBR, DVOR, QELAR), LAQR, all ablations, tests ([README](qlfr_repro/README.md)) |
 | [`ns3_port/`](ns3_port/) | ns-3.44 program running QLFR, LAQR and LAQR-CA over the UAN stack (ALOHA / UanMacCw), evaluation scripts, results and the [GUI](ns3_port/gui/README.md) |
 | [`scripts/`](scripts/) | Survey builder and verifiers (`build_lit_xlsx.py`, `verify_survey.py`, `verify_scan.py`, `sota_search.py`) |
@@ -43,8 +57,20 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 7. [Audit](docs/07_audit_and_novelty.md)
 8. [Collision-aware estimator (LAQR-CA)](docs/08_collision_aware_estimator.md)
 9. [**Research dossier**](docs/09_research_dossier.md)
+10. [Runbook](docs/10_runbook.md)
 
 ## Reproduce
+
+Full instructions, timings and troubleshooting: [`docs/10_runbook.md`](docs/10_runbook.md). Quick check that everything still matches the committed results:
+
+```bash
+pip install -r requirements.txt
+python3 -m pytest -q qlfr_repro/tests        # 11 tests
+ns3_port/regression_test.sh /path/to/ns-3    # 9 ns-3 configurations reproduce the result CSVs exactly
+ruff check .
+```
+
+Full reproduction:
 
 ```bash
 # Python simulator (no extra build)
