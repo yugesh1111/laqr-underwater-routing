@@ -17,7 +17,8 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 | Base paper reproduction (Python) | QLFR end-to-end delay within 0.005–0.022 s of the paper at all 9 densities ([doc 01](docs/01_base_paper_reimplementation.md)) |
 | LAQR vs QLFR, Python (fading, no MAC) | +6.9 PDR points and 1.47× lifetime on fresh seeds ([doc 05](docs/05_final_protocol_LAQR.md)) |
 | LAQR vs QLFR, ns-3 (ALOHA, collisions) | Beacon-based link estimates miss data-time collisions: −23 to −45 PDR points ([doc 06](docs/06_ns3_port.md)) |
-| **LAQR-CA** (collision-aware estimator), ns-3 | Closes the gap (+22 / +45 points over LAQR) and matches QLFR. LAQR-CA+R beats QLFR + R by +2.5 points ([doc 08](docs/08_collision_aware_estimator.md)) |
+| **LAQR-CA** (collision-aware estimator), ns-3 | Closes the gap (+22 to +45 points over LAQR) and matches QLFR under both ALOHA and UanMacCw. LAQR-CA+R beats QLFR + R by +2.2 to +3.2 points under carrier sensing ([doc 08](docs/08_collision_aware_estimator.md)) |
+| **GUI** | Interactive browser replay of the ns-3 runs, plus NetAnim output ([`ns3_port/gui/`](ns3_port/gui/)) |
 | Ablation | Adaptive candidate lists carry the gain; Double Q-learning's benefit equals estimator smoothing ([docs 03](docs/03_dqevdr_v2_ablation.md), [04](docs/04_harsh_channel_ablation.md)) |
 
 ## Repository layout
@@ -28,7 +29,7 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 | [`docs/`](docs/) | Numbered technical reports 01–09, from base-paper reproduction to the research dossier |
 | [`paper/`](paper/) | Paper draft (related work) |
 | [`qlfr_repro/`](qlfr_repro/) | Python simulator: faithful QLFR, baselines (DBR, EEDBR, DVOR, QELAR), LAQR, all ablations, tests ([README](qlfr_repro/README.md)) |
-| [`ns3_port/`](ns3_port/) | ns-3.44 program running QLFR, LAQR and LAQR-CA over the UAN stack (ALOHA / UanMacCw), evaluation scripts and results |
+| [`ns3_port/`](ns3_port/) | ns-3.44 program running QLFR, LAQR and LAQR-CA over the UAN stack (ALOHA / UanMacCw), evaluation scripts, results and the [GUI](ns3_port/gui/README.md) |
 | [`scripts/`](scripts/) | Survey builder and verifiers (`build_lit_xlsx.py`, `verify_survey.py`, `verify_scan.py`, `sota_search.py`) |
 
 ## Reports
@@ -54,7 +55,8 @@ bash ns3_port/build_ns3.sh /path/to/ns-3
 ns3_port/run_eval.sh /path/to/ns-3 4                                            # QLFR vs LAQR, ALOHA
 ns3_port/run_eval.sh /path/to/ns-3 4 cw --mac=cw --maxAttempts=400              # UanMacCw
 PROTOS_FILE=ns3_port/variants_ca.txt ns3_port/run_eval.sh /path/to/ns-3 4 ca   # LAQR-CA
-python3 ns3_port/report.py && python3 ns3_port/report.py cw && python3 ns3_port/report_ca.py
+PROTOS_FILE=ns3_port/variants_ca.txt ns3_port/run_eval.sh /path/to/ns-3 4 ca_cw --mac=cw --maxAttempts=400
+python3 ns3_port/report.py && python3 ns3_port/report.py cw && python3 ns3_port/report_ca.py && python3 ns3_port/report_ca.py cw
 
 # Literature survey
 python3 scripts/build_lit_xlsx.py && python3 scripts/verify_survey.py

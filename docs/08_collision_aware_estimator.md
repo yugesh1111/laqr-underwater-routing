@@ -82,16 +82,40 @@ Absolute PDR:
 
 Per-density tables are in `ns3_summary_ca.md`.
 
+## 4b. Same evaluation under the carrier-sense MAC (`UanMacCw`)
+
+The design is unchanged: seeds 0–9, 100–500 nodes, the same frozen configurations, and `--mac=cw --maxAttempts=400`. Results are in `ns3_port/results/ns3_eval_ca_cw.csv` and `ns3_summary_ca_cw.md`.
+
+| Comparison (paired) | Traffic | ΔPDR | ΔDelay (s) | Lifetime ratio | Energy ratio |
+|---|---|---|---|---|---|
+| LAQR-CA vs LAQR (beacon) | spread out | **+0.231 ± 0.012** | +1.53 | 0.51 | 1.73 |
+| LAQR-CA vs LAQR (beacon) | simultaneous | **+0.438 ± 0.010** | +1.67 | 0.49 | 1.81 |
+| LAQR-CA vs QLFR | spread out | −0.001 ± 0.006 (n.s.) | +0.01 | 1.00 | 1.00 |
+| LAQR-CA vs QLFR | simultaneous | +0.000 ± 0.008 (n.s.) | −0.02 | 1.01 | 0.99 |
+| LAQR-CA+R vs QLFR + R | spread out | **+0.032 ± 0.004** | +0.42 | 0.88 | 1.13 |
+| LAQR-CA+R vs QLFR + R | simultaneous | **+0.022 ± 0.008** | +0.10 | 0.95 | 1.04 |
+
+Absolute PDR under UanMacCw:
+
+| Variant | Spread out | Simultaneous |
+|---|---|---|
+| QLFR | 0.821 | 0.747 |
+| QLFR + R | 0.878 | 0.851 |
+| LAQR | 0.589 | 0.310 |
+| LAQR-CA | 0.820 | 0.745 |
+| LAQR-CA+R | **0.911** | **0.873** |
+
+The conclusions hold under both MACs: the estimator closes the gap, and LAQR-CA matches QLFR. Under carrier sensing, LAQR-CA+R beats QLFR + R significantly in **both** traffic patterns (+3.2 and +2.2 points), at 4–13% more energy.
+
 ## 5. What this does and does not show
 
 - **The delivery gap is closed.** The new estimator lifts LAQR by 22–45 points. It now equals QLFR on delivery, delay, energy and lifetime, with no significant difference.
-- **It does not beat QLFR in this collision-bound setting.** Both protocols end up near the same delivery–energy curve. The one significant win is LAQR-CA+R over QLFR + R with spread-out traffic (+2.5 points, at 4% more energy).
+- **It does not beat QLFR in this collision-bound setting.** Both protocols end up near the same delivery–energy curve. The significant wins are for LAQR-CA+R over QLFR + R: +2.5 points under ALOHA with spread-out traffic, and +3.2 / +2.2 points under UanMacCw in both traffic patterns, at 4–13% more energy.
 - **What LAQR-CA adds over QLFR** is *how* the list size is set:
   - It is per hop and local, driven by measured data-plane reliability and a tunable target ρ.
   - It needs no end-to-end PDR feedback. QLFR's P_th knob has no effect in ns-3, because its PDR never reaches the threshold; the list just sits at the cap.
   - The same mechanism carries over unchanged to fading-dominated channels. There, in the Python simulator, beacon-based LAQR already beat QLFR on delivery and lifetime together. LAQR-CA has not yet been run in the Python simulator, so that claim is still to be tested for the new estimator.
 - **Still to do:**
   - LAQR-CA in the Python (fading) simulator.
-  - LAQR-CA under `UanMacCw`.
   - More baselines (DBR, EEDBR, VBF) in ns-3.
   - A formal analysis of the censored estimator's bias.

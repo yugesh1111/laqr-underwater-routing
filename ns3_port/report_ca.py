@@ -1,14 +1,18 @@
 """Collision-aware estimator evaluation: merge ns3_eval.csv (QLFR, LAQR) with ns3_eval_ca.csv (new variants)
 and report means and paired comparisons. Writes results/ns3_summary_ca.md and results/ns3_eval_ca.png."""
+import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+MAC = sys.argv[1] if len(sys.argv) > 1 else "aloha"   # aloha | cw
+SUF = "" if MAC == "aloha" else "_" + MAC
+MACNAME = "ALOHA" if MAC == "aloha" else "UanMacCw"
 T975 = {9: 2.262}
-base = pd.read_csv(HERE / "results" / "ns3_eval.csv")
+base = pd.read_csv(HERE / "results" / f"ns3_eval{SUF}.csv")
 base = base[base.protocol.isin(["qlfr", "laqr"])]
-ca = pd.read_csv(HERE / "results" / "ns3_eval_ca.csv")
+ca = pd.read_csv(HERE / "results" / f"ns3_eval_ca{SUF}.csv")
 df = pd.concat([base, ca], ignore_index=True)
 NAMES = {"qlfr": "QLFR", "qlfr_retx1": "QLFR + R (1 implicit-ACK retry)", "laqr": "LAQR (beacon estimator)",
          "laqr_ca": "LAQR-CA (collision-aware, ρ = 0.9999)", "laqr_ca_r": "LAQR-CA+R (ρ = 0.95, 1 retry)"}
@@ -25,9 +29,9 @@ def fmt(m, v, e):
     return f"{v:.3f} ± {e:.3f}" if m in ("pdr", "delay") else (f"{v:.1f} ± {e:.1f}" if m == "tx_per_pkt" else f"{v:,.0f} ± {e:,.0f}")
 
 
-L = ["# ns-3 evaluation of the collision-aware estimator (ALOHA MAC)", "",
+L = [f"# ns-3 evaluation of the collision-aware estimator ({MACNAME} MAC)", "",
      "Seeds 0–9, 100–500 nodes, 50 rounds of 20 s. Configurations were fixed on development seeds 101–103 beforehand. "
-     "QLFR and LAQR rows come from `ns3_eval.csv` (same settings and binary defaults). Mean ± 95% CI over seeds.", ""]
+     f"QLFR and LAQR rows come from `ns3_eval{SUF}.csv` (same settings and binary defaults). Mean ± 95% CI over seeds.", ""]
 for sc, label in (("desync", "spread-out sources (J = 3.5 s)"), ("sync", "simultaneous sources (J = 0.5 s)")):
     g = df[df.scenario == sc]
     L += [f"## {label}", "", "| Protocol | PDR | Delay (s) | Lifetime (s) | Energy (J) | Tx/packet |", "|---|---|---|---|---|---|"]
@@ -51,7 +55,7 @@ for sc, label in (("desync", "spread-out sources (J = 3.5 s)"), ("sync", "simult
     for n, h in g.groupby("nodes"):
         L.append(f"| {n} | " + " | ".join(f"{h[h.protocol == p].pdr.mean():.3f}" for p in ORDER) + " |")
     L.append("")
-(HERE / "results" / "ns3_summary_ca.md").write_text("\n".join(L) + "\n")
+(HERE / "results" / f"ns3_summary_ca{SUF}.md").write_text("\n".join(L) + "\n")
 print("\n".join(L))
 
 import matplotlib
@@ -68,6 +72,6 @@ for k, sc in enumerate(("desync", "sync")):
     ax[k].set_title("spread-out sources" if sc == "desync" else "simultaneous sources")
     ax[k].grid(alpha=0.3)
 ax[0].legend(fontsize=7, loc="lower right")
-fig.suptitle("Delivery vs energy in ns-3 (ALOHA), mean over seeds 0–9 and 100–500 nodes")
+fig.suptitle(f"Delivery vs energy in ns-3 ({MACNAME}), mean over seeds 0–9 and 100–500 nodes")
 fig.tight_layout()
-fig.savefig(HERE / "results" / "ns3_eval_ca.png", dpi=130)
+fig.savefig(HERE / "results" / f"ns3_eval_ca{SUF}.png", dpi=130)

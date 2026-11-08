@@ -16,7 +16,7 @@ All citations below were retrieved from Crossref, the arXiv API or the verified 
 | **Problem** | Underwater acoustic sensor networks (UASNs) route packets over slow, lossy, collision-prone acoustic links on batteries that cannot be recharged. Q-learning *anypath* routing, where several ranked forwarders coordinate by holding times (base paper QLFR, IEEE IoTJ 2021), is a strong recent approach. How many forwarders to use per hop decides both reliability and energy. |
 | **Gap** | QLFR sizes its forwarder list globally from end-to-end PDR feedback. In ns-3 with a real MAC that feedback never reaches its threshold, so the list sits at its cap. Beacon-based link estimates (ETX-style) miss correlated data-time collisions, so reliability-targeted list sizing under-provisions badly (−23 to −45 PDR points in our ns-3 runs). |
 | **Our proposal** | **LAQR-CA**: QLFR's Q-learning and holding time, plus (i) a link-quality term in the reward, (ii) per-hop candidate lists sized to a reliability target ρ, and (iii) a **rank-attributed implicit-ACK estimator**. It learns each candidate's *data-time* reception probability from which candidate is heard forwarding first, with no extra packets. Optional: one implicit-ACK retransmission. |
-| **Evidence** | Python (no MAC, fading): beacon-LAQR beats QLFR on PDR (+5–7 points) and lifetime (1.5–1.7×) at P_th = 0.90. ns-3 (ALOHA, collisions): the new estimator closes LAQR's gap (+22 / +45 points) and **matches** QLFR; with retransmission it slightly beats QLFR + R (+2.5 points, spread-out traffic). |
+| **Evidence** | Python (no MAC, fading): beacon-LAQR beats QLFR on PDR (+5–7 points) and lifetime (1.5–1.7×) at P_th = 0.90. ns-3 (ALOHA and UanMacCw, collisions): the new estimator closes LAQR's gap (+22 to +45 points) and **matches** QLFR. With retransmission it beats QLFR + R by +2.2 to +3.2 points under carrier sensing. |
 | **Honest novelty level** | Incremental but real. The estimator's rank-censoring idea was not found in the literature or in patents searched. Candidate-set sizing, ETX, implicit ACKs and link-correlation-aware opportunistic routing all have prior art (Section 3). |
 | **Publication readiness** | Not yet ready for IEEE IoTJ / TMC / TWC. It needs the items in Section 6 (about 4–6 weeks of work). Mid-tier venues (*Computer Networks*, *Ad Hoc Networks*, *IEEE Sensors J.*, *JMSE*) are realistic after Section 6.1. |
 | **Patent** | The repository is public, and the user chose to publish everything, including the estimator. Outside the US, novelty is very likely lost. In the US, the inventor's own disclosure starts a 12-month grace period (35 U.S.C. §102(b)(1)(A)). Section 7 has the details; **consult a patent attorney before relying on this.** |
@@ -130,6 +130,8 @@ paper/02_related_work.md (draft) · docs/09 (this dossier)
 | ns-3 ALOHA, spread-out traffic | **LAQR-CA vs QLFR** | −0.007 ± 0.009 (n.s.) | 1.00× | docs/08 |
 | ns-3 ALOHA, spread-out traffic | **LAQR-CA+R vs QLFR + R** | **+0.025 ± 0.007** | 0.94× | docs/08 |
 | ns-3 ALOHA, simultaneous traffic | LAQR-CA vs LAQR (beacon) | **+0.454 ± 0.008** | 0.53× | docs/08 |
+| ns-3 UanMacCw, spread-out traffic | **LAQR-CA+R vs QLFR + R** | **+0.032 ± 0.004** | 0.88× | docs/08 §4b |
+| ns-3 UanMacCw, simultaneous traffic | **LAQR-CA+R vs QLFR + R** | **+0.022 ± 0.008** | 0.95× | docs/08 §4b |
 
 ---
 
@@ -140,7 +142,7 @@ Reviewers at these venues will ask for the items below. The estimates assume one
 ### 6.1 Required (about 3–4 weeks)
 
 1. **LAQR-CA in the Python fading channel** (σ = 0/4/8 dB). This shows the estimator keeps LAQR's Python-sim advantage where links fade rather than collide. That is the key claim: *one mechanism, best or equal in both regimes*.
-2. **LAQR-CA under `UanMacCw`**, plus a slotted or TDMA-like MAC if feasible.
+2. ~~LAQR-CA under `UanMacCw`~~ (done, `08_…` §4b). Still to do: a slotted or TDMA-like MAC, if feasible.
 3. **More baselines in ns-3:** DBR, EEDBR, VBF and QELAR, plus at least one 2024–2026 RL opportunistic router re-implemented from its paper.
 4. **Ablation of the estimator:** per-link only vs node-level calibration only vs both; sensitivity to β_d, W and minDataSamples.
 5. **Analysis:** a short proposition that the rank-censored estimator is unbiased when overhearing is reliable, and conservatively biased otherwise, with the bias expression; then validate the bias numerically with the simulator's ground truth.
