@@ -139,6 +139,12 @@ paper/02_related_work.md (draft) · docs/09 (this dossier)
 
 Reviewers at these venues will ask for the items below. The estimates assume one person.
 
+### 6.0 What week 8 established (`reviews/week08_…`, `ns3_port/results/ns3_summary_sweeps.md`)
+
+- **The estimator is biased low by 0.17–0.22** (2.6 million samples against ns-3 ground truth). The main cause is forwards that happened but that the sender did not hear (16–23% of samples).
+- **Consequence:** at light load (1–2 sources), LAQR-CA keeps lists long. It delivers more than QLFR (+7.0 points at 2 sources) but uses about 20% more energy. At heavy load the two are equal.
+- **So the first required item is a bias-corrected estimator:** model the sender's overhearing probability and divide it out, then validate against the existing ground-truth logging. That is the step from "more reliable" to "more reliable *and* cheaper".
+
 ### 6.1 Required (about 3–4 weeks)
 
 1. **LAQR-CA in the Python fading channel** (σ = 0/4/8 dB). This shows the estimator keeps LAQR's Python-sim advantage where links fade rather than collide. That is the key claim: *one mechanism, best or equal in both regimes*.

@@ -123,7 +123,9 @@ def main():
         for sc, label in (("desync", "spread-out traffic"), ("sync", "simultaneous traffic")):
             t = mean_table(dens[dens.scenario == sc], "scenario", ["qlfr", "laqr", "laqr_ca", "dbr"])
             out += (
-                [f"## Classic baseline DBR, {label} (averaged over 100–500 nodes)", ""] + fmt_means(t, "scenario", "Traffic") + [""]
+                [f"## Classic baseline DBR, {label} (averaged over 100–500 nodes)", ""]
+                + fmt_means(t, "scenario", "Traffic")
+                + [""]
             )
             out += fmt_paired(
                 paired(dens[dens.scenario == sc], "scenario", "laqr_ca", "dbr"),
@@ -193,12 +195,12 @@ def main():
                 f"{h.fnMissed.sum() / N:.3f} | {h.fnNotFwd.sum() / N:.3f} | {h.fpOther.sum() / N:.3f} |"
             )
         out.append("")
-        for sc in ("desync", "sync"):
+        for sc, color in (("desync", "#1f77b4"), ("sync", "#d62728")):
             h = gt[gt.scenario == sc].groupby("nodes")
             est = h.apply(lambda d: (d.estMean * d.gtN).sum() / d.gtN.sum())
             tru = h.apply(lambda d: (d.trueMean * d.gtN).sum() / d.gtN.sum())
-            axs[2].plot(est.index, tru, marker="o", label=f"true ({sc})")
-            axs[2].plot(est.index, est, marker="s", ls="--", label=f"estimated ({sc})")
+            axs[2].plot(est.index, tru, marker="o", color=color, label=f"true ({sc})")
+            axs[2].plot(est.index, est, marker="s", ls="--", color=color, label=f"estimated ({sc})")
         axs[2].set(xlabel="Number of nodes", ylabel="Reception probability", title="Estimator vs ns-3 ground truth")
 
     for ax in axs:

@@ -23,8 +23,8 @@ These posts present the project in the order the work builds on itself, one pres
 | 1 | Month 1 | Weeks 1–2: problem, survey, gap, base paper | Done |
 | 2 | Month 1–2 | Weeks 3–4: base paper reproduced; first design and ablation | Done |
 | 3 | Month 2 | Weeks 5–6: LAQR v1; ns-3 port | Ready |
-| 4 | Month 3 | Weeks 7–8: LAQR-CA; baselines and robustness | Ready (week 8 numbers are in the post) |
-| 5 | Month 4 | Week 9 and the research-depth items in `docs/09`, Section 6 (estimator theory, a stronger baseline, Python fading run) | Partly ready |
+| 4 | Month 3 | Weeks 7–8: LAQR-CA; baselines and robustness | Ready |
+| 5 | Month 4 | Week 9, plus the bias-corrected estimator, a stronger baseline and the Python fading run (`docs/09`, Section 6) | Week 9 ready |
 | 6 | Month 5 | Paper writing and submission; patent decision | Plan in `docs/09` |
 | 7 | Month 6 | Final report, live demo, reproducibility package | Plan in `docs/09` |
 

@@ -54,6 +54,9 @@ ns-3.44 (C++, UAN module) · Python 3 with NumPy, pandas and matplotlib · a bro
 | ns-3: LAQR-CA vs LAQR v1 | +22 to +45 PDR points |
 | ns-3: LAQR-CA vs QLFR | Equal (ALOHA and UanMacCw) |
 | ns-3 UanMacCw: LAQR-CA+R vs QLFR+R | +3.2 / +2.2 PDR points |
+| Mobility 1–5 m/s: LAQR-CA+R vs QLFR+R | +3.1 to +4.0 PDR points |
+| Light load (2 sources): LAQR-CA vs QLFR | +7.0 PDR points, but 1.21× energy |
+| Estimator vs ns-3 ground truth | Biased low by 0.17–0.22, mainly from forwards the sender fails to hear |
 
 ## Seven reviews
 
@@ -61,7 +64,7 @@ ns-3.44 (C++, UAN module) · Python 3 with NumPy, pandas and matplotlib · a bro
 2. **Review 2 (done):** QLFR reproduced; first design and ablation (weeks 3–4).
 3. **Review 3 (ready):** LAQR v1; ns-3 port and audit (weeks 5–6).
 4. **Review 4 (ready):** LAQR-CA; baselines and sweeps (weeks 7–8).
-5. **Review 5 (month 4):** estimator theory, a strong 2024–26 baseline, the Python fading run, live demo.
+5. **Review 5 (month 4):** bias-corrected estimator (theory and ns-3 validation), a strong 2024–26 baseline, the Python fading run, live demo.
 6. **Review 6 (month 5):** paper submitted; patent decision.
 7. **Review 7 (month 6):** final report, demo, reproducibility package.
 

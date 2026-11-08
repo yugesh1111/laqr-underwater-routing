@@ -71,7 +71,7 @@ code{font-size:12.5px;background:var(--soft);padding:1px 4px;border-radius:4px;o
 <tr><td>Evidence that beacon estimates fail under MAC collisions (−23 to −45 PDR points), quantified</td><td class="good">New empirical finding</td></tr>
 <tr><td>Double Q-learning's gain equals estimator smoothing</td><td>Negative result</td></tr>
 </table>
-<p style="margin:8px 0 0;color:var(--muted);font-size:13px">To be journal-grade it still needs estimator theory (bias and consistency), a strong 2024–2026 baseline, and regime-adaptivity evidence. See <code>docs/09</code>, Section 6.</p>
+<p style="margin:8px 0 0;color:var(--muted);font-size:13px">Next contribution: a <b>bias-corrected estimator</b>. The current one is measured to be 0.17–0.22 too pessimistic, mainly from forwards the sender fails to hear, which costs about 20% extra energy at light load. Correcting it is what could make LAQR-CA both more reliable <i>and</i> cheaper than QLFR. Also needed: a strong 2024–2026 baseline. See <code>docs/09</code>, Section 6.</p>
 </section>
 
 <section class="card wide">
@@ -126,6 +126,9 @@ code{font-size:12.5px;background:var(--soft);padding:1px 4px;border-radius:4px;o
 <tr><td>ns-3: LAQR-CA vs LAQR v1</td><td class="num good">+22 to +45 PDR pts</td></tr>
 <tr><td>ns-3: LAQR-CA vs QLFR</td><td class="num">equal (both MACs)</td></tr>
 <tr><td>ns-3 CW: LAQR-CA+R vs QLFR+R</td><td class="num good">+3.2 / +2.2 PDR pts</td></tr>
+<tr><td>Mobility 1–5 m/s: LAQR-CA+R vs QLFR+R</td><td class="num good">+3.1 to +4.0 PDR pts</td></tr>
+<tr><td>Light load (2 sources): LAQR-CA vs QLFR</td><td class="num">+7.0 PDR pts, <span class="bad">1.21× energy</span></td></tr>
+<tr><td>Estimator vs ns-3 ground truth</td><td class="num bad">biased low by 0.17–0.22</td></tr>
 </table>
 </section>
 
@@ -136,7 +139,7 @@ code{font-size:12.5px;background:var(--soft);padding:1px 4px;border-radius:4px;o
 <div class="rv done"><span class="tag">done</span><b>Review 2</b>QLFR reproduced; first design + ablation (weeks 3–4)</div>
 <div class="rv ready"><span class="tag">ready</span><b>Review 3</b>LAQR v1; ns-3 port and audit (weeks 5–6)</div>
 <div class="rv ready"><span class="tag">ready</span><b>Review 4</b>LAQR-CA estimator; baselines, sweeps (weeks 7–8)</div>
-<div class="rv plan"><span class="tag">month 4</span><b>Review 5</b>Estimator theory + strong 2024–26 baseline + Python fading run; live demo</div>
+<div class="rv plan"><span class="tag">month 4</span><b>Review 5</b>Bias-corrected estimator (theory + ns-3 validation), strong 2024–26 baseline, Python fading run; live demo</div>
 <div class="rv plan"><span class="tag">month 5</span><b>Review 6</b>Paper written and submitted; patent decision</div>
 <div class="rv plan"><span class="tag">month 6</span><b>Review 7</b>Final report, live demo, reproducibility package</div>
 </div>
