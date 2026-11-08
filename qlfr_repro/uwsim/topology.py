@@ -1,4 +1,5 @@
 """3-D deployment and neighbour tables."""
+
 from dataclasses import dataclass, field
 import numpy as np
 
@@ -6,7 +7,7 @@ import numpy as np
 @dataclass
 class Node:
     nid: int
-    pos: np.ndarray            # (x, y, z); z = depth in metres (0 = surface)
+    pos: np.ndarray  # (x, y, z); z = depth in metres (0 = surface)
     is_sink: bool = False
     neighbours: list = field(default_factory=list)
 

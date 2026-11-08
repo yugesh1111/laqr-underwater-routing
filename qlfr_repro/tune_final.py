@@ -1,6 +1,9 @@
 """Tune the final protocol (single estimator + link quality + adaptive list, trap optional) on tuning seeds
 100-104 across sigma = 0, 4, 8 dB. One setting must work on all channels."""
-import csv, itertools, math, statistics as st
+
+import csv
+import itertools
+import statistics as st
 from multiprocessing import Pool
 from uwsim.paper_sim import Sim, PaperConfig
 
@@ -35,8 +38,10 @@ if __name__ == "__main__":
     for a, r in res:
         if a[0] != "qlfr":
             cand.setdefault((a[0], a[1], a[2]), []).append((a, r))
-    lines = ["| Protocol | beta | rho | min over σ of ΔPDR | ΔPDR σ=0/4/8 | lifetime ratio σ=0/4/8 | ΔDelay σ=0/4/8 (s) | feasible |",
-             "|---|---|---|---|---|---|---|---|"]
+    lines = [
+        "| Protocol | beta | rho | min over σ of ΔPDR | ΔPDR σ=0/4/8 | lifetime ratio σ=0/4/8 | ΔDelay σ=0/4/8 (s) | feasible |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     scored = []
     for key, lst in cand.items():
         per = {}
@@ -47,16 +52,25 @@ if __name__ == "__main__":
             dd = st.mean(r["delay_s"] - base[(sd, a[4], a[5])]["delay_s"] for a, r in sub)
             per[sd] = (dp, lr, dd)
         mindp = min(v[0] for v in per.values())
-        feasible = mindp >= -0.005                          # never worse than QLFR on PDR (tolerance 0.5 pt)
+        feasible = mindp >= -0.005  # never worse than QLFR on PDR (tolerance 0.5 pt)
         score = (feasible, st.mean(v[1] for v in per.values()), -st.mean(v[2] for v in per.values()))
         scored.append((score, key, per, mindp, feasible))
     scored.sort(key=lambda x: x[0], reverse=True)
-    for score, key, per, mindp, feasible in scored:
-        lines.append(f"| {key[0]} | {key[1]} | {key[2]} | {mindp:+.3f} | " + "/".join(f"{per[s][0]:+.3f}" for s in SIGMAS)
-                     + " | " + "/".join(f"{per[s][1]:.2f}" for s in SIGMAS) + " | "
-                     + "/".join(f"{per[s][2]:+.3f}" for s in SIGMAS) + f" | {'yes' if feasible else 'no'} |")
-    txt = ("# Final-protocol tuning (tuning seeds 100-104; differences vs QLFR P_th=0.90 on the same seeds)\n\n"
-           "Selection: feasible = ΔPDR ≥ −0.005 on every channel; then maximise mean lifetime ratio; tie-break lower delay.\n\n"
-           + "\n".join(lines) + "\n")
+    for _score, key, per, mindp, feasible in scored:
+        lines.append(
+            f"| {key[0]} | {key[1]} | {key[2]} | {mindp:+.3f} | "
+            + "/".join(f"{per[s][0]:+.3f}" for s in SIGMAS)
+            + " | "
+            + "/".join(f"{per[s][1]:.2f}" for s in SIGMAS)
+            + " | "
+            + "/".join(f"{per[s][2]:+.3f}" for s in SIGMAS)
+            + f" | {'yes' if feasible else 'no'} |"
+        )
+    txt = (
+        "# Final-protocol tuning (tuning seeds 100-104; differences vs QLFR P_th=0.90 on the same seeds)\n\n"
+        "Selection: feasible = ΔPDR ≥ −0.005 on every channel; then maximise mean lifetime ratio; tie-break lower delay.\n\n"
+        + "\n".join(lines)
+        + "\n"
+    )
     open("results/tune_final.md", "w").write(txt)
     print(txt)

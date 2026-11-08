@@ -1,4 +1,5 @@
 """Sensitivity of QLFR to the unspecified PDR threshold P_th (multipath suppression)."""
+
 import csv
 from multiprocessing import Pool
 from uwsim.paper_sim import Sim, PaperConfig
@@ -20,7 +21,9 @@ if __name__ == "__main__":
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    import collections, statistics as st
+    import collections
+    import statistics as st
+
     a = collections.defaultdict(list)
     for r in rows:
         a[(r["pdr_th"], r["nodes"])].append(r)
@@ -28,4 +31,6 @@ if __name__ == "__main__":
     for th in (0.90, 0.97):
         for n in NODES:
             x = a[(th, n)]
-            print(f"| {th} | {n} | {st.mean(y['pdr'] for y in x):.3f} | {st.mean(y['delay_s'] for y in x):.3f} | {st.mean(y['lifetime_s'] for y in x):.0f} |")
+            print(
+                f"| {th} | {n} | {st.mean(y['pdr'] for y in x):.3f} | {st.mean(y['delay_s'] for y in x):.3f} | {st.mean(y['lifetime_s'] for y in x):.0f} |"
+            )

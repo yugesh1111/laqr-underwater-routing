@@ -22,7 +22,8 @@ def test_delay():
 
 def test_battery():
     b = Battery(initial_j=10, tx_power_w=2, rx_power_w=0.1)
-    b.transmit(1.0); b.receive(10.0)
+    b.transmit(1.0)
+    b.receive(10.0)
     assert math.isclose(b.residual_j, 7.0)
     b.transmit(10)
     assert b.residual_j == 0 and not b.alive
@@ -40,6 +41,7 @@ def test_topology_neighbours_symmetric():
 
 def test_engine_order():
     e, out = Engine(), []
-    e.schedule(2, out.append, "b"); e.schedule(1, out.append, "a")
+    e.schedule(2, out.append, "b")
+    e.schedule(1, out.append, "a")
     e.run()
     assert out == ["a", "b"]

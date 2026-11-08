@@ -1,4 +1,5 @@
 """Run all experiments and write results/*.csv and figures/*.png."""
+
 import csv
 import os
 import sys
@@ -29,8 +30,12 @@ def run_lifetime(args):
     cfg = replace(Config(), initial_energy_j=15.0)
     net = Network(cfg, 300, proto, seed)
     r = net.run(5000, INTERVAL, stop_on_first_death=True)
-    return {"protocol": proto, "seed": seed, "packets_before_first_death": r["first_death_pkt"] or r["generated"],
-            "pdr": r["pdr"]}
+    return {
+        "protocol": proto,
+        "seed": seed,
+        "packets_before_first_death": r["first_death_pkt"] or r["generated"],
+        "pdr": r["pdr"],
+    }
 
 
 def run_learning(args):
@@ -42,8 +47,10 @@ def run_learning(args):
     for p in net.m.delivered:
         delivered[p] = 1
     w = 100
-    return [{"protocol": proto, "seed": seed, "window_end": k + w, "pdr": delivered[k:k + w].mean()}
-            for k in range(0, gen - w + 1, w)]
+    return [
+        {"protocol": proto, "seed": seed, "window_end": k + w, "pdr": delivered[k : k + w].mean()}
+        for k in range(0, gen - w + 1, w)
+    ]
 
 
 def write(name, rows):

@@ -1,0 +1,6 @@
+# Lint and format settings for all Python in this repository: `ruff check .` and `ruff format .`
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]  # long result-table f-strings are clearer on one line

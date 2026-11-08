@@ -1,4 +1,5 @@
 """Per-node battery accounting."""
+
 from dataclasses import dataclass
 
 

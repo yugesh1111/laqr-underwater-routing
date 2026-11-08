@@ -1,14 +1,19 @@
 """Tune DQ-EVDR v2 weights on held-out tuning seeds (100-102); evaluation uses seeds 0-9."""
-import itertools, statistics as st
+
+import itertools
+import statistics as st
 from multiprocessing import Pool
 from uwsim.paper_sim import Sim, PaperConfig
+
 NODES, SEEDS = (150, 300, 500), (100, 101, 102)
-GRID = list(itertools.product((0.25, 0.5, 1.0), (0.98, 0.99, 0.995), (0.5, 1.0)))   # w_lq, rho, w_trap
+GRID = list(itertools.product((0.25, 0.5, 1.0), (0.98, 0.99, 0.995), (0.5, 1.0)))  # w_lq, rho, w_trap
+
 
 def job(a):
     proto, w, rho, wt, n, s = a
     r = Sim(PaperConfig(n_sensors=n, w_lq=w, rho=rho, w_trap=wt), proto, s).run()
     return a, r
+
 
 if __name__ == "__main__":
     J = [("qlfr", 0, 0, 0, n, s) for n in NODES for s in SEEDS]

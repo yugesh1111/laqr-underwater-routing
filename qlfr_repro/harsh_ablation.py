@@ -1,5 +1,6 @@
 """Harsh-channel ablation: log-normal shadowing (sigma = 4, 8 dB, redrawn each round) on top of the paper's
 Rayleigh/BPSK channel, with link-term weight w_lq = 0.25 (tuned) and 1.0. Evaluation seeds 0-9."""
+
 import csv
 from multiprocessing import Pool
 
@@ -8,8 +9,13 @@ from uwsim.paper_sim import Sim, PaperConfig
 NODES = [100, 200, 300, 400, 500]
 SEEDS = range(10)
 SIGMAS = [4.0, 8.0]
-VARIANTS = [("+LQ", "lq"), ("+LQ+DQ", "lq_dq"), ("+LQ+AL", "lq_al"), ("+LQ+DQ+AL", "lq_dq_al"),
-            ("DQ-EVDR v2", "dqevdr2")]
+VARIANTS = [
+    ("+LQ", "lq"),
+    ("+LQ+DQ", "lq_dq"),
+    ("+LQ+AL", "lq_al"),
+    ("+LQ+DQ+AL", "lq_dq_al"),
+    ("DQ-EVDR v2", "dqevdr2"),
+]
 
 
 def job(a):

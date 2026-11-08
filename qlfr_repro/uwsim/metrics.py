@@ -1,4 +1,5 @@
 """Delivery ratio, delay and energy bookkeeping."""
+
 from dataclasses import dataclass, field
 
 

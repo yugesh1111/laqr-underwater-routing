@@ -1,4 +1,5 @@
 """Make figures/*.png and results/summary.md from results/*.csv."""
+
 import csv
 import collections
 import math
@@ -6,6 +7,7 @@ import os
 import statistics as st
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -28,8 +30,12 @@ agg = collections.defaultdict(list)
 for r in rows:
     agg[(r["protocol"], int(r["nodes"]))].append(r)
 
-METRICS = [("pdr", "Packet delivery ratio"), ("delay_s", "Average end-to-end delay (s)"),
-           ("energy_per_pkt_j", "Energy per delivered packet (J)"), ("transmissions_per_pkt", "Transmissions per packet")]
+METRICS = [
+    ("pdr", "Packet delivery ratio"),
+    ("delay_s", "Average end-to-end delay (s)"),
+    ("energy_per_pkt_j", "Energy per delivered packet (J)"),
+    ("transmissions_per_pkt", "Transmissions per packet"),
+]
 for i, (k, lab) in enumerate(METRICS, 1):
     plt.figure(figsize=(5.2, 3.8))
     for p in PROTOCOLS:
@@ -50,8 +56,13 @@ life = collections.defaultdict(list)
 for r in csv.DictReader(open("results/lifetime.csv")):
     life[r["protocol"]].append(float(r["packets_before_first_death"]))
 plt.figure(figsize=(5.2, 3.8))
-plt.bar([LABELS[p] for p in PROTOCOLS], [st.mean(life[p]) for p in PROTOCOLS],
-        yerr=[ci(life[p]) for p in PROTOCOLS], color=[COLORS[p] for p in PROTOCOLS], capsize=4)
+plt.bar(
+    [LABELS[p] for p in PROTOCOLS],
+    [st.mean(life[p]) for p in PROTOCOLS],
+    yerr=[ci(life[p]) for p in PROTOCOLS],
+    color=[COLORS[p] for p in PROTOCOLS],
+    capsize=4,
+)
 plt.ylabel("Packets generated before first node death")
 plt.xticks(fontsize=8)
 plt.grid(axis="y", alpha=0.3)

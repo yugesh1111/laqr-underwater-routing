@@ -1,4 +1,5 @@
 """Underwater acoustic channel: Thorp absorption, spreading loss, propagation delay."""
+
 import math
 
 SOUND_SPEED = 1500.0  # m/s, nominal

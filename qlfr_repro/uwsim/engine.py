@@ -1,4 +1,5 @@
 """Tiny discrete-event scheduler."""
+
 import heapq
 import itertools
 

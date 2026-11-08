@@ -16,6 +16,7 @@ dqevdr  Our protocol: the same anypath machinery with Double Q-learning (two ind
 Simplifications (documented, applied to all protocols equally): no MAC collisions,
 idle energy ignored, sinks acknowledge receptions reliably over their surface radio.
 """
+
 from collections import defaultdict
 import math
 import numpy as np
@@ -46,15 +47,17 @@ class Network:
         build_neighbours(self.nodes, cfg.comm_range)
         self.pos = np.stack([n.pos for n in self.nodes])
         self.dist = np.linalg.norm(self.pos[:, None, :] - self.pos[None, :, :], axis=-1)
-        self.ps = np.vectorize(lambda d: packet_success_prob(
-            d, cfg.packet_bits, cfg.source_level_db, cfg.noise_level_db, cfg.f_khz))(self.dist)
-        self.bat = [Battery(math.inf if n.is_sink else cfg.initial_energy_j, cfg.tx_power_w, cfg.rx_power_w)
-                    for n in self.nodes]
+        self.ps = np.vectorize(
+            lambda d: packet_success_prob(d, cfg.packet_bits, cfg.source_level_db, cfg.noise_level_db, cfg.f_khz)
+        )(self.dist)
+        self.bat = [
+            Battery(math.inf if n.is_sink else cfg.initial_energy_j, cfg.tx_power_w, cfg.rx_power_w) for n in self.nodes
+        ]
         self.sinks = [n.nid for n in self.nodes if n.is_sink]
         self.eng, self.m = Engine(), Metrics()
-        self.seen = [set() for _ in self.nodes]          # packets already handled by a node
-        self.pending = {}                                # (node, pkt) -> active flag dict
-        self.await_ack = {}                              # (node, pkt) -> state
+        self.seen = [set() for _ in self.nodes]  # packets already handled by a node
+        self.pending = {}  # (node, pkt) -> active flag dict
+        self.await_ack = {}  # (node, pkt) -> state
         self.consumed = 0.0
         self.first_death = None
         n_est = 2 if protocol == "dqevdr" else 1
@@ -92,8 +95,11 @@ class Network:
 
     def _reward(self, s, j):
         c = self.cfg
-        r = -c.hop_cost + c.w_depth * (self.depth(s) - self.depth(j)) / c.comm_range \
+        r = (
+            -c.hop_cost
+            + c.w_depth * (self.depth(s) - self.depth(j)) / c.comm_range
             + c.w_energy * (self._energy_frac(j) - 1.0)
+        )
         if self.protocol == "dqevdr" and self.void[j]:
             r -= c.void_penalty
         return r
@@ -141,7 +147,7 @@ class Network:
         lr = self.cfg.alpha
         ests = self.est[s]
         for j, ok in outcomes.items():
-            e = ests[self.rng.integers(len(ests))]     # Double Q: each sample updates one estimator
+            e = ests[self.rng.integers(len(ests))]  # Double Q: each sample updates one estimator
             e.n[j] += 1
             e.p[j] = e.p.get(j, 0.9) + lr * (ok - e.p.get(j, 0.9))
             if ok and j in values:
@@ -172,12 +178,16 @@ class Network:
         if self.protocol in ("qlfr", "dqevdr"):
             ranked, _ = self._rank(s)
             if not ranked:
-                return                                      # stuck: no shallower neighbour
+                return  # stuck: no shallower neighbour
             hdr["ranked"] = ranked
             hdr["value"] = self._value(s)
             self.await_ack[(s, pkt)] = {"ranked": ranked, "attempt": attempt, "done": False}
-            self.eng.schedule(2 * c.comm_range / SOUND_SPEED + c.n_candidates * self._slot() + 2 * c.packet_time,
-                              self._ack_timeout, s, pkt)
+            self.eng.schedule(
+                2 * c.comm_range / SOUND_SPEED + c.n_candidates * self._slot() + 2 * c.packet_time,
+                self._ack_timeout,
+                s,
+                pkt,
+            )
         self._spend(s, c.tx_power_w * c.packet_time)
         self.m.transmissions += 1
         for j in self.nodes[s].neighbours:
@@ -192,14 +202,14 @@ class Network:
             return
         self._spend(j, self.cfg.rx_power_w * self.cfg.packet_time)
         if self.rng.random() > self.ps[s, j]:
-            return                                          # reception failed
+            return  # reception failed
         # implicit acknowledgement / suppression from overhearing a forward of pkt
         st = self.await_ack.get((j, pkt))
         if st and not st["done"] and hdr["depth"] < self.depth(j):
             self._ack(j, pkt, forwarder=s, value=hdr.get("value"))
         tok = self.pending.get((j, pkt))
         if tok and tok["active"] and hdr["depth"] < self.depth(j):
-            tok["active"] = False                           # a better node already forwarded
+            tok["active"] = False  # a better node already forwarded
         if self.nodes[j].is_sink:
             src, t0, _ = self.pkt_info[pkt]
             self.m.on_deliver(pkt, self.eng.now - t0)
@@ -225,7 +235,7 @@ class Network:
             if dd <= c.dbr_depth_threshold:
                 return None
             tau = R / SOUND_SPEED
-            return 2 * tau / R * (R - dd)                  # DBR: (2*tau/delta)(R - d), delta = R
+            return 2 * tau / R * (R - dd)  # DBR: (2*tau/delta)(R - d), delta = R
         if self.protocol == "vbf":
             src, _, sink = self.pkt_info[pkt]
             a, b, p = self.pos[src], self.pos[sink], self.pos[j]
@@ -242,7 +252,7 @@ class Network:
         ranked = hdr.get("ranked", [])
         if j not in ranked:
             return None
-        return ranked.index(j) * self._slot()               # priority-based holding time
+        return ranked.index(j) * self._slot()  # priority-based holding time
 
     def _forward(self, j, pkt, tok):
         if tok["active"] and self.alive(j):
@@ -257,7 +267,7 @@ class Network:
             if k == forwarder:
                 outcomes[k] = 1
                 break
-            outcomes[k] = 0                                 # higher-ranked candidates did not forward
+            outcomes[k] = 0  # higher-ranked candidates did not forward
         if forwarder not in outcomes:
             outcomes[forwarder] = 1
         self._learn(s, outcomes, {forwarder: value} if value is not None else {})
