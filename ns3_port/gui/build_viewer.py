@@ -3,17 +3,31 @@
 Usage: python3 ns3_port/gui/build_viewer.py [trace.csv ...] -o ns3_port/gui/viewer.html
 Default: the three traces in ns3_port/gui/traces/ (QLFR, LAQR, LAQR-CA) side by side.
 """
+
 import argparse
 import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LABELS = {"qlfr": "QLFR (base paper)", "laqr": "LAQR (beacon estimator)", "laqr_ca": "LAQR-CA (collision-aware)"}
+LABELS = {
+    "qlfr": "QLFR — base paper (Zhou et al., IEEE IoTJ 2021)",
+    "laqr": "LAQR v1 — ours, first version (beacon estimator)",
+    "laqr_ca": "LAQR-CA — OUR PROTOCOL (collision-aware)",
+}
 
 
 def load(path):
     p = Path(path)
-    d = {"name": LABELS.get(p.stem, p.stem), "meta": "", "nodes": [], "pos": [], "tx": [], "gen": [], "dlv": [], "energy": []}
+    d = {
+        "name": LABELS.get(p.stem, p.stem),
+        "meta": "",
+        "nodes": [],
+        "pos": [],
+        "tx": [],
+        "gen": [],
+        "dlv": [],
+        "energy": [],
+    }
     for line in p.read_text().splitlines():
         if line.startswith("# laqr-sim trace:"):
             d["meta"] = line.split(":", 1)[1].strip()
@@ -25,7 +39,9 @@ def load(path):
         if k == "N":
             d["nodes"].append([int(f[1]), f[2], float(f[3]), float(f[4]), float(f[5])])
         elif k == "P":
-            d["pos"].append([round(float(f[1]), 4), int(f[2]), round(float(f[3]), 1), round(float(f[4]), 1), round(float(f[5]), 1)])
+            d["pos"].append(
+                [round(float(f[1]), 4), int(f[2]), round(float(f[3]), 1), round(float(f[4]), 1), round(float(f[5]), 1)]
+            )
         elif k == "T":
             d["tx"].append([round(float(f[1]), 5), int(f[2]), int(f[3]), int(f[4]), int(f[5]), int(f[6])])
         elif k == "G":
@@ -51,7 +67,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 :root[data-theme="dark"]{--bg:#0f1418;--panel:#161d23;--ink:#e6edf3;--muted:#9aa7b3;--line:#2a343d;--water1:#0f2633;--water2:#08202c;
 --sensor:#4cc38a;--source:#ff5a6e;--sink:#5b9bff;--beacon:rgba(180,190,200,.25);--accent:#4fc1d1}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:16px 16px 6px}h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:var(--muted);max-width:980px}
+header{padding:16px 16px 6px}h1{font-size:19px;margin:0 0 4px}header p{margin:0 0 6px;color:var(--muted);max-width:980px}
 .controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 16px;position:sticky;top:0;background:var(--bg);
 border-bottom:1px solid var(--line);z-index:2}
 button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -71,8 +87,10 @@ select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--lin
 </head>
 <body>
 <header>
-<h1>Underwater acoustic routing in ns-3: live replay</h1>
-<p>Each panel replays an ns-3 (UAN module) run on the <em>same</em> network, seed and traffic. Rings are acoustic transmissions expanding at 1,500 m/s; coloured rings are data packets, grey rings are routing beacons. Sources sit on the sea floor and sinks at the surface.</p>
+<h1 id="title">Underwater acoustic routing in ns-3: replay</h1>
+<p><b>Idea:</b> every node forwards packets toward the surface through a ranked list of neighbours (Q-learning, from the base paper QLFR).
+<b>Ours (LAQR-CA)</b> decides how many neighbours each hop needs by learning how often each one really receives data, from which neighbour it hears re-forwarding first, so lists stay just long enough even when packets collide.</p>
+<p id="sub">Each panel replays an ns-3 (UAN module) run on the <em>same</em> network, seed and traffic. Rings are acoustic transmissions expanding at 1,500 m/s; coloured rings are data packets, grey rings are routing beacons. Sources sit on the sea floor and sinks at the surface.</p>
 </header>
 <div class="controls">
 <button id="play" class="primary">Play</button>
@@ -94,11 +112,14 @@ select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--lin
 <p class="note" id="meta"></p>
 <script>
 const RUNS = __DATA__;
+const LIVE = __LIVE__;   // true when served by live.py: events stream in while ns-3 runs in real time
 const AREA = 500, C = 1500, RANGE = 165, RING = 0.35;
 const cs = getComputedStyle(document.documentElement);
 const col = v => cs.getPropertyValue(v).trim();
 const flowHue = s => [8, 140, 210, 280, 40][s % 5];
-const T_END = Math.max(...RUNS.map(r => Math.max(r.tx.length ? r.tx[r.tx.length-1][0] : 0, ...r.energy.map(e => e[0]))));
+let T_END = 1;
+const computeEnd = () => { T_END = Math.max(1, ...RUNS.map(r => Math.max(r.tx.length ? r.tx[r.tx.length-1][0] : 0, ...r.energy.map(e => e[0]), 0))); };
+computeEnd();
 let t = 0, playing = false, last = null;
 
 function prep(r){
@@ -110,11 +131,13 @@ function prep(r){
   r.dataTx = r.tx.filter(x => x[2] === 1);
 }
 RUNS.forEach(prep);
-const DATA_T = [...new Set(RUNS.flatMap(r => r.dataTx.map(x => x[0])))].sort((a,b)=>a-b);
+let DATA_T = [];
+const computeDataT = () => { DATA_T = [...new Set(RUNS.flatMap(r => r.dataTx.map(x => x[0])))].sort((a,b)=>a-b); };
+computeDataT();
 
 function lastIdx(arr, v){ let lo=0, hi=arr.length-1, a=-1; while(lo<=hi){ const m=(lo+hi)>>1; if(arr[m]<=v){a=m;lo=m+1}else hi=m-1 } return a; }
 function position(r, id, tt){
-  const n = r.idx[id]; let p = [n[2], n[3], n[4]];
+  const n = r.idx[id]; if (!n) return [0, 0, 0]; let p = [n[2], n[3], n[4]];
   const k = lastIdx(r.posT, tt);
   for (let j = k; j >= 0; j--) { const q = r.posAt[j][id]; if (q) { p = q; break; } }
   return p;
@@ -124,7 +147,7 @@ function energyOf(r, id, tt){ const k = lastIdx(r.eT, tt); return k < 0 ? 1000 :
 const grid = document.getElementById('grid');
 RUNS.forEach((r, i) => {
   const card = document.createElement('div'); card.className = 'card';
-  card.innerHTML = `<h2>${r.name}</h2><canvas width="900" height="900" id="cv${i}"></canvas>
+  card.innerHTML = `<h2${/OUR PROTOCOL/.test(r.name) ? ' style="color:var(--accent)"' : ''}>${r.name}</h2><canvas width="900" height="900" id="cv${i}"></canvas>
   <div class="stats"><div class="stat"><b id="pdr${i}">–</b><span>delivered / generated</span></div>
   <div class="stat"><b id="dtx${i}">0</b><span>data transmissions</span></div>
   <div class="stat"><b id="dly${i}">–</b><span>mean delay (s)</span></div>
@@ -178,7 +201,7 @@ function draw(){
     document.getElementById('dly' + i).textContent = del.length ? (del.reduce((s, x) => s + x[4], 0) / del.length).toFixed(2) : '–';
     const k = lastIdx(r.eT, t); document.getElementById('en' + i).textContent = k < 0 ? '1000.0' : Math.min(...Object.values(r.eAt[k])).toFixed(1);
   });
-  document.getElementById('clock').textContent = `t = ${t.toFixed(2)} s · round ${Math.floor(t / 20) + 1}`;
+  document.getElementById('clock').textContent = (LIVE ? 'LIVE · ' : '') + `t = ${t.toFixed(2)} s · round ${Math.floor(t / 20) + 1}`;
   document.getElementById('tslider').value = Math.round(t / T_END * 1000);
 }
 function step(ts){
@@ -202,6 +225,47 @@ document.getElementById('tslider').oninput = e => { t = e.target.value / 1000 * 
 ['view', 'beacons'].forEach(id => document.getElementById(id).onchange = draw);
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => location.reload());
 draw();
+
+// ---- live mode: poll live.py for new trace lines; simulation time follows the server's wall clock ----
+function ingest(r, line){
+  if (!line || line[0] === '#') { if (line && line.startsWith('# laqr-sim trace:')) r.meta = line.split(':')[1].trim(); return; }
+  const f = line.split(','), k = f[0], num = i => parseFloat(f[i]), int = i => parseInt(f[i]);
+  if (k === 'N') r.nodes.push([int(1), f[2], num(3), num(4), num(5)]);
+  else if (k === 'P') r.pos.push([num(1), int(2), num(3), num(4), num(5)]);
+  else if (k === 'T') r.tx.push([num(1), int(2), int(3), int(4), int(5), int(6)]);
+  else if (k === 'G') r.gen.push([num(1), int(2), int(3)]);
+  else if (k === 'D') r.dlv.push([num(1), int(2), int(3), int(4), num(5)]);
+  else if (k === 'E') r.energy.push([num(1), int(2), num(3)]);
+}
+if (LIVE) {
+  document.getElementById('title').textContent = 'Underwater acoustic routing in ns-3: LIVE';
+  document.getElementById('sub').innerHTML = 'ns-3 is running these three simulations <b>right now</b> in real time (ns-3 RealtimeSimulatorImpl): each ring appears the moment ns-3 simulates that transmission. Same network, seed and traffic in every panel.';
+  ['play', 'restart', 'tslider', 'speed', 'skip'].forEach(id => { const el = document.getElementById(id); (el.closest('label') || el).style.display = 'none'; });
+  let serverT = 0, serverWall = performance.now(), finished = false;
+  RUNS.forEach(r => r.offset = 0);
+  async function poll(){
+    let allDone = true;
+    for (let i = 0; i < RUNS.length; i++) {
+      const r = RUNS[i];
+      try {
+        const res = await fetch(`/events?run=${i}&offset=${r.offset}`); const js = await res.json();
+        js.lines.forEach(l => ingest(r, l)); r.offset = js.offset; allDone = allDone && js.done;
+        serverT = js.now; serverWall = performance.now();
+      } catch (e) { allDone = false; }
+    }
+    RUNS.forEach(prep); computeEnd(); computeDataT();
+    document.getElementById('meta').textContent = 'LIVE: ns-3 is running these simulations in real time. ' + RUNS.map(r => r.name + ' [' + r.meta + ']').join('  ·  ');
+    finished = allDone;
+    if (!finished) setTimeout(poll, 250);
+  }
+  function liveFrame(){
+    t = finished ? T_END : serverT + (performance.now() - serverWall) / 1000;
+    draw();
+    if (finished) document.getElementById('clock').textContent = `finished · t = ${T_END.toFixed(1)} s`;
+    requestAnimationFrame(liveFrame);
+  }
+  poll(); requestAnimationFrame(liveFrame);
+}
 </script>
 </body>
 </html>
@@ -210,11 +274,15 @@ draw();
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("traces", nargs="*", default=[str(HERE / "traces" / f) for f in ("qlfr.csv", "laqr.csv", "laqr_ca.csv")])
+    ap.add_argument(
+        "traces", nargs="*", default=[str(HERE / "traces" / f) for f in ("qlfr.csv", "laqr.csv", "laqr_ca.csv")]
+    )
     ap.add_argument("-o", "--out", default=str(HERE / "viewer.html"))
     a = ap.parse_args()
     runs = [load(p) for p in a.traces]
-    Path(a.out).write_text(TEMPLATE.replace("__DATA__", json.dumps(runs, separators=(",", ":"))))
+    Path(a.out).write_text(
+        TEMPLATE.replace("__DATA__", json.dumps(runs, separators=(",", ":"))).replace("__LIVE__", "false")
+    )
     print("wrote", a.out, f"({Path(a.out).stat().st_size / 1024:.0f} KiB)")
 
 
