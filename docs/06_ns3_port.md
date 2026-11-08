@@ -96,7 +96,7 @@ The pattern is the same at every density (per-density tables in `ns3_summary.md`
    - Data packets meet bursty, correlated collisions that beacons never see. In the diagnostic runs, the top-ranked candidate was heard re-forwarding only 30–65% of the time.
    - QLFR keeps 8 candidates and its redundancy pushes packets through, at twice the energy.
 3. **Raising ρ helps but cannot close the gap** (dev seeds 101–102, 300 nodes): ρ = 0.9999 gives PDR 0.75 at 18.7 tx/packet, against QLFR's 0.84 at 38.5. Delivery tops out around 0.75 (see `07_…`, Section 2).
-4. **Implicit-ACK link learning was tried and not adopted** (development seeds only). We learned p̂ from overhearing the top-ranked candidate forward, both per link and as a per-node calibration factor (`--ackMode=1/2`). Per-link samples are too sparse to move p̂, and the calibration lengthened lists without consistently raising delivery. It is left in the code, switched off.
+4. **Implicit-ACK link learning was tried and not adopted** (development seeds only). We learned p̂ from overhearing the top-ranked candidate forward, both per link and as a per-node calibration factor (`--ackMode=1/2`). Per-link samples are too sparse to move p̂, and the calibration lengthened lists without consistently raising delivery. These two experimental modes were later removed from the code (8 Nov 2026 cleanup; they are in the git history). Their idea was developed properly into LAQR-CA (`08_…`).
 5. **Simulation design matters.** A round boundary that cuts packets mid-flight biased the first results by about 30 points of QLFR delivery. Any round-based UASN simulation should check that packets finish within their round.
 
 ## 5. Implications for the paper

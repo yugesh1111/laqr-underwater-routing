@@ -1,19 +1,26 @@
 /*
- * ns-3 port of QLFR (Zhou, Cao, Xiang, IEEE IoTJ 2021) and LAQR (ours) over the ns-3 UAN stack.
+ * laqr-sim: QLFR, LAQR, LAQR-CA and DBR over the ns-3 UAN stack.
  *
- * Stack: UanPhyGen (BPSK, UanPhyPerCommonModes, SINR with interference) + UanPropModelThorp +
- *        UanNoiseModelDefault + UanMacAloha (no carrier sense: collisions are modelled) +
- *        AcousticModemEnergyModel / BasicEnergySource.
- * Routing (this file): round-based, as in the Python reference (qlfr_repro/uwsim/paper_sim.py):
- *   - every round nodes move (3-D random walk, sources fixed at the bottom, sinks fixed at the surface),
- *     broadcast a hello beacon (V, depth, residual energy, tx sequence number), then each sensor runs one
- *     Q-update (QLFR Eq. 8) and the sources send one data packet each;
- *   - data forwarding: priority list of shallower neighbours by Q, holding time tau(n) = k (n - 1),
- *     overhearing suppression (QLFR Alg. 1);
- *   - QLFR: global list length adapted from sink PDR vs P_th (QLFR Sec. IV-D);
- *   - LAQR: link quality p_hat from tx-sequence gaps (EWMA, beta), reward - w_lq (1 - p_hat),
- *     per-hop list length = smallest L with 1 - prod(1 - p_hat) >= rho.
- * Output: one CSV line of metrics on stdout.
+ * Protocols (--protocol, --ackMode):
+ *   qlfr          Q-learning anypath routing (Zhou, Cao, Xiang, IEEE IoTJ 2021): reward Eq.
+ * (5)-(7), update Eq. (8), holding time tau(n) = k (n - 1), overhearing suppression (Alg. 1),
+ * global list length adapted from the end-to-end PDR against P_th (Sec. IV-D). laqr          QLFR +
+ * link quality p_hat learned from beacon sequence-number gaps (EWMA beta), a reward term -w_lq (1 -
+ * p_hat), and per-hop lists: the smallest L with 1 - prod(1 - p_eff) >= rho. laqr --ackMode=3
+ * LAQR-CA: p_eff learned from rank-attributed implicit ACKs (see CheckList). dbr Depth-based
+ * routing (Yan, Shi, Cui 2008), beaconless baseline.
+ *   --retx=N      implicit-ACK retransmission, available to every protocol.
+ *
+ * Stack: UanPhyGen (BPSK, UanPhyPerCommonModes, SINR with interference), UanPropModelThorp,
+ *        UanNoiseModelDefault, UanMacAloha or UanMacCw (--mac), AcousticModemEnergyModel +
+ * BasicEnergySource. Rounds (--roundS): nodes move (3-D random walk; sources stay on the floor,
+ * sinks at the surface), beacon in [0, helloWindow), run one Q-update, then every source sends one
+ * packet within dataJitter seconds.
+ *
+ * Output: one CSV line of metrics on stdout and one "key=value" diagnostics line on stderr.
+ * Optional: --trace (event log for ns3_port/gui), --anim (NetAnim XML), --realtime (wall-clock
+ * pacing),
+ *           --calib (two-node link-range calibration).
  */
 #include "ns3/core-module.h"
 #include "ns3/energy-module.h"
@@ -26,11 +33,13 @@
 #include <cmath>
 #include <cstring>
 #include <fstream>
-#include <memory>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <random>
 #include <set>
+#include <string>
+#include <tuple>
 #include <vector>
 
 using namespace ns3;
@@ -119,9 +128,12 @@ class LaqrHeader : public Header
 // ------------------------------------------------------------------------------------------ params
 struct Params
 {
-    std::string protocol{"qlfr"}; // qlfr | laqr
-    std::string trace{""};        // event trace for the HTML viewer (positions, transmissions, deliveries, energy)
-    std::string anim{""};         // NetAnim XML output
+    std::string protocol{"qlfr"}; // qlfr | laqr | dbr
+    std::string trace{
+        ""}; // event trace for the HTML viewer (positions, transmissions, deliveries, energy)
+    std::string anim{""}; // NetAnim XML output
+    bool realtime{
+        false}; // run in wall-clock time (ns-3 RealtimeSimulatorImpl), for the live viewer
     uint32_t nSensors{100}, nSources{5}, nSinks{5}, rounds{50}, seed{1};
     double area{500}, R{150}, speed{3}, roundS{20}, helloWindow{6.0}, dataJitter{3.5}, k{0.15};
     uint32_t freshRounds{1}, helloEvery{1};
@@ -130,18 +142,21 @@ struct Params
     uint32_t listLen0{3}, listLenMax{8};
     double beta{0.05}, rho{0.99}, wLq{0.25}, prior{0.9};
     bool resetP{true};
-    bool ackLearn{false}; // superseded by ackMode, kept for CLI compatibility
-    double ackWait{1.0}, ackBeta{0.1};
-    int ackMode{0};
-    double betaD{0.2};         // ackMode 3: EWMA rate of data-plane samples
-    uint32_t minDataSamples{3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
-    uint32_t retx{0};          // implicit-ACK retransmissions allowed per hop (any protocol)
-    bool cutHolds{false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
+    int ackMode{0};      // 0: beacon estimator only; 3: LAQR-CA rank-attributed implicit ACKs
+    double ackWait{1.0}; // listen time after the last candidate's holding time (s)
+    double betaD{0.2};   // ackMode 3: EWMA rate of data-plane samples
+    uint32_t minDataSamples{
+        3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
+    uint32_t retx{0}; // implicit-ACK retransmissions allowed per hop (any protocol)
+    bool cutHolds{
+        false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
     std::string mac{"aloha"}; // aloha | cw
     uint32_t cw{10}, maxAttempts{20};
     double cwSlot{0.02};
-    uint32_t dataBytes{63}, helloBytes{30}; // data ~ 500 bits as in the Python model; hello = header only
-    double txPowerDb{114}, rxThreshDb{10}; // 114 dB re uPa at 40 kHz: link cutoff 150-175 m (calibrated)
+    uint32_t dataBytes{63},
+        helloBytes{30}; // data ~ 500 bits as in the Python model; hello = header only
+    double txPowerDb{114},
+        rxThreshDb{10}; // 114 dB re uPa at 40 kHz: link cutoff 150-175 m (calibrated)
     double fcHz{40000}, bwHz{20000}, rateBps{20000};
 };
 
@@ -151,8 +166,8 @@ struct Nbr
     uint32_t lastRound{0};
     double p{0.9};
     int64_t lastSeq{-1};
-    double pd{0.0};   // ackMode 3: data-plane delivery estimate from rank-attributed implicit ACKs
-    uint32_t nd{0};   // number of data-plane samples behind pd
+    double pd{0.0}; // ackMode 3: data-plane delivery estimate from rank-attributed implicit ACKs
+    uint32_t nd{0}; // number of data-plane samples behind pd
 };
 
 struct NodeState
@@ -167,13 +182,14 @@ struct NodeState
     std::map<uint32_t, double> Q;
     std::set<uint64_t> forwarded;
     std::map<uint64_t, EventId> held;
-    double obsRate{1.0}, predRate{1.0}; // ackMode 3: node-level observed vs beacon-predicted delivery
-    std::map<uint64_t, uint32_t> retxDone; // ackMode 3 + retx: retransmissions used per packet
-    double ackRate{1.0}, headRate{1.0}; // node-level EWMA: observed vs predicted top-candidate success
+    double obsRate{1.0},
+        predRate{1.0}; // ackMode 3: node-level observed vs beacon-predicted delivery
+    std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
 };
 
-// ------------------------------------------------------------------------------------------ simulation
+// ------------------------------------------------------------------------------------------
+// simulation
 class LaqrSim
 {
   public:
@@ -193,13 +209,24 @@ class LaqrSim
     NodeContainer nodes;
     std::vector<NodeState> S;
     std::map<Ptr<NetDevice>, uint32_t> devIndex;
-    uint32_t round{0}, listLen{3};
-    double headOut{0}, listSum{0}, headDist{0}, candDist{0}, headP{0};
-    uint32_t gen{0}, dataTx{0}, helloTx{0}, sendFails{0}, helloRx{0}, dataRx{0}, candRx{0}, voidDrops{0};
+    uint32_t round{0}, listLen{3}; // listLen: QLFR's global candidate-list length
     std::map<uint64_t, double> t0, delivered;
-    std::ofstream tr;                          // --trace output
-    std::unique_ptr<AnimationInterface> anim;  // --anim output
+
+    // metrics and diagnostics
+    uint32_t gen{0}, dataTx{0}, helloTx{0}, sendFails{0}, helloRx{0}, dataRx{0}, candRx{0},
+        voidDrops{0};
+    uint32_t retxTx{0}, ackOk{0}, ackFail{0}, holdsCut{0};
+    double listSum{0};
+
+    // estimator validation (--ackMode=3): ground truth of which candidates decoded each copy
+    std::set<std::tuple<uint32_t, uint64_t, uint32_t>> gtRecv; // (sender, packet, receiver)
+    double gtN{0}, gtY{0}, gtT{0}, allN{0}, allT{0}, fnNotFwd{0}, fnMissed{0}, fpOther{0};
+
+    // visual output
+    std::ofstream tr;                         // --trace
+    std::unique_ptr<AnimationInterface> anim; // --anim
     uint32_t energyCounter{0};
+
     double Now() const
     {
         return Simulator::Now().GetSeconds();
@@ -242,11 +269,8 @@ class LaqrSim
     void Fire(uint32_t j, uint64_t key);
     bool Receive(Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t proto, const Address& from);
     void LearnLink(Nbr& n, double ok);
-    void CheckAck(uint32_t i, uint64_t key, uint32_t j0);
     void CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list);
     double Peff(uint32_t i, uint32_t j);
-    uint32_t retxTx{0}, attrSamples{0};
-    uint32_t ackOk{0}, ackFail{0}, holdsCut{0}, lateDeliv{0};
 };
 
 void
@@ -269,40 +293,73 @@ LaqrSim::Build()
         S[i].mob->SetPosition(Vector(ux(rng), ux(rng), z));
     }
 
-    UanTxMode mode = UanTxModeFactory::CreateMode(UanTxMode::PSK, P.rateBps, P.rateBps, P.fcHz, P.bwHz, 2,
+    UanTxMode mode = UanTxModeFactory::CreateMode(UanTxMode::PSK,
+                                                  P.rateBps,
+                                                  P.rateBps,
+                                                  P.fcHz,
+                                                  P.bwHz,
+                                                  2,
                                                   "BPSK");
     UanModesList modes;
     modes.AppendMode(mode);
     UanHelper uan;
-    uan.SetPhy("ns3::UanPhyGen", "PerModel", StringValue("ns3::UanPhyPerCommonModes"), "SupportedModes",
-               UanModesListValue(modes), "TxPower", DoubleValue(P.txPowerDb), "RxThreshold",
+    uan.SetPhy("ns3::UanPhyGen",
+               "PerModel",
+               StringValue("ns3::UanPhyPerCommonModes"),
+               "SupportedModes",
+               UanModesListValue(modes),
+               "TxPower",
+               DoubleValue(P.txPowerDb),
+               "RxThreshold",
                DoubleValue(P.rxThreshDb));
     if (P.mac == "cw")
     {
         // carrier sense + contention-window backoff (ns-3 UanMacCw); single-packet MAC buffer
-        uan.SetMac("ns3::UanMacCw", "CW", UintegerValue(P.cw), "SlotTime", TimeValue(Seconds(P.cwSlot)));
+        uan.SetMac("ns3::UanMacCw",
+                   "CW",
+                   UintegerValue(P.cw),
+                   "SlotTime",
+                   TimeValue(Seconds(P.cwSlot)));
     }
     else if (P.mac == "rc")
     {
-        // Reservation-channel MAC (RTS/CTS to a gateway). Included only to demonstrate that it cannot
-        // carry broadcast anypath routing: UanMacRc unicasts all data to its associated gateway and
-        // passes up only packets addressed to itself. Sinks run the gateway MAC (UanMacRcGw).
-        // UanMacRc requires the dual-channel PHY (data on Phy1, reservation control on Phy2),
-        // configured as in ns-3's src/uan/examples/uan-rc-example.cc
-        // UanMacRc starts at rate index 10 (m_currentRate(10)), so each PHY gets 11 copies of its mode.
+        // Reservation-channel MAC (RTS/CTS to a gateway). Included only to demonstrate that it
+        // cannot carry broadcast anypath routing: UanMacRc unicasts all data to its associated
+        // gateway and passes up only packets addressed to itself. Sinks run the gateway MAC
+        // (UanMacRcGw). UanMacRc requires the dual-channel PHY (data on Phy1, reservation control
+        // on Phy2), configured as in ns-3's src/uan/examples/uan-rc-example.cc UanMacRc starts at
+        // rate index 10 (m_currentRate(10)), so each PHY gets 11 copies of its mode.
         UanModesList data, ctrl;
-        UanTxMode cmode = UanTxModeFactory::CreateMode(UanTxMode::PSK, P.rateBps, P.rateBps, P.fcHz / 2,
-                                                       P.bwHz / 4, 2, "BPSK-ctrl");
+        UanTxMode cmode = UanTxModeFactory::CreateMode(UanTxMode::PSK,
+                                                       P.rateBps,
+                                                       P.rateBps,
+                                                       P.fcHz / 2,
+                                                       P.bwHz / 4,
+                                                       2,
+                                                       "BPSK-ctrl");
         for (int r = 0; r < 11; ++r)
         {
             data.AppendMode(mode);
             ctrl.AppendMode(cmode);
         }
-        uan.SetPhy("ns3::UanPhyDual", "SupportedModesPhy1", UanModesListValue(data), "SupportedModesPhy2",
-                   UanModesListValue(ctrl), "TxPowerPhy1", DoubleValue(P.txPowerDb), "TxPowerPhy2",
-                   DoubleValue(P.txPowerDb), "PerModelPhy1", StringValue("ns3::UanPhyPerCommonModes"),
-                   "PerModelPhy2", StringValue("ns3::UanPhyPerCommonModes"));
-        uan.SetMac("ns3::UanMacRc", "NumberOfRates", UintegerValue(11), "MaxPropDelay", TimeValue(Seconds(0.12)));
+        uan.SetPhy("ns3::UanPhyDual",
+                   "SupportedModesPhy1",
+                   UanModesListValue(data),
+                   "SupportedModesPhy2",
+                   UanModesListValue(ctrl),
+                   "TxPowerPhy1",
+                   DoubleValue(P.txPowerDb),
+                   "TxPowerPhy2",
+                   DoubleValue(P.txPowerDb),
+                   "PerModelPhy1",
+                   StringValue("ns3::UanPhyPerCommonModes"),
+                   "PerModelPhy2",
+                   StringValue("ns3::UanPhyPerCommonModes"));
+        uan.SetMac("ns3::UanMacRc",
+                   "NumberOfRates",
+                   UintegerValue(11),
+                   "MaxPropDelay",
+                   TimeValue(Seconds(0.12)));
     }
     else
     {
@@ -321,7 +378,12 @@ LaqrSim::Build()
         }
         devs.Add(uan.Install(sensors, ch));
         UanHelper gw = uan;
-        gw.SetMac("ns3::UanMacRcGw", "NumberOfRates", UintegerValue(11), "NumberOfNodes", UintegerValue(P.nSensors), "MaxPropDelay",
+        gw.SetMac("ns3::UanMacRcGw",
+                  "NumberOfRates",
+                  UintegerValue(11),
+                  "NumberOfNodes",
+                  UintegerValue(P.nSensors),
+                  "MaxPropDelay",
                   TimeValue(Seconds(0.12)));
         devs.Add(gw.Install(sinks, ch));
     }
@@ -351,25 +413,32 @@ LaqrSim::Build()
     if (!P.trace.empty())
     {
         tr.open(P.trace);
-        tr << "# laqr-sim trace: protocol=" << P.protocol << " nodes=" << P.nSensors << " seed=" << P.seed
-           << " area=" << P.area << " R=" << P.R << " roundS=" << P.roundS << " ackMode=" << P.ackMode
-           << " rho=" << P.rho << " retx=" << P.retx << "\n";
-        tr << "# N,id,role,x,y,z | P,t,id,x,y,z | T,t,id,isData,src,pktId,listLen | G,t,src,pktId | D,t,sink,src,pktId,delay"
+        if (P.realtime)
+        {
+            tr << std::unitbuf; // flush every event so the live viewer sees it immediately
+        }
+        tr << "# laqr-sim trace: protocol=" << P.protocol << " nodes=" << P.nSensors
+           << " seed=" << P.seed << " area=" << P.area << " R=" << P.R << " roundS=" << P.roundS
+           << " ackMode=" << P.ackMode << " rho=" << P.rho << " retx=" << P.retx << "\n";
+        tr << "# N,id,role,x,y,z | P,t,id,x,y,z | T,t,id,isData,src,pktId,listLen | G,t,src,pktId "
+              "| D,t,sink,src,pktId,delay"
               " | E,t,id,joulesLeft\n";
         for (uint32_t i = 0; i < N; ++i)
         {
             Vector v = S[i].mob->GetPosition();
-            tr << "N," << i << "," << (S[i].sink ? "sink" : (i < P.nSources ? "source" : "sensor")) << "," << v.x << ","
-               << v.y << "," << v.z << "\n";
+            tr << "N," << i << "," << (S[i].sink ? "sink" : (i < P.nSources ? "source" : "sensor"))
+               << "," << v.x << "," << v.y << "," << v.z << "\n";
         }
     }
     if (!P.anim.empty())
     {
-        // NetAnim draws the x-y plane (a top view of the 3-D volume); depth is shown in each node's description
+        // NetAnim draws the x-y plane (a top view of the 3-D volume); depth is shown in each node's
+        // description
         anim = std::make_unique<AnimationInterface>(P.anim);
         anim->SetMobilityPollInterval(Seconds(1.0));
         anim->SetMaxPktsPerTraceFile(5000000);
-        energyCounter = anim->AddNodeCounter("Residual energy (J)", AnimationInterface::DOUBLE_COUNTER);
+        energyCounter =
+            anim->AddNodeCounter("Residual energy (J)", AnimationInterface::DOUBLE_COUNTER);
         for (uint32_t i = 0; i < N; ++i)
         {
             if (S[i].sink)
@@ -401,7 +470,9 @@ LaqrSim::Run()
     {
         Simulator::Schedule(Seconds(r * P.roundS), &LaqrSim::StartRound, this);
         Simulator::Schedule(Seconds(r * P.roundS + P.helloWindow), &LaqrSim::UpdateQ, this);
-        Simulator::Schedule(Seconds(r * P.roundS + P.helloWindow + 0.1), &LaqrSim::GenerateData, this);
+        Simulator::Schedule(Seconds(r * P.roundS + P.helloWindow + 0.1),
+                            &LaqrSim::GenerateData,
+                            this);
         Simulator::Schedule(Seconds((r + 1) * P.roundS - 1e-3), &LaqrSim::EndRound, this);
     }
     Simulator::Stop(Seconds(P.rounds * P.roundS));
@@ -460,15 +531,23 @@ LaqrSim::Move()
 void
 LaqrSim::SendHello(uint32_t i)
 {
+    if (P.protocol == "dbr")
+    {
+        return; // DBR is beaconless
+    }
     helloTx++;
-    Transmit(i, Create<Packet>(P.helloBytes - LaqrHeader().GetSerializedSize()), 0, false); // header added in Transmit
+    Transmit(i,
+             Create<Packet>(P.helloBytes - LaqrHeader().GetSerializedSize()),
+             0,
+             false); // header added in Transmit
 }
 
 void
 LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
 {
-    // Hellos arrive without a LaqrHeader; data packets carry one. Either way the header is (re)written
-    // here so that it holds the current tx sequence number, V, depth and residual energy.
+    // Hellos arrive without a LaqrHeader; data packets carry one. Either way the header is
+    // (re)written here so that it holds the current tx sequence number, V, depth and residual
+    // energy.
     LaqrHeader h;
     Ptr<Packet> body = pkt->Copy();
     if (isData)
@@ -491,16 +570,23 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
         S[i].txseq++;
         if (tr.is_open())
         {
-            tr << "T," << Now() << "," << i << "," << (isData ? 1 : 0) << "," << (isData ? h.src : 0) << ","
-               << (isData ? h.pktId : 0) << "," << (isData ? h.plist.size() : 0) << "\n";
+            tr << "T," << Now() << "," << i << "," << (isData ? 1 : 0) << ","
+               << (isData ? h.src : 0) << "," << (isData ? h.pktId : 0) << ","
+               << (isData ? h.plist.size() : 0) << "\n";
         }
         return;
     }
-    sendFails++; // MAC/PHY cannot take the packet now (ALOHA: own TX; CW: backoff pending): retry later
+    sendFails++; // MAC/PHY cannot take the packet now (ALOHA: own TX; CW: backoff pending): retry
+                 // later
     if (attempt < P.maxAttempts)
     {
-        Simulator::Schedule(Seconds(P.dataBytes * 8.0 / P.rateBps + 1e-3), &LaqrSim::Transmit, this, i, pkt,
-                            attempt + 1, isData);
+        Simulator::Schedule(Seconds(P.dataBytes * 8.0 / P.rateBps + 1e-3),
+                            &LaqrSim::Transmit,
+                            this,
+                            i,
+                            pkt,
+                            attempt + 1,
+                            isData);
     }
 }
 
@@ -532,14 +618,14 @@ LaqrSim::UpdateQ()
             {
                 continue;
             }
-            double cd = 0.5 * (1.0 - (di - n.depth) / P.R);                       // Eq. (7)
-            double r = -Ce(ei) - (S[j].sink ? 0.0 : Ce(n.energy)) - cd;           // Eq. (5)-(6)
+            double cd = 0.5 * (1.0 - (di - n.depth) / P.R);             // Eq. (7)
+            double r = -Ce(ei) - (S[j].sink ? 0.0 : Ce(n.energy)) - cd; // Eq. (5)-(6)
             if (laqr)
             {
                 r -= P.wLq * (1.0 - n.p);
             }
             double& q = S[i].Q[j];
-            q = P.alpha * (r + P.gamma * n.V) + (1 - P.alpha) * q;                 // Eq. (8)
+            q = P.alpha * (r + P.gamma * n.V) + (1 - P.alpha) * q; // Eq. (8)
             best = std::max(best, q);
             any = true;
         }
@@ -574,12 +660,7 @@ LaqrSim::PriorityList(uint32_t i)
         for (auto& [q, j] : c)
         {
             out.push_back(j);
-            double pj = Peff(i, j);
-            if (P.ackMode == 2) // scale beacon-based estimates by the observed/predicted data-plane success
-            {
-                pj *= std::min(1.0, S[i].ackRate / std::max(1e-3, S[i].headRate));
-            }
-            miss *= 1.0 - pj;
+            miss *= 1.0 - Peff(i, j);
             if (1.0 - miss >= P.rho || out.size() >= P.listLenMax)
             {
                 break;
@@ -603,7 +684,7 @@ LaqrSim::GenerateData()
     {
         uint32_t id = gen++;
         uint64_t key = (uint64_t(s) << 32) | id;
-        double jitter = U() * P.dataJitter;              // de-synchronise the sources (ALOHA MAC)
+        double jitter = U() * P.dataJitter; // de-synchronise the sources (ALOHA MAC)
         t0[key] = Simulator::Now().GetSeconds() + jitter;
         if (tr.is_open())
         {
@@ -625,49 +706,31 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     h.v = S[i].V;
     h.depth = Depth(i);
     h.energy = Energy(i);
-    h.plist = PriorityList(i);
-    if (h.plist.empty())
+    bool dbr = P.protocol == "dbr";
+    if (!dbr)
+    {
+        h.plist = PriorityList(i);
+    }
+    if (h.plist.empty() && !dbr)
     {
         voidDrops++;
-        if (getenv("LAQR_DEBUG"))
-        {
-            uint32_t fresh = 0, shallow = 0;
-            for (auto& [j, n] : S[i].nbr)
-            {
-                fresh += Fresh(n);
-                shallow += Fresh(n) && n.depth < Depth(i);
-            }
-            std::cerr << "void node=" << i << " round=" << round << " depth=" << Depth(i)
-                      << " nbrs=" << S[i].nbr.size() << " fresh=" << fresh << " shallow=" << shallow << std::endl;
-        }
         return; // void: no shallower neighbour
     }
     listSum += h.plist.size();
-    headDist += CalculateDistance(S[i].mob->GetPosition(), S[h.plist[0]].mob->GetPosition());
-    headOut += CalculateDistance(S[i].mob->GetPosition(), S[h.plist[0]].mob->GetPosition()) > 160;
-    headP += S[i].nbr[h.plist[0]].p;
     uint32_t pay = P.dataBytes > h.GetSerializedSize() ? P.dataBytes - h.GetSerializedSize() : 0;
     Ptr<Packet> pkt = Create<Packet>(pay);
     pkt->AddHeader(h);
     dataTx++;
     Transmit(i, pkt, 0, true);
-    if (P.ackLearn && P.ackMode == 0)
+    bool learn = P.ackMode == 3 && P.protocol == "laqr";
+    if ((learn || P.retx > 0) &&
+        !h.plist.empty()) // retransmission is offered to every protocol (fair baseline)
     {
-        P.ackMode = 1;
-    }
-    if ((P.ackMode == 3 && P.protocol == "laqr") || P.retx > 0) // retx is also offered to QLFR, for a fair baseline
-    {
-        // wait for the last-ranked candidate's holding time plus two propagation delays and the airtime
+        // listen until the last-ranked candidate's holding time has passed, plus two propagation
+        // delays and airtime
         uint64_t key = (uint64_t(src) << 32) | pktId;
-        double wait = P.k * (h.plist.size() - 1) + P.ackWait;
+        double wait = P.k * double(h.plist.size() - 1) + P.ackWait;
         Simulator::Schedule(Seconds(wait), &LaqrSim::CheckList, this, i, key, h.plist);
-    }
-    else if (P.ackMode > 0 && P.protocol == "laqr" && !S[h.plist[0]].sink)
-    {
-        // The top-ranked candidate has holding time 0 and is never suppressed, so whether it forwards
-        // is an unbiased (or, if the reverse link also fails, conservative) sample of this link.
-        uint64_t key = (uint64_t(src) << 32) | pktId;
-        Simulator::Schedule(Seconds(P.ackWait), &LaqrSim::CheckAck, this, i, key, h.plist[0]);
     }
 }
 
@@ -710,6 +773,11 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     dataRx++;
     uint64_t key = (uint64_t(h.src) << 32) | h.pktId;
+    if (P.ackMode == 3)
+    {
+        gtRecv.insert(
+            {s, key, j}); // ground truth for the estimator check: j decoded s's copy of this packet
+    }
     if (P.ackMode > 0 || P.retx > 0)
     {
         S[j].heardFwd.insert({key, s});
@@ -727,14 +795,28 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
             delivered[key] = Simulator::Now().GetSeconds() - t0[key];
             if (tr.is_open())
             {
-                tr << "D," << Now() << "," << j << "," << h.src << "," << h.pktId << "," << delivered[key] << "\n";
+                tr << "D," << Now() << "," << j << "," << h.src << "," << h.pktId << ","
+                   << delivered[key] << "\n";
             }
-            lateDeliv += std::floor(Simulator::Now().GetSeconds() / P.roundS) > std::floor(t0[key] / P.roundS);
         }
         return true;
     }
     if (S[j].forwarded.count(key))
     {
+        return true;
+    }
+    if (P.protocol == "dbr")
+    {
+        // DBR (Yan, Shi, Cui 2008): every shallower receiver holds for 2(R - depth gain)/v and
+        // forwards unless it overhears the same packet first
+        double gain = h.depth - Depth(j);
+        if (gain <= 0)
+        {
+            return true;
+        }
+        candRx++;
+        double tau = 2.0 * (P.R - std::min(gain, P.R)) / 1500.0;
+        S[j].held[key] = Simulator::Schedule(Seconds(tau), &LaqrSim::Fire, this, j, key);
         return true;
     }
     auto pos = std::find(h.plist.begin(), h.plist.end(), j);
@@ -743,7 +825,6 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         return true; // not a candidate (Alg. 1, lines 4-5)
     }
     candRx++;
-    candDist += CalculateDistance(S[j].mob->GetPosition(), S[s].mob->GetPosition());
     double tau = P.k * double(pos - h.plist.begin()); // Eq. (15)
     S[j].held[key] = Simulator::Schedule(Seconds(tau), &LaqrSim::Fire, this, j, key);
     return true;
@@ -762,7 +843,8 @@ LaqrSim::Peff(uint32_t i, uint32_t j)
     {
         return std::clamp(n.pd, 0.0, 1.0);
     }
-    // too few samples on this link: scale the beacon estimate by this node's observed/predicted ratio
+    // too few samples on this link: scale the beacon estimate by this node's observed/predicted
+    // ratio
     return pb * std::min(1.0, S[i].obsRate / std::max(1e-3, S[i].predRate));
 }
 
@@ -770,9 +852,10 @@ void
 LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
 {
     // Holding-time anypath: a candidate is suppressed only by overhearing a higher-ranked forward.
-    // If the first forward heard is rank m, ranks < m did not receive (else they would have forwarded
-    // first): failure samples. Rank m: success sample. Ranks > m: censored. Sinks never forward and
-    // are unobservable. Missing a forward because of a collision at i biases estimates downward only.
+    // If the first forward heard is rank m, ranks < m did not receive (else they would have
+    // forwarded first): failure samples. Rank m: success sample. Ranks > m: censored. Sinks never
+    // forward and are unobservable. Missing a forward because of a collision at i biases estimates
+    // downward only.
     int m = -1;
     bool hasSink = false;
     for (uint32_t r = 0; r < list.size(); ++r)
@@ -788,6 +871,18 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
             break;
         }
     }
+    for (uint32_t r = 0; r < list.size(); ++r)
+    {
+        if (!S[list[r]].sink)
+        {
+            allN++;
+            allT += gtRecv.count({i, key, list[r]}) ? 1.0 : 0.0;
+        }
+    }
+    if (list.empty())
+    {
+        return;
+    }
     uint32_t last = m >= 0 ? uint32_t(m) : uint32_t(list.size()) - 1;
     for (uint32_t r = 0; r <= last && r < list.size(); ++r)
     {
@@ -797,12 +892,25 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
             continue;
         }
         double y = (int(r) == m) ? 1.0 : 0.0;
+        gtN++;
+        gtY += y;
+        bool truth = gtRecv.count({i, key, j}) > 0;
+        gtT += truth ? 1.0 : 0.0;
+        if (y == 0.0 && truth)
+        {
+            // received but recorded as a failure: did it never forward, or did the sender miss the
+            // forward?
+            (S[j].forwarded.count(key) ? fnMissed : fnNotFwd) += 1;
+        }
+        if (y == 1.0 && !truth)
+        {
+            fpOther += 1; // forwarded a copy it got from another sender
+        }
         Nbr& n = S[i].nbr[j];
         n.pd = n.nd == 0 ? y : n.pd + P.betaD * (y - n.pd);
         n.nd++;
         S[i].obsRate += P.betaD * (y - S[i].obsRate);
         S[i].predRate += P.betaD * (std::clamp(n.p, 0.0, 1.0) - S[i].predRate);
-        attrSamples++;
     }
     (m >= 0 ? ackOk : ackFail)++;
     // optional time diversity: nobody was heard forwarding and no sink could have taken it
@@ -812,20 +920,6 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
         retxTx++;
         SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
     }
-}
-
-void
-LaqrSim::CheckAck(uint32_t i, uint64_t key, uint32_t j0)
-{
-    bool ok = S[i].heardFwd.count({key, j0}) > 0;
-    (ok ? ackOk : ackFail)++;
-    if (P.ackMode == 1)
-    {
-        LearnLink(S[i].nbr[j0], ok ? 1.0 : 0.0);
-        return;
-    }
-    S[i].ackRate += P.ackBeta * ((ok ? 1.0 : 0.0) - S[i].ackRate);
-    S[i].headRate += P.ackBeta * (std::clamp(S[i].nbr[j0].p, 0.0, 1.0) - S[i].headRate);
 }
 
 void
@@ -843,6 +937,7 @@ LaqrSim::Fire(uint32_t j, uint64_t key)
 void
 LaqrSim::EndRound()
 {
+    gtRecv.clear();
     for (uint32_t i = 0; i < S.size(); ++i)
     {
         if (S[i].sink)
@@ -907,15 +1002,21 @@ LaqrSim::Report() const
     }
     std::cout << P.protocol << "," << P.nSensors << "," << P.seed << "," << P.speed << ","
               << (gen ? double(delivered.size()) / gen : 0) << ","
-              << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << "," << minLife << ","
-              << double(dataTx) / std::max(gen, 1u) << "," << helloTx << "," << sendFails << std::endl;
+              << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << ","
+              << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
+              << sendFails << std::endl;
     std::cerr << "debug helloRx=" << helloRx << " dataRx=" << dataRx << " candRx=" << candRx
-              << " voidDrops=" << voidDrops << " gen=" << gen << " meanList=" << listSum / std::max(1u, dataTx)
-              << " headDist=" << headDist / std::max(1u, dataTx) << " headP=" << headP / std::max(1u, dataTx)
-              << " candDist=" << candDist / std::max(1u, candRx) << " headOut=" << headOut / std::max(1u, dataTx) << " holdsCut=" << holdsCut << " lateDeliv=" << lateDeliv << " retxTx=" << retxTx << " attr=" << attrSamples << " ackOk=" << ackOk << " ackFail=" << ackFail << std::endl;
+              << " voidDrops=" << voidDrops << " gen=" << gen
+              << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
+              << " retxTx=" << retxTx << " ackOk=" << ackOk << " ackFail=" << ackFail
+              << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
+              << " trueMean=" << (gtN ? gtT / gtN : 0) << " allTrue=" << (allN ? allT / allN : 0)
+              << " fnNotFwd=" << fnNotFwd << " fnMissed=" << fnMissed << " fpOther=" << fpOther
+              << std::endl;
 }
 
-// ------------------------------------------------------------------------------------------ calibration
+// ------------------------------------------------------------------------------------------
+// calibration
 static void
 Calibrate(Params P)
 {
@@ -929,13 +1030,24 @@ Calibrate(Params P)
         mh.Install(nc);
         nc.Get(0)->GetObject<MobilityModel>()->SetPosition(Vector(0, 0, 100));
         nc.Get(1)->GetObject<MobilityModel>()->SetPosition(Vector(d, 0, 100));
-        UanTxMode mode = UanTxModeFactory::CreateMode(UanTxMode::PSK, P.rateBps, P.rateBps, P.fcHz, P.bwHz, 2,
+        UanTxMode mode = UanTxModeFactory::CreateMode(UanTxMode::PSK,
+                                                      P.rateBps,
+                                                      P.rateBps,
+                                                      P.fcHz,
+                                                      P.bwHz,
+                                                      2,
                                                       "BPSK");
         UanModesList modes;
         modes.AppendMode(mode);
         UanHelper uan;
-        uan.SetPhy("ns3::UanPhyGen", "PerModel", StringValue("ns3::UanPhyPerCommonModes"), "SupportedModes",
-                   UanModesListValue(modes), "TxPower", DoubleValue(P.txPowerDb), "RxThreshold",
+        uan.SetPhy("ns3::UanPhyGen",
+                   "PerModel",
+                   StringValue("ns3::UanPhyPerCommonModes"),
+                   "SupportedModes",
+                   UanModesListValue(modes),
+                   "TxPower",
+                   DoubleValue(P.txPowerDb),
+                   "RxThreshold",
                    DoubleValue(P.rxThreshDb));
         uan.SetMac("ns3::UanMacAloha");
         Ptr<UanChannel> ch = CreateObject<UanChannel>();
@@ -966,8 +1078,9 @@ main(int argc, char* argv[])
     Params P;
     bool calib = false;
     CommandLine cmd(__FILE__);
-    cmd.AddValue("protocol", "qlfr | laqr", P.protocol);
+    cmd.AddValue("protocol", "qlfr | laqr | dbr", P.protocol);
     cmd.AddValue("nodes", "number of sensor nodes", P.nSensors);
+    cmd.AddValue("sources", "number of source nodes on the sea floor (offered load)", P.nSources);
     cmd.AddValue("rounds", "packet rounds", P.rounds);
     cmd.AddValue("seed", "random seed / run", P.seed);
     cmd.AddValue("speed", "random-walk speed (m/s)", P.speed);
@@ -979,19 +1092,26 @@ main(int argc, char* argv[])
     cmd.AddValue("rho", "LAQR per-hop reliability target", P.rho);
     cmd.AddValue("wLq", "LAQR link-quality weight", P.wLq);
     cmd.AddValue("prior", "LAQR prior link success", P.prior);
-    cmd.AddValue("ackLearn", "LAQR: also learn p_hat from overhearing the top candidate forward", P.ackLearn);
     cmd.AddValue("nSinks", "number of surface sinks", P.nSinks);
     cmd.AddValue("cutHolds", "cancel pending forwards at round end", P.cutHolds);
-    cmd.AddValue("mac", "MAC protocol: aloha | cw (UanMacCw) | rc (UanMacRc; cannot carry broadcast routing)", P.mac);
+    cmd.AddValue(
+        "mac",
+        "MAC protocol: aloha | cw (UanMacCw) | rc (UanMacRc; cannot carry broadcast routing)",
+        P.mac);
     cmd.AddValue("cw", "UanMacCw contention window (slots)", P.cw);
     cmd.AddValue("cwSlot", "UanMacCw slot time (s)", P.cwSlot);
-    cmd.AddValue("maxAttempts", "routing-layer retries when the MAC refuses a packet", P.maxAttempts);
-    cmd.AddValue("ackMode", "0 off, 1 per-link samples, 2 node-level calibration, 3 rank-attributed implicit-ACK estimator", P.ackMode);
+    cmd.AddValue("maxAttempts",
+                 "routing-layer retries when the MAC refuses a packet",
+                 P.maxAttempts);
+    cmd.AddValue("ackMode",
+                 "0: beacon estimator (LAQR); 3: rank-attributed implicit ACKs (LAQR-CA)",
+                 P.ackMode);
     cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
-    cmd.AddValue("minDataSamples", "ackMode 3: samples before per-link pd is trusted", P.minDataSamples);
+    cmd.AddValue("minDataSamples",
+                 "ackMode 3: samples before per-link pd is trusted",
+                 P.minDataSamples);
     cmd.AddValue("retx", "implicit-ACK retransmissions per hop (any protocol)", P.retx);
-    cmd.AddValue("ackBeta", "EWMA rate of the node-level calibration", P.ackBeta);
-    cmd.AddValue("ackWait", "time to wait for the top candidate's forward (s)", P.ackWait);
+    cmd.AddValue("ackWait", "listen time after the last candidate's holding time (s)", P.ackWait);
     cmd.AddValue("resetP", "reset p_hat when a neighbour times out", P.resetP);
     cmd.AddValue("txPowerDb", "UanPhyGen TxPower (dB re uPa)", P.txPowerDb);
     cmd.AddValue("helloWindow", "hello beacon window per round (s)", P.helloWindow);
@@ -1003,6 +1123,7 @@ main(int argc, char* argv[])
     cmd.AddValue("calib", "run link calibration instead", calib);
     cmd.AddValue("trace", "write an event trace (CSV) for the HTML viewer", P.trace);
     cmd.AddValue("anim", "write a NetAnim XML animation", P.anim);
+    cmd.AddValue("realtime", "run in wall-clock time (for the live viewer)", P.realtime);
     cmd.Parse(argc, argv);
     RngSeedManager::SetSeed(1);
     RngSeedManager::SetRun(P.seed);
@@ -1010,6 +1131,10 @@ main(int argc, char* argv[])
     {
         Calibrate(P);
         return 0;
+    }
+    if (P.realtime)
+    {
+        GlobalValue::Bind("SimulatorImplementationType", StringValue("ns3::RealtimeSimulatorImpl"));
     }
     LaqrSim sim(P);
     sim.Build();
