@@ -142,7 +142,10 @@ struct Params
     uint32_t listLen0{3}, listLenMax{8};
     double beta{0.05}, rho{0.99}, wLq{0.25}, prior{0.9};
     bool resetP{true};
-    int ackMode{0};      // 0: beacon estimator only; 3: LAQR-CA rank-attributed implicit ACKs
+    int ackMode{
+        0}; // 0: beacon estimator; 3: LAQR-CA implicit ACKs; 4: LAQR-CB (3 + bias correction)
+    double qForget{0.9}; // ackMode 4: per-round forgetting factor of the overhearing counts
+    double qMin{0.2};    // ackMode 4: floor on the overhearing rate used for the correction
     double ackWait{1.0}; // listen time after the last candidate's holding time (s)
     double betaD{0.2};   // ackMode 3: EWMA rate of data-plane samples
     uint32_t minDataSamples{
@@ -168,6 +171,14 @@ struct Nbr
     int64_t lastSeq{-1};
     double pd{0.0}; // ackMode 3: data-plane delivery estimate from rank-attributed implicit ACKs
     uint32_t nd{0}; // number of data-plane samples behind pd
+    // ackMode 4: how often this node overhears the neighbour's data transmissions. The neighbour's
+    // beacons carry its transmission counter, so the counter jump between two consecutive beacons
+    // is the number of data packets it sent in between; dataHeard counts how many of those we
+    // decoded.
+    int64_t beaconSeq{-1};
+    uint32_t beaconRound{0};
+    uint32_t dataHeard{0};
+    double qHeard{0}, qSent{0}; // exponentially forgotten counts
 };
 
 struct NodeState
@@ -220,7 +231,7 @@ class LaqrSim
 
     // estimator validation (--ackMode=3): ground truth of which candidates decoded each copy
     std::set<std::tuple<uint32_t, uint64_t, uint32_t>> gtRecv; // (sender, packet, receiver)
-    double gtN{0}, gtY{0}, gtT{0}, allN{0}, allT{0}, fnNotFwd{0}, fnMissed{0}, fpOther{0};
+    double gtN{0}, gtY{0}, gtYc{0}, gtT{0}, allN{0}, allT{0}, fnNotFwd{0}, fnMissed{0}, fpOther{0};
 
     // visual output
     std::ofstream tr;                         // --trace
@@ -269,6 +280,8 @@ class LaqrSim
     void Fire(uint32_t j, uint64_t key);
     bool Receive(Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t proto, const Address& from);
     void LearnLink(Nbr& n, double ok);
+    void LearnOverhearing(Nbr& n, uint32_t beaconTxseq);
+    double Overhearing(const Nbr& n) const;
     void CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list);
     double Peff(uint32_t i, uint32_t j);
 };
@@ -597,6 +610,29 @@ LaqrSim::LearnLink(Nbr& n, double ok)
 }
 
 void
+LaqrSim::LearnOverhearing(Nbr& n, uint32_t beaconTxseq)
+{
+    // Only consecutive-round beacons bound a window that contains nothing but the neighbour's data
+    // packets.
+    if (n.beaconSeq >= 0 && n.beaconRound + 1 == round && beaconTxseq > n.beaconSeq)
+    {
+        double sent = double(beaconTxseq - n.beaconSeq - 1);
+        n.qHeard = P.qForget * n.qHeard + std::min<double>(n.dataHeard, sent);
+        n.qSent = P.qForget * n.qSent + sent;
+    }
+    n.beaconSeq = beaconTxseq;
+    n.beaconRound = round;
+    n.dataHeard = 0;
+}
+
+double
+LaqrSim::Overhearing(const Nbr& n) const
+{
+    // Beta(1, 1)-smoothed rate, floored so that a few samples cannot inflate p without bound
+    return std::max(P.qMin, (n.qHeard + 1.0) / (n.qSent + 2.0));
+}
+
+void
 LaqrSim::UpdateQ()
 {
     bool laqr = P.protocol == "laqr";
@@ -722,7 +758,7 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     pkt->AddHeader(h);
     dataTx++;
     Transmit(i, pkt, 0, true);
-    bool learn = P.ackMode == 3 && P.protocol == "laqr";
+    bool learn = P.ackMode >= 3 && P.protocol == "laqr";
     if ((learn || P.retx > 0) &&
         !h.plist.empty()) // retransmission is offered to every protocol (fair baseline)
     {
@@ -769,11 +805,16 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     if (h.type != 1)
     {
         helloRx++;
+        if (P.ackMode == 4)
+        {
+            LearnOverhearing(n, h.txseq);
+        }
         return true;
     }
     dataRx++;
+    n.dataHeard++;
     uint64_t key = (uint64_t(h.src) << 32) | h.pktId;
-    if (P.ackMode == 3)
+    if (P.ackMode >= 3)
     {
         gtRecv.insert(
             {s, key, j}); // ground truth for the estimator check: j decoded s's copy of this packet
@@ -835,13 +876,15 @@ LaqrSim::Peff(uint32_t i, uint32_t j)
 {
     const Nbr& n = S[i].nbr[j];
     double pb = std::clamp(n.p, 0.0, 1.0);
-    if (P.ackMode != 3 || S[j].sink)
+    if (P.ackMode < 3 || S[j].sink)
     {
         return pb;
     }
     if (n.nd >= P.minDataSamples)
     {
-        return std::clamp(n.pd, 0.0, 1.0);
+        // ackMode 4: a success is only recorded if we also overhear the forward, so E[y] = p * q;
+        // divide out the measured overhearing rate q
+        return std::clamp(P.ackMode == 4 ? n.pd / Overhearing(n) : n.pd, 0.0, 1.0);
     }
     // too few samples on this link: scale the beacon estimate by this node's observed/predicted
     // ratio
@@ -894,6 +937,7 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
         double y = (int(r) == m) ? 1.0 : 0.0;
         gtN++;
         gtY += y;
+        gtYc += P.ackMode == 4 ? y / Overhearing(S[i].nbr[j]) : y;
         bool truth = gtRecv.count({i, key, j}) > 0;
         gtT += truth ? 1.0 : 0.0;
         if (y == 0.0 && truth)
@@ -1010,9 +1054,9 @@ LaqrSim::Report() const
               << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
               << " retxTx=" << retxTx << " ackOk=" << ackOk << " ackFail=" << ackFail
               << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
-              << " trueMean=" << (gtN ? gtT / gtN : 0) << " allTrue=" << (allN ? allT / allN : 0)
-              << " fnNotFwd=" << fnNotFwd << " fnMissed=" << fnMissed << " fpOther=" << fpOther
-              << std::endl;
+              << " estCorr=" << (gtN ? gtYc / gtN : 0) << " trueMean=" << (gtN ? gtT / gtN : 0)
+              << " allTrue=" << (allN ? allT / allN : 0) << " fnNotFwd=" << fnNotFwd
+              << " fnMissed=" << fnMissed << " fpOther=" << fpOther << std::endl;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -1104,8 +1148,13 @@ main(int argc, char* argv[])
                  "routing-layer retries when the MAC refuses a packet",
                  P.maxAttempts);
     cmd.AddValue("ackMode",
-                 "0: beacon estimator (LAQR); 3: rank-attributed implicit ACKs (LAQR-CA)",
+                 "0: beacon estimator (LAQR); 3: rank-attributed implicit ACKs (LAQR-CA); "
+                 "4: LAQR-CB, 3 + bias correction",
                  P.ackMode);
+    cmd.AddValue("qForget",
+                 "ackMode 4: per-round forgetting factor of overhearing counts",
+                 P.qForget);
+    cmd.AddValue("qMin", "ackMode 4: floor on the overhearing rate", P.qMin);
     cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
     cmd.AddValue("minDataSamples",
                  "ackMode 3: samples before per-link pd is trusted",

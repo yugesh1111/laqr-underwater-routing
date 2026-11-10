@@ -29,7 +29,7 @@ Configurations were frozen on development seeds:
 - LAQR-CA uses ρ = 0.9999;
 - LAQR-CA+R uses ρ = 0.95 with 1 retry.
 
-## Results: evaluation seeds 0–9, 100–500 nodes, 600 runs per MAC ([`docs/08_collision_aware_estimator.md`](../docs/08_collision_aware_estimator.md))
+## Results: evaluation seeds 0–9, 100–500 nodes, 600 runs per MAC ([`docs/08_collision_aware_estimator.md`](../08_collision_aware_estimator.md))
 
 | Comparison | ALOHA (spread / simultaneous) | UanMacCw (spread / simultaneous) |
 |---|---|---|

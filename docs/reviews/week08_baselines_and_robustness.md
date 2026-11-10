@@ -10,7 +10,7 @@ Test LAQR-CA beyond the main comparison:
 
 ## What we built and ran
 
-All on evaluation seeds 0–9, ALOHA MAC, 50 rounds of 20 s. Tables are in [`ns3_port/results/ns3_summary_sweeps.md`](../ns3_port/results/ns3_summary_sweeps.md); the figure is [`ns3_sweeps.png`](../ns3_port/results/ns3_sweeps.png).
+All on evaluation seeds 0–9, ALOHA MAC, 50 rounds of 20 s. Tables are in [`ns3_port/results/ns3_summary_sweeps.md`](../../ns3_port/results/ns3_summary_sweeps.md); the figure is [`ns3_sweeps.png`](../../ns3_port/results/ns3_sweeps.png).
 
 | Experiment | Script | Runs |
 |---|---|---|

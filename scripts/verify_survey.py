@@ -1,7 +1,7 @@
 """Verify every row of literature_survey_IF5plus.xlsx against Crossref (publisher metadata) and OpenAlex.
 
 For each row: resolve the DOI (from the link, or by title search when the link is not a DOI), then compare
-title, year, journal and every listed author surname. Writes literature_survey/verification_report.md.
+title, year, journal and every listed author surname. Writes docs/literature_survey/verification_report.md.
 Usage: python3 scripts/verify_survey.py [xlsx]
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
-XLSX = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "literature_survey" / "literature_survey_IF5plus.xlsx"
+XLSX = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "literature_survey" / "literature_survey_IF5plus.xlsx"
 UA = {"User-Agent": "underwater-survey-verifier/1.0"}
 
 
@@ -130,7 +130,7 @@ def main():
     ]
     for n, t, s, d, doi in out:
         lines.append(f"| {n} | {t} | {s} | {d.replace('|', '/')} | {doi} |")
-    rep = ROOT / "literature_survey" / "verification_report.md"
+    rep = ROOT / "docs" / "literature_survey" / "verification_report.md"
     rep.parent.mkdir(exist_ok=True)
     rep.write_text("\n".join(lines) + "\n")
     print("\n".join(lines[:6]))

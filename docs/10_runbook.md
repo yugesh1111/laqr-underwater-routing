@@ -56,7 +56,7 @@ If the regression test fails after you change the simulator, your change altered
 | ns-3: DBR, mobility, estimator ground truth | `ns3_port/run_sweeps.sh ~/ns-3 4` | about 2 h | `ns3_eval_dbr.csv`, `ns3_speed_sweep.csv`, `ns3_estimator_truth.csv` |
 | ns-3: offered load | `ns3_port/run_load_sweep.sh ~/ns-3 4` | about 1.5 h | `ns3_load_sweep.csv` |
 | ns-3 tables and figures | `python3 ns3_port/report.py`, `report.py cw`, `report_ca.py`, `report_ca.py cw`, `report_sweeps.py` | seconds | `results/ns3_summary*.md`, `*.png` |
-| Survey spreadsheet | `python3 scripts/build_lit_xlsx.py` | seconds | `literature_survey/literature_survey_IF5plus.xlsx` |
+| Survey spreadsheet | `python3 scripts/build_lit_xlsx.py` | seconds | `docs/literature_survey/literature_survey_IF5plus.xlsx` |
 
 **Seeds:**
 - Tuning: 100–104 (Python) and 101–103 (ns-3).

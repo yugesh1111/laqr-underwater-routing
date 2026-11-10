@@ -6,7 +6,7 @@ Turn the gap into a concrete design and measure what each part contributes, so t
 
 ## What we did
 
-We brainstormed in [`docs/02_brainstorming.md`](../docs/02_brainstorming.md) and built **DQ-EVDR v2**: QLFR plus four separately switchable components (`V2_VARIANTS` in `paper_sim.py`).
+We brainstormed in [`docs/02_brainstorming.md`](../02_brainstorming.md) and built **DQ-EVDR v2**: QLFR plus four separately switchable components (`V2_VARIANTS` in `paper_sim.py`).
 
 | Code | Component | Mechanism |
 |---|---|---|
@@ -17,7 +17,7 @@ We brainstormed in [`docs/02_brainstorming.md`](../docs/02_brainstorming.md) and
 
 The ablation covered 9 densities × 10 seeds × 7 variants, which is **630 runs**. Parameters were tuned on separate seeds 100–102 and never on the evaluation seeds 0–9.
 
-## Results ([`docs/03_dqevdr_v2_ablation.md`](../docs/03_dqevdr_v2_ablation.md))
+## Results ([`docs/03_dqevdr_v2_ablation.md`](../03_dqevdr_v2_ablation.md))
 
 | Variant | PDR | Lifetime (s) | Tx/packet | vs QLFR (P_th = 0.90) |
 |---|---|---|---|---|

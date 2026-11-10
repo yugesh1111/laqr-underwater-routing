@@ -35,7 +35,7 @@ Build a citable, verified survey of high-impact work, identify the gap, and choo
 | Candidate-set sizing to a reliability target (PRO, IEEE/ACM ToN 2018; Naderi et al., *Computer Networks* 2026), in vehicular networks | Reliability estimates that survive **MAC collisions** in underwater networks |
 | Many RL routers evaluated without a MAC | Open, reproducible ns-3 evaluation with a real MAC |
 
-The honest novelty assessment, with all prior art, is in [`docs/09_research_dossier.md`](../docs/09_research_dossier.md), Section 3.
+The honest novelty assessment, with all prior art, is in [`docs/09_research_dossier.md`](../09_research_dossier.md), Section 3.
 
 ## Problems and fixes
 

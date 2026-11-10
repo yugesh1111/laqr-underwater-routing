@@ -12,7 +12,7 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 
 **Start here:**
 - [Vision board](docs/00_vision_board.md) ([illustrated version](docs/vision_board.html)): the project on one page.
-- [Week-by-week review posts](reviews/README.md): what was built and run, in order.
+- [Week-by-week review posts](docs/reviews/README.md): what was built and run, in order.
 - [Research dossier](docs/09_research_dossier.md): state of the art, honest novelty, publication and patent plan.
 - [Runbook](docs/10_runbook.md): set up, verify, reproduce, demo.
 
@@ -38,10 +38,10 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 
 | Folder | Contents |
 |---|---|
-| [`literature_survey/`](literature_survey/) | **[`literature_survey_IF5plus.xlsx`](literature_survey/literature_survey_IF5plus.xlsx)**: 50 papers from IF ≥ 5 journals, colour-graded by relevance, every row verified against Crossref ([report](literature_survey/verification_report.md)). [`scan_verified.md`](literature_survey/scan_verified.md): 125 of 155 broad-scan papers verified. [`sota_search/`](literature_survey/sota_search/): reproducible state-of-the-art and patent searches. |
+| [`docs/literature_survey/`](docs/literature_survey/) | **[`literature_survey_IF5plus.xlsx`](docs/literature_survey/literature_survey_IF5plus.xlsx)**: 50 papers from IF ≥ 5 journals, colour-graded by relevance, every row verified against Crossref ([report](docs/literature_survey/verification_report.md)). [`scan_verified.md`](docs/literature_survey/scan_verified.md): 125 of 155 broad-scan papers verified. [`sota_search/`](docs/literature_survey/sota_search/): reproducible state-of-the-art and patent searches. |
 | [`docs/`](docs/) | Vision board, numbered technical reports 01–10, from base-paper reproduction to the runbook |
-| [`reviews/`](reviews/README.md) | Week-by-week progress posts and the seven-review plan |
-| [`paper/`](paper/) | Paper outline (source of every number) and related-work draft |
+| [`docs/reviews/`](docs/reviews/README.md) | Week-by-week progress posts and the seven-review plan |
+| [`docs/paper/`](docs/paper/) | Paper outline (source of every number) and related-work draft |
 | [`qlfr_repro/`](qlfr_repro/) | Python simulator: faithful QLFR, baselines (DBR, EEDBR, DVOR, QELAR), LAQR, all ablations, tests ([README](qlfr_repro/README.md)) |
 | [`ns3_port/`](ns3_port/) | ns-3.44 program running QLFR, LAQR and LAQR-CA over the UAN stack (ALOHA / UanMacCw), evaluation scripts, results and the [GUI](ns3_port/gui/README.md) |
 | [`scripts/`](scripts/) | Survey builder and verifiers (`build_lit_xlsx.py`, `verify_survey.py`, `verify_scan.py`, `sota_search.py`) |

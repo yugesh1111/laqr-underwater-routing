@@ -6,7 +6,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 OUT = str(
-    __import__("pathlib").Path(__file__).resolve().parents[1] / "literature_survey" / "literature_survey_IF5plus.xlsx"
+    __import__("pathlib").Path(__file__).resolve().parents[1] / "docs" / "literature_survey" / "literature_survey_IF5plus.xlsx"
 )
 OUR_WORK = (
     "Our Work: LAQR - Link-Aware Adaptive-List Q-Learning Anypath Routing for Underwater Acoustic "

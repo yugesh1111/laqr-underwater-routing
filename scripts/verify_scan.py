@@ -1,8 +1,8 @@
-"""Resolve every entry of literature_survey/scan_155_original.md (the 155-paper scan) to authoritative metadata.
+"""Resolve every entry of docs/literature_survey/scan_155_original.md (the 155-paper scan) to authoritative metadata.
 
 Identifier in the link (arXiv id, DOI, ScienceDirect PII) -> metadata from arXiv / Crossref (authoritative).
 No identifier -> Crossref title search, accepted only at title similarity >= 0.90 and matching year.
-Writes literature_survey/scan_verified.csv and literature_survey/scan_verification.md.
+Writes docs/literature_survey/scan_verified.csv and docs/literature_survey/scan_verified.md.
 """
 
 import csv
@@ -182,7 +182,7 @@ MANUAL = {
 def main():
     rows = []
     sec = ""
-    for line in (ROOT / "literature_survey" / "scan_155_original.md").read_text().splitlines():
+    for line in (ROOT / "docs" / "literature_survey" / "scan_155_original.md").read_text().splitlines():
         if line.startswith("## "):
             sec = line[3:].strip()
         m = re.match(r"^\|\s*(\d+)\s*\|\s*(\d{4})\s*\|(.*)\|(.*)\|(.*)\|\s*(\S+)\s*\|\s*$", line)
@@ -256,7 +256,7 @@ def main():
         )
         time.sleep(0.4)
         print(r["n"], out[-1]["verdict"], via, out[-1]["note"][:80], flush=True)
-    d = ROOT / "literature_survey"
+    d = ROOT / "docs" / "literature_survey"
     d.mkdir(exist_ok=True)
     write_markdown(out, d / "scan_verified.md")
     with open(d / "scan_verified.csv", "w", newline="") as f:
@@ -271,7 +271,7 @@ def write_markdown(out, path):
     L = [
         "# Broad literature scan, verified against publisher metadata",
         "",
-        f"{len(out)} entries from the original scan (`literature_survey/scan_155_original.md`) were resolved against arXiv and Crossref "
+        f"{len(out)} entries from the original scan (`docs/literature_survey/scan_155_original.md`) were resolved against arXiv and Crossref "
         f"by `scripts/verify_scan.py`. **{len(ok)} are verified**: title, authors, year and venue below come from the "
         f"publisher's registered metadata, not from the scan. {len(bad)} could not be verified and are listed at the end; "
         "do not cite them without checking the source by hand.",

@@ -1,6 +1,6 @@
 """Reproducible state-of-the-art and patent prior-art search (Crossref + Google Patents).
 
-Saves raw results to literature_survey/sota_search/*.json and a digest to literature_survey/sota_search/digest.md.
+Saves raw results to docs/literature_survey/sota_search/*.json and a digest to docs/literature_survey/sota_search/digest.md.
 """
 
 import json
@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "literature_survey" / "sota_search"
+OUT = Path(__file__).resolve().parents[1] / "docs" / "literature_survey" / "sota_search"
 UA = {"User-Agent": "underwater-sota-search/1.0"}
 PAPER_Q = {
     "rl_opportunistic_uasn": "reinforcement learning opportunistic routing underwater acoustic sensor networks",

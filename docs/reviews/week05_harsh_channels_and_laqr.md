@@ -6,7 +6,7 @@ Give Double Q-learning a fair chance, choose the final design with a pre-registe
 
 ## What we did
 
-1. **Harsh-channel ablation** ([`docs/04_harsh_channel_ablation.md`](../docs/04_harsh_channel_ablation.md)):
+1. **Harsh-channel ablation** ([`docs/04_harsh_channel_ablation.md`](../04_harsh_channel_ablation.md)):
    - log-normal shadowing at σ = 4 and 8 dB;
    - 1,200 runs, plus a 250-run control.
 2. **The control experiment.** Is Double Q's gain under noise just a smoother link estimate? We gave the *single* estimator a slower EWMA rate (β = 0.1 and 0.05) instead of a second Q-table.
@@ -27,7 +27,7 @@ Give Double Q-learning a fair chance, choose the final design with a pre-registe
 
 A single estimator with slower smoothing matches or beats Double Q. So **Double Q-learning was dropped**, and this is reported as a negative result.
 
-**The final protocol, LAQR v1:** QLFR + LQ + AL, β = 0.05, ρ = 0.99. Paired results on fresh seeds 200–209 ([`docs/05_final_protocol_LAQR.md`](../docs/05_final_protocol_LAQR.md)):
+**The final protocol, LAQR v1:** QLFR + LQ + AL, β = 0.05, ρ = 0.99. Paired results on fresh seeds 200–209 ([`docs/05_final_protocol_LAQR.md`](../05_final_protocol_LAQR.md)):
 
 | σ (dB) | vs QLFR (P_th = 0.90) | vs QLFR (P_th = 0.97) |
 |---|---|---|

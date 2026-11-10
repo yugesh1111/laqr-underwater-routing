@@ -6,7 +6,7 @@ Make the simulation visible for the reviews, make the code base clean and provab
 
 ## 1. Seeing ns-3
 
-ns-3 has no GUI of its own. We built four ways to watch it ([`ns3_port/gui/README.md`](../ns3_port/gui/README.md)):
+ns-3 has no GUI of its own. We built four ways to watch it ([`ns3_port/gui/README.md`](../../ns3_port/gui/README.md)):
 
 | Mode | How | What it shows |
 |---|---|---|
@@ -47,9 +47,9 @@ Checked:
 
 ## 4. Vision and plan
 
-- [`docs/vision_board.html`](../docs/vision_board.html): the project on one page.
-- [`docs/09_research_dossier.md`](../docs/09_research_dossier.md): state of the art, honest novelty, publication and patent position.
-- [`docs/10_runbook.md`](../docs/10_runbook.md): set up, verify, reproduce, demo, extend.
+- [`docs/vision_board.html`](../vision_board.html): the project on one page.
+- [`docs/09_research_dossier.md`](../09_research_dossier.md): state of the art, honest novelty, publication and patent position.
+- [`docs/10_runbook.md`](../10_runbook.md): set up, verify, reproduce, demo, extend.
 - [`paper/00_paper_outline.md`](../paper/00_paper_outline.md): the paper, section by section, with the source of every number.
 
 ## Next (Review 5, month 4)

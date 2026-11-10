@@ -1,6 +1,6 @@
 # Broad literature scan, verified against publisher metadata
 
-155 entries from the original scan (`literature_survey/scan_155_original.md`) were resolved against arXiv and Crossref by `scripts/verify_scan.py`. **125 are verified**: title, authors, year and venue below come from the publisher's registered metadata, not from the scan. 30 could not be verified and are listed at the end; do not cite them without checking the source by hand.
+155 entries from the original scan (`docs/literature_survey/scan_155_original.md`) were resolved against arXiv and Crossref by `scripts/verify_scan.py`. **125 are verified**: title, authors, year and venue below come from the publisher's registered metadata, not from the scan. 30 could not be verified and are listed at the end; do not cite them without checking the source by hand.
 
 
 ## 1. Simulation tools and ns-3 (most relevant to our project)

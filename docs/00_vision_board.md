@@ -68,4 +68,4 @@ ns-3.44 (C++, UAN module) · Python 3 with NumPy, pandas and matplotlib · a bro
 6. **Review 6 (month 5):** paper submitted; patent decision.
 7. **Review 7 (month 6):** final report, demo, reproducibility package.
 
-Details: [`../reviews/`](../reviews/README.md) · [`10_runbook.md`](10_runbook.md) · [`09_research_dossier.md`](09_research_dossier.md)
+Details: [`reviews/`](reviews/README.md) · [`10_runbook.md`](10_runbook.md) · [`09_research_dossier.md`](09_research_dossier.md)

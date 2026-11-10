@@ -30,4 +30,4 @@ These posts present the project in the order the work builds on itself, one pres
 
 ## Running everything
 
-See the root [`README.md`](../README.md), section *Reproduce*, and [`docs/10_runbook.md`](../docs/10_runbook.md).
+See the root [`README.md`](../../README.md), section *Reproduce*, and [`docs/10_runbook.md`](../10_runbook.md).

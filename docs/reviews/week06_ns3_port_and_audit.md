@@ -28,7 +28,7 @@ The first ns-3 runs showed LAQR **beating** QLFR on delivery. A full recheck of 
 
 **Fix:** 20-second rounds with no cancellation. No forward is left at a round boundary any more. Both MAC evaluations were re-run (600 runs). The superseded files are kept in `ns3_port/results/superseded_10s_rounds/`.
 
-## Corrected results ([`docs/06_ns3_port.md`](../docs/06_ns3_port.md))
+## Corrected results ([`docs/06_ns3_port.md`](../06_ns3_port.md))
 
 | MAC | Traffic | LAQR v1 vs QLFR: ΔPDR | Lifetime |
 |---|---|---|---|
@@ -47,7 +47,7 @@ The first ns-3 runs showed LAQR **beating** QLFR on delivery. A full recheck of 
   - 20 stale survey cells;
   - our own base paper missing from the related-work draft.
 
-  All are fixed and logged in [`docs/07_audit_and_novelty.md`](../docs/07_audit_and_novelty.md).
+  All are fixed and logged in [`docs/07_audit_and_novelty.md`](../07_audit_and_novelty.md).
 
 ## Next week
 

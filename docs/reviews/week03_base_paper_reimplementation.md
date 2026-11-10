@@ -24,7 +24,7 @@ Build a faithful re-implementation of QLFR and show that it reproduces the paper
 | Fig. 7: lifetime | Same trend for QLFR, DBR and EEDBR; QLFR rises 1.36× (paper: 2.36×) |
 | Fig. 8: PDR | QLFR below DBR and EEDBR, as in the paper, but at 0.90 rather than 0.97 (doc 01, Section 6) |
 
-Full tables are in [`docs/01_base_paper_reimplementation.md`](../docs/01_base_paper_reimplementation.md) and `qlfr_repro/results/paper_comparison.md`.
+Full tables are in [`docs/01_base_paper_reimplementation.md`](../01_base_paper_reimplementation.md) and `qlfr_repro/results/paper_comparison.md`.
 
 ## Problems and fixes
 
