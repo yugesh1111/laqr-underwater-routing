@@ -1,0 +1,207 @@
+"""Paper figures (vector PDF, IEEE column width) generated from the committed result CSVs.
+
+Usage: python3 docs/paper/make_figures.py
+  -> docs/paper/overleaf/figures/*.pdf (+ copies of two raster figures) and PNG previews in docs/paper/overleaf/previews/
+"""
+
+import shutil
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+import pandas as pd
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
+
+ROOT = Path(__file__).resolve().parents[2]
+NS3 = ROOT / "ns3_port" / "results"
+PY = ROOT / "qlfr_repro" / "results"
+OUT = Path(__file__).resolve().parent / "overleaf" / "figures"
+
+plt.rcParams.update(
+    {
+        "font.size": 8,
+        "axes.titlesize": 8,
+        "axes.labelsize": 8,
+        "legend.fontsize": 6.5,
+        "xtick.labelsize": 7,
+        "ytick.labelsize": 7,
+        "lines.linewidth": 1.2,
+        "lines.markersize": 4,
+        "axes.grid": True,
+        "grid.alpha": 0.3,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.02,
+    }
+)
+COL_W = 3.45  # IEEE single column, inches
+STYLE = {
+    "qlfr": ("QLFR [base]", "#555555", "o"),
+    "laqr": ("LAQR (beacon est.)", "#9e9e9e", "v"),
+    "laqr_ca": ("LAQR-CA (raw est.)", "#4c9be8", "s"),
+    "laqr_cb": ("LAQR-CB (ours)", "#d1495b", "D"),
+    "laqr_cb_hr": ("LAQR-CB-HR (ours)", "#edae49", "^"),
+    "dbr": ("DBR", "#8d6cab", "x"),
+    "qlfr_retx1": ("QLFR + R", "#555555", "o"),
+    "laqr_ca_r": ("LAQR-CA + R", "#4c9be8", "s"),
+}
+
+
+def read(name):
+    p = NS3 / name
+    if not p.exists():
+        return None
+    return pd.read_csv(p).dropna(subset=["pdr"]).drop_duplicates()
+
+
+def seed_means(df, cols):
+    return df.groupby("seed")[cols].mean()
+
+
+def ci95(x):
+    x = np.asarray(x, float)
+    return 2.262 * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else 0.0
+
+
+def fig_delivery_energy():
+    """Delivery vs energy over 100-500 nodes, ALOHA, both traffic patterns."""
+    parts = [read("ns3_eval.csv"), read("ns3_eval_ca.csv"), read("ns3_eval_cb.csv"), read("ns3_eval_dbr.csv")]
+    df = pd.concat([p for p in parts if p is not None], ignore_index=True)
+    fig, axs = plt.subplots(1, 2, figsize=(COL_W * 2, 2.1))
+    for ax, sc, title in zip(
+        axs, ("desync", "sync"), ("(a) spread-out traffic", "(b) simultaneous traffic"), strict=True
+    ):
+        g = df[df.scenario == sc]
+        for p in ("qlfr", "laqr", "laqr_ca", "laqr_cb", "laqr_cb_hr", "dbr"):
+            s = g[g.protocol == p]
+            if s.empty:
+                continue
+            m = seed_means(s, ["pdr", "energy_used"])
+            lab, c, mk = STYLE[p]
+            ax.errorbar(
+                m.energy_used.mean(),
+                m.pdr.mean(),
+                xerr=ci95(m.energy_used),
+                yerr=ci95(m.pdr),
+                fmt=mk,
+                color=c,
+                label=lab,
+                capsize=2,
+                ms=5,
+            )
+        ax.set(xlabel="Network energy used (J)", ylabel="Packet delivery ratio", title=title)
+    axs[0].legend(loc="lower right", ncol=2)
+    fig.savefig(OUT / "delivery_energy.pdf")
+    fig.savefig(OUT.parent / "previews" / "delivery_energy.png", dpi=200)
+    plt.close(fig)
+
+
+def fig_estimator():
+    """Raw vs bias-corrected estimate against ns-3 ground truth, by density."""
+    cb = read("ns3_eval_cb.csv")
+    if cb is None:
+        return
+    cb = cb[cb.protocol == "laqr_cb"]
+    fig, axs = plt.subplots(1, 2, figsize=(COL_W * 2, 2.0), sharey=True)
+    for ax, sc, title in zip(
+        axs, ("desync", "sync"), ("(a) spread-out traffic", "(b) simultaneous traffic"), strict=True
+    ):
+        g = cb[cb.scenario == sc]
+        if g.empty:
+            continue
+        agg = g.groupby("nodes").apply(
+            lambda d: pd.Series({k: (d[k] * d.gtN).sum() / d.gtN.sum() for k in ("estMean", "estCorr", "trueMean")})
+        )
+        ax.plot(agg.index, agg.trueMean, "k-o", label="ns-3 ground truth")
+        ax.plot(agg.index, agg.estCorr, "-D", color=STYLE["laqr_cb"][1], label="bias-corrected (LAQR-CB)")
+        ax.plot(agg.index, agg.estMean, "--s", color=STYLE["laqr_ca"][1], label="raw rank-attributed (LAQR-CA)")
+        ax.set(xlabel="Number of nodes", title=title)
+    axs[0].set_ylabel("Candidate reception probability")
+    axs[0].legend(loc="upper right")
+    fig.savefig(OUT / "estimator_accuracy.pdf")
+    fig.savefig(OUT.parent / "previews" / "estimator_accuracy.png", dpi=200)
+    plt.close(fig)
+
+
+def fig_load():
+    """PDR and energy vs number of sources (offered load), 300 nodes."""
+    parts = [read("ns3_load_sweep.csv"), read("ns3_load_cb.csv")]
+    if parts[0] is None:
+        return
+    if parts[1] is not None:
+        parts[1] = parts[1].assign(sources=parts[1]["sources"])
+    df = pd.concat([p for p in parts if p is not None], ignore_index=True)
+    fig, axs = plt.subplots(1, 2, figsize=(COL_W * 2, 2.0))
+    for p in ("qlfr", "laqr", "laqr_ca", "laqr_cb", "laqr_cb_hr"):
+        s = df[df.protocol == p]
+        if s.empty:
+            continue
+        g = s.groupby("sources")
+        lab, c, mk = STYLE[p]
+        axs[0].plot(g.pdr.mean().index, g.pdr.mean(), marker=mk, color=c, label=lab)
+        axs[1].plot(g.energy_used.mean().index, g.energy_used.mean(), marker=mk, color=c, label=lab)
+    axs[0].set(xlabel="Sources (offered load)", ylabel="Packet delivery ratio", title="(a) delivery")
+    axs[1].set(xlabel="Sources (offered load)", ylabel="Network energy used (J)", title="(b) energy")
+    axs[0].legend(loc="lower left")
+    fig.savefig(OUT / "load.pdf")
+    fig.savefig(OUT.parent / "previews" / "load.png", dpi=200)
+    plt.close(fig)
+
+
+def fig_mobility():
+    df = read("ns3_speed_sweep.csv")
+    if df is None:
+        return
+    fig, ax = plt.subplots(figsize=(COL_W, 2.1))
+    for p in ("qlfr", "qlfr_retx1", "laqr_ca", "laqr_ca_r", "dbr"):
+        s = df[df.protocol == p]
+        g = s.groupby("speed").pdr
+        lab, c, mk = STYLE[p]
+        ls = "--" if p.endswith(("retx1", "_r")) else "-"
+        ax.errorbar(g.mean().index, g.mean(), yerr=g.apply(ci95), marker=mk, color=c, ls=ls, label=lab, capsize=2)
+    ax.set(xlabel="Node speed (m/s)", ylabel="Packet delivery ratio")
+    ax.legend(loc="center right", ncol=1)
+    fig.savefig(OUT / "mobility.pdf")
+    fig.savefig(OUT.parent / "previews" / "mobility.png", dpi=200)
+    plt.close(fig)
+
+
+def fig_python():
+    """Fading-dominated channel (Python simulator, no MAC): LAQR v1 vs QLFR on fresh seeds 200-209."""
+    df = pd.read_csv(PY / "confirm_final.csv")
+    fig, axs = plt.subplots(1, 2, figsize=(COL_W * 2, 2.0))
+    names = {
+        "QLFR (P_th=0.90)": ("QLFR, $P_{th}$=0.90", "#555555", "o"),
+        "QLFR (P_th=0.97)": ("QLFR, $P_{th}$=0.97", "#9e9e9e", "v"),
+        "LAQR (rho=0.99)": ("LAQR (per-hop lists)", STYLE["laqr_cb"][1], "D"),
+    }
+    for lab, (name, c, mk) in names.items():
+        s = df[df.protocol == lab].groupby("sigma")
+        axs[0].plot(s.pdr.mean().index, s.pdr.mean(), marker=mk, color=c, label=name)
+        axs[1].plot(s.lifetime_s.mean().index, s.lifetime_s.mean() / 1000, marker=mk, color=c, label=name)
+    axs[0].set(xlabel="Shadowing $\\sigma$ (dB)", ylabel="Packet delivery ratio", title="(a) delivery")
+    axs[1].set(xlabel="Shadowing $\\sigma$ (dB)", ylabel="Lifetime (ks)", title="(b) lifetime")
+    axs[0].legend(loc="lower left")
+    fig.savefig(OUT / "python_fading.pdf")
+    fig.savefig(OUT.parent / "previews" / "python_fading.png", dpi=200)
+    plt.close(fig)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT.parent / "previews").mkdir(exist_ok=True)
+    fig_delivery_energy()
+    fig_estimator()
+    fig_load()
+    fig_mobility()
+    fig_python()
+    shutil.copy2(ROOT / "qlfr_repro" / "figures" / "paper_fig6_delay.png", OUT / "reproduction_delay.png")
+    shutil.copy2(ROOT / "ns3_port" / "gui" / "viewer_screenshot.png", OUT / "snapshot.png")
+    print("figures:", ", ".join(sorted(p.name for p in OUT.iterdir())))
+
+
+if __name__ == "__main__":
+    main()

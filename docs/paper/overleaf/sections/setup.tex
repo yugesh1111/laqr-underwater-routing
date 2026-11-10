@@ -1,0 +1,29 @@
+\section{Evaluation Setup}
+\subsection{Simulators}
+\emph{ns-3.44}: all protocols are implemented in one program over the UAN module (Section~III). Range calibration with two nodes gives a link cutoff between 150 and 175~m, matching QLFR's $R=150$~m. Holding-time step $k=0.15$~s (QLFR's 0.05~s is shorter than airtime plus propagation spread), $\alpha=0.5$, $\gamma=0.8$, $w_{lq}=0.25$, $L_{\max}=8$, 50 rounds per run. Sources start within 3.5~s of each other (``spread-out'' traffic) or 0.5~s (``simultaneous'').
+
+\emph{Python}: a faithful re-implementation of QLFR's own channel model (Rayleigh fading, BPSK) without a MAC layer, used to reproduce the base paper and to study a fading-dominated regime with optional log-normal shadowing.
+
+\subsection{Protocols}
+QLFR~\cite{zhou2021qlfr} (with $P_{th}=0.90$ and $0.97$); DBR~\cite{yan2008dbr} (beaconless depth-based flooding); LAQR v1 (beacon estimates); LAQR-CA (rank-attributed estimates); LAQR-CB and LAQR-CB-HR (bias-corrected, $\rho=0.999$ and $0.9999$); and ``+R'' variants with one implicit-acknowledgement retransmission, given to QLFR as well for a fair comparison.
+
+\subsection{Statistical protocol}
+Every setting was fixed on \emph{development} seeds (101--103 in ns-3; 100--104 in Python) before running \emph{evaluation} seeds 0--9; one Python revision was re-confirmed on fresh seeds 200--209. We report means with 95\% confidence intervals over seeds, and paired differences on identical seeds and topologies. A regression test re-runs nine ns-3 configurations and reproduces the committed results exactly.
+
+\begin{table}[t]
+\centering
+\caption{Simulation parameters (ns-3)}\label{tab:params}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Volume, nodes & $500^3$~m$^3$, 100--500 sensors, 5 sinks \\
+Sources & 1, 2, 5 (default) or 10 on the sea floor \\
+PHY & BPSK, 20 kbit/s, 40 kHz, 114 dB re $\mu$Pa \\
+Propagation, noise & Thorp, spreading 1.5; ns-3 default noise \\
+MAC & ALOHA (default) or \texttt{UanMacCw} \\
+Energy & 2 W TX, 0.5 W RX, 1000 J initial \\
+Mobility & 3-D random walk, 3 m/s (1--5 m/s sweep) \\
+Rounds & 50 $\times$ 20 s; one 63-byte packet per source per round \\
+Seeds & dev.\ 101--103; evaluation 0--9 \\
+\bottomrule
+\end{tabular}
+\end{table}

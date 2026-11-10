@@ -1,0 +1,2 @@
+laqr,100,0,3,0.58,1.18093,177.072,64612,14.22,1050,0
+debug helloRx=7126 dataRx=4172 candRx=1051 voidDrops=40 gen=50 meanList=3.07876 holdsCut=0 retxTx=0 ackOk=431 ackFail=280 gtN=1307 estMean=0.329763 estCorr=0.6521 trueMean=0.538638 allTrue=0.599194

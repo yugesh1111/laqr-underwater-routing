@@ -1,0 +1,50 @@
+% Overleaf: New Project -> Upload Project -> laqr_paper_overleaf.zip. Compiler: pdfLaTeX. Main file: main.tex.
+% Locally: latexmk -pdf main.tex
+\documentclass[journal]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\newtheorem{proposition}{Proposition}
+\newcommand{\rhat}{\hat{p}}
+
+\begin{document}
+
+\title{Learning How Many Forwarders Each Hop Needs:\\ Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks}
+
+\author{Amritha~S% <-- add affiliation, e-mail and co-authors here
+\thanks{Code, data, simulation scripts and the full experiment log are openly available at \url{https://github.com/Amritha902/underwater}.}}
+
+\markboth{Manuscript draft}{Amritha S: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in UASNs}
+
+\maketitle
+
+\input{sections/abstract}
+
+\begin{IEEEkeywords}
+Underwater acoustic sensor networks, opportunistic routing, anypath routing, Q-learning, link-quality estimation, censored feedback, ns-3.
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/model}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/discussion}
+
+\section*{Data and code availability}
+All simulators, scripts, raw result files (CSV), figures and a regression test that reproduces the reported numbers exactly are available at \url{https://github.com/Amritha902/underwater}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

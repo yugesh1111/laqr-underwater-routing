@@ -1,0 +1,68 @@
+\section{Per-Hop Candidate Sets from Censored Feedback}
+\subsection{Reliability-targeted list size}
+LAQR keeps QLFR's Q-learning and holding times, adds a link term $-w_{lq}(1-\rhat_{ij})$ to the reward, and replaces the global list length by a per-hop rule: node $i$ names the shortest prefix of its Q-ranked candidates such that
+\begin{equation}
+1-\prod_{n=0}^{L-1}\bigl(1-\rhat_{i,c_n}\bigr) \ \ge\ \rho, \label{eq:list}
+\end{equation}
+capped at $L_{\max}=8$. Everything therefore depends on the estimates $\rhat$. The first version (LAQR v1) learns them from gaps in neighbours' beacon counters, in the style of ETX~\cite{decouto2003etx}.
+
+\subsection{Rank-attributed implicit acknowledgements}
+Holding times create an order that reveals which candidates received a packet. After broadcasting with list $(c_0,\dots,c_{L-1})$, sender $i$ listens for $k(L-1)+W$ seconds ($W=0.5$~s covers two propagation delays and the airtime). Let $c_m$ be the first candidate heard forwarding. Because a candidate is suppressed only by a better-ranked forward, $c_0,\dots,c_{m-1}$ cannot have received the packet (otherwise one of them would have forwarded first); $c_m$ did; and $c_{m+1},\dots$ are \emph{censored}, since their outcome is hidden by suppression (Fig.~\ref{fig:rank}). If no forward is heard, all candidates are recorded as failures. Each record $y\in\{0,1\}$ updates an exponentially weighted estimate $\bar y_{ij}$ ($\beta_d=0.2$). Sinks never forward and are skipped. This needs no extra packets. We call LAQR with this estimator LAQR-CA.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  node/.style={circle,draw,minimum size=6.5mm,inner sep=0pt},
+  lab/.style={align=center,font=\scriptsize}]
+\node[node,fill=gray!15] (s) at (0,0) {$i$};
+\node[node,fill=red!15] (c0) at (-2.6,1.6) {$c_0$};
+\node[node,fill=red!15] (c1) at (-0.9,1.9) {$c_1$};
+\node[node,fill=green!20] (c2) at (0.9,1.9) {$c_2$};
+\node[node,fill=gray!8,dashed] (c3) at (2.6,1.6) {$c_3$};
+\draw[-{Latex}] (s) -- (c0); \draw[-{Latex}] (s) -- (c1); \draw[-{Latex}] (s) -- (c2); \draw[-{Latex}] (s) -- (c3);
+\draw[-{Latex},thick,green!50!black,dashed] (c2) to[bend left=25] node[right,lab]{first forward\\heard by $i$} (s);
+\node[lab,above=1mm of c0]{missed\\$y=0$};
+\node[lab,above=1mm of c1]{missed\\$y=0$};
+\node[lab,above=1mm of c2]{received\\$y=1$};
+\node[lab,above=1mm of c3]{suppressed\\(censored)};
+\node[lab] at (0,-0.75) {holding times $\tau_n=kn$: $c_0$ would forward first, then $c_1$, $c_2$, \dots};
+\end{tikzpicture}
+\caption{Rank attribution. The first candidate that sender $i$ hears forwarding ($c_2$) received the packet; better-ranked candidates ($c_0,c_1$) cannot have, or they would have forwarded earlier; worse-ranked candidates are censored by suppression.}
+\label{fig:rank}
+\end{figure}
+
+\subsection{What the raw estimate measures}
+A success is recorded only if the candidate received the packet, forwarded it, and the sender overheard that forward.
+\begin{proposition}\label{prop:bias}
+For the top-ranked candidate $c_0$, which is never suppressed, let $p$ be its reception probability, $f$ the probability that it forwards a packet it received, and $q$ the probability that $i$ overhears its forward, with overhearing independent of reception. Then $\mathbb{E}[y]=p\,f\,q$, so the raw estimate is biased by $-p(1-fq)\le 0$.
+\end{proposition}
+\begin{proof}
+$y=1$ exactly when $c_0$ receives, forwards and is overheard. $c_0$ has holding time $0$ and cannot be suppressed, so $\Pr[y=1]=p\,f\,q$.
+\end{proof}
+For lower ranks the same argument holds approximately: a missed forward from $c_r$ can be followed by a heard forward from a hidden $c_{m>r}$, which records a failure for $c_r$. In ns-3, the raw estimate is indeed 0.17--0.22 below the ground-truth reception rate (Section~\ref{sec:results}), and missed forwards ($q<1$) explain most of the gap.
+
+\subsection{Bias correction from beacon counters}
+The overhearing rate $q_{ij}$, i.e.\ how often $i$ decodes $j$'s data transmissions, can be measured without extra overhead. Each beacon from $j$ carries $j$'s transmission counter. Between two consecutive beacons, which are one round apart, $j$ sends only data, so the counter difference minus one is the number $s$ of data packets $j$ sent, and $i$ counts how many of them, $h$, it decoded. With forgetting factor $\lambda=0.9$ per round,
+\begin{equation}
+\hat q_{ij}=\max\Bigl(q_{\min},\ \frac{H+1}{S+2}\Bigr),\quad H\leftarrow\lambda H+h,\ \ S\leftarrow\lambda S+s, \label{eq:q_est}
+\end{equation}
+and the corrected estimate used in~\eqref{eq:list} is $\rhat_{ij}=\min(1,\bar y_{ij}/\hat q_{ij})$, with $q_{\min}=0.2$. Since $h/s$ is an unbiased estimate of $q_{ij}$ whenever $i$ hears both beacons, $\bar y/\hat q$ is a consistent estimate of $p f$ by Proposition~\ref{prop:bias}. We call this protocol LAQR-CB.
+
+\begin{algorithm}[t]
+\caption{LAQR-CB at sender $i$ (per data packet)}\label{alg:cb}
+\begin{algorithmic}[1]
+\State Rank shallower neighbours by $Q(i,\cdot)$; choose the shortest prefix satisfying~\eqref{eq:list} with $\rhat_{ij}=\min(1,\bar y_{ij}/\hat q_{ij})$
+\State Broadcast the packet with list $(c_0,\dots,c_{L-1})$; listen for $k(L-1)+W$
+\State $m\gets$ rank of the first candidate heard forwarding (or none)
+\For{$r=0$ \textbf{to} (\textbf{if} $m$ exists \textbf{then} $m$ \textbf{else} $L-1$)}
+  \If{$c_r$ is not a sink}
+    \State $y\gets [r=m]$;\quad $\bar y_{i c_r}\gets \bar y_{i c_r}+\beta_d\,(y-\bar y_{i c_r})$
+  \EndIf
+\EndFor
+\State \textbf{On every beacon from $j$:} update $H,S$ of $\hat q_{ij}$ by~\eqref{eq:q_est}
+\State \textbf{Optional (+R):} if no forward was heard and no sink was listed, re-broadcast once
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Overhead}
+LAQR-CA and LAQR-CB add no packets and no header fields beyond QLFR's beacon counter. Per neighbour they store four numbers ($\bar y$, a sample count, $H$, $S$); per packet they keep one timer.

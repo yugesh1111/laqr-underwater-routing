@@ -1,0 +1,10 @@
+PASS ns3_eval.csv desync qlfr n=100 seed=0
+PASS ns3_eval.csv sync laqr n=200 seed=3
+PASS ns3_eval_cw.csv desync laqr n=100 seed=1
+PASS ns3_eval_ca.csv desync laqr_ca n=100 seed=0
+PASS ns3_eval_ca.csv sync laqr_ca_r n=100 seed=2
+PASS ns3_eval_ca.csv desync qlfr_retx1 n=100 seed=0
+PASS ns3_eval_ca_cw.csv desync laqr_ca n=100 seed=0
+PASS ns3_eval_dbr.csv desync dbr n=100 seed=0
+PASS ns3_eval_dbr.csv sync dbr n=200 seed=4
+passed 9, failed 0

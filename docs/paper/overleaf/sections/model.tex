@@ -1,0 +1,13 @@
+\section{System Model and Background}
+\subsection{Network}
+$N$ sensors are placed uniformly in a $500\times500\times500$~m volume. Five sources lie on the sea floor and five sinks float at the surface. Sensors drift in a three-dimensional random walk at speed $v$, and every node knows its own depth. Time is divided into rounds of 20~s: each node broadcasts one beacon (its Q-value $V$, depth, residual energy and a transmission counter) during the first 6~s, then each source generates one data packet.
+
+\subsection{Channel, MAC and energy}
+Links follow ns-3's UAN models: Thorp absorption with spreading factor 1.5, the default ambient-noise model, BPSK at 20~kbit/s on a 40~kHz carrier, and a signal-to-interference-plus-noise threshold of 10~dB. A packet is lost if interference from any concurrent transmission pushes its SINR below threshold, so collisions are modelled. The MAC is either pure ALOHA or carrier sensing with contention-window backoff (\texttt{UanMacCw}). Transmit and receive powers are 2~W and 0.5~W, and the initial energy is 1000~J~\cite{zhou2021qlfr}.
+
+\subsection{QLFR in brief}
+Node $i$ keeps a value $Q(i,j)$ for each neighbour $j$, updated each round by
+\begin{equation}
+Q(i,j) \leftarrow \alpha\,[r(i,j) + \gamma V(j)] + (1-\alpha)\,Q(i,j),\qquad V(i)=\max_j Q(i,j), \label{eq:q}
+\end{equation}
+with a reward $r$ that penalises low residual energy and small depth progress~\cite{zhou2021qlfr}. To forward a packet, $i$ ranks its shallower neighbours by $Q$ and lists the top $L$ in the header. Candidate $c_n$ (rank $n=0,1,\dots$) waits $\tau_n = kn$ and forwards unless it overhears a better-ranked candidate first. QLFR adapts one global $L$: it decreases when the end-to-end delivery ratio exceeds $P_{th}$ and increases otherwise.

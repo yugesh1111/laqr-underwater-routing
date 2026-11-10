@@ -1,0 +1,84 @@
+Warn about uninitialized values.
+-- Using default output directory /home/user/ns-3/build
+-- [33mProceeding without cmake-format[0m
+-- find_external_library: SQLite3 was found.
+-- Could NOT find Boost (missing: Boost_INCLUDE_DIR) 
+-- [33mdocs: doxygen documentation not enabled due to missing dependencies: doxygen dot dia[0m
+-- Failed to locate sphinx-build executable (missing: SPHINX_EXECUTABLE) 
+-- [33mdocs: sphinx documentation not enabled due to missing dependencies: Sphinx epstopdf dvipng dia[0m
+-- Processing src/core
+-- Boost Units are an optional feature of length.cc.  Ubuntu ships it within the libboost-dev package.  You may need to clean up the CMake cache after installing it to pass this check.
+-- Processing src/energy
+-- Processing src/mobility
+-- Processing src/netanim
+-- Processing src/network
+-- Processing src/propagation
+-- Processing src/uan
+-- Processing src/stats
+-- Processing src/antenna
+-- Standard library Bessel function has been found
+-- Processing src/wimax
+-- Processing src/internet
+-- Processing src/bridge
+-- Processing src/traffic-control
+-- Processing src/wifi
+-- Processing src/spectrum
+-- Processing src/lte
+-- Processing src/fd-net-device
+-- Checking for module 'libdpdk'
+--   Package 'libdpdk', required by 'virtual:world', not found
+-- Processing src/buildings
+-- Processing src/virtual-net-device
+-- Processing src/point-to-point
+-- Processing src/applications
+-- Processing src/csma
+-- Processing src/config-store
+-- Processing src/lr-wpan
+-- ---- Summary of ns-3 settings:
+Build profile                 : release
+Build directory               : /home/user/ns-3/build
+Build with runtime asserts    : OFF (not requested)
+Build with runtime logging    : OFF (not requested)
+Build version embedding       : OFF (not requested)
+BRITE Integration             : [31mOFF (missing dependency)[0m
+DES Metrics event collection  : OFF (not requested)
+DPDK NetDevice                : OFF (not requested)
+Emulation FdNetDevice         : [32mON[0m
+Examples                      : OFF (not requested)
+File descriptor NetDevice     : [32mON[0m
+GNU Scientific Library (GSL)  : [31mOFF (GSL was not found)[0m
+GtkConfigStore                : [31mOFF (Harfbuzz is required by GTK3 and was not found)[0m
+LibXml2 support               : [31mOFF (LibXML2 was not found)[0m
+MPI Support                   : OFF (not requested)
+ns-3 Click Integration        : [31mOFF (missing dependency)[0m
+ns-3 OpenFlow Integration     : [31mOFF (missing dependency)[0m
+Netmap emulation FdNetDevice  : [31mOFF (missing dependency)[0m
+PyViz visualizer              : [31mOFF (Python Bindings are disabled)[0m
+Python Bindings               : OFF (not requested)
+SQLite support                : [32mON[0m
+Eigen3 support                : [31mOFF (Eigen was not found)[0m
+Tap Bridge                    : [32mON[0m
+Tap FdNetDevice               : [32mON[0m
+Tests                         : OFF (not requested)
+
+
+Modules configured to be built:
+antenna                   applications              bridge                    
+buildings                 config-store              core                      
+csma                      energy                    fd-net-device             
+internet                  lr-wpan                   lte                       
+mobility                  netanim                   network                   
+point-to-point            propagation               spectrum                  
+stats                     traffic-control           uan                       
+virtual-net-device        wifi                      wimax                     
+
+
+Modules that cannot be built:
+mpi                       
+
+
+-- Configuring done (0.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/ns-3/cmake-cache
+Finished executing the following commands:
+/usr/bin/cmake -S /home/user/ns-3 -B /home/user/ns-3/cmake-cache -DCMAKE_BUILD_TYPE=release -DNS3_ASSERT=OFF -DNS3_LOG=OFF -DNS3_WARNINGS_AS_ERRORS=OFF -DNS3_NATIVE_OPTIMIZATIONS=OFF -DNS3_EXAMPLES=OFF -DNS3_TESTS=OFF -DNS3_ENABLED_MODULES=core;network;mobility;energy;uan;propagation;netanim -G Ninja --warn-uninitialized

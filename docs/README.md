@@ -1,0 +1,48 @@
+# Documentation: everything to read, check and edit
+
+| I want to… | Open |
+|---|---|
+| Understand the project in 5 minutes | [`00_vision_board.md`](00_vision_board.md) ([illustrated version](vision_board.html)) |
+| Install and run it on my laptop | [`INSTALL.md`](INSTALL.md) |
+| Watch how it was installed, built and run | [`demo/`](demo/README.md): **`ns3_demo.mp4`** |
+| See every figure | [`images/`](images/README.md): gallery with captions |
+| Read or edit the paper | [`paper/`](paper/README.md): Overleaf project, zip, compiled PDF |
+| Use the literature survey | [`literature_survey/`](literature_survey/): **`literature_survey_IF5plus.xlsx`** and the verified scan |
+| Follow the work week by week | [`reviews/`](reviews/README.md) |
+| Reproduce a result | [`10_runbook.md`](10_runbook.md) |
+
+## Technical reports (in the order the work was done)
+
+| # | Report | One line |
+|---|---|---|
+| 01 | [Base paper re-implementation](01_base_paper_reimplementation.md) | QLFR rebuilt in Python and compared with the paper's figures |
+| 02 | [Brainstorming](02_brainstorming.md) | Historical: the first design ideas |
+| 03 | [DQ-EVDR v2 ablation](03_dqevdr_v2_ablation.md) | Adaptive lists carry the gain; Double Q-learning does not |
+| 04 | [Harsh-channel ablation](04_harsh_channel_ablation.md) | Double Q's benefit equals estimator smoothing |
+| 05 | [LAQR v1](05_final_protocol_LAQR.md) | Final design in the collision-free Python channel |
+| 06 | [ns-3 port](06_ns3_port.md) | With a real MAC, beacon estimates fail (−23 to −45 PDR points) |
+| 07 | [Audit](07_audit_and_novelty.md) | Every error found and fixed |
+| 08 | [LAQR-CA](08_collision_aware_estimator.md) | Rank-attributed estimator closes the gap |
+| 08b | [LAQR-CB](08b_bias_corrected_estimator.md) | Bias correction from beacon counters, against ns-3 ground truth |
+| 09 | [Research dossier](09_research_dossier.md) | State of the art, novelty, publication and patent position |
+| 10 | [Runbook](10_runbook.md) | Set up, verify, reproduce, demo, extend |
+
+## Folder map
+
+```
+docs/
+├── README.md                  this page
+├── INSTALL.md                 laptop installation (Windows/WSL2, Ubuntu, macOS)
+├── 00_vision_board.md, vision_board.html
+├── 01_… 10_ reports
+├── demo/                      demo video, the real terminal transcripts it shows, and the scripts that build it
+├── images/                    every implementation figure + gallery (regenerate: python3 scripts/collect_figures.py)
+├── literature_survey/         Excel survey (50 IF ≥ 5 papers, Crossref-verified), 155-entry scan, audits, searches
+├── paper/
+│   ├── overleaf/              main.tex, sections/, refs.bib, figures/  ← upload to Overleaf or compile locally
+│   ├── laqr_paper_overleaf.zip   the same project, zipped for Overleaf
+│   ├── laqr_paper.pdf         compiled manuscript
+│   ├── make_figures.py, build_bib.py
+│   └── 00_paper_outline.md, 02_related_work.md
+└── reviews/                   week-by-week progress posts and the seven-review plan
+```

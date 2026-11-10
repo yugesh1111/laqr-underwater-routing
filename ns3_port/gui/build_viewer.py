@@ -113,7 +113,11 @@ select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--lin
 <script>
 const RUNS = __DATA__;
 const LIVE = __LIVE__;   // true when served by live.py: events stream in while ns-3 runs in real time
-const AREA = 500, C = 1500, RANGE = 165, RING = 0.35;
+const AREA = 500, C = 1500, RANGE = 165;
+// rings stay visible a little longer when watching at 1x live speed
+const RING = LIVE ? 0.8 : 0.35;
+// live view runs this many seconds behind ns-3, so every event has arrived before its moment is drawn
+const LIVE_DELAY = 1.0;
 const cs = getComputedStyle(document.documentElement);
 const col = v => cs.getPropertyValue(v).trim();
 const flowHue = s => [8, 140, 210, 280, 40][s % 5];
@@ -137,7 +141,7 @@ computeDataT();
 
 function lastIdx(arr, v){ let lo=0, hi=arr.length-1, a=-1; while(lo<=hi){ const m=(lo+hi)>>1; if(arr[m]<=v){a=m;lo=m+1}else hi=m-1 } return a; }
 function position(r, id, tt){
-  const n = r.idx[id]; if (!n) return [0, 0, 0]; let p = [n[2], n[3], n[4]];
+  const n = r.idx[id]; if (!n) return null; let p = [n[2], n[3], n[4]];
   const k = lastIdx(r.posT, tt);
   for (let j = k; j >= 0; j--) { const q = r.posAt[j][id]; if (q) { p = q; break; } }
   return p;
@@ -175,7 +179,8 @@ function draw(){
     for (let k = Math.max(0, lo); k < r.tx.length && r.tx[k][0] <= t; k++) {
       const x = r.tx[k], age = t - x[0]; if (age < 0 || age > RING) continue;
       if (x[2] === 0 && !showB) continue;
-      const [cx, cy] = P(position(r, x[1], x[0]));
+      const pos = position(r, x[1], x[0]); if (!pos) continue; // node not streamed in yet (live start)
+      const [cx, cy] = P(pos);
       const rad = Math.min(C * age, RANGE) * scale, a = 1 - age / RING;
       g.beginPath(); g.arc(cx, cy, Math.max(rad, 2), 0, 2*Math.PI);
       if (x[2] === 1) { g.strokeStyle = `hsla(${flowHue(x[3])},85%,50%,${0.9*a})`; g.lineWidth = 4; }
@@ -185,14 +190,15 @@ function draw(){
     }
     // nodes
     r.nodes.forEach(n => {
-      const [x, y] = P(position(r, n[0], t));
+      const [x, y] = P(position(r, n[0], t) || [n[2], n[3], n[4]]);
       if (n[1] === 'sink') { g.fillStyle = col('--sink'); g.fillRect(x - 9, y - 9, 18, 18); }
       else if (n[1] === 'source') { g.fillStyle = col('--source'); g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x - 11, y + 9); g.lineTo(x + 11, y + 9); g.closePath(); g.fill(); }
       else { const e = energyOf(r, n[0], t) / 1000; g.fillStyle = col('--sensor'); g.globalAlpha = 0.35 + 0.65 * e; g.beginPath(); g.arc(x, y, 6, 0, 2*Math.PI); g.fill(); g.globalAlpha = 1; }
     });
     // deliveries (flash at sink for 1 s)
     r.dlv.forEach(d => { const age = t - d[0]; if (age >= 0 && age < 1) {
-      const [x, y] = P(position(r, d[1], d[0])); g.strokeStyle = `hsla(${flowHue(d[2])},90%,45%,${1-age})`; g.lineWidth = 4;
+      const dp = position(r, d[1], d[0]); if (!dp) return;
+      const [x, y] = P(dp); g.strokeStyle = `hsla(${flowHue(d[2])},90%,45%,${1-age})`; g.lineWidth = 4;
       g.beginPath(); for (let s = 0; s < 8; s++) { const a = s * Math.PI / 4; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26); } g.stroke(); } });
     // stats
     const gen = r.gen.filter(x => x[0] <= t).length, del = r.dlv.filter(x => x[0] <= t);
@@ -201,7 +207,7 @@ function draw(){
     document.getElementById('dly' + i).textContent = del.length ? (del.reduce((s, x) => s + x[4], 0) / del.length).toFixed(2) : '–';
     const k = lastIdx(r.eT, t); document.getElementById('en' + i).textContent = k < 0 ? '1000.0' : Math.min(...Object.values(r.eAt[k])).toFixed(1);
   });
-  document.getElementById('clock').textContent = (LIVE ? 'LIVE · ' : '') + `t = ${t.toFixed(2)} s · round ${Math.floor(t / 20) + 1}`;
+  document.getElementById('clock').textContent = (LIVE ? 'LIVE (1 s buffer) · ' : '') + `t = ${t.toFixed(2)} s · round ${Math.floor(t / 20) + 1}`;
   document.getElementById('tslider').value = Math.round(t / T_END * 1000);
 }
 function step(ts){
@@ -256,10 +262,10 @@ if (LIVE) {
     RUNS.forEach(prep); computeEnd(); computeDataT();
     document.getElementById('meta').textContent = 'LIVE: ns-3 is running these simulations in real time. ' + RUNS.map(r => r.name + ' [' + r.meta + ']').join('  ·  ');
     finished = allDone;
-    if (!finished) setTimeout(poll, 250);
+    if (!finished) setTimeout(poll, 200);
   }
   function liveFrame(){
-    t = finished ? T_END : serverT + (performance.now() - serverWall) / 1000;
+    t = finished ? T_END : Math.max(0, serverT + (performance.now() - serverWall) / 1000 - LIVE_DELAY);
     draw();
     if (finished) document.getElementById('clock').textContent = `finished · t = ${T_END.toFixed(1)} s`;
     requestAnimationFrame(liveFrame);

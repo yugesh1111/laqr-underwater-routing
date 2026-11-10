@@ -1,0 +1,5 @@
+ns-3 is running qlfr, laqr, laqr_ca in real time (1 rounds x 20 s = 20 s).
+Open http://localhost:8767 to watch live. Press Ctrl+C to stop.
+[qlfr] finished: protocol,nodes,seed,speed,pdr,delay,energy,lifetime,tx/pkt,helloTx,sendFails = qlfr,100,0,3,0.8,0.862292,16.4458,46620,12,105,0
+[laqr] finished: protocol,nodes,seed,speed,pdr,delay,energy,lifetime,tx/pkt,helloTx,sendFails = laqr,100,0,3,0.8,0.776325,13.5721,63131.3,7.8,105,0
+[laqr_ca] finished: protocol,nodes,seed,speed,pdr,delay,energy,lifetime,tx/pkt,helloTx,sendFails = laqr,100,0,3,0.8,1.05211,19.485,40404,17.8,105,0
