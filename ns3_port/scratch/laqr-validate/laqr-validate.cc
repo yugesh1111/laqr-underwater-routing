@@ -1,11 +1,11 @@
 /*
- * Technical validation of the ns-3 UAN set-up used by laqr-sim: prints what ns-3 computes, so that an
- * independent script (ns3_port/validate_ns3.py) can compare it with first-principles formulas.
+ * Technical validation of the ns-3 UAN set-up used by laqr-sim: prints what ns-3 computes, so that
+ * an independent script (ns3_port/validate_ns3.py) can compare it with first-principles formulas.
  *
  *   model,<d_m>,<pathloss_dB>,<delay_s>          UanPropModelThorp path loss and propagation delay
  *   noise,<f_kHz>,<dB_re_uPa_per_Hz>             UanNoiseModelDefault spectrum
- *   timing,<d_m>,<tx_s>,<rx_s>,<bytes>           one packet: send time, reception time, size on the air
- *   energy,<node>,<used_J>,<packets>,<airtime_s> AcousticModemEnergyModel after N packets
+ *   timing,<d_m>,<tx_s>,<rx_s>,<bytes>           one packet: send time, reception time, size on the
+ * air energy,<node>,<used_J>,<packets>,<airtime_s> AcousticModemEnergyModel after N packets
  *   link,<d_m>,<pdr>                             two-node delivery ratio (400 packets)
  *
  * Settings match laqr-sim: BPSK, 20 kbit/s, fc 40 kHz, B 20 kHz, 114 dB re uPa, RxThreshold 10 dB,
@@ -114,8 +114,7 @@ main(int argc, char* argv[])
         Ptr<UanPhy> phy = DynamicCast<UanNetDevice>(p.devs.Get(0))->GetPhy();
         phy->TraceConnectWithoutContext(
             "PhyTxBegin",
-            MakeCallback(+[](uint32_t* s, Ptr<const Packet> pk) { *s = pk->GetSize(); })
-                .Bind(&sz));
+            MakeCallback(+[](uint32_t* s, Ptr<const Packet> pk) { *s = pk->GetSize(); }).Bind(&sz));
         Simulator::Schedule(Seconds(tx), [&p, bytes]() {
             p.devs.Get(0)->Send(Create<Packet>(bytes), p.devs.Get(0)->GetBroadcast(), 0);
         });

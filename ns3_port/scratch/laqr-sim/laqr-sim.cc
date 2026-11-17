@@ -151,13 +151,13 @@ struct Params
     // ackMode 5 (LAQR-CC): correlation-calibrated list rule. Each sender learns an exponent theta
     // with P(hop fails) = prod(1 - p_eff)^theta from its own implicit ACKs (theta < 1: candidates
     // fail together), and sizes lists so that prod(1 - p_eff)^theta <= 1 - rho.
-    double betaC{0.05};                    // ackMode 5: EWMA rate of the hop-level statistics
+    double betaC{0.05};                   // ackMode 5: EWMA rate of the hop-level statistics
     double thetaMin{0.25}, thetaMax{1.5}; // ackMode 5: clamp on the learned exponent
-    uint32_t minHopSamples{20};            // ackMode 5: hops observed before theta is used
-    // Marginal-utility list rule (LAQR-MU): > 0 replaces the rho target. Candidate j (in Q order) is
-    // added only while the hop failure it removes, miss * p_eff(j), is worth at least lambda. Every
-    // hop then buys reliability at the same price, which is the Lagrangian optimum of "maximise
-    // delivery for a given number of listed candidates" under independent losses.
+    uint32_t minHopSamples{20};           // ackMode 5: hops observed before theta is used
+    // Marginal-utility list rule (LAQR-MU): > 0 replaces the rho target. Candidate j (in Q order)
+    // is added only while the hop failure it removes, miss * p_eff(j), is worth at least lambda.
+    // Every hop then buys reliability at the same price, which is the Lagrangian optimum of
+    // "maximise delivery for a given number of listed candidates" under independent losses.
     double lambda{0.0};
     // Coordinated candidate sets (LAQR-CO): > 0 skips a candidate j when, among packets whose first
     // overheard forward came from an already-listed candidate a, j was also overheard forwarding
@@ -198,7 +198,7 @@ struct Nbr
     uint32_t beaconRound{0};
     uint32_t dataHeard{0};
     double qHeard{0}, qSent{0}; // exponentially forgotten counts
-    double gtR{0}, gtS{0};      // diagnostic only: true receptions / data packets listed on this link
+    double gtR{0}, gtS{0}; // diagnostic only: true receptions / data packets listed on this link
 };
 
 struct NodeState
@@ -1016,9 +1016,9 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
     }
     if (P.ackMode == 5 && !list.empty() && !sinkListed)
     {
-        // Observable: was any forward heard? Under the estimates, the first receiver forwards and is
-        // overheard with its rate q, so P(no forward heard) = F + (1 - F)(1 - qbar), with F the true
-        // hop failure. Invert with the expected first forwarder's qbar, and compare F with the
+        // Observable: was any forward heard? Under the estimates, the first receiver forwards and
+        // is overheard with its rate q, so P(no forward heard) = F + (1 - F)(1 - qbar), with F the
+        // true hop failure. Invert with the expected first forwarder's qbar, and compare F with the
         // independent prediction prod(1 - p_eff) to learn the exponent theta.
         double fInd = 1.0, wSum = 0.0, wq = 0.0;
         for (uint32_t j : list)
@@ -1300,10 +1300,11 @@ main(int argc, char* argv[])
     cmd.AddValue("maxAttempts",
                  "routing-layer retries when the MAC refuses a packet",
                  P.maxAttempts);
-    cmd.AddValue("ackMode",
-                 "0: beacon estimator (LAQR); 3: rank-attributed implicit ACKs (LAQR-CA); "
-                 "4: LAQR-CB, 3 + bias correction; 5: LAQR-CC, 4 + correlation-calibrated list rule",
-                 P.ackMode);
+    cmd.AddValue(
+        "ackMode",
+        "0: beacon estimator (LAQR); 3: rank-attributed implicit ACKs (LAQR-CA); "
+        "4: LAQR-CB, 3 + bias correction; 5: LAQR-CC, 4 + correlation-calibrated list rule",
+        P.ackMode);
     cmd.AddValue("qForget",
                  "ackMode 4: per-round forgetting factor of overhearing counts",
                  P.qForget);
@@ -1316,9 +1317,10 @@ main(int argc, char* argv[])
                  "laqr: > 0 uses the marginal-utility list rule (add a candidate while "
                  "miss * p_eff >= lambda) instead of the rho target",
                  P.lambda);
-    cmd.AddValue("coord",
-                 "laqr: > 0 skips candidates whose learned duplicate rate after a listed one exceeds it",
-                 P.coord);
+    cmd.AddValue(
+        "coord",
+        "laqr: > 0 skips candidates whose learned duplicate rate after a listed one exceeds it",
+        P.coord);
     cmd.AddValue("betaDup", "laqr: EWMA rate of the pairwise duplicate estimate", P.betaDup);
     cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
     cmd.AddValue("minDataSamples",

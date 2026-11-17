@@ -17,7 +17,9 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
-XLSX = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "literature_survey" / "literature_survey_IF5plus.xlsx"
+XLSX = (
+    Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "literature_survey" / "literature_survey_IF5plus.xlsx"
+)
 UA = {"User-Agent": "underwater-survey-verifier/1.0"}
 
 
