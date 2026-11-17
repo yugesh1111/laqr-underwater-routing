@@ -22,6 +22,7 @@ NAMES = {
     "qlfr": "QLFR (base paper, as published)",
     "qlfr_h2": "QLFR + sparse beacons (same as ours)",
     "laqr_ca": "LAQR-CA",
+    "laqr_ca_h2": "LAQR-E without the survival model (ablation)",
     "laqr_e": "**LAQR-E (ours)**",
 }
 M = ["pdr", "delay", "energy_used", "lifetime", "tx_per_pkt", "helloTx"]
@@ -97,7 +98,7 @@ def main():
         "- QLFR given the same sparse beaconing, a stronger baseline we constructed for fairness.",
         "",
         "Mean ± 95% CI over 10 seeds. Paired columns compare the same seeds and topologies. "
-        "**Dominates** = delivery not lower (CI of ΔPDR above −0.005) and energy lower (CI of the ratio below 1).",
+        "Verdicts use the 95% CIs: a difference counts only if its CI excludes zero (PDR) or one (energy ratio).",
     ]
     summary = []
     fig, axs = plt.subplots(2, 4, figsize=(17, 8))
@@ -111,7 +112,7 @@ def main():
             "| Protocol | PDR | Delay (s) | Energy (J) | Lifetime (s) | Tx/packet | Beacons | Seeds |",
             "|---|---|---|---|---|---|---|---|",
         ]
-        for v in ["qlfr", "qlfr_h2", "laqr_ca", "laqr_e"]:
+        for v in ["qlfr", "qlfr_h2", "laqr_ca", "laqr_ca_h2", "laqr_e"]:
             ps = per_seed(g, v)
             if ps.empty:
                 continue
@@ -125,10 +126,16 @@ def main():
                 ps.pdr.mean(),
                 xerr=ci95(ps.energy_used),
                 yerr=ci95(ps.pdr),
-                fmt={"qlfr": "o", "qlfr_h2": "o", "laqr_ca": "s", "laqr_e": "D"}[v],
+                fmt={"qlfr": "o", "qlfr_h2": "o", "laqr_ca": "s", "laqr_ca_h2": "^", "laqr_e": "D"}[v],
                 ms=8,
                 capsize=3,
-                color={"qlfr": "black", "qlfr_h2": "#9e9e9e", "laqr_ca": "#4c9be8", "laqr_e": "#d1495b"}[v],
+                color={
+                    "qlfr": "black",
+                    "qlfr_h2": "#9e9e9e",
+                    "laqr_ca": "#4c9be8",
+                    "laqr_ca_h2": "#edae49",
+                    "laqr_e": "#d1495b",
+                }[v],
                 label=NAMES[v].replace("*", ""),
             )
         ax.set(title=title.replace(", 300 nodes", "").replace(" nodes", ""), xlabel="Energy (J)", ylabel="PDR")
@@ -139,7 +146,7 @@ def main():
             "|---|---|---|---|---|---|---|",
         ]
         e = per_seed(g, "laqr_e")
-        for b in ["qlfr", "qlfr_h2"]:
+        for b in ["qlfr", "qlfr_h2", "laqr_ca_h2"]:
             q = per_seed(g, b)
             k = e.index.intersection(q.index)
             if len(k) < 2:
@@ -148,13 +155,20 @@ def main():
             dd = e.delay[k] - q.delay[k]
             er = e.energy_used[k] / q.energy_used[k]
             lr = e.lifetime[k] / q.lifetime[k]
-            dom = dp.mean() - ci95(dp) > -0.005 and er.mean() + ci95(er) < 1
-            better_pdr = dp.mean() - ci95(dp) > 0
-            verdict = (
-                "**dominates**"
-                if dom
-                else ("higher PDR" if better_pdr else ("lower energy" if er.mean() + ci95(er) < 1 else "no clear win"))
-            )
+            lo, hi = dp.mean() - ci95(dp), dp.mean() + ci95(dp)
+            e_lo, e_hi = er.mean() - ci95(er), er.mean() + ci95(er)
+            if lo > 0 and e_hi < 1:
+                verdict = "**better on both** (higher PDR, lower energy)"
+            elif lo > 0:
+                verdict = "higher PDR, more energy" if e_lo > 1 else "higher PDR, same energy"
+            elif hi < 0:
+                verdict = "lower PDR, lower energy" if e_hi < 1 else "**worse** (lower PDR)"
+            elif e_hi < 1:
+                verdict = "**same PDR, lower energy**"
+            elif e_lo > 1:
+                verdict = "same PDR, more energy"
+            else:
+                verdict = "no significant difference"
             out.append(
                 f"| {NAMES[b]} | {dp.mean():+.3f} ± {ci95(dp):.3f} | {dd.mean():+.2f} ± {ci95(dd):.2f} | "
                 f"{er.mean():.2f} ± {ci95(er):.2f} | {lr.mean():.2f} | {len(k)} | {verdict} |"

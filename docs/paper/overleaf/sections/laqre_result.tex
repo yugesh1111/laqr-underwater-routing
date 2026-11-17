@@ -1,0 +1,42 @@
+\subsection{Beating the base paper: LAQR-E}\label{sec:laqre}
+Table~\ref{tab:laqre} and Fig.~\ref{fig:laqre} compare LAQR-E with QLFR in eight scenarios on evaluation seeds 0--9: density 100--500 nodes with both traffic patterns, 1--10 sources, and 1 and 5~m/s. All LAQR-E settings were fixed on the development seeds. A difference is counted only if its 95\% confidence interval excludes zero (delivery) or one (energy ratio).
+
+\emph{Against QLFR as published,} LAQR-E is better on both delivery and energy in three scenarios:
+\begin{itemize}
+\item one source: $+3.4\pm2.6$ points at $0.82\times$ the energy;
+\item two sources: $+7.6\pm0.9$ points at $0.87\times$;
+\item 1~m/s: $+2.8\pm2.0$ points at $0.75\times$.
+\end{itemize}
+In four more scenarios, both density sweeps and 5 or 10 sources, it delivers the same with 23--25\% less energy. At 5~m/s it saves 25\% of the energy but delivers $5.2\pm2.5$ points less: two-round-old neighbour information is too stale when nodes move 100~m per round. LAQR-E's delay differs by $-0.2$ to $+0.4$~s; it is longest at light load, where its lists are longer.
+
+\emph{Against QLFR given the same sparse beacons,} the energy saving disappears: it comes from the beacons, as expected. What remains is LAQR-E's delivery advantage at light load: $+9.2\pm1.4$ points with one source and $+8.3\pm1.7$ with two, at $1.06$--$1.14\times$ the energy. Of the other six scenarios, five show no significant difference. The exception is simultaneous traffic, where LAQR-E delivers $1.6\pm0.7$ points less at $0.98\times$ the energy.
+
+The two baselines also show why the combination works. Sparse beacons cost QLFR $5.8$ points with one source and $6.2$ points at 5~m/s, because its global list keeps naming neighbours it can no longer reach. LAQR-E's per-hop lists are driven by data feedback, which notices such neighbours at once, so it loses nothing at light load.
+
+\emph{Ablation.} Removing the survival model $g(a)$ changes delivery by at most $1.2\pm1.7$ points in any scenario, never significantly, and saves 1--4\% energy at light load. With beacons every second round, neighbour ages are only 0 or 1, and the rank-attributed estimates already absorb most of the staleness. We report the survival model as a mechanism for sparser beaconing, not as a source of the gains above.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/eval_e.pdf}
+\caption{LAQR-E against QLFR as published (black) and against QLFR with the same sparse beacons (grey): paired differences with 95\% CIs over evaluation seeds 0--9 (ns-3, ALOHA, 300 nodes unless stated).}
+\label{fig:laqre}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{LAQR-E against QLFR as published: paired $\Delta$PDR (points) and energy ratio, 95\% CI, seeds 0--9.}\label{tab:laqre}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Scenario & $\Delta$PDR & Energy & Verdict \\
+\midrule
+Density, spread-out & $-0.4\pm1.2$ & $0.75$ & same PDR, less energy \\
+Density, simultaneous & $+0.2\pm1.3$ & $0.76$ & same PDR, less energy \\
+1 source & $+3.4\pm2.6$ & $0.82$ & better on both \\
+2 sources & $+7.6\pm0.9$ & $0.87$ & better on both \\
+5 sources & $+1.5\pm2.6$ & $0.75$ & same PDR, less energy \\
+10 sources & $+1.4\pm2.0$ & $0.77$ & same PDR, less energy \\
+1 m/s & $+2.8\pm2.0$ & $0.75$ & better on both \\
+5 m/s & $-5.2\pm2.5$ & $0.75$ & lower PDR \\
+\bottomrule
+\end{tabular}
+\end{table}

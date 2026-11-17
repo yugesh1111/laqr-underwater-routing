@@ -10,6 +10,7 @@ What this project contains, what is distinctive about it, and the function or co
 | **LAQR v1** | QLFR + a link-quality reward term + **per-hop candidate lists sized to a reliability target ρ**; link quality from beacon sequence gaps | Ours. +6.9 PDR points and 1.47× lifetime over QLFR in a collision-free fading channel; −23 to −45 PDR points under real MAC collisions |
 | **LAQR-CA** | Link quality from **rank-attributed implicit ACKs**: the first overheard forwarder received the packet, better-ranked candidates did not, worse-ranked ones are censored. Zero extra packets | Ours. Closes the collision gap (+22 to +45 points over v1) and matches QLFR |
 | **LAQR-CB** | LAQR-CA + **bias correction**: divides out the sender's overhearing rate, measured at zero overhead from the transmission counter in neighbours' beacons | Ours. Estimator bias falls from −0.17…−0.22 to +0.02…+0.10 against ns-3 ground truth |
+| **LAQR-E** | LAQR-CA + routing state in data headers + beacons every 2nd round + learned link survival g(age) | **Ours, final. Beats QLFR as published in 7 of 8 scenarios: better on both in 3 (up to +7.6 points at 0.87× energy), same delivery with 23–25% less energy in 4; loses only at 5 m/s (−5.2). See docs/08d** |
 | **+R** | One implicit-ACK retransmission when no forward is heard; also given to QLFR for fairness | Ours. LAQR-CA+R beats QLFR+R by +2.2 to +4.0 points |
 | DBR | Classic depth-based routing baseline | Re-implemented |
 

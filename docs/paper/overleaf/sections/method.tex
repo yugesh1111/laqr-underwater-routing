@@ -64,5 +64,16 @@ and the corrected estimate used in~\eqref{eq:list} is $\rhat_{ij}=\min(1,\bar y_
 \end{algorithmic}
 \end{algorithm}
 
+\subsection{LAQR-E: removing QLFR's largest cost}
+In QLFR every node beacons every round, so that its neighbours' tables, which expire after one round, stay current. In our ns-3 runs these beacons account for 45--53\% of all network energy: halving the beacon rate of QLFR saves 23--26\% of its energy in every scenario. LAQR-E keeps the rank-attributed per-hop lists of LAQR-CA and changes how routing state is spread.
+
+\emph{State carried in data headers.} Every data packet already carries the sender's $V$, depth, residual energy and transmission counter. A node that overhears it refreshes the sender's neighbour entry exactly as a beacon would, so nodes on active paths keep their neighbours informed through data alone.
+
+\emph{Sparse beacons.} Each node beacons every second round (staggered by node index), and a neighbour entry lives for two rounds.
+
+\emph{Learned link survival.} With sparser information, a neighbour last heard $a$ rounds ago may have moved out of range: nodes drift about 60~m per round, against a 150~m range. Each sender learns $g(a)=\bar y(a)/\bar y(0)$, the implicit-acknowledgement success rate of candidates of age $a$ relative to fresh ones, kept non-increasing, from the same rank-attributed samples. It then uses $\rhat_{ij}\,g(a_j)$ in~\eqref{eq:list}. This costs one small table per node and $O(1)$ work per sample.
+
+QLFR could also beacon less. We therefore compare LAQR-E both with QLFR as published and with QLFR given the same sparse beacons (Section~\ref{sec:laqre}).
+
 \subsection{Overhead}
 LAQR-CA and LAQR-CB add no packets and no header fields beyond QLFR's beacon counter. Per neighbour they store four numbers ($\bar y$, a sample count, $H$, $S$); per packet they keep one timer.

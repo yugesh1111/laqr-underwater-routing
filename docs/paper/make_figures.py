@@ -238,6 +238,80 @@ def fig_frontier():
     plt.close(fig)
 
 
+def fig_eval_e():
+    """LAQR-E against QLFR as published and against QLFR with the same sparse beaconing: paired differences."""
+    if not (NS3 / "ns3_eval_e.csv").exists():
+        return
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("report_e", ROOT / "ns3_port" / "report_e.py")
+    rep = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rep)
+    d = rep.load()
+    labels, rows = [], []
+    short = [
+        "Density, spread-out",
+        "Density, simultaneous",
+        "1 source",
+        "2 sources",
+        "5 sources",
+        "10 sources",
+        "1 m/s",
+        "5 m/s",
+    ]
+    for lab, (_, g) in zip(short, rep.groups(d), strict=True):
+        e = rep.per_seed(g, "laqr_e")
+        r = []
+        for b in ["qlfr", "qlfr_h2"]:
+            q = rep.per_seed(g, b)
+            k = e.index.intersection(q.index)
+            dp = 100 * (e.pdr[k] - q.pdr[k])
+            er = e.energy_used[k] / q.energy_used[k]
+            r.append((dp.mean(), ci95(dp), er.mean(), ci95(er)))
+        labels.append(lab)
+        rows.append(r)
+    y = np.arange(len(labels))
+    fig, axs = plt.subplots(1, 2, figsize=(2 * COL_W + 0.2, 2.4), sharey=True)
+    for bi, (name, col) in enumerate([("vs QLFR as published", "black"), ("vs QLFR, same sparse beacons", "#9e9e9e")]):
+        off = -0.18 if bi == 0 else 0.18
+        axs[0].barh(
+            y + off,
+            [r[bi][0] for r in rows],
+            0.34,
+            xerr=[r[bi][1] for r in rows],
+            color=col,
+            label=name,
+            capsize=1.5,
+            error_kw={"lw": 0.7},
+        )
+        axs[1].barh(
+            y + off,
+            [r[bi][2] for r in rows],
+            0.34,
+            xerr=[r[bi][3] for r in rows],
+            color=col,
+            capsize=1.5,
+            error_kw={"lw": 0.7},
+        )
+    axs[0].axvline(0, color="k", lw=0.8)
+    axs[1].axvline(1, color="k", lw=0.8)
+    axs[1].set_xlim(0.6, 1.2)
+    axs[0].set(
+        yticks=y,
+        yticklabels=labels,
+        xlabel="LAQR-E $\\Delta$PDR (points, 95% CI)",
+        title="(a) delivery: right of 0 = LAQR-E better",
+    )
+    axs[1].set(xlabel="LAQR-E energy ratio (95% CI)", title="(b) energy: left of 1 = LAQR-E better")
+    axs[0].invert_yaxis()
+    fig.tight_layout(w_pad=0.8)
+    h, lb = axs[0].get_legend_handles_labels()
+    fig.legend(h, lb, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.07), fontsize=6.5, frameon=False)
+    fig.savefig(OUT / "eval_e.pdf")
+    fig.savefig(OUT.parent / "previews" / "eval_e.png", dpi=200)
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT.parent / "previews").mkdir(exist_ok=True)
@@ -247,6 +321,7 @@ def main():
     fig_mobility()
     fig_python()
     fig_frontier()
+    fig_eval_e()
     shutil.copy2(ROOT / "qlfr_repro" / "figures" / "paper_fig6_delay.png", OUT / "reproduction_delay.png")
     shutil.copy2(ROOT / "ns3_port" / "gui" / "viewer_screenshot.png", OUT / "snapshot.png")
     print("figures:", ", ".join(sorted(p.name for p in OUT.iterdir())))
