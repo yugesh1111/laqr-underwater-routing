@@ -190,6 +190,54 @@ def fig_python():
     plt.close(fig)
 
 
+def fig_frontier():
+    """Delivery-energy curves (QLFR at every fixed list length vs LAQR-CB across rho) and hop-level loss correlation."""
+    f = read("ns3_frontier.csv")
+    if f is None:
+        return
+    ls = read("ns3_load_sweep.csv")
+    srcs = sorted(f.sources.unique())
+    fig, axs = plt.subplots(1, len(srcs) + 1, figsize=(2 * COL_W + 0.2, 2.1))
+    for ax, src, tag in zip(axs, srcs, "abc", strict=False):
+        d = f[f.sources == src]
+        for v, lab, col, mk in [
+            ("qlfr_fixedL", "QLFR, fixed $L=1,\\dots,8$", "#555555", "o"),
+            ("laqr_cb", "LAQR-CB, $\\rho=0.9,\\dots,0.9999$", STYLE["laqr_cb"][1], "D"),
+        ]:
+            g = d[d.variant == v].groupby("knob")[["energy_used", "pdr"]].mean().sort_values("energy_used")
+            ax.plot(g.energy_used, g.pdr, "-", marker=mk, color=col, label=lab)
+        if ls is not None:
+            for p, lab, col, mk, ms in [
+                ("qlfr", "QLFR adaptive [base]", "black", "*", 9),
+                ("laqr_ca", "LAQR-CA", STYLE["laqr_ca"][1], "s", 5),
+            ]:
+                g = ls[(ls.sources == src) & (ls.protocol == p) & (ls.nodes == 300)]
+                ax.plot(g.energy_used.mean(), g.pdr.mean(), mk, color=col, ms=ms, label=lab, ls="none")
+        ax.set(xlabel="Network energy used (J)", title=f"({tag}) {src} sources")
+        if tag == "a":
+            ax.set_ylabel("Packet delivery ratio")
+            ax.legend(loc="lower right")
+    c = read("ns3_correlation.csv")
+    ax = axs[-1]
+    if c is not None:
+        c = c.dropna(subset=["hopMiss"]).assign(ratio=lambda x: x.hopMiss / x.hopPredTrue)
+        g = c.groupby("sources").ratio
+        ax.errorbar(g.mean().index, g.mean(), yerr=g.apply(ci95), marker="o", color=STYLE["laqr_cb"][1], capsize=2)
+        ax.axhline(1.0, color="k", ls=":", lw=1)
+        ax.text(3, 0.85, "independent losses", fontsize=6.5)
+        ax.set_xscale("log")
+        ax.set_xticks([1, 2, 5, 10], ["1", "2", "5", "10"])
+    ax.set(
+        xlabel="Sources (offered load)",
+        ylabel="Observed / independent\nhop failure",
+        title=f"({'abc'[len(srcs)]}) loss correlation",
+    )
+    fig.tight_layout(w_pad=0.6)
+    fig.savefig(OUT / "frontier.pdf")
+    fig.savefig(OUT.parent / "previews" / "frontier.png", dpi=200)
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT.parent / "previews").mkdir(exist_ok=True)
@@ -198,6 +246,7 @@ def main():
     fig_load()
     fig_mobility()
     fig_python()
+    fig_frontier()
     shutil.copy2(ROOT / "qlfr_repro" / "figures" / "paper_fig6_delay.png", OUT / "reproduction_delay.png")
     shutil.copy2(ROOT / "ns3_port" / "gui" / "viewer_screenshot.png", OUT / "snapshot.png")
     print("figures:", ", ".join(sorted(p.name for p in OUT.iterdir())))

@@ -24,7 +24,9 @@ What this project contains, what is distinctive about it, and the function or co
 | LAQR-CA vs DBR | +43 to +55 PDR points (DBR uses a third of the energy) |
 | Raw estimator vs ground truth (2.6–5 M samples) | −0.17 to −0.22 bias, mostly forwards the sender missed |
 | Corrected estimator vs ground truth | +0.02 to +0.10 bias |
-| Key insight | Accurate per-neighbour estimates are not enough: under heavy collisions, candidate losses are **correlated**, so the independence-based list rule under-provisions slightly. This is the next research step |
+| **Loss correlation (new measurement)** | A whole hop fails 0.8× (1 source), 1.2× (2), 2.0× (5) and **2.4× (10 sources)** as often as independent per-candidate losses predict. `run_correlation.sh` produces this from ns-3 ground truth |
+| **Trade-off curves (new)** | QLFR at every fixed list length L = 1…8 vs LAQR-CB across ρ: see `ns3_summary_frontier.md` and paper Section V |
+| Key insight | Accurate per-neighbour estimates are not enough: under collisions, candidates fail **together**, so any independence-based list rule cannot beat a well-chosen global length. A correlation-aware rule is the next research step |
 
 No protocol dominates QLFR on both delivery and energy in the collision-bound ns-3 setting. The contribution is the estimation method, its validation against ground truth, and the measured trade-offs.
 
@@ -45,7 +47,8 @@ No protocol dominates QLFR on both delivery and energy in the collision-bound ns
 | `CheckList()` | Rank attribution of implicit ACKs; ground-truth logging of the estimator |
 | `LearnOverhearing()`, `Overhearing()` | LAQR-CB overhearing-rate estimate from beacon counters |
 | `PriorityList()`, `Peff()` | Per-hop list sizing to target ρ |
-| stderr diagnostics | `estMean` / `estCorr` / `trueMean`: raw, corrected and true reception per run |
+| stderr diagnostics | `estMean` / `estCorr` / `trueMean`: raw, corrected and true reception per run; `hopMiss` / `hopPredRule` / `hopPredTrue`: hop-level failure vs independent prediction |
+| `--fixedL=N` | QLFR with a fixed global list length, for trade-off curves |
 
 ### Python simulator: `qlfr_repro/`
 
@@ -88,9 +91,21 @@ No protocol dominates QLFR on both delivery and energy in the collision-bound ns
 - `docs/paper/` (LaTeX sources)
 - reports 01–10
 
-## 8. Unfinished at the time of this backup (11 Nov 2026)
+## 8. Paper
 
-- **Paper:** the results, discussion and abstract sections of the LaTeX paper; the compiled PDF and the Overleaf zip.
-- **Media:** the final demo video (a draft is in the backup) and the image gallery (`python3 scripts/collect_figures.py`).
-- **Reports:** a report for LAQR-CB (`docs/08b_…`); the numbers are in `ns3_port/results/ns3_summary_cb.md`.
-- **GitHub:** change the default branch to `main`, then delete `claude/nice-lamport-w2ykc7`.
+`docs/paper/laqr_paper.pdf` (compiled) and `docs/paper/laqr_paper_overleaf.zip` (upload to Overleaf). It has:
+
+- five contributions;
+- full results with tables and figures;
+- a discussion, limitations and conclusion.
+
+## 9. Still open
+
+- **GitHub:** access was revoked. To use GitHub again:
+  1. Push `main` to a new or restored account (see the package README).
+  2. Make `main` the default branch.
+  3. Delete `claude/nice-lamport-w2ykc7`.
+- **Research next steps:**
+  - a correlation-aware list rule;
+  - a recent learning-based baseline re-implemented under the same MAC;
+  - a third MAC protocol.

@@ -140,6 +140,8 @@ struct Params
     double gamma{0.8}, alpha{0.5}, eIni{1000}, psiT{2}, psiR{0.5};
     double pdrTh{0.90};
     uint32_t listLen0{3}, listLenMax{8};
+    uint32_t fixedL{
+        0}; // QLFR: > 0 fixes the global list length (no adaptation), for trade-off curves
     double beta{0.05}, rho{0.99}, wLq{0.25}, prior{0.9};
     bool resetP{true};
     int ackMode{
@@ -179,6 +181,7 @@ struct Nbr
     uint32_t beaconRound{0};
     uint32_t dataHeard{0};
     double qHeard{0}, qSent{0}; // exponentially forgotten counts
+    double gtR{0}, gtS{0};      // diagnostic only: true receptions / data packets listed on this link
 };
 
 struct NodeState
@@ -232,6 +235,9 @@ class LaqrSim
     // estimator validation (--ackMode=3): ground truth of which candidates decoded each copy
     std::set<std::tuple<uint32_t, uint64_t, uint32_t>> gtRecv; // (sender, packet, receiver)
     double gtN{0}, gtY{0}, gtYc{0}, gtT{0}, allN{0}, allT{0}, fnNotFwd{0}, fnMissed{0}, fpOther{0};
+    // diagnostic only: hop-level failure (no listed candidate decoded) observed vs predicted from
+    // independent marginals, using the list rule's estimates and the true per-link rates
+    double hopN{0}, hopMiss{0}, hopPredRule{0}, hopPredTrue{0};
 
     // visual output
     std::ofstream tr;                         // --trace
@@ -289,7 +295,7 @@ class LaqrSim
 void
 LaqrSim::Build()
 {
-    listLen = P.listLen0;
+    listLen = P.fixedL > 0 ? P.fixedL : P.listLen0;
     uint32_t N = P.nSensors + P.nSinks;
     nodes.Create(N);
     S.resize(N);
@@ -922,6 +928,30 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
             allT += gtRecv.count({i, key, list[r]}) ? 1.0 : 0.0;
         }
     }
+    bool sinkListed = false;
+    for (uint32_t j : list)
+    {
+        sinkListed = sinkListed || S[j].sink;
+    }
+    if (!list.empty() && !sinkListed)
+    {
+        double predRule = 1.0, predTrue = 1.0;
+        bool anyTrue = false;
+        for (uint32_t j : list)
+        {
+            Nbr& n = S[i].nbr[j];
+            bool t = gtRecv.count({i, key, j}) > 0;
+            predRule *= 1.0 - Peff(i, j);
+            predTrue *= 1.0 - (n.gtR + 0.5) / (n.gtS + 1.0);
+            n.gtR += t ? 1.0 : 0.0;
+            n.gtS += 1.0;
+            anyTrue = anyTrue || t;
+        }
+        hopN++;
+        hopMiss += anyTrue ? 0.0 : 1.0;
+        hopPredRule += predRule;
+        hopPredTrue += predTrue;
+    }
     if (list.empty())
     {
         return;
@@ -1015,7 +1045,11 @@ LaqrSim::EndRound()
         }
     }
     double pdr = gen ? double(delivered.size()) / gen : 0;
-    if (pdr > P.pdrTh) // QLFR multipath suppression (Sec. IV-D)
+    if (P.fixedL > 0)
+    {
+        listLen = P.fixedL;
+    }
+    else if (pdr > P.pdrTh) // QLFR multipath suppression (Sec. IV-D)
     {
         listLen = std::max<uint32_t>(1, listLen - 1);
     }
@@ -1056,7 +1090,10 @@ LaqrSim::Report() const
               << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
               << " estCorr=" << (gtN ? gtYc / gtN : 0) << " trueMean=" << (gtN ? gtT / gtN : 0)
               << " allTrue=" << (allN ? allT / allN : 0) << " fnNotFwd=" << fnNotFwd
-              << " fnMissed=" << fnMissed << " fpOther=" << fpOther << std::endl;
+              << " fnMissed=" << fnMissed << " fpOther=" << fpOther << " hopN=" << hopN
+              << " hopMiss=" << (hopN ? hopMiss / hopN : 0)
+              << " hopPredRule=" << (hopN ? hopPredRule / hopN : 0)
+              << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0) << std::endl;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -1132,6 +1169,9 @@ main(int argc, char* argv[])
     cmd.AddValue("roundS", "round length (s)", P.roundS);
     cmd.AddValue("k", "holding-time step (s)", P.k);
     cmd.AddValue("pdrTh", "QLFR multipath-suppression threshold", P.pdrTh);
+    cmd.AddValue("fixedL",
+                 "QLFR: fixed global list length (0 = adaptive, as in the paper)",
+                 P.fixedL);
     cmd.AddValue("beta", "LAQR link EWMA rate", P.beta);
     cmd.AddValue("rho", "LAQR per-hop reliability target", P.rho);
     cmd.AddValue("wLq", "LAQR link-quality weight", P.wLq);

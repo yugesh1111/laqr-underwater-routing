@@ -1,0 +1,16 @@
+Why does an accurate estimator not buy delivery under collisions? The list rule~\eqref{eq:list} assumes that candidates fail independently. We measured this directly. For every packet LAQR-CB ($\rho=0.999$, 300 nodes, seeds 0--4) sends to a list without a sink, ns-3 records whether \emph{no} listed candidate decoded it, and compares this with $\prod(1-p_j)$ computed from each link's true reception rate (Table~\ref{tab:corr}, Fig.~\ref{fig:frontier}c). With one source, hops fail no more often than independence predicts (ratio $0.77\pm0.09$). As load grows, the ratio rises to $1.22\pm0.11$ with 2 sources, $2.01\pm0.14$ with 5 and $2.42\pm0.16$ with 10. A single interfering transmission near the sender corrupts the packet at several candidates at once, so candidates fail \emph{together}, and each extra candidate buys less reliability than~\eqref{eq:list} assumes. The rule's own estimates also predict hop failure far above $1-\rho$ (0.20 with 5 sources): with $L_{\max}=8$ and a limited number of shallower neighbours, the target is infeasible on many hops, and censored, rarely sampled lower-ranked candidates keep pessimistic estimates. To our knowledge this is the first measurement of candidate-loss correlation for underwater anypath routing; it explains why independence-based set sizing~\cite{li2018pro} cannot outperform a well-chosen global length in the collision-bound regime, and it quantifies what a correlation-aware rule~\cite{basalamah2012correlation} must correct.
+
+\begin{table}[t]
+\centering
+\caption{Hop-level failure: no listed candidate decoded the packet (ns-3 ground truth), against the independent-loss prediction. LAQR-CB, $\rho=0.999$, 300 nodes, 5 seeds.}\label{tab:corr}
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+Sources & Hops & Observed & Independent & Ratio \\
+\midrule
+1 & 5,573 & 0.079 & 0.103 & $0.77\pm0.09$ \\
+2 & 14,389 & 0.098 & 0.080 & $1.22\pm0.11$ \\
+5 & 35,118 & 0.157 & 0.078 & $2.01\pm0.14$ \\
+10 & 50,867 & 0.215 & 0.089 & $2.42\pm0.16$ \\
+\bottomrule
+\end{tabular}
+\end{table}

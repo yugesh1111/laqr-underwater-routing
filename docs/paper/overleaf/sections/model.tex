@@ -8,6 +8,6 @@ Links follow ns-3's UAN models: Thorp absorption with spreading factor 1.5, the 
 \subsection{QLFR in brief}
 Node $i$ keeps a value $Q(i,j)$ for each neighbour $j$, updated each round by
 \begin{equation}
-Q(i,j) \leftarrow \alpha\,[r(i,j) + \gamma V(j)] + (1-\alpha)\,Q(i,j),\qquad V(i)=\max_j Q(i,j), \label{eq:q}
+Q(i,j) \leftarrow \alpha\,[r(i,j) + \gamma V(j)] + (1-\alpha)\,Q(i,j), \label{eq:q}
 \end{equation}
-with a reward $r$ that penalises low residual energy and small depth progress~\cite{zhou2021qlfr}. To forward a packet, $i$ ranks its shallower neighbours by $Q$ and lists the top $L$ in the header. Candidate $c_n$ (rank $n=0,1,\dots$) waits $\tau_n = kn$ and forwards unless it overhears a better-ranked candidate first. QLFR adapts one global $L$: it decreases when the end-to-end delivery ratio exceeds $P_{th}$ and increases otherwise.
+where $V(i)=\max_j Q(i,j)$ and the reward $r$ that penalises low residual energy and small depth progress~\cite{zhou2021qlfr}. To forward a packet, $i$ ranks its shallower neighbours by $Q$ and lists the top $L$ in the header. Candidate $c_n$ (rank $n=0,1,\dots$) waits $\tau_n = kn$ and forwards unless it overhears a better-ranked candidate first. QLFR adapts one global $L$: it decreases when the end-to-end delivery ratio exceeds $P_{th}$ and increases otherwise.
