@@ -23,7 +23,8 @@
 | 06 | [ns-3 port](06_ns3_port.md) | With a real MAC, beacon estimates fail (−23 to −45 PDR points) |
 | 07 | [Audit](07_audit_and_novelty.md) | Every error found and fixed |
 | 08 | [LAQR-CA](08_collision_aware_estimator.md) | Rank-attributed estimator closes the gap |
-| 08b | [LAQR-CB](08b_bias_corrected_estimator.md) | Bias correction from beacon counters, against ns-3 ground truth |
+| 08b | [LAQR-CB](08b_bias_corrected_estimator.md) | Bias correction from beacon counters, trade-off curves, loss correlation |
+| 08c | [Model development and ns-3 validation](08c_model_development_and_validation.md) | ns-3 checked against first principles (40/40); three further list rules screened |
 | 09 | [Research dossier](09_research_dossier.md) | State of the art, novelty, publication and patent position |
 | 10 | [Runbook](10_runbook.md) | Set up, verify, reproduce, demo, extend |
 

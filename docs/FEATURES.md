@@ -49,6 +49,8 @@ No protocol dominates QLFR on both delivery and energy in the collision-bound ns
 | `PriorityList()`, `Peff()` | Per-hop list sizing to target ρ |
 | stderr diagnostics | `estMean` / `estCorr` / `trueMean`: raw, corrected and true reception per run; `hopMiss` / `hopPredRule` / `hopPredTrue`: hop-level failure vs independent prediction |
 | `--fixedL=N` | QLFR with a fixed global list length, for trade-off curves |
+| `--ackMode=5`, `--lambda`, `--coord` | Development rules: LAQR-CC (correlation-calibrated), LAQR-MU (marginal utility), LAQR-CO (coordinated sets). Off by default; screened in `docs/08c` |
+| `scratch/laqr-validate` + `validate_ns3.py` | **Technical validation of ns-3** against first-principles formulas: 40/40 checks (path loss, delay, noise, airtime, energy, link curve, timing budget) |
 
 ### Python simulator: `qlfr_repro/`
 

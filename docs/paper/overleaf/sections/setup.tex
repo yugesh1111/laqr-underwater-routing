@@ -4,6 +4,19 @@
 
 \emph{Python}: a faithful re-implementation of QLFR's own channel model (Rayleigh fading, BPSK) without a MAC layer, used to reproduce the base paper and to study a fading-dominated regime with optional log-normal shadowing.
 
+\subsection{Validation of the ns-3 set-up}
+A separate ns-3 program, with the same models and settings, prints what ns-3 computes, and an independent script compares every value with a calculation written from the textbook formulas. All 40 checks pass:
+\begin{itemize}
+\item Thorp path loss with spreading $k=1.5$ (within 0.002~dB, 10~m to 5~km);
+\item propagation delay $d/1500$~m/s;
+\item the Coates noise spectrum (within 0.001~dB);
+\item bytes on the air (66, i.e.\ 26.4~ms);
+\item reception time (propagation plus airtime);
+\item modem energy (power times airtime, exact);
+\item two-node delivery at 11 distances against the threshold-plus-BPSK prediction, with a predicted cutoff of 159.5~m.
+\end{itemize}
+The holding-time step $k=0.15$~s exceeds airtime plus the largest propagation difference between candidates (0.126~s), so a better-ranked forward always starts first. The 0.5~s acknowledgement window covers the 0.253~s worst case.
+
 \subsection{Protocols}
 QLFR~\cite{zhou2021qlfr} (with $P_{th}=0.90$ and $0.97$); DBR~\cite{yan2008dbr} (beaconless depth-based flooding); LAQR v1 (beacon estimates); LAQR-CA (rank-attributed estimates); LAQR-CB and LAQR-CB-HR (bias-corrected, $\rho=0.999$ and $0.9999$); and ``+R'' variants with one implicit-acknowledgement retransmission, given to QLFR as well for a fair comparison.
 

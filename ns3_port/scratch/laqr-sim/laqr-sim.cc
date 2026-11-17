@@ -148,6 +148,23 @@ struct Params
         0}; // 0: beacon estimator; 3: LAQR-CA implicit ACKs; 4: LAQR-CB (3 + bias correction)
     double qForget{0.9}; // ackMode 4: per-round forgetting factor of the overhearing counts
     double qMin{0.2};    // ackMode 4: floor on the overhearing rate used for the correction
+    // ackMode 5 (LAQR-CC): correlation-calibrated list rule. Each sender learns an exponent theta
+    // with P(hop fails) = prod(1 - p_eff)^theta from its own implicit ACKs (theta < 1: candidates
+    // fail together), and sizes lists so that prod(1 - p_eff)^theta <= 1 - rho.
+    double betaC{0.05};                    // ackMode 5: EWMA rate of the hop-level statistics
+    double thetaMin{0.25}, thetaMax{1.5}; // ackMode 5: clamp on the learned exponent
+    uint32_t minHopSamples{20};            // ackMode 5: hops observed before theta is used
+    // Marginal-utility list rule (LAQR-MU): > 0 replaces the rho target. Candidate j (in Q order) is
+    // added only while the hop failure it removes, miss * p_eff(j), is worth at least lambda. Every
+    // hop then buys reliability at the same price, which is the Lagrangian optimum of "maximise
+    // delivery for a given number of listed candidates" under independent losses.
+    double lambda{0.0};
+    // Coordinated candidate sets (LAQR-CO): > 0 skips a candidate j when, among packets whose first
+    // overheard forward came from an already-listed candidate a, j was also overheard forwarding
+    // (a duplicate: j did not hear a) more often than this rate. Learned per pair from the same
+    // overheard forwards as the implicit ACKs; no extra packets.
+    double coord{0.0};
+    double betaDup{0.1}; // EWMA rate of the pairwise duplicate estimate
     double ackWait{1.0}; // listen time after the last candidate's holding time (s)
     double betaD{0.2};   // ackMode 3: EWMA rate of data-plane samples
     uint32_t minDataSamples{
@@ -198,6 +215,12 @@ struct NodeState
     std::map<uint64_t, EventId> held;
     double obsRate{1.0},
         predRate{1.0}; // ackMode 3: node-level observed vs beacon-predicted delivery
+    // ackMode 5: EWMAs over this node's hops (lists without a sink) of: no forward heard, the
+    // overhearing rate of the expected first forwarder, and the independent failure prediction
+    double ccNoHeard{0}, ccQ{1}, ccFind{0}, theta{1};
+    // coordination: (first forwarder a, later candidate b) -> rate at which b also forwarded
+    std::map<std::pair<uint32_t, uint32_t>, double> dupRate;
+    uint32_t ccN{0};
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
 };
@@ -238,6 +261,8 @@ class LaqrSim
     // diagnostic only: hop-level failure (no listed candidate decoded) observed vs predicted from
     // independent marginals, using the list rule's estimates and the true per-link rates
     double hopN{0}, hopMiss{0}, hopPredRule{0}, hopPredTrue{0};
+    double thetaSum{0}, thetaN{0}; // ackMode 5: mean learned exponent over hops
+    double dupHeard{0}, dupN{0};   // later-ranked candidates heard forwarding after the first
 
     // visual output
     std::ofstream tr;                         // --trace
@@ -699,11 +724,43 @@ LaqrSim::PriorityList(uint32_t i)
     if (P.protocol == "laqr")
     {
         double miss = 1.0;
+        // LAQR-CC: correlated losses make each candidate worth less, so require
+        // miss^theta <= 1 - rho, i.e. miss <= (1 - rho)^(1 / theta)
+        double target = P.ackMode == 5 ? std::pow(1.0 - P.rho, 1.0 / S[i].theta) : 0.0;
         for (auto& [q, j] : c)
         {
+            if (P.coord > 0 && !S[j].sink)
+            {
+                bool hidden = false;
+                for (uint32_t a : out)
+                {
+                    auto it = S[i].dupRate.find({a, j});
+                    hidden = hidden || (it != S[i].dupRate.end() && it->second > P.coord);
+                }
+                if (hidden)
+                {
+                    continue; // j would likely duplicate a listed candidate's forward
+                }
+            }
+            if (P.lambda > 0)
+            {
+                double pe = Peff(i, j);
+                if (!out.empty() && miss * pe < P.lambda)
+                {
+                    break; // the next candidate would not pay for itself
+                }
+                out.push_back(j);
+                miss *= 1.0 - pe;
+                if (out.size() >= P.listLenMax)
+                {
+                    break;
+                }
+                continue;
+            }
             out.push_back(j);
             miss *= 1.0 - Peff(i, j);
-            if (1.0 - miss >= P.rho || out.size() >= P.listLenMax)
+            bool enough = P.ackMode == 5 ? miss <= target : 1.0 - miss >= P.rho;
+            if (enough || out.size() >= P.listLenMax)
             {
                 break;
             }
@@ -811,7 +868,7 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     if (h.type != 1)
     {
         helloRx++;
-        if (P.ackMode == 4)
+        if (P.ackMode >= 4)
         {
             LearnOverhearing(n, h.txseq);
         }
@@ -890,7 +947,7 @@ LaqrSim::Peff(uint32_t i, uint32_t j)
     {
         // ackMode 4: a success is only recorded if we also overhear the forward, so E[y] = p * q;
         // divide out the measured overhearing rate q
-        return std::clamp(P.ackMode == 4 ? n.pd / Overhearing(n) : n.pd, 0.0, 1.0);
+        return std::clamp(P.ackMode >= 4 ? n.pd / Overhearing(n) : n.pd, 0.0, 1.0);
     }
     // too few samples on this link: scale the beacon estimate by this node's observed/predicted
     // ratio
@@ -928,10 +985,64 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
             allT += gtRecv.count({i, key, list[r]}) ? 1.0 : 0.0;
         }
     }
+    if (m >= 0)
+    {
+        // duplicates heard: later-ranked candidates that forwarded although c_m forwarded first
+        uint32_t a = list[m];
+        for (uint32_t r = m + 1; r < list.size(); ++r)
+        {
+            uint32_t b = list[r];
+            if (S[b].sink)
+            {
+                continue;
+            }
+            bool dup = S[i].heardFwd.count({key, b}) > 0;
+            dupHeard += dup ? 1.0 : 0.0;
+            dupN += 1.0;
+            if (P.coord > 0)
+            {
+                auto [it, fresh] = S[i].dupRate.try_emplace({a, b}, dup ? 1.0 : 0.0);
+                if (!fresh)
+                {
+                    it->second += P.betaDup * ((dup ? 1.0 : 0.0) - it->second);
+                }
+            }
+        }
+    }
     bool sinkListed = false;
     for (uint32_t j : list)
     {
         sinkListed = sinkListed || S[j].sink;
+    }
+    if (P.ackMode == 5 && !list.empty() && !sinkListed)
+    {
+        // Observable: was any forward heard? Under the estimates, the first receiver forwards and is
+        // overheard with its rate q, so P(no forward heard) = F + (1 - F)(1 - qbar), with F the true
+        // hop failure. Invert with the expected first forwarder's qbar, and compare F with the
+        // independent prediction prod(1 - p_eff) to learn the exponent theta.
+        double fInd = 1.0, wSum = 0.0, wq = 0.0;
+        for (uint32_t j : list)
+        {
+            double pe = Peff(i, j);
+            double w = fInd * pe;
+            wSum += w;
+            wq += w * Overhearing(S[i].nbr[j]);
+            fInd *= 1.0 - pe;
+        }
+        double qbar = wSum > 0 ? wq / wSum : 1.0;
+        NodeState& ns = S[i];
+        double b = ns.ccN == 0 ? 1.0 : P.betaC;
+        ns.ccNoHeard += b * ((m < 0 ? 1.0 : 0.0) - ns.ccNoHeard);
+        ns.ccQ += b * (qbar - ns.ccQ);
+        ns.ccFind += b * (fInd - ns.ccFind);
+        ns.ccN++;
+        if (ns.ccN >= P.minHopSamples && ns.ccFind > 1e-6 && ns.ccFind < 0.999)
+        {
+            double fObs = std::clamp((ns.ccNoHeard - (1.0 - ns.ccQ)) / ns.ccQ, 1e-4, 0.999);
+            ns.theta = std::clamp(std::log(fObs) / std::log(ns.ccFind), P.thetaMin, P.thetaMax);
+        }
+        thetaSum += ns.theta;
+        thetaN++;
     }
     if (!list.empty() && !sinkListed)
     {
@@ -967,7 +1078,7 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
         double y = (int(r) == m) ? 1.0 : 0.0;
         gtN++;
         gtY += y;
-        gtYc += P.ackMode == 4 ? y / Overhearing(S[i].nbr[j]) : y;
+        gtYc += P.ackMode >= 4 ? y / Overhearing(S[i].nbr[j]) : y;
         bool truth = gtRecv.count({i, key, j}) > 0;
         gtT += truth ? 1.0 : 0.0;
         if (y == 0.0 && truth)
@@ -1093,7 +1204,9 @@ LaqrSim::Report() const
               << " fnMissed=" << fnMissed << " fpOther=" << fpOther << " hopN=" << hopN
               << " hopMiss=" << (hopN ? hopMiss / hopN : 0)
               << " hopPredRule=" << (hopN ? hopPredRule / hopN : 0)
-              << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0) << std::endl;
+              << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0)
+              << " theta=" << (thetaN ? thetaSum / thetaN : 0)
+              << " dupRate=" << (dupN ? dupHeard / dupN : 0) << std::endl;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -1189,12 +1302,24 @@ main(int argc, char* argv[])
                  P.maxAttempts);
     cmd.AddValue("ackMode",
                  "0: beacon estimator (LAQR); 3: rank-attributed implicit ACKs (LAQR-CA); "
-                 "4: LAQR-CB, 3 + bias correction",
+                 "4: LAQR-CB, 3 + bias correction; 5: LAQR-CC, 4 + correlation-calibrated list rule",
                  P.ackMode);
     cmd.AddValue("qForget",
                  "ackMode 4: per-round forgetting factor of overhearing counts",
                  P.qForget);
     cmd.AddValue("qMin", "ackMode 4: floor on the overhearing rate", P.qMin);
+    cmd.AddValue("betaC", "ackMode 5: EWMA rate of hop-level statistics", P.betaC);
+    cmd.AddValue("thetaMin", "ackMode 5: lower clamp on the correlation exponent", P.thetaMin);
+    cmd.AddValue("thetaMax", "ackMode 5: upper clamp on the correlation exponent", P.thetaMax);
+    cmd.AddValue("minHopSamples", "ackMode 5: hops before theta is used", P.minHopSamples);
+    cmd.AddValue("lambda",
+                 "laqr: > 0 uses the marginal-utility list rule (add a candidate while "
+                 "miss * p_eff >= lambda) instead of the rho target",
+                 P.lambda);
+    cmd.AddValue("coord",
+                 "laqr: > 0 skips candidates whose learned duplicate rate after a listed one exceeds it",
+                 P.coord);
+    cmd.AddValue("betaDup", "laqr: EWMA rate of the pairwise duplicate estimate", P.betaDup);
     cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
     cmd.AddValue("minDataSamples",
                  "ackMode 3: samples before per-link pd is trusted",

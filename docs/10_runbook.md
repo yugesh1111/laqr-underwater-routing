@@ -31,6 +31,7 @@ This clones ns-3.44 into `~/ns-3`, enables the modules we use (core, network, mo
 ```bash
 python3 -m pytest -q qlfr_repro/tests            # 11 tests
 ns3_port/regression_test.sh ~/ns-3               # 9 ns-3 configurations must match the result CSVs exactly
+python3 ns3_port/validate_ns3.py --ns3 ~/ns-3           # ns-3 models vs first-principles formulas: 40/40 checks must pass
 ruff check . && ruff format --check .            # code style
 python3 scripts/verify_survey.py                 # 50/50 survey rows against Crossref (needs internet)
 ```
