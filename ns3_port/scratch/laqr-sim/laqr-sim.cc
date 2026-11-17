@@ -165,6 +165,11 @@ struct Params
     // overheard forwards as the implicit ACKs; no extra packets.
     double coord{0.0};
     double betaDup{0.1}; // EWMA rate of the pairwise duplicate estimate
+    // LAQR-A: learned link-survival model. Each sender learns g(a), the reception rate of
+    // candidates last heard a rounds ago relative to those heard this round, from the same
+    // rank-attributed implicit ACKs, and uses p_eff * g(age) in the list rule. Lets the protocol
+    // beacon rarely (--helloEvery, --freshRounds) without listing neighbours that have moved away.
+    bool ageModel{false};
     double ackWait{1.0}; // listen time after the last candidate's holding time (s)
     double betaD{0.2};   // ackMode 3: EWMA rate of data-plane samples
     uint32_t minDataSamples{
@@ -220,6 +225,8 @@ struct NodeState
     double ccNoHeard{0}, ccQ{1}, ccFind{0}, theta{1};
     // coordination: (first forwarder a, later candidate b) -> rate at which b also forwarded
     std::map<std::pair<uint32_t, uint32_t>, double> dupRate;
+    // LAQR-A: EWMA of the implicit-ACK sample y by neighbour age in rounds (-1 = no sample yet)
+    std::vector<double> ageY = std::vector<double>(16, -1.0);
     uint32_t ccN{0};
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
@@ -313,8 +320,19 @@ class LaqrSim
     void LearnLink(Nbr& n, double ok);
     void LearnOverhearing(Nbr& n, uint32_t beaconTxseq);
     double Overhearing(const Nbr& n) const;
-    void CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list);
+    void CheckList(uint32_t i,
+                   uint64_t key,
+                   std::vector<uint32_t> list,
+                   std::vector<uint32_t> ages);
+    double Survival(uint32_t i, uint32_t age) const;
+
+    uint32_t Age(const Nbr& n) const
+    {
+        return round - n.lastRound;
+    }
+
     double Peff(uint32_t i, uint32_t j);
+    double PeffLink(uint32_t i, uint32_t j);
 };
 
 void
@@ -829,7 +847,12 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
         // delays and airtime
         uint64_t key = (uint64_t(src) << 32) | pktId;
         double wait = P.k * double(h.plist.size() - 1) + P.ackWait;
-        Simulator::Schedule(Seconds(wait), &LaqrSim::CheckList, this, i, key, h.plist);
+        std::vector<uint32_t> ages;
+        for (uint32_t j : h.plist)
+        {
+            ages.push_back(S[j].sink ? 0 : Age(S[i].nbr[j]));
+        }
+        Simulator::Schedule(Seconds(wait), &LaqrSim::CheckList, this, i, key, h.plist, ages);
     }
 }
 
@@ -935,7 +958,38 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
 }
 
 double
+LaqrSim::Survival(uint32_t i, uint32_t age) const
+{
+    // g(age) = y(age) / y(0), non-increasing in age, from the sender's own implicit ACKs
+    const std::vector<double>& y = S[i].ageY;
+    if (age == 0 || y[0] <= 0)
+    {
+        return 1.0;
+    }
+    double g = 1.0;
+    for (uint32_t a = 1; a <= std::min<uint32_t>(age, 15); ++a)
+    {
+        if (y[a] >= 0)
+        {
+            g = std::min(g, std::max(0.02, y[a] / y[0]));
+        }
+    }
+    return g;
+}
+
+double
 LaqrSim::Peff(uint32_t i, uint32_t j)
+{
+    double pe = PeffLink(i, j);
+    if (P.ageModel && !S[j].sink)
+    {
+        pe *= Survival(i, Age(S[i].nbr[j]));
+    }
+    return pe;
+}
+
+double
+LaqrSim::PeffLink(uint32_t i, uint32_t j)
 {
     const Nbr& n = S[i].nbr[j];
     double pb = std::clamp(n.p, 0.0, 1.0);
@@ -955,7 +1009,7 @@ LaqrSim::Peff(uint32_t i, uint32_t j)
 }
 
 void
-LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
+LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::vector<uint32_t> ages)
 {
     // Holding-time anypath: a candidate is suppressed only by overhearing a higher-ranked forward.
     // If the first forward heard is rank m, ranks < m did not receive (else they would have
@@ -1076,6 +1130,11 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list)
             continue;
         }
         double y = (int(r) == m) ? 1.0 : 0.0;
+        if (P.ageModel)
+        {
+            double& a = S[i].ageY[std::min<uint32_t>(ages[r], 15)];
+            a = a < 0 ? y : a + P.betaD * (y - a);
+        }
         gtN++;
         gtY += y;
         gtYc += P.ackMode >= 4 ? y / Overhearing(S[i].nbr[j]) : y;
@@ -1322,6 +1381,9 @@ main(int argc, char* argv[])
         "laqr: > 0 skips candidates whose learned duplicate rate after a listed one exceeds it",
         P.coord);
     cmd.AddValue("betaDup", "laqr: EWMA rate of the pairwise duplicate estimate", P.betaDup);
+    cmd.AddValue("ageModel",
+                 "laqr: learned link-survival model g(age) from implicit ACKs (LAQR-A)",
+                 P.ageModel);
     cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
     cmd.AddValue("minDataSamples",
                  "ackMode 3: samples before per-link pd is trusted",
