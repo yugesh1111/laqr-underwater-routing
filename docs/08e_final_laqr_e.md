@@ -94,14 +94,45 @@ Over all 320 paired runs, LAQR-E:
   | UanMacCw | 0.92 / 0.85 (worse) |
 
   LAQR-E saves energy on beacons, which every node pays equally. It sends more data transmissions per packet than QLFR (e.g. 45.0 vs 37.5), and those land on the nodes of active paths, so the busiest node drains faster. Against QLFR+R it lives 1.03–1.32× longer, except at 2 sources (0.89–0.98).
-- **Not tested: QLFR with both sparse beacons and retransmission.** QLFR with sparse beacons alone lost up to 6 points (doc 08d), but the combination was not run.
+- **Against the strongest baseline, QLFR + sparse beacons + retransmission (QLFR-SR; `run_eval_h2r.sh`, 420 runs), the energy advantage disappears.** QLFR-SR's energy is within 0.89–1.07× of LAQR-E's (LAQR-E uses 1.16× at 1 m/s). LAQR-E still delivers more at light and medium load (+6.6, +6.9 and +4.1 points with 1, 2 and 5 sources; +6.5 at 1 m/s), but not under heavy load (simultaneous traffic −0.1 ± 0.7, 10 sources +0.6 ± 1.6). The beacon saving can be copied; per-hop list sizing cannot.
 - **Most of the delivery gain over QLFR comes from the retransmission.** QLFR+R closes most of that gap; against QLFR+R, LAQR-E's advantage is mainly energy (6–30% less), with delivery gains of 0.5–6.7 points.
 
 - **Delay.** Delivered packets take 0.2–1.6 s longer than QLFR's, and −0.3 to +0.6 s compared with QLFR+R. Two things cause it: the retransmission waits for the ACK window, and LAQR-E delivers packets across congested hops that QLFR loses. It suits sensing traffic, not latency-critical traffic.
 - **Total energy at heavy load.** In two scenarios (simultaneous traffic, 10 sources), total energy is 3% and 14% higher than QLFR's. This is because LAQR-E delivers 14 points more packets; each delivered packet still costs 7–12% less.
 - **Survival model.** In the ablation (first LAQR-E), removing g(a) changed nothing significantly. It is kept as the mechanism that makes sparser beaconing safe, not claimed as a source of gain.
 
-## 6. Generality and stress
+## 6. Fixing lifetime: LAQR-E+S
+
+`ns3_port/results/ns3_summary_es.md`, from `run_eval_es.sh` and `report_es.py`.
+
+**Diagnosis.** In a traced heavy-load run, the most-drained nodes spend 70–75% of their energy *receiving* neighbours' transmissions. So lifetime is set by how much traffic flows nearby, not by who is ranked first.
+
+**Tried on development seeds 101–103:**
+
+| Idea | Result | Adopted |
+|---|---|---|
+| Drain-aware ranking (`--drainW`, `ns3_drain_dev.csv`) | Lifetime 0.81 → 0.86 at 14–18% more energy | no |
+| Beacons every 3rd round (`ns3_life_dev.csv`) | Good at heavy load, −4 to −5 points at light load and 5 m/s | no |
+| **Data-driven beacon suppression** (`--suppressHello=2`, `ns3_supp_dev.csv`) | Skip a beacon if this node sent data in this or the previous round | **yes** |
+
+**Evaluation (LAQR-E+S vs QLFR as published, seeds 0–9; fresh seeds agree):**
+
+| Scenario | ΔPDR | J/pkt | Lifetime | LAQR-E's lifetime |
+|---|---|---|---|---|
+| Density, spread-out | +6.7 ± 0.8 | 0.84 | 1.05 | 0.91 |
+| Density, simultaneous | +10.7 ± 1.0 | 0.83 | 0.98 | 0.82 |
+| 1 source | +0.2 ± 3.9 | 0.71 | 1.31 | 1.27 |
+| 2 sources | +8.2 ± 1.5 | 0.75 | 1.13 | 1.06 |
+| 5 sources | +8.1 ± 2.4 | 0.84 | 1.06 | 0.96 |
+| 10 sources | +12.6 ± 2.1 | 0.88 | 0.91 | 0.81 |
+| 1 m/s | +9.0 ± 1.6 | 0.81 | 1.05 | 0.94 |
+| 5 m/s | +5.3 ± 1.9 | 0.85 | 1.09 | 0.98 |
+
+- The heavy-load lifetime gap shrinks from 18–20% to 2–9%. Everywhere else lifetime is 1.02–1.34× QLFR's.
+- The price: up to 4 points less delivery than LAQR-E. Under simultaneous traffic it delivers 2–3 points less than QLFR+R, at 0.73× the energy and 1.4× the lifetime.
+- **LAQR-E (delivery first) and LAQR-E+S (lifetime first) are two operating points.** Neither dominates the other.
+
+## 7. Generality and stress
 
 **Second MAC (UanMacCw, seeds 0–9, no re-tuning):**
 

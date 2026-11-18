@@ -22,7 +22,31 @@ Its energy per delivered packet is lower in all 32, by 7--32\%.
 
 \emph{Lifetime: where LAQR-E loses.} Network lifetime, the projected time until the most-drained node fails, tells a different story from total energy. Against QLFR as published, LAQR-E lives longer only at light load: $1.27\times$ with one source and $1.00$--$1.06\times$ with two. With 5 sources and in the mobility scenarios it is $0.94$--$0.99\times$. With simultaneous traffic and with 10 sources it is clearly shorter, at $0.80$--$0.82\times$, and $0.85$--$0.92\times$ under \texttt{UanMacCw}.
 
-The cause is visible in the transmission counts. LAQR-E saves energy on beacons, which every node pays equally, but it sends more data transmissions per packet than QLFR (for example 45.0 against 37.5 in the density sweep). Those transmissions fall on the nodes along active paths, so the busiest node drains faster even though the network as a whole spends less. Against QLFR+R, whose retransmissions add even more data traffic, LAQR-E lives $1.03$--$1.32\times$ longer in every scenario except two sources ($0.89$--$0.98\times$). Applications judged by first-node lifetime should weight residual energy more strongly in the ranking. We leave that as future work.
+The cause is visible in the transmission counts. LAQR-E saves energy on beacons, which every node pays equally, but it sends more data transmissions per packet than QLFR (for example 45.0 against 37.5 in the density sweep). Those transmissions fall on the nodes along active paths, so the busiest node drains faster even though the network as a whole spends less. Against QLFR+R, whose retransmissions add even more data traffic, LAQR-E lives $1.03$--$1.32\times$ longer in every scenario except two sources ($0.89$--$0.98\times$). Tracing one heavy-load run shows that the most-drained nodes spend 70--75\% of their energy \emph{receiving}: they overhear every transmission in their neighbourhood. Re-ranking candidates by residual energy therefore helped little on the development seeds (lifetime $0.81\to0.86\times$ QLFR, at 14--18\% more energy), and we did not adopt it.
+
+\emph{LAQR-E+S: a lifetime-first variant.} A data packet refreshes the sender's neighbours exactly as a beacon does. In LAQR-E+S, a node therefore skips a scheduled beacon if it has sent data in this or the previous round, so busy relays stop beaconing while quiet nodes beacon as before. It adds no state beyond one round counter. Chosen on the development seeds and evaluated on both seed sets (Table~\ref{tab:laqres}), it lifts lifetime against QLFR from $0.80$--$0.82\times$ to $0.95$--$0.98\times$ with simultaneous traffic, and from $0.81\times$ to $0.91\times$ with 10 sources. In every other scenario it lives as long as QLFR or longer, $1.02$--$1.34\times$. It still delivers $5$--$14$ points more than QLFR except with one source, where the gain is significant only on the fresh seeds, and its energy per delivered packet is 12--33\% lower. The price is delivery: compared with LAQR-E, it delivers up to 4 points less, most under heavy load. Against QLFR+R with simultaneous traffic it delivers 2--3 points less, but at $0.73\times$ the energy and $1.4\times$ the lifetime. LAQR-E and LAQR-E+S are thus two operating points: delivery first, or lifetime first.
+
+\begin{table}[t]
+\centering
+\caption{LAQR-E+S against QLFR as published, evaluation seeds 0--9: $\Delta$PDR (points), energy-per-delivered-packet ratio and lifetime ratio, mean $\pm$ 95\% CI. Last column: LAQR-E's lifetime ratio, for comparison.}\label{tab:laqres}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Scenario & $\Delta$PDR & J/pkt & Lifetime & LAQR-E \\
+\midrule
+Density, spread & $+6.7\pm0.8$ & $0.84$ & $1.05\pm0.03$ & $0.91$ \\
+Density, simult. & $+10.7\pm1.0$ & $0.83$ & $0.98\pm0.04$ & $0.82$ \\
+1 source & $+0.2\pm3.9$ & $0.71$ & $1.31\pm0.11$ & $1.27$ \\
+2 sources & $+8.2\pm1.5$ & $0.75$ & $1.13\pm0.14$ & $1.06$ \\
+5 sources & $+8.1\pm2.4$ & $0.84$ & $1.06\pm0.04$ & $0.96$ \\
+10 sources & $+12.6\pm2.1$ & $0.88$ & $0.91\pm0.04$ & $0.81$ \\
+1 m/s & $+9.0\pm1.6$ & $0.81$ & $1.05\pm0.06$ & $0.94$ \\
+5 m/s & $+5.3\pm1.9$ & $0.85$ & $1.09\pm0.05$ & $0.98$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The strongest baseline: QLFR with both of LAQR-E's beacon and repair changes.} QLFR can copy the sparse beacons and the retransmission. Given both (QLFR-SR), on evaluation seeds 0--9, QLFR's energy falls to within $0.89$--$1.07\times$ of LAQR-E's, except at 1~m/s, where LAQR-E uses $1.16\times$ as much. LAQR-E still delivers more at light and medium load: $+6.6$, $+6.9$ and $+4.1$ points with 1, 2 and 5 sources, and $+6.5$ at 1~m/s. Under heavy load the difference is not significant (simultaneous traffic $-0.1\pm0.7$; 10 sources $+0.6\pm1.6$). The beacon saving is therefore not unique to LAQR-E. What QLFR cannot copy is per-hop list sizing, which is worth up to 7 points of delivery wherever losses are not dominated by collisions.
 
 \emph{Ablation (development version without retransmission).} Removing the survival model $g(a)$ changed delivery by at most $1.2\pm1.7$ points in any scenario, never significantly. With beacons every second round, neighbour ages are only 0 or 1, and the rank-attributed estimates already absorb most of the staleness. We keep $g(a)$ as a mechanism for sparser beaconing, not as a source of the gains above. The first version of LAQR-E had no retransmission and $\rho=0.9999$, and lost $5.2\pm2.5$ points to QLFR at 5~m/s. Without retransmission, a list whose candidates have all drifted out of range loses the packet. With it, the absence of any overheard forward triggers one more broadcast to a refreshed list, and the lower $\rho$ pays for the retransmission by keeping lists short.
 

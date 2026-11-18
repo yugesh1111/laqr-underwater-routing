@@ -57,6 +57,7 @@ If the regression test fails after you change the simulator, your change altered
 | ns-3: DBR, mobility, estimator ground truth | `ns3_port/run_sweeps.sh ~/ns-3 4` | about 2 h | `ns3_eval_dbr.csv`, `ns3_speed_sweep.csv`, `ns3_estimator_truth.csv` |
 | ns-3: offered load | `ns3_port/run_load_sweep.sh ~/ns-3 4` | about 1.5 h | `ns3_load_sweep.csv` |
 | ns-3: final LAQR-E (doc 08e) | `ns3_port/run_eval_er.sh ~/ns-3 4`, then `run_eval_er_cw.sh` and `run_stress_er.sh`; `ns3_port/check_mechanisms.sh ~/ns-3` | about 1.5 h, 3 h, 1 h | `ns3_eval_er.csv`, `ns3_eval_er_cw.csv`, `ns3_stress_er.csv`; `python3 ns3_port/report_er.py` → `ns3_summary_er.md` |
+| ns-3: lifetime study and strongest baseline (doc 08e §5–6) | `run_drain_dev.sh`, `run_life_dev.sh`, `run_supp_dev.sh` (development seeds); `run_eval_h2r.sh` (QLFR + sparse beacons + retransmission); `run_eval_es.sh` (LAQR-E+S) | about 1 h each | `python3 ns3_port/report_er.py`, `python3 ns3_port/report_es.py` → `ns3_summary_es.md` |
 | ns-3 tables and figures | `python3 ns3_port/report.py`, `report.py cw`, `report_ca.py`, `report_ca.py cw`, `report_sweeps.py` | seconds | `results/ns3_summary*.md`, `*.png` |
 | Survey spreadsheet | `python3 scripts/build_lit_xlsx.py` | seconds | `docs/literature_survey/literature_survey_IF5plus.xlsx` |
 
