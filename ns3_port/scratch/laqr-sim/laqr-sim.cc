@@ -177,8 +177,16 @@ struct Params
     // While in that fast mode a node also trusts only neighbours heard this round, and (adaptRetx)
     // re-broadcasts once when no forward is overheard: its implicit ACKs tell it the hop failed.
     bool adaptRetx{false};
-    double ackWait{1.0}; // listen time after the last candidate's holding time (s)
-    double betaD{0.2};   // ackMode 3: EWMA rate of data-plane samples
+    // LAQR-TS: Bayesian censored bandit. Each link keeps a Beta(a, b) posterior of its data-plane
+    // reception, updated from the rank-attributed samples with forgetting tsForget (so it tracks
+    // mobility). Lists are built from Thompson samples: candidates are ranked by Q + tsW * p~ and
+    // sized with p~, so uncertain (rarely sampled, censored) candidates are tried in proportion to
+    // the chance that they are good.
+    bool thompson{false};
+    double tsForget{0.95}; // per-sample forgetting of the Beta counts
+    double tsW{0.5};       // weight of the sampled link quality in the ranking
+    double ackWait{1.0};   // listen time after the last candidate's holding time (s)
+    double betaD{0.2};     // ackMode 3: EWMA rate of data-plane samples
     uint32_t minDataSamples{
         3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
     uint32_t retx{0}; // implicit-ACK retransmissions allowed per hop (any protocol)
@@ -210,6 +218,7 @@ struct Nbr
     uint32_t beaconRound{0};
     uint32_t dataHeard{0};
     double qHeard{0}, qSent{0}; // exponentially forgotten counts
+    double ba{1}, bb{1};        // LAQR-TS: Beta posterior of data-plane reception (uniform prior)
     double gtR{0}, gtS{0}; // diagnostic only: true receptions / data packets listed on this link
 };
 
@@ -248,7 +257,8 @@ class LaqrSim
   public:
     explicit LaqrSim(const Params& p)
         : P(p),
-          rng(p.seed * 7919u + 13u)
+          rng(p.seed * 7919u + 13u),
+          tsRng(p.seed * 104729u + 7u)
     {
     }
 
@@ -259,6 +269,17 @@ class LaqrSim
   private:
     Params P;
     std::mt19937 rng;
+    std::mt19937
+        tsRng; // LAQR-TS: separate stream, so sampling does not perturb mobility or traffic
+    std::map<uint32_t, double> tsDraw; // LAQR-TS: this list's Thompson sample per candidate
+
+    double BetaSample(double a, double b)
+    {
+        double x = std::gamma_distribution<double>(a, 1.0)(tsRng);
+        double y = std::gamma_distribution<double>(b, 1.0)(tsRng);
+        return x + y > 0 ? x / (x + y) : 0.5;
+    }
+
     NodeContainer nodes;
     std::vector<NodeState> S;
     std::map<Ptr<NetDevice>, uint32_t> devIndex;
@@ -759,7 +780,19 @@ LaqrSim::PriorityList(uint32_t i)
     {
         if (Fresh(i, n) && n.depth < di)
         {
-            c.emplace_back(S[i].Q.count(j) ? S[i].Q[j] : 0.0, j);
+            double score = S[i].Q.count(j) ? S[i].Q[j] : 0.0;
+            if (P.thompson && P.protocol == "laqr" && !S[j].sink)
+            {
+                // Thompson sample of this candidate's reception: explores uncertain candidates
+                double draw = BetaSample(n.ba, n.bb);
+                tsDraw[j] = draw;
+                score += P.tsW * draw;
+            }
+            else if (P.thompson && P.protocol == "laqr")
+            {
+                score += P.tsW; // sinks receive whatever reaches them
+            }
+            c.emplace_back(score, j);
         }
     }
     std::sort(c.begin(), c.end(), [](auto& a, auto& b) { return a.first > b.first; });
@@ -816,6 +849,7 @@ LaqrSim::PriorityList(uint32_t i)
             out.push_back(c[n].second);
         }
     }
+    tsDraw.clear(); // draws are per list
     return out;
 }
 
@@ -1022,6 +1056,12 @@ LaqrSim::PeffLink(uint32_t i, uint32_t j)
     {
         return pb;
     }
+    if (P.thompson)
+    {
+        // posterior draw for this list (taken once per candidate in PriorityList)
+        auto it = tsDraw.find(j);
+        return it != tsDraw.end() ? it->second : n.ba / (n.ba + n.bb);
+    }
     if (n.nd >= P.minDataSamples)
     {
         // ackMode 4: a success is only recorded if we also overhear the forward, so E[y] = p * q;
@@ -1176,6 +1216,8 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
             fpOther += 1; // forwarded a copy it got from another sender
         }
         Nbr& n = S[i].nbr[j];
+        n.ba = P.tsForget * n.ba + y;
+        n.bb = P.tsForget * n.bb + (1.0 - y);
         n.pd = n.nd == 0 ? y : n.pd + P.betaD * (y - n.pd);
         n.nd++;
         S[i].obsRate += P.betaD * (y - S[i].obsRate);
@@ -1418,6 +1460,12 @@ main(int argc, char* argv[])
     cmd.AddValue("adaptRetx",
                  "laqr: in fast mode (adaptBeacon), re-broadcast once when no forward is heard",
                  P.adaptRetx);
+    cmd.AddValue(
+        "thompson",
+        "laqr: Bayesian censored bandit - Beta posteriors and Thompson-sampled lists (LAQR-TS)",
+        P.thompson);
+    cmd.AddValue("tsForget", "LAQR-TS: per-sample forgetting of the Beta counts", P.tsForget);
+    cmd.AddValue("tsW", "LAQR-TS: weight of the sampled link quality in the ranking", P.tsW);
     cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
     cmd.AddValue("minDataSamples",
                  "ackMode 3: samples before per-link pd is trusted",
