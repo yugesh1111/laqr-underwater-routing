@@ -29,7 +29,10 @@ def ci95(x):
 
 
 def load():
-    d = pd.read_csv(R / "ns3_eval_er.csv").dropna(subset=["pdr"])
+    d = pd.read_csv(R / "ns3_eval_er.csv")
+    if (R / "ns3_eval_er_cw.csv").exists():
+        d = pd.concat([d, pd.read_csv(R / "ns3_eval_er_cw.csv")], ignore_index=True)
+    d = d.dropna(subset=["pdr"])
     d["jpp"] = d.energy_used / (d.sources * ROUNDS * d.pdr.clip(lower=1e-3))
     return d
 
@@ -83,6 +86,65 @@ def consistency():
     return len(j), int((np.isclose(j.pdr, j.pdr_old) & np.isclose(j.energy_used, j.energy_used_old)).sum())
 
 
+def stress_section(d):
+    """Stress (7 m/s, 20 sources, 100 rounds) and one-at-a-time sensitivity of LAQR-E's settings."""
+    p = R / "ns3_stress_er.csv"
+    if not p.exists():
+        return []
+    st = pd.read_csv(p).dropna(subset=["pdr"])
+    st["jpp"] = st.energy_used / (st.sources * st.rounds * st.pdr.clip(lower=1e-3))
+    names = {"speed7": "7 m/s", "sources20": "20 sources", "rounds100": "100 rounds (twice as long)"}
+    out = [
+        "",
+        "## Stress tests (seeds 0–9, 300 nodes)",
+        "",
+        "| Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for sc, lab in names.items():
+        g = st[(st.experiment == "stress") & (st.scenario == sc)]
+        if g.empty:
+            continue
+        e = per_seed(g, "laqr_e")
+        for b in ["qlfr", "qlfr_r"]:
+            q = per_seed(g, b)
+            k = e.index.intersection(q.index)
+            if len(k) < 2:
+                continue
+            dp, er, jr = e.pdr[k] - q.pdr[k], e.energy_used[k] / q.energy_used[k], e.jpp[k] / q.jpp[k]
+            out.append(
+                f"| {lab} | {NAMES[b]} | {dp.mean():+.3f} ± {ci95(dp):.3f} | {er.mean():.2f} ± {ci95(er):.2f} | "
+                f"{jr.mean():.2f} ± {ci95(jr):.2f} | {(e.delay[k] - q.delay[k]).mean():+.2f} | "
+                f"{verdict(dp, er, jr)} |"
+            )
+    base = d[(d.seedset == "eval") & (d.experiment == "load") & (d.sources == 5)]
+    q = per_seed(base, "qlfr")
+    e0 = per_seed(base, "laqr_e")
+    out += [
+        "",
+        "## Sensitivity: one LAQR-E setting changed at a time (300 nodes, 5 sources, seeds 0–9)",
+        "",
+        "Default: ρ = 0.95, beacon every 2 rounds, 1 retransmission.",
+        "",
+        "| Setting | PDR | Energy (J) | ΔPDR vs QLFR | Energy ratio vs QLFR | Verdict vs QLFR |",
+        "|---|---|---|---|---|---|",
+        f"| default | {e0.pdr.mean():.3f} | {e0.energy_used.mean():,.0f} | — | — | — |",
+    ]
+    sens = {"rho0.9": "ρ = 0.9", "rho0.99": "ρ = 0.99", "hello3": "beacon every 3 rounds", "retx2": "2 retransmissions"}
+    for sc, lab in sens.items():
+        g = st[(st.experiment == "sens") & (st.scenario == sc)]
+        if g.empty:
+            continue
+        e = per_seed(g, "laqr_e")
+        k = e.index.intersection(q.index)
+        dp, er, jr = e.pdr[k] - q.pdr[k], e.energy_used[k] / q.energy_used[k], e.jpp[k] / q.jpp[k]
+        out.append(
+            f"| {lab} | {e.pdr.mean():.3f} | {e.energy_used.mean():,.0f} | {dp.mean():+.3f} ± {ci95(dp):.3f} | "
+            f"{er.mean():.2f} ± {ci95(er):.2f} | {verdict(dp, er, jr)} |"
+        )
+    return out
+
+
 def main():
     d = load()
     n_chk, n_eq = consistency()
@@ -107,8 +169,14 @@ def main():
         "",
         f"Consistency check: {n_eq} of {n_chk} QLFR runs on seeds 0–9 reproduce the committed earlier results exactly.",
     ]
-    fig, axs = plt.subplots(2, 2, figsize=(13, 8))
-    for row, (sset, title) in enumerate([("eval", "evaluation seeds 0–9"), ("fresh", "fresh seeds 200–209")]):
+    sets = [
+        ("eval", "evaluation seeds 0–9"),
+        ("fresh", "fresh seeds 200–209"),
+        ("cw", "UanMacCw MAC, seeds 0–9 (no re-tuning)"),
+    ]
+    sets = [x for x in sets if (d.seedset == x[0]).any()]
+    fig, axs = plt.subplots(len(sets), 2, figsize=(13, 4 * len(sets)), squeeze=False)
+    for row, (sset, title) in enumerate(sets):
         ds = d[d.seedset == sset]
         out += [
             "",
@@ -120,6 +188,8 @@ def main():
         labels, bars = [], {b: ([], [], [], []) for b in ["qlfr", "qlfr_r"]}
         abs_rows = []
         for lab, g in scenarios(ds):
+            if g.empty:
+                continue
             e = per_seed(g, "laqr_e")
             labels.append(lab)
             for v in ["qlfr", "qlfr_r", "laqr_e"]:
@@ -165,6 +235,7 @@ def main():
     axs[0, 0].legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(R / "ns3_eval_er.png", dpi=130)
+    out += stress_section(d)
     (R / "ns3_summary_er.md").write_text("\n".join(out) + "\n")
     print("wrote", R / "ns3_summary_er.md")
 
