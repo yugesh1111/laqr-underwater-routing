@@ -31,3 +31,7 @@ These posts present the project in the order the work builds on itself, one pres
 ## Running everything
 
 See the root [`README.md`](../../README.md), section *Reproduce*, and [`docs/10_runbook.md`](../10_runbook.md).
+
+## Review slide decks
+
+PowerPoint decks for Reviews 0–5 are in [`slides/`](slides/). They are built by `node scripts/build_review_decks.js` (content in `scripts/review_decks_content.js`; needs `pptxgenjs` and `sharp`).
