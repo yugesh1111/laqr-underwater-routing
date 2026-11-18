@@ -148,6 +148,11 @@ struct Params
     // beacon) and the mean is over the sender's fresh down-depth neighbours. Spreads forwarding off
     // the most-drained relays.
     double drainW{0};
+    // Data-driven beacon suppression (LAQR-E+S): > 0 makes a node skip a scheduled beacon if it has
+    // sent a data packet within the last suppressHello rounds (1 = this round only), because that
+    // packet already refreshed its neighbours' entries. Busy relays stop beaconing; quiet nodes
+    // beacon as before.
+    uint32_t suppressHello{0};
     bool resetP{true};
     int ackMode{
         0}; // 0: beacon estimator; 3: LAQR-CA implicit ACKs; 4: LAQR-CB (3 + bias correction)
@@ -248,6 +253,7 @@ struct NodeState
     std::map<std::pair<uint32_t, uint32_t>, double> dupRate;
     // LAQR-A: EWMA of the implicit-ACK sample y by neighbour age in rounds (-1 = no sample yet)
     std::vector<double> ageY = std::vector<double>(16, -1.0);
+    int64_t lastDataRound{-1000}; // last round in which this node transmitted a data packet
     bool fast{
         false}; // adaptive beaconing: this node's information goes stale (g(1) below threshold)
     uint32_t ccN{0};
@@ -292,8 +298,8 @@ class LaqrSim
     std::map<uint64_t, double> t0, delivered;
 
     // metrics and diagnostics
-    uint32_t gen{0}, dataTx{0}, helloTx{0}, sendFails{0}, helloRx{0}, dataRx{0}, candRx{0},
-        voidDrops{0};
+    uint32_t gen{0}, dataTx{0}, helloTx{0}, helloSkipped{0}, sendFails{0}, helloRx{0}, dataRx{0},
+        candRx{0}, voidDrops{0};
     uint32_t retxTx{0}, ackOk{0}, ackFail{0}, holdsCut{0};
     double listSum{0};
 
@@ -648,6 +654,11 @@ LaqrSim::SendHello(uint32_t i)
     {
         return; // DBR is beaconless
     }
+    if (P.suppressHello > 0 && int64_t(round) - S[i].lastDataRound < int64_t(P.suppressHello))
+    {
+        helloSkipped++;
+        return; // a recent data packet already refreshed this node's neighbours
+    }
     helloTx++;
     Transmit(i,
              Create<Packet>(P.helloBytes - LaqrHeader().GetSerializedSize()),
@@ -681,6 +692,10 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
     if (S[i].dev->Send(out, S[i].dev->GetBroadcast(), 0))
     {
         S[i].txseq++;
+        if (isData)
+        {
+            S[i].lastDataRound = round;
+        }
         if (tr.is_open())
         {
             tr << "T," << Now() << "," << i << "," << (isData ? 1 : 0) << ","
@@ -1344,11 +1359,11 @@ LaqrSim::Report() const
               << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << ","
               << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
               << sendFails << std::endl;
-    std::cerr << "debug helloRx=" << helloRx << " dataRx=" << dataRx << " candRx=" << candRx
-              << " voidDrops=" << voidDrops << " gen=" << gen
-              << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
-              << " retxTx=" << retxTx << " ackOk=" << ackOk << " ackFail=" << ackFail
-              << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
+    std::cerr << "debug helloSkipped=" << helloSkipped << " helloRx=" << helloRx
+              << " dataRx=" << dataRx << " candRx=" << candRx << " voidDrops=" << voidDrops
+              << " gen=" << gen << " meanList=" << listSum / std::max(1u, dataTx)
+              << " holdsCut=" << holdsCut << " retxTx=" << retxTx << " ackOk=" << ackOk
+              << " ackFail=" << ackFail << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
               << " estCorr=" << (gtN ? gtYc / gtN : 0) << " trueMean=" << (gtN ? gtT / gtN : 0)
               << " allTrue=" << (allN ? allT / allN : 0) << " fnNotFwd=" << fnNotFwd
               << " fnMissed=" << fnMissed << " fpOther=" << fpOther << " hopN=" << hopN
@@ -1438,6 +1453,9 @@ main(int argc, char* argv[])
                  "QLFR: fixed global list length (0 = adaptive, as in the paper)",
                  P.fixedL);
     cmd.AddValue("beta", "LAQR link EWMA rate", P.beta);
+    cmd.AddValue("suppressHello",
+                 "skip a beacon after data sent within this many rounds (0 = off)",
+                 P.suppressHello);
     cmd.AddValue("drainW", "drain-aware ranking weight (0 = off)", P.drainW);
     cmd.AddValue("rho", "LAQR per-hop reliability target", P.rho);
     cmd.AddValue("wLq", "LAQR link-quality weight", P.wLq);

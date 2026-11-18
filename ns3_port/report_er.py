@@ -19,7 +19,13 @@ import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
 
 R = Path(__file__).resolve().parent / "results"
 ROUNDS = 50
-NAMES = {"qlfr": "QLFR (base paper, as published)", "qlfr_r": "QLFR + same retransmission", "laqr_e": "LAQR-E (ours)"}
+NAMES = {
+    "qlfr": "QLFR (base paper, as published)",
+    "qlfr_r": "QLFR + same retransmission",
+    "qlfr_h2r": "QLFR + same sparse beacons + same retransmission",
+    "laqr_e": "LAQR-E (ours)",
+}
+COLORS = {"qlfr": "black", "qlfr_r": "#9e9e9e", "qlfr_h2r": "#4c9be8"}
 M = ["pdr", "delay", "energy_used", "lifetime", "jpp"]
 
 
@@ -30,8 +36,9 @@ def ci95(x):
 
 def load():
     d = pd.read_csv(R / "ns3_eval_er.csv")
-    if (R / "ns3_eval_er_cw.csv").exists():
-        d = pd.concat([d, pd.read_csv(R / "ns3_eval_er_cw.csv")], ignore_index=True)
+    for extra in ["ns3_eval_er_cw.csv", "ns3_eval_h2r.csv"]:
+        if (R / extra).exists():
+            d = pd.concat([d, pd.read_csv(R / extra)], ignore_index=True)
     d = d.dropna(subset=["pdr"])
     d["jpp"] = d.energy_used / (d.sources * ROUNDS * d.pdr.clip(lower=1e-3))
     return d
@@ -182,30 +189,32 @@ def main():
             "",
             f"## {title[0].upper() + title[1:]}",
             "",
-            "| Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |",
-            "|---|---|---|---|---|---|---|",
+            "| Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | Lifetime ratio | ΔDelay (s) | Verdict |",
+            "|---|---|---|---|---|---|---|---|",
         ]
-        labels, bars = [], {b: ([], [], [], []) for b in ["qlfr", "qlfr_r"]}
+        bases = [b for b in ["qlfr", "qlfr_r", "qlfr_h2r"] if (ds.variant == b).any()]
+        labels, bars = [], {b: ([], [], [], []) for b in bases}
         abs_rows = []
         for lab, g in scenarios(ds):
             if g.empty:
                 continue
             e = per_seed(g, "laqr_e")
             labels.append(lab)
-            for v in ["qlfr", "qlfr_r", "laqr_e"]:
+            for v in [*bases, "laqr_e"]:
                 ps = per_seed(g, v)
                 abs_rows.append(
                     f"| {lab} | {NAMES[v]} | {ps.pdr.mean():.3f} ± {ci95(ps.pdr):.3f} | {ps.delay.mean():.2f} | "
-                    f"{ps.energy_used.mean():,.0f} | {ps.jpp.mean():.1f} |"
+                    f"{ps.energy_used.mean():,.0f} | {ps.jpp.mean():.1f} | {ps.lifetime.mean():,.0f} |"
                 )
-            for b in ["qlfr", "qlfr_r"]:
+            for b in bases:
                 q = per_seed(g, b)
                 k = e.index.intersection(q.index)
                 dp, er, jr = e.pdr[k] - q.pdr[k], e.energy_used[k] / q.energy_used[k], e.jpp[k] / q.jpp[k]
-                dd = e.delay[k] - q.delay[k]
+                dd, lr = e.delay[k] - q.delay[k], e.lifetime[k] / q.lifetime[k]
                 out.append(
                     f"| {lab} | {NAMES[b]} | {dp.mean():+.3f} ± {ci95(dp):.3f} | {er.mean():.2f} ± {ci95(er):.2f} | "
-                    f"{jr.mean():.2f} ± {ci95(jr):.2f} | {dd.mean():+.2f} | {verdict(dp, er, jr)} |"
+                    f"{jr.mean():.2f} ± {ci95(jr):.2f} | {lr.mean():.2f} ± {ci95(lr):.2f} | {dd.mean():+.2f} | "
+                    f"{verdict(dp, er, jr)} |"
                 )
                 bars[b][0].append(100 * dp.mean())
                 bars[b][1].append(100 * ci95(dp))
@@ -215,15 +224,17 @@ def main():
             "",
             "Absolute values:",
             "",
-            "| Scenario | Protocol | PDR | Delay (s) | Energy (J) | J/pkt |",
-            "|---|---|---|---|---|---|",
+            "| Scenario | Protocol | PDR | Delay (s) | Energy (J) | J/pkt | Lifetime (s) |",
+            "|---|---|---|---|---|---|---|",
             *abs_rows,
         ]
         y = np.arange(len(labels))
-        for bi, (b, col) in enumerate([("qlfr", "black"), ("qlfr_r", "#9e9e9e")]):
-            off = -0.18 if bi == 0 else 0.18
-            axs[row, 0].barh(y + off, bars[b][0], 0.34, xerr=bars[b][1], color=col, label=f"vs {NAMES[b]}", capsize=2)
-            axs[row, 1].barh(y + off, bars[b][2], 0.34, xerr=bars[b][3], color=col, capsize=2)
+        w = 0.8 / len(bases)
+        for bi, b in enumerate(bases):
+            off = (bi - (len(bases) - 1) / 2) * w
+            col = COLORS[b]
+            axs[row, 0].barh(y + off, bars[b][0], w, xerr=bars[b][1], color=col, label=f"vs {NAMES[b]}", capsize=2)
+            axs[row, 1].barh(y + off, bars[b][2], w, xerr=bars[b][3], color=col, capsize=2)
         axs[row, 0].axvline(0, color="k", lw=0.8)
         axs[row, 1].axvline(1, color="k", lw=0.8)
         for ax in axs[row]:
