@@ -1,0 +1,7 @@
+experiment,scenario,variant,sources,rounds,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails
+stress,speed7,laqr_e,5,50,laqr,300,0,7,0.876,2.83105,4319.46,51250.4,43.74,7625,22
+stress,speed7,qlfr,5,50,qlfr,300,0,7,0.848,2.12636,4877.21,46821.3,44.26,15250,19
+stress,rounds100,laqr_e,5,100,laqr,300,0,3,0.954,2.77615,9221.28,40818.9,50.458,15250,49
+stress,sources20,laqr_e,20,50,laqr,300,0,3,0.518,5.86197,7087.02,26749.8,30.575,7625,146
+stress,sources20,qlfr,20,50,qlfr,300,0,3,0.376,3.09122,5436.92,38452.3,16.909,15250,34
+stress,speed7,qlfr_r,5,50,qlfr,300,0,7,0.904,3.05527,6104.67,35984.5,69.944,15250,33
