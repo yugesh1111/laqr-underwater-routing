@@ -1,0 +1,6 @@
+scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails
+src1,h3,1,laqr,300,101,3,0.86,1.3515,1260.81,149431,17.1,5083,0
+src1,rho90,1,laqr,300,101,3,0.8,1.2071,1456.3,136186,11.4,7625,0
+src1,h3rho90,1,laqr,300,101,3,0.56,1.57291,1086.25,163800,8.06,5083,0
+src5,h3,5,laqr,300,101,3,0.916,2.51985,3617.99,46996.4,37.076,5083,14
+src5,rho90,5,laqr,300,101,3,0.9,2.63522,3954.09,43009.6,38.824,7625,18
