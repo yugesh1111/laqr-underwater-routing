@@ -25,7 +25,7 @@
 | 08 | [LAQR-CA](08_collision_aware_estimator.md) | Rank-attributed estimator closes the gap |
 | 08b | [LAQR-CB](08b_bias_corrected_estimator.md) | Bias correction from beacon counters, trade-off curves, loss correlation |
 | 08d | [LAQR-E, first version](08d_laqr_e_beating_the_base_paper.md) | Beats QLFR in 7 of 8 scenarios; lost at 5 m/s. Superseded by 08e |
-| 08e | [**Final LAQR-E: beating the base paper everywhere**](08e_final_laqr_e.md) | Never worse in 32 comparisons, held-out and fresh seeds; 7–32% less energy per delivered packet in all |
+| 08e | [**Final LAQR-E: beating the base paper**](08e_final_laqr_e.md) | Never worse in delivery or energy in 32 comparisons (shorter first-node lifetime under heavy load), held-out and fresh seeds; 7–32% less energy per delivered packet in all |
 | 08c | [Model development and ns-3 validation](08c_model_development_and_validation.md) | ns-3 checked against first principles (40/40); three further list rules screened |
 | 09 | [Research dossier](09_research_dossier.md) | State of the art, novelty, publication and patent position |
 | 10 | [Runbook](10_runbook.md) | Set up, verify, reproduce, demo, extend |

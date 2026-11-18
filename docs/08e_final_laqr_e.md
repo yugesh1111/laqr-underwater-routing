@@ -1,4 +1,4 @@
-# 08e. Final LAQR-E: beating the base paper everywhere
+# 08e. Final LAQR-E: beating the base paper
 
 This is the final protocol. It replaces the first LAQR-E (doc 08d), which lost to QLFR at 5 m/s.
 
@@ -66,7 +66,7 @@ On the **fresh seeds 200–209** every verdict is the same or stronger, with one
 
 **Over all 32 comparisons:**
 
-- never worse;
+- never worse in delivery or energy (but see lifetime in section 5);
 - higher delivery and less energy in 23;
 - higher delivery and less energy per delivered packet in 4;
 - same delivery with 19–28% less energy in 5;
@@ -80,6 +80,22 @@ Over all 320 paired runs, LAQR-E:
 **Absolute example (2 sources, 300 nodes):** LAQR-E delivers 96.3%, against QLFR's 89.4%. Each delivered packet costs 24.7 J, against QLFR's 32.0 J.
 
 ## 5. Honest costs
+
+- **Network lifetime (time until the most-drained node dies): worse than QLFR under load.**
+
+  | Scenario | LAQR-E vs QLFR (eval / fresh) |
+  |---|---|
+  | 1 source | 1.27 / 1.31 (better) |
+  | 2 sources | 1.06 / 1.00 |
+  | 5 sources, 1 m/s, 5 m/s | 0.94–0.99 |
+  | Density, spread-out | 0.91 / 0.89 (worse) |
+  | Density, simultaneous | 0.82 / 0.80 (worse) |
+  | 10 sources | 0.81 / 0.82 (worse) |
+  | UanMacCw | 0.92 / 0.85 (worse) |
+
+  LAQR-E saves energy on beacons, which every node pays equally. It sends more data transmissions per packet than QLFR (e.g. 45.0 vs 37.5), and those land on the nodes of active paths, so the busiest node drains faster. Against QLFR+R it lives 1.03–1.32× longer, except at 2 sources (0.89–0.98).
+- **Not tested: QLFR with both sparse beacons and retransmission.** QLFR with sparse beacons alone lost up to 6 points (doc 08d), but the combination was not run.
+- **Most of the delivery gain over QLFR comes from the retransmission.** QLFR+R closes most of that gap; against QLFR+R, LAQR-E's advantage is mainly energy (6–30% less), with delivery gains of 0.5–6.7 points.
 
 - **Delay.** Delivered packets take 0.2–1.6 s longer than QLFR's, and −0.3 to +0.6 s compared with QLFR+R. Two things cause it: the retransmission waits for the ACK window, and LAQR-E delivers packets across congested hops that QLFR loses. It suits sensing traffic, not latency-critical traffic.
 - **Total energy at heavy load.** In two scenarios (simultaneous traffic, 10 sources), total energy is 3% and 14% higher than QLFR's. This is because LAQR-E delivers 14 points more packets; each delivered packet still costs 7–12% less.
