@@ -180,7 +180,7 @@ def main():
         ds = d[d.seedset == sset]
         out += [
             "",
-            f"## {title.capitalize()}",
+            f"## {title[0].upper() + title[1:]}",
             "",
             "| Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |",
             "|---|---|---|---|---|---|---|",

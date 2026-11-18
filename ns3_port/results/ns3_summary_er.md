@@ -115,22 +115,35 @@ Absolute values:
 | 5 m/s | QLFR + same retransmission | 0.896 ± 0.005 | 2.83 | 5,614 | 25.1 |
 | 5 m/s | LAQR-E (ours) | 0.905 ± 0.011 | 3.06 | 4,451 | 19.7 |
 
-## Uanmaccw mac, seeds 0–9 (no re-tuning)
+## UanMacCw MAC, seeds 0–9 (no re-tuning)
 
 | Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |
 |---|---|---|---|---|---|---|
-| Density 100–500, spread-out | QLFR (base paper, as published) | +0.119 ± 0.039 | 1.30 ± 0.72 | 1.15 ± 0.58 | +0.78 | higher PDR, same energy |
-| Density 100–500, spread-out | QLFR + same retransmission | +0.035 ± nan | 0.89 ± nan | 0.86 ± nan | +0.14 | no significant difference |
-| Density 100–500, simultaneous | QLFR (base paper, as published) | +0.162 ± 0.046 | 1.34 ± 0.78 | 1.13 ± 0.54 | +0.81 | higher PDR, same energy |
-| Density 100–500, simultaneous | QLFR + same retransmission | +0.024 ± nan | 0.80 ± nan | 0.79 ± nan | -0.40 | no significant difference |
+| Density 100–500, spread-out | QLFR (base paper, as published) | +0.086 ± 0.012 | 0.96 ± 0.02 | 0.88 ± 0.02 | +0.63 | **better on both** |
+| Density 100–500, spread-out | QLFR + same retransmission | +0.029 ± 0.008 | 0.88 ± 0.02 | 0.84 ± 0.02 | +0.14 | **better on both** |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | +0.128 ± 0.016 | 1.01 ± 0.01 | 0.89 ± 0.01 | +0.73 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, simultaneous | QLFR + same retransmission | +0.023 ± 0.005 | 0.80 ± 0.01 | 0.78 ± 0.01 | -0.24 | **better on both** |
 
 Absolute values:
 
 | Scenario | Protocol | PDR | Delay (s) | Energy (J) | J/pkt |
 |---|---|---|---|---|---|
-| Density 100–500, spread-out | QLFR (base paper, as published) | 0.795 ± 0.041 | 2.33 | 4,086 | 19.5 |
-| Density 100–500, spread-out | QLFR + same retransmission | 0.880 ± nan | 2.98 | 5,626 | 25.2 |
-| Density 100–500, spread-out | LAQR-E (ours) | 0.914 ± 0.002 | 3.11 | 4,968 | 21.2 |
-| Density 100–500, simultaneous | QLFR (base paper, as published) | 0.712 ± 0.055 | 2.74 | 3,898 | 20.1 |
-| Density 100–500, simultaneous | QLFR + same retransmission | 0.854 ± nan | 3.96 | 6,169 | 27.9 |
-| Density 100–500, simultaneous | LAQR-E (ours) | 0.874 ± 0.009 | 3.55 | 4,865 | 21.6 |
+| Density 100–500, spread-out | QLFR (base paper, as published) | 0.821 ± 0.007 | 2.47 | 5,168 | 24.2 |
+| Density 100–500, spread-out | QLFR + same retransmission | 0.878 ± 0.004 | 2.97 | 5,645 | 25.3 |
+| Density 100–500, spread-out | LAQR-E (ours) | 0.907 ± 0.006 | 3.10 | 4,962 | 21.3 |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | 0.747 ± 0.013 | 2.85 | 4,885 | 24.4 |
+| Density 100–500, simultaneous | QLFR + same retransmission | 0.852 ± 0.002 | 3.82 | 6,141 | 27.8 |
+| Density 100–500, simultaneous | LAQR-E (ours) | 0.875 ± 0.005 | 3.59 | 4,926 | 21.7 |
+
+## Stress tests (seeds 0–9, 300 nodes)
+
+| Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |
+|---|---|---|---|---|---|---|
+
+## Sensitivity: one LAQR-E setting changed at a time (300 nodes, 5 sources, seeds 0–9)
+
+Default: ρ = 0.95, beacon every 2 rounds, 1 retransmission.
+
+| Setting | PDR | Energy (J) | ΔPDR vs QLFR | Energy ratio vs QLFR | Verdict vs QLFR |
+|---|---|---|---|---|---|
+| default | 0.938 | 4,489 | — | — | — |
