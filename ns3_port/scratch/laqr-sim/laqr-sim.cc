@@ -170,6 +170,13 @@ struct Params
     // rank-attributed implicit ACKs, and uses p_eff * g(age) in the list rule. Lets the protocol
     // beacon rarely (--helloEvery, --freshRounds) without listing neighbours that have moved away.
     bool ageModel{false};
+    // LAQR-E adaptive beaconing: > 0 makes a node beacon every round (instead of every helloEvery
+    // rounds) while its learned survival of one-round-old entries, g(1), is below this threshold.
+    // Mobility is roughly symmetric, so stale neighbours for i mean i is stale for them.
+    double adaptBeacon{0.0};
+    // While in that fast mode a node also trusts only neighbours heard this round, and (adaptRetx)
+    // re-broadcasts once when no forward is overheard: its implicit ACKs tell it the hop failed.
+    bool adaptRetx{false};
     double ackWait{1.0}; // listen time after the last candidate's holding time (s)
     double betaD{0.2};   // ackMode 3: EWMA rate of data-plane samples
     uint32_t minDataSamples{
@@ -227,6 +234,8 @@ struct NodeState
     std::map<std::pair<uint32_t, uint32_t>, double> dupRate;
     // LAQR-A: EWMA of the implicit-ACK sample y by neighbour age in rounds (-1 = no sample yet)
     std::vector<double> ageY = std::vector<double>(16, -1.0);
+    bool fast{
+        false}; // adaptive beaconing: this node's information goes stale (g(1) below threshold)
     uint32_t ccN{0};
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
@@ -269,7 +278,9 @@ class LaqrSim
     // independent marginals, using the list rule's estimates and the true per-link rates
     double hopN{0}, hopMiss{0}, hopPredRule{0}, hopPredTrue{0};
     double thetaSum{0}, thetaN{0}; // ackMode 5: mean learned exponent over hops
-    double dupHeard{0}, dupN{0};   // later-ranked candidates heard forwarding after the first
+    double dupHeard{0}, dupN{0};
+    double fastRounds{0}, g1Sum{0}, g1N{0}; // adaptive beaconing diagnostics   // later-ranked
+                                            // candidates heard forwarding after the first
 
     // visual output
     std::ofstream tr;                         // --trace
@@ -294,6 +305,12 @@ class LaqrSim
     double Ce(double e) const
     {
         return 1.0 - e / P.eIni;
+    }
+
+    bool Fresh(uint32_t i, const Nbr& n) const
+    {
+        // a node in fast mode (adaptive beaconing) trusts only neighbours heard this round
+        return (P.adaptBeacon > 0 && S[i].fast) ? n.lastRound == round : Fresh(n);
     }
 
     bool Fresh(const Nbr& n) const
@@ -551,7 +568,15 @@ LaqrSim::StartRound()
     }
     for (uint32_t i = 0; i < S.size(); ++i)
     {
-        if ((round + i) % P.helloEvery == 0) // each node beacons once every helloEvery rounds
+        bool fast = P.adaptBeacon > 0 && !S[i].sink && Survival(i, 1) < P.adaptBeacon;
+        fastRounds += fast ? 1.0 : 0.0;
+        S[i].fast = fast;
+        if (P.ageModel && !S[i].sink && S[i].ageY[0] > 0 && S[i].ageY[1] >= 0)
+        {
+            g1Sum += Survival(i, 1);
+            g1N += 1.0;
+        }
+        if (fast || (round + i) % P.helloEvery == 0) // beacon once every helloEvery rounds
         {
             Simulator::Schedule(Seconds(U() * (P.helloWindow - 0.2)), &LaqrSim::SendHello, this, i);
         }
@@ -699,7 +724,7 @@ LaqrSim::UpdateQ()
         bool any = false;
         for (auto& [j, n] : S[i].nbr)
         {
-            if (!Fresh(n))
+            if (!Fresh(i, n))
             {
                 continue;
             }
@@ -732,7 +757,7 @@ LaqrSim::PriorityList(uint32_t i)
     std::vector<std::pair<double, uint32_t>> c;
     for (auto& [j, n] : S[i].nbr)
     {
-        if (Fresh(n) && n.depth < di)
+        if (Fresh(i, n) && n.depth < di)
         {
             c.emplace_back(S[i].Q.count(j) ? S[i].Q[j] : 0.0, j);
         }
@@ -1158,7 +1183,8 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
     }
     (m >= 0 ? ackOk : ackFail)++;
     // optional time diversity: nobody was heard forwarding and no sink could have taken it
-    if (m < 0 && !hasSink && P.retx > 0 && S[i].retxDone[key] < P.retx)
+    uint32_t maxRetx = P.retx + ((P.adaptRetx && S[i].fast) ? 1u : 0u);
+    if (m < 0 && !hasSink && maxRetx > 0 && S[i].retxDone[key] < maxRetx)
     {
         S[i].retxDone[key]++;
         retxTx++;
@@ -1265,7 +1291,9 @@ LaqrSim::Report() const
               << " hopPredRule=" << (hopN ? hopPredRule / hopN : 0)
               << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0)
               << " theta=" << (thetaN ? thetaSum / thetaN : 0)
-              << " dupRate=" << (dupN ? dupHeard / dupN : 0) << std::endl;
+              << " dupRate=" << (dupN ? dupHeard / dupN : 0)
+              << " fastFrac=" << fastRounds / std::max(1.0, double(S.size()) * P.rounds)
+              << " g1=" << (g1N ? g1Sum / g1N : 0) << std::endl;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -1384,6 +1412,12 @@ main(int argc, char* argv[])
     cmd.AddValue("ageModel",
                  "laqr: learned link-survival model g(age) from implicit ACKs (LAQR-A)",
                  P.ageModel);
+    cmd.AddValue("adaptBeacon",
+                 "laqr: beacon every round while the learned g(1) is below this (0 = off)",
+                 P.adaptBeacon);
+    cmd.AddValue("adaptRetx",
+                 "laqr: in fast mode (adaptBeacon), re-broadcast once when no forward is heard",
+                 P.adaptRetx);
     cmd.AddValue("betaD", "ackMode 3: EWMA rate of data-plane samples", P.betaD);
     cmd.AddValue("minDataSamples",
                  "ackMode 3: samples before per-link pd is trusted",

@@ -1,0 +1,13 @@
+seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails
+eval,load,desync,laqr_e,1,laqr,300,0,3,0.96,0.98582,1552.92,131896,17,7625,0
+eval,load,desync,laqr_e,2,laqr,300,0,3,0.95,1.24293,2289.19,84744.7,33,7625,3
+eval,load,desync,laqr_e,5,laqr,300,0,3,0.944,2.6595,4547.11,36603.7,48.128,7625,26
+eval,density,desync,laqr_e,5,laqr,100,0,3,0.756,2.55001,1137.05,55668.1,27.924,2625,19
+eval,density,sync,laqr_e,5,laqr,100,0,3,0.712,3.14572,1072.59,56566.5,26.692,2625,33
+eval,speed,desync,laqr_e,5,laqr,300,0,1,0.976,2.27024,4443.08,30227.5,47.656,7625,29
+eval,speed,desync,laqr_e,5,laqr,300,0,5,0.908,2.75182,4384.73,44548.7,45.392,7625,27
+eval,load,desync,laqr_e,10,laqr,300,0,3,0.766,4.47652,5910.47,29014.1,42.436,7625,82
+eval,density,desync,laqr_e,5,laqr,200,0,3,0.944,2.78296,3002.8,38408.1,47.58,5125,36
+eval,density,sync,laqr_e,5,laqr,200,0,3,0.88,3.22755,2867.29,44569.5,47.28,5125,37
+eval,density,desync,laqr_e,5,laqr,300,0,3,0.944,2.6595,4547.11,36603.7,48.128,7625,26
+eval,density,sync,laqr_e,5,laqr,300,0,3,0.916,2.94493,4376.93,40985.9,48.56,7625,26
