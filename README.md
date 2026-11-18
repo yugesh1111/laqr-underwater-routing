@@ -30,6 +30,7 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 | LAQR vs QLFR, Python (fading, no MAC) | +6.9 PDR points and 1.47× lifetime on fresh seeds ([doc 05](docs/05_final_protocol_LAQR.md)) |
 | LAQR vs QLFR, ns-3 (ALOHA, collisions) | Beacon-based link estimates miss data-time collisions: −23 to −45 PDR points ([doc 06](docs/06_ns3_port.md)) |
 | **LAQR-CA** (collision-aware estimator), ns-3 | Closes the gap (+22 to +45 points over LAQR) and matches QLFR under both ALOHA and UanMacCw. LAQR-CA+R beats QLFR + R by +2.2 to +3.2 points under carrier sensing ([doc 08](docs/08_collision_aware_estimator.md)) |
+| **LAQR-E (final protocol) vs QLFR, ns-3** | Never worse in 32 comparisons (8 scenarios × 2 baselines × held-out and fresh seeds). +5 to +16 PDR points over QLFR as published except at light load (same PDR, 28% less energy); 7–32% less energy per delivered packet in every comparison, including against QLFR given the same retransmission ([doc 08e](docs/08e_final_laqr_e.md)) |
 | **GUI** | Live view of ns-3 running in real time, a video, an interactive replay and NetAnim output ([`ns3_port/gui/`](ns3_port/gui/README.md)) |
 | Robustness | DBR baseline, mobility (1–5 m/s), offered load (1–10 sources) and estimator ground truth ([`ns3_summary_sweeps.md`](ns3_port/results/ns3_summary_sweeps.md)) |
 | Ablation | Adaptive candidate lists carry the gain; Double Q-learning's benefit equals estimator smoothing ([docs 03](docs/03_dqevdr_v2_ablation.md), [04](docs/04_harsh_channel_ablation.md)) |
@@ -66,7 +67,7 @@ Full instructions, timings and troubleshooting: [`docs/10_runbook.md`](docs/10_r
 ```bash
 pip install -r requirements.txt
 python3 -m pytest -q qlfr_repro/tests        # 11 tests
-ns3_port/regression_test.sh /path/to/ns-3    # 9 ns-3 configurations reproduce the result CSVs exactly
+ns3_port/regression_test.sh /path/to/ns-3    # 13 ns-3 configurations reproduce the result CSVs exactly
 ruff check .
 ```
 
@@ -83,6 +84,8 @@ ns3_port/run_eval.sh /path/to/ns-3 4 cw --mac=cw --maxAttempts=400              
 PROTOS_FILE=ns3_port/variants_ca.txt ns3_port/run_eval.sh /path/to/ns-3 4 ca   # LAQR-CA
 PROTOS_FILE=ns3_port/variants_ca.txt ns3_port/run_eval.sh /path/to/ns-3 4 ca_cw --mac=cw --maxAttempts=400
 python3 ns3_port/report.py && python3 ns3_port/report.py cw && python3 ns3_port/report_ca.py && python3 ns3_port/report_ca.py cw
+ns3_port/run_eval_er.sh /path/to/ns-3 4 && ns3_port/run_eval_er_cw.sh /path/to/ns-3 4 && ns3_port/run_stress_er.sh /path/to/ns-3 4   # final LAQR-E
+python3 ns3_port/report_er.py && ns3_port/check_mechanisms.sh /path/to/ns-3
 
 # Literature survey
 python3 scripts/build_lit_xlsx.py && python3 scripts/verify_survey.py

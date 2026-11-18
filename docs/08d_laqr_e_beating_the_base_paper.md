@@ -1,5 +1,7 @@
 # 08d. LAQR-E: beating the base paper (QLFR)
 
+> **Superseded by [08e](08e_final_laqr_e.md).** This is the first version (ρ = 0.9999, no retransmission), which lost at 5 m/s. The final LAQR-E adds one implicit-ACK retransmission with ρ = 0.95, and is never worse than QLFR.
+
 Every number here comes from `ns3_port/results/ns3_summary_e.md`, which is built by:
 
 - `run_eval_e.sh` and `run_ablation_e.sh`, which run the simulations;

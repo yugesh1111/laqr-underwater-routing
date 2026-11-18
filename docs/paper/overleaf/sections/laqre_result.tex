@@ -1,42 +1,54 @@
 \subsection{Beating the base paper: LAQR-E}\label{sec:laqre}
-Table~\ref{tab:laqre} and Fig.~\ref{fig:laqre} compare LAQR-E with QLFR in eight scenarios on evaluation seeds 0--9: density 100--500 nodes with both traffic patterns, 1--10 sources, and 1 and 5~m/s. All LAQR-E settings were fixed on the development seeds. A difference is counted only if its 95\% confidence interval excludes zero (delivery) or one (energy ratio).
-
-\emph{Against QLFR as published,} LAQR-E is better on both delivery and energy in three scenarios:
+LAQR-E's settings ($\rho=0.95$, one retransmission, beacons every second round) were chosen on development seeds 101--103 and then frozen. We compare it with two baselines:
 \begin{itemize}
-\item one source: $+3.4\pm2.6$ points at $0.82\times$ the energy;
-\item two sources: $+7.6\pm0.9$ points at $0.87\times$;
-\item 1~m/s: $+2.8\pm2.0$ points at $0.75\times$.
+\item QLFR exactly as published;
+\item QLFR given the same implicit-acknowledgement retransmission (QLFR+R), a stronger baseline we constructed so that the retransmission alone cannot explain the result.
 \end{itemize}
-In four more scenarios, both density sweeps and 5 or 10 sources, it delivers the same with 23--25\% less energy. At 5~m/s it saves 25\% of the energy but delivers $5.2\pm2.5$ points less: two-round-old neighbour information is too stale when nodes move 100~m per round. LAQR-E's delay differs by $-0.2$ to $+0.4$~s; it is longest at light load, where its lists are longer.
+Each comparison covers eight scenarios: density 100--500 nodes with both traffic patterns, 1--10 sources, and 1 and 5~m/s. All three protocols were run on the evaluation seeds 0--9 and again on fresh seeds 200--209, which no earlier experiment had used. A difference counts only if its 95\% confidence interval excludes zero (delivery) or one (energy ratios). As a check on the harness, the 90 QLFR runs on seeds 0--9 reproduce the earlier committed results exactly.
 
-\emph{Against QLFR given the same sparse beacons,} the energy saving disappears: it comes from the beacons, as expected. What remains is LAQR-E's delivery advantage at light load: $+9.2\pm1.4$ points with one source and $+8.3\pm1.7$ with two, at $1.06$--$1.14\times$ the energy. Of the other six scenarios, five show no significant difference. The exception is simultaneous traffic, where LAQR-E delivers $1.6\pm0.7$ points less at $0.98\times$ the energy.
+Table~\ref{tab:laqre} and Fig.~\ref{fig:laqre} give the results. Over the 32 comparisons (8 scenarios $\times$ 2 baselines $\times$ 2 seed sets), LAQR-E is never worse. Its verdicts are:
+\begin{itemize}
+\item higher delivery with less energy in 23;
+\item higher delivery with less energy per delivered packet in 4;
+\item the same delivery with 19--28\% less energy in the remaining 5.
+\end{itemize}
+Its energy per delivered packet is lower in all 32, by 7--32\%.
 
-The two baselines also show why the combination works. Sparse beacons cost QLFR $5.8$ points with one source and $6.2$ points at 5~m/s, because its global list keeps naming neighbours it can no longer reach. LAQR-E's per-hop lists are driven by data feedback, which notices such neighbours at once, so it loses nothing at light load.
+\emph{Against QLFR as published}, LAQR-E delivers $+5.3$ to $+15.6$ points more in every scenario except one source, where QLFR already delivers 95\%. On the evaluation seeds the gain there is not significant ($+0.8\pm3.8$), but LAQR-E uses 28\% less energy; on the fresh seeds it is $+2.6\pm2.2$ points at $0.71\times$. Two scenarios cost more total energy, simultaneous traffic ($1.03\times$) and 10 sources ($1.14\times$), because LAQR-E delivers 14--16 points more packets there. Even so, each delivered packet costs 7--12\% less. Over all 320 paired runs, LAQR-E delivers more than QLFR in 97\% and spends less per delivered packet in 98\%. The former 5~m/s loss is gone: $+5.3\pm1.9$ points at $0.96\times$ the energy (fresh seeds: $+7.1\pm2.2$ at $0.96\times$).
 
-\emph{Ablation.} Removing the survival model $g(a)$ changes delivery by at most $1.2\pm1.7$ points in any scenario, never significantly, and saves 1--4\% energy at light load. With beacons every second round, neighbour ages are only 0 or 1, and the rank-attributed estimates already absorb most of the staleness. We report the survival model as a mechanism for sparser beaconing, not as a source of the gains above.
+\emph{Against QLFR+R}, retransmission closes much of QLFR's delivery gap but raises its energy: QLFR+R spends 12--41\% more than QLFR in every scenario except one and two sources. LAQR-E matches or exceeds QLFR+R's delivery in every scenario with 6--30\% less energy (17--30\% outside the two-source scenario). Its delivery is higher in 12 of the 16 comparisons, by $+0.9$ to $+6.7$ points, and it uses less energy per delivered packet in all 320 paired runs. The gain comes from LAQR-E's beacon saving combined with per-hop lists that stay short where links are reliable. QLFR's single global list length cannot do the same.
+
+\emph{Delay.} LAQR-E's delivered packets take $0.2$--$1.6$~s longer than QLFR's. Two causes contribute: a retransmission first waits out the acknowledgement window, and LAQR-E delivers packets across congested hops that QLFR loses, and these take longest. Against QLFR+R, which also retransmits and delivers a similar set of packets, the difference is $-0.3$ to $+0.6$~s. Sensing applications that tolerate seconds of latency lose nothing; for latency-critical traffic this is the protocol's cost.
+
+\emph{Ablation (development version without retransmission).} Removing the survival model $g(a)$ changed delivery by at most $1.2\pm1.7$ points in any scenario, never significantly. With beacons every second round, neighbour ages are only 0 or 1, and the rank-attributed estimates already absorb most of the staleness. We keep $g(a)$ as a mechanism for sparser beaconing, not as a source of the gains above. The first version of LAQR-E had no retransmission and $\rho=0.9999$, and lost $5.2\pm2.5$ points to QLFR at 5~m/s. Without retransmission, a list whose candidates have all drifted out of range loses the packet. With it, the absence of any overheard forward triggers one more broadcast to a refreshed list, and the lower $\rho$ pays for the retransmission by keeping lists short.
+
+\input{sections/laqre_cw_stress}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/eval_e.pdf}
-\caption{LAQR-E against QLFR as published (black) and against QLFR with the same sparse beacons (grey): paired differences with 95\% CIs over evaluation seeds 0--9 (ns-3, ALOHA, 300 nodes unless stated).}
+\includegraphics[width=\textwidth]{figures/eval_er.pdf}
+\caption{Final LAQR-E against QLFR as published (black) and QLFR with the same retransmission (grey). Bars: paired mean and 95\% CI over evaluation seeds 0--9; red diamonds: the same comparison on fresh seeds 200--209. (a) Delivery difference, (b) total energy ratio, (c) energy per delivered packet. ns-3, 300 nodes unless stated, ALOHA except the two \texttt{UanMacCw} rows (seeds 0--9, no re-tuning).}
 \label{fig:laqre}
 \end{figure*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{LAQR-E against QLFR as published: paired $\Delta$PDR (points) and energy ratio, 95\% CI, seeds 0--9.}\label{tab:laqre}
-\begin{tabular}{@{}lccl@{}}
+\caption{Final LAQR-E against both baselines, evaluation seeds 0--9: paired $\Delta$PDR (points), total-energy ratio and energy-per-delivered-packet ratio, mean $\pm$ 95\% CI. Verdicts: B = higher delivery and less energy; J = higher delivery, less energy per delivered packet; S = same delivery, less energy.}\label{tab:laqre}
+\small
+\begin{tabular}{@{}l ccc c ccc c@{}}
 \toprule
-Scenario & $\Delta$PDR & Energy & Verdict \\
+ & \multicolumn{4}{c}{vs QLFR as published} & \multicolumn{4}{c}{vs QLFR + same retransmission} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Scenario & $\Delta$PDR & Energy & J/pkt & & $\Delta$PDR & Energy & J/pkt & \\
 \midrule
-Density, spread-out & $-0.4\pm1.2$ & $0.75$ & same PDR, less energy \\
-Density, simultaneous & $+0.2\pm1.3$ & $0.76$ & same PDR, less energy \\
-1 source & $+3.4\pm2.6$ & $0.82$ & better on both \\
-2 sources & $+7.6\pm0.9$ & $0.87$ & better on both \\
-5 sources & $+1.5\pm2.6$ & $0.75$ & same PDR, less energy \\
-10 sources & $+1.4\pm2.0$ & $0.77$ & same PDR, less energy \\
-1 m/s & $+2.8\pm2.0$ & $0.75$ & better on both \\
-5 m/s & $-5.2\pm2.5$ & $0.75$ & lower PDR \\
+Density, spread-out & $+9.3\pm0.8$ & $0.97\pm0.01$ & $0.89$ & B & $+2.3\pm0.5$ & $0.83\pm0.01$ & $0.81$ & B \\
+Density, simultaneous & $+14.4\pm0.9$ & $1.03\pm0.01$ & $0.89$ & J & $+0.9\pm1.0$ & $0.79\pm0.01$ & $0.78$ & S \\
+1 source & $+0.8\pm3.8$ & $0.72\pm0.05$ & $0.72$ & S & $+0.2\pm3.7$ & $0.72\pm0.05$ & $0.72$ & S \\
+2 sources & $+6.9\pm2.0$ & $0.84\pm0.06$ & $0.78$ & B & $+4.7\pm1.6$ & $0.90\pm0.08$ & $0.86$ & B \\
+5 sources & $+9.4\pm2.0$ & $0.97\pm0.02$ & $0.87$ & B & $+4.6\pm1.4$ & $0.84\pm0.04$ & $0.79$ & B \\
+10 sources & $+14.2\pm1.9$ & $1.14\pm0.01$ & $0.93$ & J & $+0.5\pm1.0$ & $0.81\pm0.01$ & $0.81$ & S \\
+1 m/s & $+10.2\pm2.0$ & $0.96\pm0.03$ & $0.86$ & B & $+6.7\pm0.7$ & $0.86\pm0.04$ & $0.80$ & B \\
+5 m/s & $+5.3\pm1.9$ & $0.96\pm0.02$ & $0.91$ & B & $+0.9\pm0.8$ & $0.83\pm0.02$ & $0.82$ & B \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

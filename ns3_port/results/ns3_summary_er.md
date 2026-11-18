@@ -13,54 +13,124 @@ The baselines are QLFR as published (beacon every round, no retransmission) and 
 
 Verdicts use 95% CIs over 10 seeds (paired by seed and topology). J/pkt = network energy per delivered packet.
 
-Consistency check: 36 of 36 QLFR runs on seeds 0–9 reproduce the committed earlier results exactly.
+Consistency check: 90 of 90 QLFR runs on seeds 0–9 reproduce the committed earlier results exactly.
 
 ## Evaluation seeds 0–9
 
 | Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |
 |---|---|---|---|---|---|---|
-| Density 100–500, spread-out | QLFR (base paper, as published) | +0.099 ± 0.009 | 0.97 ± 0.02 | 0.88 ± 0.00 | +0.72 | **better on both** |
-| Density 100–500, spread-out | QLFR + same retransmission | +0.029 ± 0.010 | 0.86 ± 0.09 | 0.83 ± 0.09 | +0.08 | **better on both** |
-| Density 100–500, simultaneous | QLFR (base paper, as published) | +0.145 ± 0.016 | 1.03 ± 0.02 | 0.89 ± 0.01 | +0.81 | **higher PDR, less energy per delivered packet** |
-| Density 100–500, simultaneous | QLFR + same retransmission | +0.024 ± 0.005 | 0.82 ± 0.10 | 0.80 ± 0.10 | -0.07 | **better on both** |
-| 1 source | QLFR (base paper, as published) | +0.035 ± 0.062 | 0.68 ± 0.02 | 0.66 ± 0.06 | +0.38 | same PDR, less energy |
-| 1 source | QLFR + same retransmission | +0.020 ± 0.067 | 0.70 ± 0.03 | 0.68 ± 0.05 | +0.42 | same PDR, less energy |
-| 2 sources | QLFR (base paper, as published) | +0.070 ± 0.028 | 0.84 ± 0.07 | 0.78 ± 0.07 | +0.42 | **better on both** |
-| 2 sources | QLFR + same retransmission | +0.047 ± 0.025 | 0.87 ± 0.10 | 0.83 ± 0.10 | +0.46 | **better on both** |
-| 5 sources | QLFR (base paper, as published) | +0.092 ± 0.044 | 0.95 ± 0.01 | 0.86 ± 0.04 | +0.66 | **better on both** |
-| 5 sources | QLFR + same retransmission | +0.036 ± 0.010 | 0.79 ± 0.03 | 0.76 ± 0.03 | +0.08 | **better on both** |
-| 10 sources | QLFR (base paper, as published) | +0.131 ± 0.015 | 1.15 ± 0.01 | 0.95 ± 0.02 | +1.66 | **higher PDR, less energy per delivered packet** |
-| 10 sources | QLFR + same retransmission | +0.005 ± 0.015 | 0.82 ± 0.01 | 0.81 ± 0.02 | -0.35 | same PDR, less energy |
-| 1 m/s | QLFR (base paper, as published) | +0.104 ± 0.021 | 0.94 ± 0.02 | 0.84 ± 0.03 | +0.26 | **better on both** |
-| 1 m/s | QLFR + same retransmission | +0.066 ± 0.012 | 0.88 ± 0.07 | 0.82 ± 0.06 | +0.02 | **better on both** |
-| 5 m/s | QLFR (base paper, as published) | +0.046 ± 0.025 | 0.94 ± 0.04 | 0.89 ± 0.05 | +0.79 | **better on both** |
-| 5 m/s | QLFR + same retransmission | +0.003 ± 0.017 | 0.81 ± 0.02 | 0.81 ± 0.01 | +0.30 | same PDR, less energy |
+| Density 100–500, spread-out | QLFR (base paper, as published) | +0.093 ± 0.008 | 0.97 ± 0.01 | 0.89 ± 0.01 | +0.73 | **better on both** |
+| Density 100–500, spread-out | QLFR + same retransmission | +0.023 ± 0.005 | 0.83 ± 0.01 | 0.81 ± 0.01 | +0.13 | **better on both** |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | +0.144 ± 0.009 | 1.03 ± 0.01 | 0.89 ± 0.01 | +0.86 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, simultaneous | QLFR + same retransmission | +0.009 ± 0.010 | 0.79 ± 0.01 | 0.78 ± 0.01 | -0.05 | same PDR, less energy |
+| 1 source | QLFR (base paper, as published) | +0.008 ± 0.038 | 0.72 ± 0.05 | 0.72 ± 0.05 | +0.35 | same PDR, less energy |
+| 1 source | QLFR + same retransmission | +0.002 ± 0.037 | 0.72 ± 0.05 | 0.72 ± 0.04 | +0.37 | same PDR, less energy |
+| 2 sources | QLFR (base paper, as published) | +0.069 ± 0.020 | 0.84 ± 0.06 | 0.78 ± 0.05 | +0.46 | **better on both** |
+| 2 sources | QLFR + same retransmission | +0.047 ± 0.016 | 0.90 ± 0.08 | 0.86 ± 0.07 | +0.51 | **better on both** |
+| 5 sources | QLFR (base paper, as published) | +0.094 ± 0.020 | 0.97 ± 0.02 | 0.87 ± 0.03 | +0.72 | **better on both** |
+| 5 sources | QLFR + same retransmission | +0.046 ± 0.014 | 0.84 ± 0.04 | 0.79 ± 0.03 | +0.20 | **better on both** |
+| 10 sources | QLFR (base paper, as published) | +0.142 ± 0.019 | 1.14 ± 0.01 | 0.93 ± 0.03 | +1.60 | **higher PDR, less energy per delivered packet** |
+| 10 sources | QLFR + same retransmission | +0.005 ± 0.010 | 0.81 ± 0.01 | 0.81 ± 0.01 | -0.30 | same PDR, less energy |
+| 1 m/s | QLFR (base paper, as published) | +0.102 ± 0.020 | 0.96 ± 0.03 | 0.86 ± 0.03 | +0.22 | **better on both** |
+| 1 m/s | QLFR + same retransmission | +0.067 ± 0.007 | 0.86 ± 0.04 | 0.80 ± 0.04 | -0.09 | **better on both** |
+| 5 m/s | QLFR (base paper, as published) | +0.053 ± 0.019 | 0.96 ± 0.02 | 0.91 ± 0.02 | +0.91 | **better on both** |
+| 5 m/s | QLFR + same retransmission | +0.009 ± 0.008 | 0.83 ± 0.02 | 0.82 ± 0.02 | +0.37 | **better on both** |
 
 Absolute values:
 
 | Scenario | Protocol | PDR | Delay (s) | Energy (J) | J/pkt |
 |---|---|---|---|---|---|
-| Density 100–500, spread-out | QLFR (base paper, as published) | 0.798 ± 0.008 | 2.03 | 4,686 | 22.4 |
-| Density 100–500, spread-out | QLFR + same retransmission | 0.867 ± 0.010 | 2.67 | 5,313 | 23.9 |
-| Density 100–500, spread-out | LAQR-E (ours) | 0.896 ± 0.005 | 2.75 | 4,538 | 19.8 |
-| Density 100–500, simultaneous | QLFR (base paper, as published) | 0.705 ± 0.011 | 2.35 | 4,327 | 22.9 |
-| Density 100–500, simultaneous | QLFR + same retransmission | 0.827 ± 0.010 | 3.24 | 5,446 | 25.4 |
-| Density 100–500, simultaneous | LAQR-E (ours) | 0.850 ± 0.008 | 3.17 | 4,445 | 20.2 |
-| 1 source | QLFR (base paper, as published) | 0.935 ± 0.050 | 0.73 | 2,415 | 51.9 |
-| 1 source | QLFR + same retransmission | 0.950 ± 0.054 | 0.68 | 2,357 | 49.8 |
-| 1 source | LAQR-E (ours) | 0.976 ± 0.017 | 1.08 | 1,646 | 33.7 |
-| 2 sources | QLFR (base paper, as published) | 0.893 ± 0.011 | 0.91 | 2,806 | 31.4 |
-| 2 sources | QLFR + same retransmission | 0.915 ± 0.015 | 0.87 | 2,721 | 29.8 |
-| 2 sources | LAQR-E (ours) | 0.968 ± 0.018 | 1.38 | 2,390 | 24.7 |
-| 5 sources | QLFR (base paper, as published) | 0.840 ± 0.034 | 2.10 | 4,639 | 22.1 |
-| 5 sources | QLFR + same retransmission | 0.896 ± 0.007 | 2.68 | 5,592 | 25.0 |
-| 5 sources | LAQR-E (ours) | 0.930 ± 0.012 | 2.77 | 4,450 | 19.1 |
-| 10 sources | QLFR (base paper, as published) | 0.621 ± 0.012 | 2.79 | 5,204 | 16.8 |
-| 10 sources | QLFR + same retransmission | 0.746 ± 0.008 | 4.79 | 7,322 | 19.6 |
-| 10 sources | LAQR-E (ours) | 0.757 ± 0.020 | 4.40 | 5,936 | 15.7 |
-| 1 m/s | QLFR (base paper, as published) | 0.861 ± 0.016 | 1.99 | 4,604 | 21.4 |
-| 1 m/s | QLFR + same retransmission | 0.899 ± 0.002 | 2.23 | 4,928 | 21.9 |
-| 1 m/s | LAQR-E (ours) | 0.964 ± 0.008 | 2.24 | 4,366 | 18.1 |
-| 5 m/s | QLFR (base paper, as published) | 0.850 ± 0.027 | 2.15 | 4,697 | 22.1 |
-| 5 m/s | QLFR + same retransmission | 0.893 ± 0.007 | 2.65 | 5,414 | 24.2 |
-| 5 m/s | LAQR-E (ours) | 0.896 ± 0.016 | 2.94 | 4,408 | 19.7 |
+| Density 100–500, spread-out | QLFR (base paper, as published) | 0.800 ± 0.008 | 2.00 | 4,663 | 22.3 |
+| Density 100–500, spread-out | QLFR + same retransmission | 0.870 ± 0.005 | 2.60 | 5,457 | 24.5 |
+| Density 100–500, spread-out | LAQR-E (ours) | 0.893 ± 0.004 | 2.73 | 4,537 | 19.8 |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | 0.703 ± 0.010 | 2.30 | 4,294 | 22.8 |
+| Density 100–500, simultaneous | QLFR + same retransmission | 0.838 ± 0.006 | 3.20 | 5,645 | 25.9 |
+| Density 100–500, simultaneous | LAQR-E (ours) | 0.847 ± 0.008 | 3.15 | 4,436 | 20.2 |
+| 1 source | QLFR (base paper, as published) | 0.952 ± 0.029 | 0.74 | 2,314 | 48.8 |
+| 1 source | QLFR + same retransmission | 0.958 ± 0.027 | 0.72 | 2,324 | 48.7 |
+| 1 source | LAQR-E (ours) | 0.960 ± 0.042 | 1.09 | 1,657 | 34.6 |
+| 2 sources | QLFR (base paper, as published) | 0.894 ± 0.007 | 0.95 | 2,864 | 32.0 |
+| 2 sources | QLFR + same retransmission | 0.916 ± 0.011 | 0.90 | 2,680 | 29.3 |
+| 2 sources | LAQR-E (ours) | 0.963 ± 0.019 | 1.41 | 2,380 | 24.7 |
+| 5 sources | QLFR (base paper, as published) | 0.844 ± 0.015 | 2.07 | 4,617 | 21.9 |
+| 5 sources | QLFR + same retransmission | 0.892 ± 0.008 | 2.59 | 5,391 | 24.2 |
+| 5 sources | LAQR-E (ours) | 0.938 ± 0.010 | 2.80 | 4,489 | 19.1 |
+| 10 sources | QLFR (base paper, as published) | 0.615 ± 0.011 | 2.80 | 5,186 | 16.9 |
+| 10 sources | QLFR + same retransmission | 0.751 ± 0.015 | 4.70 | 7,291 | 19.4 |
+| 10 sources | LAQR-E (ours) | 0.757 ± 0.020 | 4.40 | 5,911 | 15.6 |
+| 1 m/s | QLFR (base paper, as published) | 0.860 ± 0.016 | 2.00 | 4,519 | 21.0 |
+| 1 m/s | QLFR + same retransmission | 0.895 ± 0.004 | 2.32 | 5,049 | 22.6 |
+| 1 m/s | LAQR-E (ours) | 0.962 ± 0.006 | 2.23 | 4,331 | 18.0 |
+| 5 m/s | QLFR (base paper, as published) | 0.853 ± 0.018 | 2.11 | 4,655 | 21.8 |
+| 5 m/s | QLFR + same retransmission | 0.897 ± 0.005 | 2.64 | 5,422 | 24.2 |
+| 5 m/s | LAQR-E (ours) | 0.906 ± 0.010 | 3.01 | 4,476 | 19.8 |
+
+## Fresh seeds 200–209
+
+| Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |
+|---|---|---|---|---|---|---|
+| Density 100–500, spread-out | QLFR (base paper, as published) | +0.102 ± 0.010 | 0.97 ± 0.01 | 0.88 ± 0.02 | +0.74 | **better on both** |
+| Density 100–500, spread-out | QLFR + same retransmission | +0.030 ± 0.009 | 0.82 ± 0.02 | 0.80 ± 0.02 | +0.12 | **better on both** |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | +0.156 ± 0.012 | 1.03 ± 0.01 | 0.88 ± 0.02 | +0.90 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, simultaneous | QLFR + same retransmission | +0.018 ± 0.006 | 0.79 ± 0.02 | 0.78 ± 0.02 | -0.02 | **better on both** |
+| 1 source | QLFR (base paper, as published) | +0.026 ± 0.022 | 0.71 ± 0.05 | 0.69 ± 0.05 | +0.39 | **better on both** |
+| 1 source | QLFR + same retransmission | +0.026 ± 0.024 | 0.70 ± 0.04 | 0.68 ± 0.04 | +0.37 | **better on both** |
+| 2 sources | QLFR (base paper, as published) | +0.075 ± 0.014 | 0.86 ± 0.06 | 0.79 ± 0.05 | +0.50 | **better on both** |
+| 2 sources | QLFR + same retransmission | +0.054 ± 0.018 | 0.94 ± 0.06 | 0.89 ± 0.05 | +0.58 | **better on both** |
+| 5 sources | QLFR (base paper, as published) | +0.097 ± 0.023 | 0.96 ± 0.03 | 0.86 ± 0.03 | +0.60 | **better on both** |
+| 5 sources | QLFR + same retransmission | +0.035 ± 0.010 | 0.80 ± 0.04 | 0.77 ± 0.04 | -0.01 | **better on both** |
+| 10 sources | QLFR (base paper, as published) | +0.153 ± 0.015 | 1.16 ± 0.02 | 0.92 ± 0.03 | +1.64 | **higher PDR, less energy per delivered packet** |
+| 10 sources | QLFR + same retransmission | +0.028 ± 0.013 | 0.83 ± 0.01 | 0.80 ± 0.02 | -0.20 | **better on both** |
+| 1 m/s | QLFR (base paper, as published) | +0.098 ± 0.014 | 0.94 ± 0.04 | 0.84 ± 0.04 | +0.24 | **better on both** |
+| 1 m/s | QLFR + same retransmission | +0.058 ± 0.015 | 0.85 ± 0.05 | 0.80 ± 0.04 | -0.07 | **better on both** |
+| 5 m/s | QLFR (base paper, as published) | +0.071 ± 0.022 | 0.96 ± 0.02 | 0.88 ± 0.03 | +0.86 | **better on both** |
+| 5 m/s | QLFR + same retransmission | +0.009 ± 0.012 | 0.80 ± 0.04 | 0.79 ± 0.04 | +0.23 | same PDR, less energy |
+
+Absolute values:
+
+| Scenario | Protocol | PDR | Delay (s) | Energy (J) | J/pkt |
+|---|---|---|---|---|---|
+| Density 100–500, spread-out | QLFR (base paper, as published) | 0.792 ± 0.007 | 1.99 | 4,670 | 22.5 |
+| Density 100–500, spread-out | QLFR + same retransmission | 0.864 ± 0.007 | 2.61 | 5,520 | 24.9 |
+| Density 100–500, spread-out | LAQR-E (ours) | 0.894 ± 0.005 | 2.73 | 4,543 | 19.8 |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | 0.695 ± 0.013 | 2.28 | 4,314 | 23.0 |
+| Density 100–500, simultaneous | QLFR + same retransmission | 0.832 ± 0.005 | 3.21 | 5,641 | 25.9 |
+| Density 100–500, simultaneous | LAQR-E (ours) | 0.851 ± 0.007 | 3.18 | 4,457 | 20.2 |
+| 1 source | QLFR (base paper, as published) | 0.938 ± 0.027 | 0.73 | 2,380 | 51.0 |
+| 1 source | QLFR + same retransmission | 0.938 ± 0.025 | 0.75 | 2,388 | 51.1 |
+| 1 source | LAQR-E (ours) | 0.964 ± 0.026 | 1.12 | 1,663 | 34.6 |
+| 2 sources | QLFR (base paper, as published) | 0.900 ± 0.008 | 0.92 | 2,864 | 31.8 |
+| 2 sources | QLFR + same retransmission | 0.921 ± 0.012 | 0.84 | 2,608 | 28.3 |
+| 2 sources | LAQR-E (ours) | 0.975 ± 0.010 | 1.42 | 2,439 | 25.0 |
+| 5 sources | QLFR (base paper, as published) | 0.837 ± 0.022 | 2.17 | 4,652 | 22.3 |
+| 5 sources | QLFR + same retransmission | 0.898 ± 0.005 | 2.78 | 5,547 | 24.7 |
+| 5 sources | LAQR-E (ours) | 0.934 ± 0.009 | 2.77 | 4,449 | 19.1 |
+| 10 sources | QLFR (base paper, as published) | 0.600 ± 0.022 | 2.73 | 5,149 | 17.2 |
+| 10 sources | QLFR + same retransmission | 0.725 ± 0.024 | 4.56 | 7,180 | 19.8 |
+| 10 sources | LAQR-E (ours) | 0.753 ± 0.017 | 4.37 | 5,955 | 15.8 |
+| 1 m/s | QLFR (base paper, as published) | 0.856 ± 0.018 | 2.04 | 4,621 | 21.6 |
+| 1 m/s | QLFR + same retransmission | 0.896 ± 0.003 | 2.35 | 5,117 | 22.8 |
+| 1 m/s | LAQR-E (ours) | 0.955 ± 0.015 | 2.28 | 4,320 | 18.1 |
+| 5 m/s | QLFR (base paper, as published) | 0.834 ± 0.019 | 2.19 | 4,644 | 22.3 |
+| 5 m/s | QLFR + same retransmission | 0.896 ± 0.005 | 2.83 | 5,614 | 25.1 |
+| 5 m/s | LAQR-E (ours) | 0.905 ± 0.011 | 3.06 | 4,451 | 19.7 |
+
+## Uanmaccw mac, seeds 0–9 (no re-tuning)
+
+| Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |
+|---|---|---|---|---|---|---|
+| Density 100–500, spread-out | QLFR (base paper, as published) | +0.119 ± 0.039 | 1.30 ± 0.72 | 1.15 ± 0.58 | +0.78 | higher PDR, same energy |
+| Density 100–500, spread-out | QLFR + same retransmission | +0.035 ± nan | 0.89 ± nan | 0.86 ± nan | +0.14 | no significant difference |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | +0.162 ± 0.046 | 1.34 ± 0.78 | 1.13 ± 0.54 | +0.81 | higher PDR, same energy |
+| Density 100–500, simultaneous | QLFR + same retransmission | +0.024 ± nan | 0.80 ± nan | 0.79 ± nan | -0.40 | no significant difference |
+
+Absolute values:
+
+| Scenario | Protocol | PDR | Delay (s) | Energy (J) | J/pkt |
+|---|---|---|---|---|---|
+| Density 100–500, spread-out | QLFR (base paper, as published) | 0.795 ± 0.041 | 2.33 | 4,086 | 19.5 |
+| Density 100–500, spread-out | QLFR + same retransmission | 0.880 ± nan | 2.98 | 5,626 | 25.2 |
+| Density 100–500, spread-out | LAQR-E (ours) | 0.914 ± 0.002 | 3.11 | 4,968 | 21.2 |
+| Density 100–500, simultaneous | QLFR (base paper, as published) | 0.712 ± 0.055 | 2.74 | 3,898 | 20.1 |
+| Density 100–500, simultaneous | QLFR + same retransmission | 0.854 ± nan | 3.96 | 6,169 | 27.9 |
+| Density 100–500, simultaneous | LAQR-E (ours) | 0.874 ± 0.009 | 3.55 | 4,865 | 21.6 |

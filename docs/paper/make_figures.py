@@ -312,6 +312,63 @@ def fig_eval_e():
     plt.close(fig)
 
 
+def fig_eval_er():
+    """Final LAQR-E vs QLFR as published and QLFR + same retransmission: paired differences, eval and fresh seeds."""
+    if not (NS3 / "ns3_eval_er.csv").exists():
+        return
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("report_er", ROOT / "ns3_port" / "report_er.py")
+    rep = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rep)
+    d = rep.load()
+    short = ["Density, spread-out", "Density, simultaneous", "1 source", "2 sources", "5 sources", "10 sources"]
+    short += ["1 m/s", "5 m/s"]
+    sets = [("eval", lab, g) for lab, (_, g) in zip(short, rep.scenarios(d[d.seedset == "eval"]), strict=True)]
+    fresh = dict(zip(short, (g for _, g in rep.scenarios(d[d.seedset == "fresh"])), strict=True))
+    cw = d[d.seedset == "cw"]
+    if not cw.empty:
+        for sc, lab in [("desync", "CW MAC, spread-out"), ("sync", "CW MAC, simultaneous")]:
+            sets.append(("cw", lab, cw[cw.scenario == sc]))
+    labels = [lab for _, lab, _ in sets]
+
+    def stats(g, b):
+        e, q = rep.per_seed(g, "laqr_e"), rep.per_seed(g, b)
+        k = e.index.intersection(q.index)
+        dp = 100 * (e.pdr[k] - q.pdr[k])
+        er = e.energy_used[k] / q.energy_used[k]
+        jr = e.jpp[k] / q.jpp[k]
+        return [dp.mean(), ci95(dp), er.mean(), ci95(er), jr.mean(), ci95(jr)]
+
+    y = np.arange(len(labels))
+    fig, axs = plt.subplots(1, 3, figsize=(2 * COL_W + 0.2, 0.26 * len(labels) + 0.9), sharey=True)
+    for bi, (b, name, col) in enumerate(
+        [("qlfr", "vs QLFR as published", "black"), ("qlfr_r", "vs QLFR + same retransmission", "#9e9e9e")]
+    ):
+        off = -0.19 if bi == 0 else 0.19
+        st = np.array([stats(g, b) for _, _, g in sets])
+        fr = np.array([stats(fresh[lab], b) if lab in fresh else [np.nan] * 6 for lab in labels])
+        for ax, c in zip(axs, [0, 2, 4], strict=True):
+            ax.barh(
+                y + off, st[:, c], 0.36, xerr=st[:, c + 1], color=col, label=name, capsize=1.5, error_kw={"lw": 0.7}
+            )
+            ax.plot(fr[:, c], y + off, "D", ms=2.6, color="#d1495b", label="fresh seeds 200–209" if bi else None)
+    axs[0].axvline(0, color="k", lw=0.8)
+    for ax in axs[1:]:
+        ax.axvline(1, color="k", lw=0.8)
+        ax.set_xlim(0.55, 1.25)
+    axs[0].set(yticks=y, yticklabels=labels, xlabel="$\\Delta$PDR (points)", title="(a) delivery: right = better")
+    axs[1].set(xlabel="energy ratio", title="(b) energy: left = better")
+    axs[2].set(xlabel="energy per delivered packet", title="(c) J/packet: left = better")
+    axs[0].invert_yaxis()
+    fig.tight_layout(w_pad=0.6)
+    h, lb = axs[0].get_legend_handles_labels()
+    fig.legend(h, lb, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.06), fontsize=6.5, frameon=False)
+    fig.savefig(OUT / "eval_er.pdf")
+    fig.savefig(OUT.parent / "previews" / "eval_er.png", dpi=200)
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT.parent / "previews").mkdir(exist_ok=True)
@@ -322,6 +379,7 @@ def main():
     fig_python()
     fig_frontier()
     fig_eval_e()
+    fig_eval_er()
     shutil.copy2(ROOT / "qlfr_repro" / "figures" / "paper_fig6_delay.png", OUT / "reproduction_delay.png")
     shutil.copy2(ROOT / "ns3_port" / "gui" / "viewer_screenshot.png", OUT / "snapshot.png")
     print("figures:", ", ".join(sorted(p.name for p in OUT.iterdir())))

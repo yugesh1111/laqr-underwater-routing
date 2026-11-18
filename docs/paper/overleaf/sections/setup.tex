@@ -18,7 +18,7 @@ A separate ns-3 program, with the same models and settings, prints what ns-3 com
 The holding-time step $k=0.15$~s exceeds airtime plus the largest propagation difference between candidates (0.126~s), so a better-ranked forward always starts first. The 0.5~s acknowledgement window covers the 0.253~s worst case.
 
 \subsection{Protocols}
-QLFR~\cite{zhou2021qlfr} (with $P_{th}=0.90$ and $0.97$); DBR~\cite{yan2008dbr} (beaconless depth-based flooding); LAQR v1 (beacon estimates); LAQR-CA (rank-attributed estimates); LAQR-CB and LAQR-CB-HR (bias-corrected, $\rho=0.999$ and $0.9999$); and ``+R'' variants with one implicit-acknowledgement retransmission, given to QLFR as well for a fair comparison.
+QLFR~\cite{zhou2021qlfr} (with $P_{th}=0.90$ and $0.97$); DBR~\cite{yan2008dbr} (beaconless depth-based flooding); LAQR v1 (beacon estimates); LAQR-CA (rank-attributed estimates); LAQR-CB and LAQR-CB-HR (bias-corrected, $\rho=0.999$ and $0.9999$); ``+R'' variants with one implicit-acknowledgement retransmission, given to QLFR as well for a fair comparison; and LAQR-E (Section~\ref{sec:laqre}), with $\rho=0.95$, beacons every second round, the survival model and one retransmission.
 
 \subsection{Statistical protocol}
 Every setting was fixed on \emph{development} seeds (101--103 in ns-3; 100--104 in Python) before running \emph{evaluation} seeds 0--9; one Python revision was re-confirmed on fresh seeds 200--209. We report means with 95\% confidence intervals over seeds, and paired differences on identical seeds and topologies. A regression test re-runs nine ns-3 configurations and reproduces the committed results exactly.
