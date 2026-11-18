@@ -143,6 +143,11 @@ struct Params
     uint32_t fixedL{
         0}; // QLFR: > 0 fixes the global list length (no adaptation), for trade-off curves
     double beta{0.05}, rho{0.99}, wLq{0.25}, prior{0.9};
+    // Drain-aware ranking (LAQR-E+L): > 0 lowers candidate j's score by drainW * (u_j / mean u -
+    // 1), where u = energy already used (from the residual energy carried in every header and
+    // beacon) and the mean is over the sender's fresh down-depth neighbours. Spreads forwarding off
+    // the most-drained relays.
+    double drainW{0};
     bool resetP{true};
     int ackMode{
         0}; // 0: beacon estimator; 3: LAQR-CA implicit ACKs; 4: LAQR-CB (3 + bias correction)
@@ -776,11 +781,29 @@ LaqrSim::PriorityList(uint32_t i)
 {
     double di = Depth(i);
     std::vector<std::pair<double, uint32_t>> c;
+    double meanUsed = 0;
+    if (P.drainW > 0)
+    {
+        uint32_t m = 0;
+        for (auto& [j, n] : S[i].nbr)
+        {
+            if (Fresh(i, n) && n.depth < di && !S[j].sink)
+            {
+                meanUsed += P.eIni - n.energy;
+                ++m;
+            }
+        }
+        meanUsed = m ? meanUsed / m : 0;
+    }
     for (auto& [j, n] : S[i].nbr)
     {
         if (Fresh(i, n) && n.depth < di)
         {
             double score = S[i].Q.count(j) ? S[i].Q[j] : 0.0;
+            if (P.drainW > 0 && meanUsed > 1e-9 && !S[j].sink)
+            {
+                score -= P.drainW * ((P.eIni - n.energy) / meanUsed - 1.0);
+            }
             if (P.thompson && P.protocol == "laqr" && !S[j].sink)
             {
                 // Thompson sample of this candidate's reception: explores uncertain candidates
@@ -1415,6 +1438,7 @@ main(int argc, char* argv[])
                  "QLFR: fixed global list length (0 = adaptive, as in the paper)",
                  P.fixedL);
     cmd.AddValue("beta", "LAQR link EWMA rate", P.beta);
+    cmd.AddValue("drainW", "drain-aware ranking weight (0 = off)", P.drainW);
     cmd.AddValue("rho", "LAQR per-hop reliability target", P.rho);
     cmd.AddValue("wLq", "LAQR link-quality weight", P.wLq);
     cmd.AddValue("prior", "LAQR prior link success", P.prior);
