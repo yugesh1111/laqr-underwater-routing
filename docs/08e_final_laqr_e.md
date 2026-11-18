@@ -87,4 +87,29 @@ Over all 320 paired runs, LAQR-E:
 
 ## 6. Generality and stress
 
-<!-- CW_STRESS -->
+**Second MAC (UanMacCw, seeds 0–9, no re-tuning):**
+
+| Traffic | vs QLFR | vs QLFR+R |
+|---|---|---|
+| Spread-out | +8.6 ± 1.2 points at 0.96× energy (better on both) | +2.9 ± 0.8 at 0.88× (better on both) |
+| Simultaneous | +12.8 ± 1.6 at 1.01× energy, 0.89× J/pkt | +2.3 ± 0.5 at 0.80× (better on both) |
+
+**Stress tests (seeds 0–9, 300 nodes):**
+
+| Stress | vs QLFR | vs QLFR+R |
+|---|---|---|
+| 7 m/s | +2.8 ± 1.7 at 0.91× (better on both) | −0.7 ± 1.4 at 0.77× (same PDR, 23% less energy) |
+| 20 sources | +11.6 ± 1.1 at 1.25×, 0.96× J/pkt | +1.9 ± 1.0 at 0.88× (better on both) |
+| 100 rounds | +9.7 ± 1.5 at 0.97× (better on both) | +4.5 ± 0.8 at 0.84× (better on both) |
+
+**Sensitivity (5 sources, one setting changed at a time, vs QLFR):**
+
+| Setting | PDR | Energy ratio | Verdict |
+|---|---|---|---|
+| default (ρ 0.95, beacon every 2, 1 retx) | 0.938 | 0.97 | better on both |
+| ρ = 0.9 | 0.888 | 0.88 | better on both |
+| ρ = 0.99 | 0.952 | 1.02 | higher PDR, less J/pkt |
+| beacon every 3 rounds | 0.911 | 0.77 | better on both |
+| 2 retransmissions | 0.965 | 1.23 | higher PDR, more energy |
+
+No setting or stress case is worse than either baseline.

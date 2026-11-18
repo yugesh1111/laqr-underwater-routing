@@ -139,6 +139,12 @@ Absolute values:
 
 | Scenario | Baseline | ΔPDR | Energy ratio | J/pkt ratio | ΔDelay (s) | Verdict |
 |---|---|---|---|---|---|---|
+| 7 m/s | QLFR (base paper, as published) | +0.028 ± 0.017 | 0.91 ± 0.02 | 0.89 ± 0.03 | +0.90 | **better on both** |
+| 7 m/s | QLFR + same retransmission | -0.007 ± 0.014 | 0.77 ± 0.03 | 0.78 ± 0.02 | +0.34 | same PDR, less energy |
+| 20 sources | QLFR (base paper, as published) | +0.116 ± 0.011 | 1.25 ± 0.03 | 0.96 ± 0.01 | +2.55 | **higher PDR, less energy per delivered packet** |
+| 20 sources | QLFR + same retransmission | +0.019 ± 0.010 | 0.88 ± 0.02 | 0.85 ± 0.02 | +0.04 | **better on both** |
+| 100 rounds (twice as long) | QLFR (base paper, as published) | +0.097 ± 0.015 | 0.97 ± 0.01 | 0.87 ± 0.02 | +0.69 | **better on both** |
+| 100 rounds (twice as long) | QLFR + same retransmission | +0.045 ± 0.008 | 0.84 ± 0.03 | 0.80 ± 0.03 | +0.16 | **better on both** |
 
 ## Sensitivity: one LAQR-E setting changed at a time (300 nodes, 5 sources, seeds 0–9)
 
@@ -147,3 +153,7 @@ Default: ρ = 0.95, beacon every 2 rounds, 1 retransmission.
 | Setting | PDR | Energy (J) | ΔPDR vs QLFR | Energy ratio vs QLFR | Verdict vs QLFR |
 |---|---|---|---|---|---|
 | default | 0.938 | 4,489 | — | — | — |
+| ρ = 0.9 | 0.888 | 4,048 | +0.044 ± 0.024 | 0.88 ± 0.02 | **better on both** |
+| ρ = 0.99 | 0.952 | 4,689 | +0.108 ± 0.020 | 1.02 ± 0.02 | **higher PDR, less energy per delivered packet** |
+| beacon every 3 rounds | 0.911 | 3,549 | +0.067 ± 0.019 | 0.77 ± 0.03 | **better on both** |
+| 2 retransmissions | 0.965 | 5,688 | +0.121 ± 0.019 | 1.23 ± 0.04 | higher PDR, more energy |

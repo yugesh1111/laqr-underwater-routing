@@ -1,1 +1,17 @@
-% filled in when the UanMacCw and stress runs complete
+\emph{A second MAC, without re-tuning.} We repeated the density sweep under \texttt{UanMacCw} (carrier sense with contention window, seeds 0--9) with the same settings. Against QLFR as published, LAQR-E delivers $+8.6\pm1.2$ points with spread-out traffic at $0.96\times$ the energy, and $+12.8\pm1.6$ points with simultaneous traffic at $1.01\times$ the energy. In the second case each delivered packet costs 11\% less. Against QLFR+R it is better on both delivery and energy in both patterns: $+2.9\pm0.8$ points at $0.88\times$, and $+2.3\pm0.5$ points at $0.80\times$.
+
+\emph{Stress tests} (seeds 0--9, 300 nodes) push beyond the evaluated range:
+\begin{itemize}
+\item \emph{7~m/s mobility.} Against QLFR, LAQR-E delivers $+2.8\pm1.7$ points at $0.91\times$ the energy. Against QLFR+R it delivers the same ($-0.7\pm1.4$) with 23\% less energy.
+\item \emph{20 sources.} Against QLFR, it delivers $+11.6\pm1.1$ points at 4\% less energy per delivered packet. Against QLFR+R it is better on both: $+1.9\pm1.0$ points at $0.88\times$.
+\item \emph{100 rounds}, twice as long, testing whether learned state degrades. Against QLFR, it delivers $+9.7\pm1.5$ points at $0.97\times$. Against QLFR+R, $+4.5\pm0.8$ points at $0.84\times$.
+\end{itemize}
+
+\emph{Sensitivity.} We changed one setting at a time (5 sources), comparing each variant with QLFR as published:
+\begin{itemize}
+\item $\rho=0.9$: still better on both delivery and energy.
+\item $\rho=0.99$: delivers more but spends more total energy, with less energy per delivered packet.
+\item Beacons every third round: better on both, at $0.77\times$ QLFR's energy, for 2.7 points less delivery than the default.
+\item Two retransmissions: the highest delivery (96.5\%), at $1.23\times$ QLFR's energy. One retransmission captures most of the gain.
+\end{itemize}
+No variant was worse than QLFR, so the result does not hinge on a finely tuned setting.
