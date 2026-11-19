@@ -1,0 +1,3 @@
+seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails
+eval,load,desync,qlfr_r,1,qlfr,300,0,3,1,0.671037,2235.92,95744.2,6.56,15250,0
+eval,load,desync,qlfr_r,2,qlfr,300,0,3,0.97,0.804001,2321.8,100836,7.18,15250,0

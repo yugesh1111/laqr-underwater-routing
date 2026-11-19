@@ -12,7 +12,8 @@ export LD_LIBRARY_PATH=$NS3/build/lib
 BIN=${LAQR_BIN:-$NS3/build/scratch/laqr-sim/ns3.44-laqr-sim}
 COMMON="--rounds=50 --rateBps=20000 --fcHz=40000 --bwHz=20000 --txPowerDb=114 --k=0.15 --roundS=20 --cutHolds=0 --retxJitter=1"
 ER="--protocol=laqr --ackMode=3 --ackWait=0.5 --ageModel=1 --helloEvery=2 --freshRounds=2 --retx=1 --rho=0.95"
-QLAR=${QLAR_ARGS:?set QLAR_ARGS to the tuned QLAR options}
+# QLAR as frozen on development seeds (ns3_qlar_dev2.csv, ns3_qlar_dev3.csv)
+QLAR=${QLAR_ARGS:-"--protocol=qlar --ackWait=0.5 --retx=3 --qlarReselect=1 --qlarRange=150 --qlarHmin=20 --qlarHmax=160"}
 run() { local set=$1 k=$2 x=$3 sc=$4 v=$5 n=$6 src=$7 sp=$8 s=$9 j=${10}; shift 10
   echo "$set,$x,$sc,$v,$src,$($BIN $COMMON --fadingK=$k --nodes=$n --sources=$src --speed=$sp --seed=$s --dataJitter=$j "$@" 2>/dev/null | head -1)"; }
 export -f run; export BIN COMMON
