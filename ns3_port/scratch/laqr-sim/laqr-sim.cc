@@ -284,6 +284,11 @@ struct Params
     uint32_t minDataSamples{
         3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
     uint32_t retx{0}; // implicit-ACK retransmissions allowed per hop (any protocol)
+    // Self-tuning reliability target (LAQR-E2): > 0 is the target rate of failed hops (no forward overheard,
+    // lists without a sink). Each node moves log10(1 - rho_i) by -rhoEta * (observed - target) per hop, within
+    // [rhoMin, rhoMax]: lists lengthen where hops fail more often than targeted (e.g. under fading) and shorten
+    // where they do not. Uses only the implicit ACKs the estimator already collects.
+    double adaptRho{0}, rhoMin{0.95}, rhoMax{0.995}, rhoEta{0.05};
     double retxJitter{
         0}; // > 0: add U(0, retxJitter) s to the implicit-ACK timeout (desynchronises retries)
     bool cutHolds{
@@ -355,6 +360,7 @@ struct NodeState
     // LAQR-A: EWMA of the implicit-ACK sample y by neighbour age in rounds (-1 = no sample yet)
     std::vector<double> ageY = std::vector<double>(16, -1.0);
     int64_t lastDataRound{-1000}; // last round in which this node transmitted a data packet
+    double rhoX{-1.30103};        // self-tuning target: log10(1 - rho_i), starts at rho = 0.95
     Vector vel{0, 0, 0};          // own velocity (navigation system); Gauss-Markov state
     std::map<uint64_t, uint32_t> holeTries; // QLAR: retries of a packet cached at a routing hole
     std::map<uint64_t, std::set<uint32_t>>
@@ -499,6 +505,7 @@ class LaqrSim
     int64_t QlarNextHop(uint32_t i, uint64_t key);
     void QlarHello(uint32_t i);
     std::array<uint32_t, 6> qlarDist{};
+    double rhoSum{0}, rhoN{0}; // mean self-tuned rho over hops
     uint32_t qlarHoleCached{0}, loopDrops{0}, retxExhausted{0}, exhaustedNoRx{0};
     static constexpr double kNoNbr = -1000.0; // advertised V of a node without neighbours
 };
@@ -1048,7 +1055,8 @@ LaqrSim::PriorityList(uint32_t i)
             }
             out.push_back(j);
             miss *= 1.0 - Peff(i, j);
-            bool enough = P.ackMode == 5 ? miss <= target : 1.0 - miss >= P.rho;
+            double rho = P.adaptRho > 0 ? 1.0 - std::pow(10.0, S[i].rhoX) : P.rho;
+            bool enough = P.ackMode == 5 ? miss <= target : 1.0 - miss >= rho;
             if (enough || out.size() >= P.listLenMax)
             {
                 break;
@@ -1665,6 +1673,14 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         S[i].predRate += P.betaD * (std::clamp(n.p, 0.0, 1.0) - S[i].predRate);
     }
     (m >= 0 ? ackOk : ackFail)++;
+    if (P.adaptRho > 0 && !hasSink && !list.empty())
+    {
+        double fail = m < 0 ? 1.0 : 0.0;
+        double lo = std::log10(1.0 - P.rhoMax), hi = std::log10(1.0 - P.rhoMin);
+        S[i].rhoX = std::clamp(S[i].rhoX - P.rhoEta * (fail - P.adaptRho), lo, hi);
+        rhoSum += 1.0 - std::pow(10.0, S[i].rhoX);
+        rhoN += 1.0;
+    }
     // optional time diversity: nobody was heard forwarding and no sink could have taken it
     uint32_t maxRetx = P.retx + ((P.adaptRetx && S[i].fast) ? 1u : 0u);
     // QLAR: a sink never forwards, so no implicit ACK ever arrives and the paper's rule ("no
@@ -1777,7 +1793,7 @@ LaqrSim::Report() const
               << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << ","
               << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
               << sendFails << std::endl;
-    std::cerr << "debug qlarDist50m=" << qlarDist[0] << "/" << qlarDist[1] << "/" << qlarDist[2]
+    std::cerr << "debug meanRho=" << (rhoN > 0 ? rhoSum / rhoN : 0) << " qlarDist50m=" << qlarDist[0] << "/" << qlarDist[1] << "/" << qlarDist[2]
               << "/" << qlarDist[3] << "/" << qlarDist[4] << "/" << qlarDist[5]
               << " exhausted=" << retxExhausted << " exhaustedNoRx=" << exhaustedNoRx
               << " loopDrops=" << loopDrops << " holeCached=" << qlarHoleCached
@@ -1956,6 +1972,10 @@ main(int argc, char* argv[])
                  "QLAR: resend sink hops up to the retransmission limit",
                  P.qlarSinkRetx);
     cmd.AddValue("retxJitter", "random extra implicit-ACK timeout U(0, x) s", P.retxJitter);
+    cmd.AddValue("adaptRho", "self-tuning rho: target failed-hop rate (0 = fixed --rho)", P.adaptRho);
+    cmd.AddValue("rhoMin", "self-tuning rho: lower bound", P.rhoMin);
+    cmd.AddValue("rhoMax", "self-tuning rho: upper bound", P.rhoMax);
+    cmd.AddValue("rhoEta", "self-tuning rho: step in log10(1 - rho) per hop", P.rhoEta);
     cmd.AddValue("gmAlpha", "Gauss-Markov mobility memory per round (0 = random walk)", P.gmAlpha);
     cmd.AddValue("resetP", "reset p_hat when a neighbour times out", P.resetP);
     cmd.AddValue("txPowerDb", "UanPhyGen TxPower (dB re uPa)", P.txPowerDb);

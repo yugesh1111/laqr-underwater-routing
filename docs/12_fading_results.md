@@ -34,3 +34,24 @@ These runs predate the randomised implicit-ACK timeout. The re-evaluation with i
 
    Why: with independent per-packet fades, a link's reliability in one transmission says little about the next. A list sized to a reliability target from *learned* per-link probabilities is then no better than a fixed-length list, and the extra beacons are what buy the delivery.
 4. **Open improvement:** a fade-aware list rule, for example adding candidates when the learned link estimates are noisy (high variance between consecutive samples). Development seeds first.
+
+## Follow-up on development seeds (random retry delay on for every protocol)
+
+**A stricter reliability target:** `ns3_fade_dev.csv`, `ns3_rho_dev.csv`.
+
+- **Rayleigh, 5 sources:** ρ = 0.995 lifts LAQR-E from 0.853 to 0.899.
+  - That equals QLFR+R (0.899), at 0.71× its energy.
+  - It is +2.8 points over QLFR-SR (0.871), at about the same energy.
+- **Rayleigh, 10 sources:** the best setting reaches 0.785, against 0.807 for QLFR+R (at 1.44× energy) and 0.748 for QLFR-SR.
+- **K = 5:** ρ = 0.995 is the best of all variants: 0.951 at 5 sources, 0.835 at 10.
+- **Without fading:** ρ = 0.995 adds only +0.4 to +1.7 points over ρ = 0.95, at 4–11% more energy and a 5–13% shorter lifetime.
+
+**Self-tuning ρ (negative result).** Each node steered log10(1−ρ) toward a target rate of failed hops, using its own implicit ACKs.
+- The nodes settled at almost the same ρ with and without fading (0.967 against 0.968). Failed hops are dominated by collisions and missed overhearing in every channel, so this signal cannot detect fading.
+- Under Rayleigh it delivered 0.82–0.84, against 0.899 with a fixed ρ = 0.995. It is not adopted.
+
+**Decision.** ρ is a deployment setting with measured guidance:
+- ρ = 0.95 (default) for benign channels, best for energy and lifetime;
+- ρ = 0.995 ("fading profile") for channels with deep fades.
+
+Both are evaluated on held-out and fresh seeds by `run_eval_v2.sh` and `run_eval_v2b.sh`.
