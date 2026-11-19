@@ -1,0 +1,69 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: IEEEtran.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: refs.bib
+Warning--string name "june" is undefined
+--line 5 of file refs.bib
+Warning--string name "sept" is undefined
+--line 21 of file refs.bib
+Warning--string name "sept" is undefined
+--line 31 of file refs.bib
+Warning--string name "july" is undefined
+--line 45 of file refs.bib
+Warning--string name "sept" is undefined
+--line 51 of file refs.bib
+Warning--string name "july" is undefined
+--line 57 of file refs.bib
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+
+Done.
+You've used 34 entries,
+            4087 wiz_defined-function locations,
+            1052 strings with 16073 characters,
+and the built_in function-call counts, 26412 in all, are:
+= -- 2506
+> -- 529
+< -- 76
++ -- 252
+- -- 122
+* -- 1211
+:= -- 4065
+add.period$ -- 78
+call.type$ -- 34
+change.case$ -- 32
+chr.to.int$ -- 30
+cite$ -- 34
+duplicate$ -- 2182
+empty$ -- 2040
+format.name$ -- 153
+if$ -- 6306
+int.to.chr$ -- 0
+int.to.str$ -- 34
+missing$ -- 368
+newline$ -- 189
+num.names$ -- 34
+pop$ -- 814
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 2
+skip$ -- 2322
+stack$ -- 0
+substring$ -- 596
+swap$ -- 1735
+text.length$ -- 66
+text.prefix$ -- 0
+top$ -- 5
+type$ -- 34
+warning$ -- 0
+while$ -- 69
+width$ -- 36
+write$ -- 457
+(There were 6 warnings)
