@@ -27,3 +27,17 @@ link,200,0
 link,250,0
 energy,0,5.28,100
 energy,1,1.32,100
+fading,0,50,0.87
+fading,0,100,0.66
+fading,0,125,0.5325
+fading,0,150,0.3875
+fading,0,175,0.305
+fading,0,200,0.1975
+fading,0,250,0.0825
+fading,5,50,0.9825
+fading,5,100,0.8675
+fading,5,125,0.7225
+fading,5,150,0.5325
+fading,5,175,0.33
+fading,5,200,0.1575
+fading,5,250,0.01

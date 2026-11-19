@@ -6,9 +6,10 @@ Each value ns-3 computes (`scratch/laqr-validate`, the same models and settings 
 - practical spreading, k = 1.5;
 - the Coates ambient-noise spectrum (wind 1 m/s, shipping 0);
 - BPSK bit error 0.5 erfc(√(Eb/N0));
-- the energy model's P·t.
+- the energy model's P·t;
+- per-packet Rician / Rayleigh fading (`--fadingK`), against the exact delivery probability computed by Monte Carlo over the fading distribution (tolerance: 3 binomial standard deviations for 400 packets).
 
-**40 of 40 checks pass.**
+**54 of 54 checks pass.**
 
 | Check | ns-3 | Expected | Tolerance | Result |
 |---|---|---|---|---|
@@ -51,6 +52,20 @@ Each value ns-3 computes (`scratch/laqr-validate`, the same models and settings 
 | Link delivery at 250 m (SNR 5.90 dB) | 0 | 0 | ±0.02 | PASS |
 | Energy, sender, 100 packets | 5.28 J | 5.28 J | ±1e-06 | PASS |
 | Energy, receiver, 100 packets | 1.32 J | 1.32 J | ±1e-06 | PASS |
+| Faded link delivery at 50 m (Rayleigh) | 0.87 | 0.879938 | ±0.0487551 | PASS |
+| Faded link delivery at 100 m (Rayleigh) | 0.66 | 0.658229 | ±0.0711455 | PASS |
+| Faded link delivery at 125 m (Rayleigh) | 0.5325 | 0.532623 | ±0.0748402 | PASS |
+| Faded link delivery at 150 m (Rayleigh) | 0.3875 | 0.408839 | ±0.0737429 | PASS |
+| Faded link delivery at 175 m (Rayleigh) | 0.305 | 0.297337 | ±0.0685629 | PASS |
+| Faded link delivery at 200 m (Rayleigh) | 0.1975 | 0.20326 | ±0.0603636 | PASS |
+| Faded link delivery at 250 m (Rayleigh) | 0.0825 | 0.0761345 | ±0.039782 | PASS |
+| Faded link delivery at 50 m (Rician K = 5) | 0.9825 | 0.9857 | ±0.0178088 | PASS |
+| Faded link delivery at 100 m (Rician K = 5) | 0.8675 | 0.868278 | ±0.0507283 | PASS |
+| Faded link delivery at 125 m (Rician K = 5) | 0.7225 | 0.722557 | ±0.0671606 | PASS |
+| Faded link delivery at 150 m (Rician K = 5) | 0.5325 | 0.522186 | ±0.0749261 | PASS |
+| Faded link delivery at 175 m (Rician K = 5) | 0.33 | 0.309349 | ±0.0693338 | PASS |
+| Faded link delivery at 200 m (Rician K = 5) | 0.1575 | 0.142324 | ±0.0524073 | PASS |
+| Faded link delivery at 250 m (Rician K = 5) | 0.01 | 0.0114301 | ±0.0159448 | PASS |
 | Protocol timing budget and cutoff |  |  |  | PASS |
 
 ## Derived protocol constraints
@@ -60,6 +75,6 @@ Each value ns-3 computes (`scratch/laqr-validate`, the same models and settings 
 - Holding-time step k = 0.15 s must exceed airtime + the largest propagation-delay difference between candidates (R/c = 0.100 s): 0.1264 s. Margin +0.0236 s, so a better-ranked forward is always heard before a worse-ranked candidate starts.
 - Implicit-ACK window after the last holding time: 0.5 s, against the worst case 2(R/c + airtime) = 0.2528 s.
 
-## What the model does not include
+## Fading
 
-The UAN channel in ns-3 has no small-scale fading and no multipath: a link is either above the receive threshold and nearly error-free, or absent. Losses in `laqr-sim` therefore come from collisions (interference in the SINR), half-duplex conflicts, mobility and range, not from fading. This is why the paper studies fading separately in the Python simulator, and it is stated as a limitation.
+ns-3's UAN channel has no small-scale fading of its own: a link is either above the receive threshold and nearly error-free, or absent. `laqr-sim` therefore adds an optional per-packet, per-receiver block fade (Rician factor K, `--fadingK`; Rayleigh at K = 0) and per-link log-normal shadowing (`--shadowDb`) on top of Thorp. The PHY uses the same faded power for the packet's own SINR and as interference, so fading and collisions act together. With both options off, results are unchanged (regression test).

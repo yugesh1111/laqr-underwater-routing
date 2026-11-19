@@ -63,12 +63,43 @@ def link_pdr(d):
     return (1 - ber) ** ((PAYLOAD_B + MAC_HDR_B) * 8)
 
 
+def faded_link_pdr(d, k, n=200000, seed=1):
+    """Expected delivery at distance d under per-packet Rician fading (K = k; 0 = Rayleigh), E[g] = 1:
+    the receiver locks on only if the faded SNR exceeds the threshold, then BPSK bit errors at that SNR."""
+    import numpy as np
+
+    rng = np.random.default_rng(seed)
+    los, sc = math.sqrt(k / (k + 1)), math.sqrt(1 / (2 * (k + 1)))
+    g = (los + sc * rng.standard_normal(n)) ** 2 + (sc * rng.standard_normal(n)) ** 2
+    snr = snr_db(d) + 10 * np.log10(np.maximum(g, 1e-12))
+    lin = 10 ** (snr / 10) * BW_HZ / RATE_BPS
+    ber = 0.5 * np.vectorize(math.erfc)(np.sqrt(lin))
+    ok = (snr > RX_THRESH_DB) * (1 - ber) ** ((PAYLOAD_B + MAC_HDR_B) * 8)
+    return float(ok.mean())
+
+
+def run_fading(ns3):
+    """laqr-sim's two-node calibration (400 packets per distance) with fading on."""
+    env = dict(os.environ, LD_LIBRARY_PATH=f"{ns3}/build/lib")
+    out = []
+    for k in (0, 5):
+        res = subprocess.run(
+            [f"{ns3}/build/scratch/laqr-sim/ns3.44-laqr-sim", "--calib=1", f"--fadingK={k}"],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=True,
+        ).stdout
+        out += [f"fading,{k},{line.split(',', 2)[2]}" for line in res.split("\n") if line.startswith("calib,")]
+    return out
+
+
 def run(ns3):
     env = dict(os.environ, LD_LIBRARY_PATH=f"{ns3}/build/lib")
     out = subprocess.run(
         [f"{ns3}/build/scratch/laqr-validate/ns3.44-laqr-validate"], capture_output=True, text=True, env=env, check=True
     ).stdout
-    RAW.write_text(out)
+    RAW.write_text(out + "\n".join(run_fading(ns3)) + "\n")
 
 
 def main():
@@ -104,6 +135,11 @@ def main():
             air = (PAYLOAD_B + MAC_HDR_B) * 8 / RATE_BPS
             want = n * air * (TX_W if node == 0 else RX_W)
             check(f"Energy, {'sender' if node == 0 else 'receiver'}, {n} packets", used, want, 1e-6, " J")
+        elif kind == "fading":
+            k, d, pdr = float(r[1]), float(r[2]), float(r[3])
+            want = faded_link_pdr(d, k)
+            tol = 3 * math.sqrt(max(want * (1 - want), 0.01) / 400)  # 3 binomial s.d. for 400 packets
+            check(f"Faded link delivery at {d:g} m ({'Rayleigh' if k == 0 else f'Rician K = {k:g}'})", pdr, want, tol)
         elif kind == "link":
             d, pdr = float(r[1]), float(r[2])
             check(f"Link delivery at {d:g} m (SNR {snr_db(d):.2f} dB)", pdr, link_pdr(d), 0.02)
@@ -139,7 +175,9 @@ def main():
         "- practical spreading, k = 1.5;",
         "- the Coates ambient-noise spectrum (wind 1 m/s, shipping 0);",
         "- BPSK bit error 0.5 erfc(√(Eb/N0));",
-        "- the energy model's P·t.",
+        "- the energy model's P·t;",
+        "- per-packet Rician / Rayleigh fading (`--fadingK`), against the exact delivery probability computed by "
+        "Monte Carlo over the fading distribution (tolerance: 3 binomial standard deviations for 400 packets).",
         "",
         f"**{len(checks) - nfail} of {len(checks)} checks pass.**",
         "",
@@ -149,12 +187,13 @@ def main():
     out += [f"| {' | '.join(c)} |" for c in checks]
     out += ["", "## Derived protocol constraints", "", *derived, ""]
     out += [
-        "## What the model does not include",
+        "## Fading",
         "",
-        "The UAN channel in ns-3 has no small-scale fading and no multipath: a link is either above the receive "
-        "threshold and nearly error-free, or absent. Losses in `laqr-sim` therefore come from collisions "
-        "(interference in the SINR), half-duplex conflicts, mobility and range, not from fading. This is why the "
-        "paper studies fading separately in the Python simulator, and it is stated as a limitation.",
+        "ns-3's UAN channel has no small-scale fading of its own: a link is either above the receive threshold and "
+        "nearly error-free, or absent. `laqr-sim` therefore adds an optional per-packet, per-receiver block fade "
+        "(Rician factor K, `--fadingK`; Rayleigh at K = 0) and per-link log-normal shadowing (`--shadowDb`) on top of "
+        "Thorp. The PHY uses the same faded power for the packet's own SINR and as interference, so fading and "
+        "collisions act together. With both options off, results are unchanged (regression test).",
         "",
     ]
     (R / "ns3_validation.md").write_text("\n".join(out))

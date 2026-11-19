@@ -44,6 +44,62 @@
 
 using namespace ns3;
 
+/**
+ * Thorp path loss plus random fading (off unless --fadingK >= 0 or --shadowDb > 0).
+ *
+ * UanChannel asks the propagation model for the path loss once per transmission and receiver, and
+ * the PHY uses that value both for the packet's own SINR and as interference at that receiver, so a
+ * draw here is a per-packet, per-receiver block fade that collisions see consistently.
+ *  - small-scale fading: power gain g with E[g] = 1, Rician with factor K (K = 0: Rayleigh), drawn
+ *    independently for every packet and receiver;
+ *  - shadowing: log-normal, sigma dB, one value per (unordered) link and round, so it is shared by
+ *    both directions and redrawn as the nodes move.
+ * The draws come from a dedicated generator seeded by the run seed, so runs stay reproducible and
+ * the other random streams of the simulation are untouched.
+ */
+class UanPropModelThorpFading : public UanPropModelThorp
+{
+  public:
+    UanPropModelThorpFading(double k, double shadowDb, double roundS, uint32_t seed)
+        : m_k(k),
+          m_shadowDb(shadowDb),
+          m_roundS(roundS),
+          m_seed(seed),
+          m_rng(seed * 2654435761u + 97u)
+    {
+    }
+
+    double GetPathLossDb(Ptr<MobilityModel> a, Ptr<MobilityModel> b, UanTxMode mode) override
+    {
+        double loss = UanPropModelThorp::GetPathLossDb(a, b, mode);
+        if (m_k >= 0)
+        {
+            // Rician: h = sqrt(K/(K+1)) + sqrt(1/(K+1)) * CN(0,1); g = |h|^2, E[g] = 1
+            std::normal_distribution<double> n01(0.0, 1.0);
+            double los = std::sqrt(m_k / (m_k + 1.0));
+            double sc = std::sqrt(1.0 / (2.0 * (m_k + 1.0)));
+            double re = los + sc * n01(m_rng), im = sc * n01(m_rng);
+            double g = std::max(re * re + im * im, 1e-12);
+            loss -= 10.0 * std::log10(g);
+        }
+        if (m_shadowDb > 0)
+        {
+            uint32_t i = a->GetObject<Node>()->GetId(), j = b->GetObject<Node>()->GetId();
+            auto r = static_cast<uint64_t>(Simulator::Now().GetSeconds() / m_roundS);
+            uint64_t key = (uint64_t(std::min(i, j)) << 40) ^ (uint64_t(std::max(i, j)) << 20) ^ r;
+            std::mt19937_64 h(key * 0x9E3779B97F4A7C15ull + m_seed);
+            std::normal_distribution<double> sh(0.0, m_shadowDb);
+            loss += sh(h);
+        }
+        return loss;
+    }
+
+  private:
+    double m_k, m_shadowDb, m_roundS;
+    uint32_t m_seed;
+    std::mt19937 m_rng;
+};
+
 // ------------------------------------------------------------------------------------------ header
 class LaqrHeader : public Header
 {
@@ -148,6 +204,9 @@ struct Params
     // beacon) and the mean is over the sender's fresh down-depth neighbours. Spreads forwarding off
     // the most-drained relays.
     double drainW{0};
+    // Fading channel (off by default): Rician factor K (< 0: no small-scale fading; 0: Rayleigh)
+    // and log-normal shadowing sigma in dB (0: none). See UanPropModelThorpFading.
+    double fadingK{-1}, shadowDb{0};
     // Data-driven beacon suppression (LAQR-E+S): > 0 makes a node skip a scheduled beacon if it has
     // sent a data packet within the last suppressHello rounds (1 = this round only), because that
     // packet already refreshed its neighbours' entries. Busy relays stop beaconing; quiet nodes
@@ -211,6 +270,17 @@ struct Params
         rxThreshDb{10}; // 114 dB re uPa at 40 kHz: link cutoff 150-175 m (calibrated)
     double fcHz{40000}, bwHz{20000}, rateBps{20000};
 };
+
+/** Thorp, or Thorp plus fading when --fadingK >= 0 or --shadowDb > 0. */
+static Ptr<UanPropModel>
+MakePropModel(const Params& P)
+{
+    if (P.fadingK < 0 && P.shadowDb <= 0)
+    {
+        return CreateObject<UanPropModelThorp>();
+    }
+    return CreateObject<UanPropModelThorpFading>(P.fadingK, P.shadowDb, P.roundS, P.seed);
+}
 
 struct Nbr
 {
@@ -477,7 +547,7 @@ LaqrSim::Build()
         uan.SetMac("ns3::UanMacAloha");
     }
     Ptr<UanChannel> ch = CreateObject<UanChannel>();
-    ch->SetPropagationModel(CreateObject<UanPropModelThorp>());
+    ch->SetPropagationModel(MakePropModel(P));
     ch->SetNoiseModel(CreateObject<UanNoiseModelDefault>());
     NetDeviceContainer devs;
     if (P.mac == "rc")
@@ -1412,7 +1482,7 @@ Calibrate(Params P)
                    DoubleValue(P.rxThreshDb));
         uan.SetMac("ns3::UanMacAloha");
         Ptr<UanChannel> ch = CreateObject<UanChannel>();
-        ch->SetPropagationModel(CreateObject<UanPropModelThorp>());
+        ch->SetPropagationModel(MakePropModel(P));
         ch->SetNoiseModel(CreateObject<UanNoiseModelDefault>());
         NetDeviceContainer devs = uan.Install(nc, ch);
         uint32_t rx = 0;
@@ -1456,6 +1526,10 @@ main(int argc, char* argv[])
     cmd.AddValue("suppressHello",
                  "skip a beacon after data sent within this many rounds (0 = off)",
                  P.suppressHello);
+    cmd.AddValue("fadingK", "Rician K of per-packet fading (< 0: off; 0: Rayleigh)", P.fadingK);
+    cmd.AddValue("shadowDb",
+                 "log-normal shadowing sigma, dB, per link and round (0: off)",
+                 P.shadowDb);
     cmd.AddValue("drainW", "drain-aware ranking weight (0 = off)", P.drainW);
     cmd.AddValue("rho", "LAQR per-hop reliability target", P.rho);
     cmd.AddValue("wLq", "LAQR link-quality weight", P.wLq);
