@@ -1,0 +1,5 @@
+scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails
+desync,laqr_e_j05,5,laqr,300,101,3,0.956,2.61575,4438.72,35585.6,48.052,7625,29
+desync,laqr_e_j0,5,laqr,300,101,3,0.92,2.56188,4366.14,36740.9,48.384,7625,27
+desync,laqr_e_j1,5,laqr,300,101,3,0.976,2.7069,4580.96,34153.6,49.66,7625,23
+desync,qlfr_r_j0,5,qlfr,300,101,3,0.904,2.36817,5186.97,33393.1,54.036,15250,38
