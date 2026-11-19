@@ -272,6 +272,11 @@ struct Params
     // does). The paper does not restrict it; without the restriction packets loop in 100-500 node
     // networks (0.4% delivery on a development run), so the restricted reading is the default.
     bool qlarAdvance{true};
+    // 1: after a missed implicit ACK the retransmission goes to the next-best neighbour (a reading
+    // in QLAR's favour; the paper does not say whether the same next hop is retried)
+    bool qlarReselect{false};
+    bool qlarSinkRetx{
+        true}; // literal reading: a sink hop, never implicitly ACKed, is resent up to the limit
     // Gauss-Markov mobility (velocity memory gmAlpha per round; 0 = the default random walk). RMS
     // speed stays --speed. QLAR's own evaluation uses Gauss-Markov with tuning parameter 0.85.
     double gmAlpha{0.0};
@@ -279,6 +284,8 @@ struct Params
     uint32_t minDataSamples{
         3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
     uint32_t retx{0}; // implicit-ACK retransmissions allowed per hop (any protocol)
+    double retxJitter{
+        0}; // > 0: add U(0, retxJitter) s to the implicit-ACK timeout (desynchronises retries)
     bool cutHolds{
         false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
     std::string mac{"aloha"}; // aloha | cw
@@ -350,6 +357,8 @@ struct NodeState
     int64_t lastDataRound{-1000}; // last round in which this node transmitted a data packet
     Vector vel{0, 0, 0};          // own velocity (navigation system); Gauss-Markov state
     std::map<uint64_t, uint32_t> holeTries; // QLAR: retries of a packet cached at a routing hole
+    std::map<uint64_t, std::set<uint32_t>>
+        qlarFailed; // QLAR reselect: next hops that missed this packet
     bool fast{
         false}; // adaptive beaconing: this node's information goes stale (g(1) below threshold)
     uint32_t ccN{0};
@@ -487,9 +496,10 @@ class LaqrSim
 
     double SinkDist(const Vector& p) const;
     double Let(uint32_t i, const Nbr& n) const;
-    int64_t QlarNextHop(uint32_t i);
+    int64_t QlarNextHop(uint32_t i, uint64_t key);
     void QlarHello(uint32_t i);
-    uint32_t qlarHoleCached{0}, loopDrops{0};
+    std::array<uint32_t, 6> qlarDist{};
+    uint32_t qlarHoleCached{0}, loopDrops{0}, retxExhausted{0}, exhaustedNoRx{0};
     static constexpr double kNoNbr = -1000.0; // advertised V of a node without neighbours
 };
 
@@ -1089,7 +1099,7 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     if (Qlar())
     {
         uint64_t key = (uint64_t(src) << 32) | pktId;
-        int64_t nh = QlarNextHop(i);
+        int64_t nh = QlarNextHop(i, key);
         h.v = S[i].V;
         if (nh < 0)
         {
@@ -1110,6 +1120,8 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
         else
         {
             h.plist = {uint32_t(nh)};
+            double dtrue = CalculateDistance(S[i].mob->GetPosition(), S[nh].mob->GetPosition());
+            qlarDist[std::min(5, int(dtrue / 50.0))]++; // diagnostic: true distance to the next hop
         }
     }
     else if (!dbr)
@@ -1135,6 +1147,10 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
         // delays and airtime
         uint64_t key = (uint64_t(src) << 32) | pktId;
         double wait = P.k * double(h.plist.size() - 1) + P.ackWait;
+        if (P.retxJitter > 0)
+        {
+            wait += std::uniform_real_distribution<double>(0, P.retxJitter)(tsRng);
+        }
         std::vector<uint32_t> ages;
         for (uint32_t j : h.plist)
         {
@@ -1299,7 +1315,7 @@ LaqrSim::Let(uint32_t i, const Nbr& n) const
 }
 
 int64_t
-LaqrSim::QlarNextHop(uint32_t i)
+LaqrSim::QlarNextHop(uint32_t i, uint64_t key)
 {
     // Alg. 2: metrics (Eqs. 3-5), entropy weights (Eqs. 7-10), reward (Eqs. 11-12), Q update (Eq.
     // 2)
@@ -1331,6 +1347,16 @@ LaqrSim::QlarNextHop(uint32_t i)
     {
         S[i].V = kNoNbr;
         return -1;
+    }
+    if (P.qlarReselect && S[i].qlarFailed.count(key))
+    {
+        auto& bad = S[i].qlarFailed[key];
+        if (std::any_of(c.begin(), c.end(), [&](const C& x) { return !bad.count(x.j); }))
+        {
+            c.erase(
+                std::remove_if(c.begin(), c.end(), [&](const C& x) { return bad.count(x.j) > 0; }),
+                c.end());
+        }
     }
     if (P.qlarAdvance && std::any_of(c.begin(), c.end(), [](const C& x) { return x.f[1] > 0; }))
     {
@@ -1643,10 +1669,22 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
     uint32_t maxRetx = P.retx + ((P.adaptRetx && S[i].fast) ? 1u : 0u);
     // QLAR: a sink never forwards, so no implicit ACK ever arrives and the paper's rule ("no
     // implicit ACK before the timeout -> retransmit") resends a sink hop up to the limit
-    bool sinkRetx = Qlar() && hasSink;
+    bool sinkRetx = Qlar() && hasSink && P.qlarSinkRetx;
+    if (m < 0 && !hasSink && S[i].retxDone[key] >= maxRetx)
+    {
+        retxExhausted++;
+        if (!gtRecv.count({i, key, list[0]}))
+        {
+            exhaustedNoRx++; // the (first) candidate never decoded any copy we sent
+        }
+    }
     if (m < 0 && (!hasSink || sinkRetx) && maxRetx > 0 && S[i].retxDone[key] < maxRetx)
     {
         S[i].retxDone[key]++;
+        if (Qlar() && P.qlarReselect && !list.empty())
+        {
+            S[i].qlarFailed[key].insert(list[0]);
+        }
         retxTx++;
         SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
     }
@@ -1739,7 +1777,10 @@ LaqrSim::Report() const
               << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << ","
               << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
               << sendFails << std::endl;
-    std::cerr << "debug loopDrops=" << loopDrops << " holeCached=" << qlarHoleCached
+    std::cerr << "debug qlarDist50m=" << qlarDist[0] << "/" << qlarDist[1] << "/" << qlarDist[2]
+              << "/" << qlarDist[3] << "/" << qlarDist[4] << "/" << qlarDist[5]
+              << " exhausted=" << retxExhausted << " exhaustedNoRx=" << exhaustedNoRx
+              << " loopDrops=" << loopDrops << " holeCached=" << qlarHoleCached
               << " helloSkipped=" << helloSkipped << " helloRx=" << helloRx << " dataRx=" << dataRx
               << " candRx=" << candRx << " voidDrops=" << voidDrops << " gen=" << gen
               << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
@@ -1910,6 +1951,11 @@ main(int argc, char* argv[])
     cmd.AddValue("qlarHoleTries", "QLAR routing hole: retries before dropping", P.qlarHoleTries);
     cmd.AddValue("qlarAdvance", "QLAR: only neighbours that advance toward a sink", P.qlarAdvance);
     cmd.AddValue("qlarRange", "QLAR communication range R used in LET (m)", P.qlarRange);
+    cmd.AddValue("qlarReselect", "QLAR: retransmit to the next-best neighbour", P.qlarReselect);
+    cmd.AddValue("qlarSinkRetx",
+                 "QLAR: resend sink hops up to the retransmission limit",
+                 P.qlarSinkRetx);
+    cmd.AddValue("retxJitter", "random extra implicit-ACK timeout U(0, x) s", P.retxJitter);
     cmd.AddValue("gmAlpha", "Gauss-Markov mobility memory per round (0 = random walk)", P.gmAlpha);
     cmd.AddValue("resetP", "reset p_hat when a neighbour times out", P.resetP);
     cmd.AddValue("txPowerDb", "UanPhyGen TxPower (dB re uPa)", P.txPowerDb);
