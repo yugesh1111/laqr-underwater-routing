@@ -30,6 +30,7 @@
 #include "ns3/uan-module.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <fstream>
@@ -255,7 +256,26 @@ struct Params
     double tsForget{0.95}; // per-sample forgetting of the Beta counts
     double tsW{0.5};       // weight of the sampled link quality in the ranking
     double ackWait{1.0};   // listen time after the last candidate's holding time (s)
-    double betaD{0.2};     // ackMode 3: EWMA rate of data-plane samples
+    // QLAR baseline (Li, Wu, Zhu, Ren, J. Mar. Sci. Eng. 13(12) 2374, 2025): single-path Q-learning
+    // with an entropy-weighted reward of residual energy, distance advance and link expiration time
+    // (LET), LET-adaptive hello interval T_H = tau * min LET, implicit-ACK retransmission. Values
+    // the paper gives: alpha 0.9, gamma 0.3, tau 0.3. Values it leaves open are parameters here.
+    double qlarAlpha{0.9}, qlarGamma{0.3}, qlarTau{0.3};
+    double qlarRmax{2.0},
+        qlarRmin{-1.0}; // rewards for "next hop is a sink" / "next hop has no neighbours"
+    double qlarHmin{10.0}, qlarHmax{80.0}; // bounds on the adaptive hello interval (s)
+    uint32_t qlarPosBytes{24};             // hello carries 3-D position and velocity (6 floats)
+    double qlarHoleWait{2.0}; // routing hole: cache the packet and retry after this (s)
+    uint32_t qlarHoleTries{5};
+    double qlarRange{150}; // communication range R in LET (Eq. 6) and the initial Q-values (Eq. 13)
+    // 1: the action set is the neighbours that advance toward the sink (all neighbours if none
+    // does). The paper does not restrict it; without the restriction packets loop in 100-500 node
+    // networks (0.4% delivery on a development run), so the restricted reading is the default.
+    bool qlarAdvance{true};
+    // Gauss-Markov mobility (velocity memory gmAlpha per round; 0 = the default random walk). RMS
+    // speed stays --speed. QLAR's own evaluation uses Gauss-Markov with tuning parameter 0.85.
+    double gmAlpha{0.0};
+    double betaD{0.2}; // ackMode 3: EWMA rate of data-plane samples
     uint32_t minDataSamples{
         3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
     uint32_t retx{0}; // implicit-ACK retransmissions allowed per hop (any protocol)
@@ -300,6 +320,10 @@ struct Nbr
     double qHeard{0}, qSent{0}; // exponentially forgotten counts
     double ba{1}, bb{1};        // LAQR-TS: Beta posterior of data-plane reception (uniform prior)
     double gtR{0}, gtS{0}; // diagnostic only: true receptions / data packets listed on this link
+    // QLAR: position and velocity carried by the neighbour's last hello, and when it was heard
+    bool hasPos{false};
+    Vector pos{0, 0, 0}, vel{0, 0, 0};
+    double tPos{0};
 };
 
 struct NodeState
@@ -324,6 +348,8 @@ struct NodeState
     // LAQR-A: EWMA of the implicit-ACK sample y by neighbour age in rounds (-1 = no sample yet)
     std::vector<double> ageY = std::vector<double>(16, -1.0);
     int64_t lastDataRound{-1000}; // last round in which this node transmitted a data packet
+    Vector vel{0, 0, 0};          // own velocity (navigation system); Gauss-Markov state
+    std::map<uint64_t, uint32_t> holeTries; // QLAR: retries of a packet cached at a routing hole
     bool fast{
         false}; // adaptive beaconing: this node's information goes stale (g(1) below threshold)
     uint32_t ccN{0};
@@ -452,6 +478,19 @@ class LaqrSim
 
     double Peff(uint32_t i, uint32_t j);
     double PeffLink(uint32_t i, uint32_t j);
+
+    // QLAR
+    bool Qlar() const
+    {
+        return P.protocol == "qlar";
+    }
+
+    double SinkDist(const Vector& p) const;
+    double Let(uint32_t i, const Nbr& n) const;
+    int64_t QlarNextHop(uint32_t i);
+    void QlarHello(uint32_t i);
+    uint32_t qlarHoleCached{0}, loopDrops{0};
+    static constexpr double kNoNbr = -1000.0; // advertised V of a node without neighbours
 };
 
 void
@@ -678,6 +717,17 @@ LaqrSim::StartRound()
             g1Sum += Survival(i, 1);
             g1N += 1.0;
         }
+        if (Qlar())
+        {
+            if (round == 0) // first hello; afterwards each node's LET-adaptive timer takes over
+            {
+                Simulator::Schedule(Seconds(U() * (P.helloWindow - 0.2)),
+                                    &LaqrSim::QlarHello,
+                                    this,
+                                    i);
+            }
+            continue;
+        }
         if (fast || (round + i) % P.helloEvery == 0) // beacon once every helloEvery rounds
         {
             Simulator::Schedule(Seconds(U() * (P.helloWindow - 0.2)), &LaqrSim::SendHello, this, i);
@@ -697,17 +747,58 @@ LaqrSim::Move()
             continue;
         }
         Vector p = S[i].mob->GetPosition();
-        double dx = g(rng), dy = g(rng), dz = g(rng);
-        double n = std::sqrt(dx * dx + dy * dy + dz * dz);
-        double c[3] = {p.x + step * dx / n, p.y + step * dy / n, p.z + step * dz / n};
-        for (double& v : c)
+        double c[3];
+        if (P.gmAlpha > 0)
         {
+            // Gauss-Markov: v_k = a v_(k-1) + sqrt(1 - a^2) sigma w, zero-mean, RMS speed = speed
+            double a = P.gmAlpha, sd = std::sqrt(1.0 - a * a) * P.speed / std::sqrt(3.0);
+            Vector& v = S[i].vel;
+            if (round == 1)
+            {
+                v = Vector(g(rng) * P.speed / std::sqrt(3.0),
+                           g(rng) * P.speed / std::sqrt(3.0),
+                           g(rng) * P.speed / std::sqrt(3.0));
+            }
+            else
+            {
+                v = Vector(a * v.x + sd * g(rng), a * v.y + sd * g(rng), a * v.z + sd * g(rng));
+            }
+            c[0] = p.x + v.x * P.roundS;
+            c[1] = p.y + v.y * P.roundS;
+            c[2] = p.z + v.z * P.roundS;
+        }
+        else
+        {
+            double dx = g(rng), dy = g(rng), dz = g(rng);
+            double n = std::sqrt(dx * dx + dy * dy + dz * dz);
+            c[0] = p.x + step * dx / n;
+            c[1] = p.y + step * dy / n;
+            c[2] = p.z + step * dz / n;
+        }
+        for (int k = 0; k < 3; ++k)
+        {
+            double& v = c[k];
+            if (v < 0 || v > P.area)
+            {
+                double* vk = k == 0 ? &S[i].vel.x : (k == 1 ? &S[i].vel.y : &S[i].vel.z);
+                *vk = -*vk; // reflect the Gauss-Markov velocity as well
+            }
             v = std::fabs(v);
             v = P.area - std::fabs(P.area - v); // reflect at the walls
         }
         if (i < P.nSources)
         {
             c[2] = P.area; // sources stay at the bottom layer
+        }
+        if (P.gmAlpha <= 0)
+        {
+            // own velocity as the navigation system reports it: last displacement per second
+            S[i].vel =
+                Vector((c[0] - p.x) / P.roundS, (c[1] - p.y) / P.roundS, (c[2] - p.z) / P.roundS);
+        }
+        else if (i < P.nSources)
+        {
+            S[i].vel.z = 0;
         }
         S[i].mob->SetPosition(Vector(c[0], c[1], c[2]));
         if (tr.is_open())
@@ -829,6 +920,10 @@ LaqrSim::UpdateQ()
         {
             newV[i] = 0;
             continue;
+        }
+        if (Qlar())
+        {
+            continue; // QLAR updates its Q-values at forwarding time (Alg. 2)
         }
         double ei = Energy(i), di = Depth(i);
         double best = -1e18;
@@ -991,7 +1086,33 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     h.depth = Depth(i);
     h.energy = Energy(i);
     bool dbr = P.protocol == "dbr";
-    if (!dbr)
+    if (Qlar())
+    {
+        uint64_t key = (uint64_t(src) << 32) | pktId;
+        int64_t nh = QlarNextHop(i);
+        h.v = S[i].V;
+        if (nh < 0)
+        {
+            // routing hole (Alg. 2, lines 14-15): cache and retry when the neighbour table changes
+            if (S[i].holeTries[key] < P.qlarHoleTries)
+            {
+                S[i].holeTries[key]++;
+                qlarHoleCached++;
+                Simulator::Schedule(Seconds(P.qlarHoleWait),
+                                    &LaqrSim::SendData,
+                                    this,
+                                    i,
+                                    src,
+                                    pktId);
+                return;
+            }
+        }
+        else
+        {
+            h.plist = {uint32_t(nh)};
+        }
+    }
+    else if (!dbr)
     {
         h.plist = PriorityList(i);
     }
@@ -1055,6 +1176,18 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     n.depth = h.depth;
     n.energy = h.energy;
     n.lastRound = round;
+    if (Qlar() && h.type != 1)
+    {
+        // the hello carries the sender's position and velocity (its size includes qlarPosBytes)
+        n.hasPos = true;
+        n.pos = S[s].mob->GetPosition();
+        n.vel = S[s].vel;
+        n.tPos = Now();
+        if (!S[j].Q.count(s)) // topology-based initial Q-value, Eq. (13)
+        {
+            S[j].Q[s] = -std::ceil(SinkDist(n.pos) / P.qlarRange);
+        }
+    }
     if (h.type != 1)
     {
         helloRx++;
@@ -1097,6 +1230,10 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     if (S[j].forwarded.count(key))
     {
+        if (std::find(h.plist.begin(), h.plist.end(), j) != h.plist.end())
+        {
+            loopDrops++; // listed for a packet it has already forwarded (a routing loop)
+        }
         return true;
     }
     if (P.protocol == "dbr")
@@ -1122,6 +1259,176 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     double tau = P.k * double(pos - h.plist.begin()); // Eq. (15)
     S[j].held[key] = Simulator::Schedule(Seconds(tau), &LaqrSim::Fire, this, j, key);
     return true;
+}
+
+double
+LaqrSim::SinkDist(const Vector& p) const
+{
+    double d = 1e18;
+    for (uint32_t k = P.nSensors; k < S.size(); ++k)
+    {
+        d = std::min(d, CalculateDistance(p, S[k].mob->GetPosition()));
+    }
+    return d;
+}
+
+double
+LaqrSim::Let(uint32_t i, const Nbr& n) const
+{
+    // Eq. (6): time until the predicted distance between i and j exceeds R, both moving at
+    // constant velocity; j's position is extrapolated from its last hello (EKF with exact position
+    // and velocity observations reduces to this linear prediction).
+    double t = Now() - n.tPos;
+    Vector pi = S[i].mob->GetPosition();
+    Vector d(n.pos.x + n.vel.x * t - pi.x,
+             n.pos.y + n.vel.y * t - pi.y,
+             n.pos.z + n.vel.z * t - pi.z);
+    Vector w(n.vel.x - S[i].vel.x, n.vel.y - S[i].vel.y, n.vel.z - S[i].vel.z);
+    double a = w.x * w.x + w.y * w.y + w.z * w.z;
+    double b = d.x * w.x + d.y * w.y + d.z * w.z;
+    double c = d.x * d.x + d.y * d.y + d.z * d.z - P.qlarRange * P.qlarRange;
+    if (c > 0)
+    {
+        return 0.0; // predicted out of range already
+    }
+    if (a < 1e-12)
+    {
+        return 1e4; // no relative motion
+    }
+    return std::min(1e4, (-b + std::sqrt(b * b - a * c)) / a);
+}
+
+int64_t
+LaqrSim::QlarNextHop(uint32_t i)
+{
+    // Alg. 2: metrics (Eqs. 3-5), entropy weights (Eqs. 7-10), reward (Eqs. 11-12), Q update (Eq.
+    // 2)
+    struct C
+    {
+        uint32_t j;
+        double f[3];
+    };
+
+    std::vector<C> c;
+    double di = SinkDist(S[i].mob->GetPosition());
+    for (auto it = S[i].nbr.begin(); it != S[i].nbr.end();)
+    {
+        Nbr& n = it->second;
+        double let = n.hasPos ? Let(i, n) : 0.0;
+        if (!n.hasPos || let <= 0)
+        {
+            S[i].Q.erase(it->first); // Alg. 1, lines 25-26: the link has expired
+            it = S[i].nbr.erase(it);
+            continue;
+        }
+        double t = Now() - n.tPos;
+        Vector pj(n.pos.x + n.vel.x * t, n.pos.y + n.vel.y * t, n.pos.z + n.vel.z * t);
+        double e = S[it->first].sink ? 1.0 : n.energy / P.eIni;
+        c.push_back({it->first, {e, di - (S[it->first].sink ? 0.0 : SinkDist(pj)), let}});
+        ++it;
+    }
+    if (c.empty())
+    {
+        S[i].V = kNoNbr;
+        return -1;
+    }
+    if (P.qlarAdvance && std::any_of(c.begin(), c.end(), [](const C& x) { return x.f[1] > 0; }))
+    {
+        c.erase(std::remove_if(c.begin(), c.end(), [](const C& x) { return x.f[1] <= 0; }),
+                c.end());
+    }
+    const double ak = 1.0 / 3.0, delta = 1e-6; // efficiency coefficients sum to 1 (Eq. 7)
+    size_t M = c.size();
+    std::vector<std::array<double, 3>> X(M);
+    double w[3], wsum = 0;
+    for (int k = 0; k < 3; ++k)
+    {
+        double lo = 1e18, hi = -1e18;
+        for (auto& x : c)
+        {
+            lo = std::min(lo, x.f[k]);
+            hi = std::max(hi, x.f[k]);
+        }
+        double sum = 0;
+        for (size_t m = 0; m < M; ++m)
+        {
+            X[m][k] = (1 - ak) + ak * (hi > lo ? (c[m].f[k] - lo) / (hi - lo) : 1.0);
+            sum += X[m][k];
+        }
+        double ent = 0;
+        for (size_t m = 0; m < M; ++m)
+        {
+            double pm = X[m][k] / sum + delta;
+            ent -= pm * std::log(pm);
+        }
+        ent = M > 1 ? ent / std::log(double(M)) : 1.0;
+        w[k] = std::max(0.0, 1.0 - ent);
+        wsum += w[k];
+    }
+    for (double& x : w)
+    {
+        x = wsum > 1e-12 ? x / wsum : 1.0 / 3.0;
+    }
+    int64_t best = -1;
+    double bestQ = -1e18;
+    for (size_t m = 0; m < M; ++m)
+    {
+        uint32_t j = c[m].j;
+        const Nbr& n = S[i].nbr[j];
+        double r = S[j].sink
+                       ? P.qlarRmax
+                       : (n.V <= kNoNbr + 1 ? P.qlarRmin
+                                            : w[0] * X[m][0] + w[1] * X[m][1] + w[2] * X[m][2]);
+        double vj = S[j].sink ? 0.0 : n.V;
+        double& q = S[i].Q[j];
+        q = (1 - P.qlarAlpha) * q + P.qlarAlpha * (r + P.qlarGamma * vj);
+        if (q > bestQ)
+        {
+            bestQ = q;
+            best = j;
+        }
+    }
+    S[i].V = bestQ;
+    return best;
+}
+
+void
+LaqrSim::QlarHello(uint32_t i)
+{
+    // Alg. 1, lines 4-7: broadcast, then T_H = tau * min_j LET(i, j) (Eq. 14), bounded
+    double minLet = 1e18;
+    if (!S[i].sink)
+    {
+        double vmax = -1e18;
+        for (auto it = S[i].nbr.begin(); it != S[i].nbr.end();)
+        {
+            double let = it->second.hasPos ? Let(i, it->second) : 0.0;
+            if (let <= 0)
+            {
+                S[i].Q.erase(it->first);
+                it = S[i].nbr.erase(it);
+                continue;
+            }
+            minLet = std::min(minLet, let);
+            vmax = std::max(vmax, S[i].Q.count(it->first) ? S[i].Q[it->first] : 0.0);
+            ++it;
+        }
+        S[i].V = S[i].nbr.empty() ? kNoNbr : vmax; // advertised V-value
+    }
+    else
+    {
+        for (auto& [j, n] : S[i].nbr)
+        {
+            minLet = std::min(minLet, n.hasPos ? Let(i, n) : 1e18);
+        }
+    }
+    helloTx++;
+    Transmit(i,
+             Create<Packet>(P.helloBytes + P.qlarPosBytes - LaqrHeader().GetSerializedSize()),
+             0,
+             false);
+    double th = minLet > 1e17 ? P.qlarHmin : std::clamp(P.qlarTau * minLet, P.qlarHmin, P.qlarHmax);
+    Simulator::Schedule(Seconds(th), &LaqrSim::QlarHello, this, i);
 }
 
 double
@@ -1334,7 +1641,10 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
     (m >= 0 ? ackOk : ackFail)++;
     // optional time diversity: nobody was heard forwarding and no sink could have taken it
     uint32_t maxRetx = P.retx + ((P.adaptRetx && S[i].fast) ? 1u : 0u);
-    if (m < 0 && !hasSink && maxRetx > 0 && S[i].retxDone[key] < maxRetx)
+    // QLAR: a sink never forwards, so no implicit ACK ever arrives and the paper's rule ("no
+    // implicit ACK before the timeout -> retransmit") resends a sink hop up to the limit
+    bool sinkRetx = Qlar() && hasSink;
+    if (m < 0 && (!hasSink || sinkRetx) && maxRetx > 0 && S[i].retxDone[key] < maxRetx)
     {
         S[i].retxDone[key]++;
         retxTx++;
@@ -1429,11 +1739,12 @@ LaqrSim::Report() const
               << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << ","
               << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
               << sendFails << std::endl;
-    std::cerr << "debug helloSkipped=" << helloSkipped << " helloRx=" << helloRx
-              << " dataRx=" << dataRx << " candRx=" << candRx << " voidDrops=" << voidDrops
-              << " gen=" << gen << " meanList=" << listSum / std::max(1u, dataTx)
-              << " holdsCut=" << holdsCut << " retxTx=" << retxTx << " ackOk=" << ackOk
-              << " ackFail=" << ackFail << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
+    std::cerr << "debug loopDrops=" << loopDrops << " holeCached=" << qlarHoleCached
+              << " helloSkipped=" << helloSkipped << " helloRx=" << helloRx << " dataRx=" << dataRx
+              << " candRx=" << candRx << " voidDrops=" << voidDrops << " gen=" << gen
+              << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
+              << " retxTx=" << retxTx << " ackOk=" << ackOk << " ackFail=" << ackFail
+              << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
               << " estCorr=" << (gtN ? gtYc / gtN : 0) << " trueMean=" << (gtN ? gtT / gtN : 0)
               << " allTrue=" << (allN ? allT / allN : 0) << " fnNotFwd=" << fnNotFwd
               << " fnMissed=" << fnMissed << " fpOther=" << fpOther << " hopN=" << hopN
@@ -1588,6 +1899,18 @@ main(int argc, char* argv[])
                  P.minDataSamples);
     cmd.AddValue("retx", "implicit-ACK retransmissions per hop (any protocol)", P.retx);
     cmd.AddValue("ackWait", "listen time after the last candidate's holding time (s)", P.ackWait);
+    cmd.AddValue("qlarAlpha", "QLAR learning rate", P.qlarAlpha);
+    cmd.AddValue("qlarGamma", "QLAR discount factor", P.qlarGamma);
+    cmd.AddValue("qlarTau", "QLAR hello interval factor (T_H = tau min LET)", P.qlarTau);
+    cmd.AddValue("qlarRmax", "QLAR reward when the next hop is a sink", P.qlarRmax);
+    cmd.AddValue("qlarRmin", "QLAR reward when the next hop has no neighbours", P.qlarRmin);
+    cmd.AddValue("qlarHmin", "QLAR minimum hello interval (s)", P.qlarHmin);
+    cmd.AddValue("qlarHmax", "QLAR maximum hello interval (s)", P.qlarHmax);
+    cmd.AddValue("qlarHoleWait", "QLAR routing hole: retry interval (s)", P.qlarHoleWait);
+    cmd.AddValue("qlarHoleTries", "QLAR routing hole: retries before dropping", P.qlarHoleTries);
+    cmd.AddValue("qlarAdvance", "QLAR: only neighbours that advance toward a sink", P.qlarAdvance);
+    cmd.AddValue("qlarRange", "QLAR communication range R used in LET (m)", P.qlarRange);
+    cmd.AddValue("gmAlpha", "Gauss-Markov mobility memory per round (0 = random walk)", P.gmAlpha);
     cmd.AddValue("resetP", "reset p_hat when a neighbour times out", P.resetP);
     cmd.AddValue("txPowerDb", "UanPhyGen TxPower (dB re uPa)", P.txPowerDb);
     cmd.AddValue("helloWindow", "hello beacon window per round (s)", P.helloWindow);

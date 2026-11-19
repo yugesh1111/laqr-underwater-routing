@@ -1,0 +1,1246 @@
+[
+ {
+  "paperId": "9be8468d4abd3c67d1c0f8e6d8180b02303e9b54",
+  "externalIds": {
+   "DBLP": "journals/tgcn/XieSWSYW26",
+   "DOI": "10.1109/TGCN.2026.3707821",
+   "CorpusId": 289738211
+  },
+  "title": "Efficient Opportunistic Routing in UASNs Using Dual-Time-Scale Learning: Fast LNB-2 and Slow Q-Learning",
+  "venue": "IEEE Transactions on Green Communications and Networking",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.1109/tgcn.2026.3707821",
+   "status": "HYBRID",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/TGCN.2026.3707821?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/TGCN.2026.3707821, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": null,
+  "authors": [
+   {
+    "authorId": "2277153446",
+    "name": "Wei-Liang Xie"
+   },
+   {
+    "authorId": "2309119050",
+    "name": "Xiao-Hong Shen"
+   },
+   {
+    "authorId": "2110192460",
+    "name": "Jun-Kai Wang"
+   },
+   {
+    "authorId": "2279663203",
+    "name": "Lin Sun"
+   },
+   {
+    "authorId": "46461266",
+    "name": "Yong-Sheng Yan"
+   },
+   {
+    "authorId": "2278802429",
+    "name": "Haiyan Wang"
+   }
+  ],
+  "abstract": "In underwater acoustic sensor networks (UASNs), traditional greedy forwarding is prone to routing void regions (RVRs) under time-varying acoustic links, intermittent connectivity, and unfavorable local topology, which degrades reliability and causes ineffective forwarding. To address this issue, this paper proposes LQ-T2OR, an efficient opportunistic routing protocol based on dual-time-scale learning. On the fast time scale, LNB-2 estimates the non-RVR forwarding capability of candidate relays using two-hop common-neighbor evidence. On the slow time scale, Q-learning optimizes long-term relay selection through a reward function that incorporates energy consumption, energy balance, forwarding distance, delay, and RVR risk. A distributed holding-time mechanism is further adopted to suppress redundant forwarding. Simulation results show that LQ-T2OR improves delivery reliability and routing robustness while maintaining competitive delay and energy-related performance."
+ },
+ {
+  "paperId": "318603c7aab1727ec41350f5ba7dc80525016438",
+  "externalIds": {
+   "DBLP": "journals/iotj/LiuZJQQ26",
+   "DOI": "10.1109/JIOT.2026.3706332",
+   "CorpusId": 289531448
+  },
+  "title": "Link Quality-Aware Routing Protocol for Underwater Wireless Sensor Networks: A Reinforcement Learning Approach",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.1109/jiot.2026.3706332",
+   "status": "HYBRID",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JIOT.2026.3706332?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JIOT.2026.3706332, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-09-01",
+  "authors": [
+   {
+    "authorId": "2240334354",
+    "name": "Xuerui Liu"
+   },
+   {
+    "authorId": "2239793836",
+    "name": "Feng Zhou"
+   },
+   {
+    "authorId": "2327841426",
+    "name": "Xiaofeng Ji"
+   },
+   {
+    "authorId": "2125579264",
+    "name": "Xing-Hao Qu"
+   },
+   {
+    "authorId": "2292449697",
+    "name": "Gang Qiao"
+   }
+  ],
+  "abstract": "Underwater wireless sensor networks (UWSNs) face substantial challenges due to limited energy resources and large end-to-end delays. Furthermore, the inherent multipath effects of underwater acoustic channels often lead to high packet loss rates. To address these issues, this article proposes the link quality-aware routing protocol (LQARP). Unlike traditional schemes, LQARP effectively captures and mitigates the multipath effects, enabling more accurate link quality assessments and reducing packet losses in harsh channel conditions. Additionally, we integrate the Q-learning methodology to refine routing decisions based on link quality, current node state, and neighboring information, thereby markedly diminishing the formation of void areas. For unavoidable void areas, LQARP incorporates a detour mechanism to maintain packet delivery. This article also presents an enhanced simulation framework based on the Aqua-Sim platform to compare LQARP with five representative protocols. Experimental results indicate that LQARP outperforms the other protocols in terms of energy efficiency and delay reduction, achieving an approximately 11% improvement in packet delivery ratio over RLOR in long-term simulations."
+ },
+ {
+  "paperId": "fb1ec8bfb6e78465f90697da24c698129f65d7ef",
+  "externalIds": {
+   "DBLP": "journals/iotj/YangHWCZH26",
+   "DOI": "10.1109/JIOT.2026.3661284",
+   "CorpusId": 285418894
+  },
+  "title": "Intelligent Reinforcement-Learning Routing Protocol With Integrated Power Control for Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 3,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JIOT.2026.3661284?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JIOT.2026.3661284, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-04-15",
+  "authors": [
+   {
+    "authorId": "2271528464",
+    "name": "Jian-Min Yang"
+   },
+   {
+    "authorId": "2313953709",
+    "name": "Ying Huang"
+   },
+   {
+    "authorId": "2271367966",
+    "name": "Jiahui Wang"
+   },
+   {
+    "authorId": "2401012975",
+    "name": "Jia-Jing Chen"
+   },
+   {
+    "authorId": "2381635262",
+    "name": "Tongwei Zhang"
+   },
+   {
+    "authorId": "2069677071",
+    "name": "Guang-Jie Han"
+   }
+  ],
+  "abstract": "Underwater acoustic sensor networks (UWASNs) play a vital role in ocean exploration, environmental monitoring, and disaster prevention by enabling precise and efficient data collection in underwater environments. However, designing efficient UWASNs routing protocols is a complex challenge because of energy limitations as well as link instability within underwater environments. For the purpose of improving network dependability and to maximize network transmission efficiency, an intelligent reinforcement-learning routing protocol with integrated Power-Control (IR2P) is proposed. In IR2P, we define a reward function within reinforcement learning (RL) that combines energy, distance to the sink, and link quality to determine the most suitable next hop node in routing decisions. Furthermore, IR2P employs a convex optimization-based power allocation strategy that achieves optimal cross-band distribution, ensuring fairness across frequency bands while avoiding overload on any single frequency. This approach reduces interference, improves energy efficiency, and enhances link reliability under complex acoustic conditions. Based on MATLAB simulation results, IR2P exhibits good performance in the underwater dynamic network environment in terms of packet loss rate, energy consumption, end-to-end delay, deviation factor, and other aspects, compared with the two representative underwater routing protocols (VBF and HH-VBF)."
+ },
+ {
+  "paperId": "fcd087fbb690c29b3cd8781e60b13b7508201a6d",
+  "externalIds": {
+   "DBLP": "journals/entropy/GengLPC26",
+   "PubMedCentral": "13025225",
+   "DOI": "10.3390/e28030346",
+   "CorpusId": 286734573,
+   "PubMed": "41899998"
+  },
+  "title": "A Q-Learning-Based Distributed Energy-Efficient Routing Protocol in UASNs",
+  "venue": "Entropy",
+  "year": 2026,
+  "citationCount": 1,
+  "openAccessPdf": {
+   "url": "https://www.mdpi.com/1099-4300/28/3/346/pdf?version=1773914124",
+   "status": "GOLD",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://pmc.ncbi.nlm.nih.gov/articles/PMC13025225, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-03-01",
+  "authors": [
+   {
+    "authorId": "2238056646",
+    "name": "Xuan Geng"
+   },
+   {
+    "authorId": "2284178382",
+    "name": "Qingyuan Li"
+   },
+   {
+    "authorId": "1452349039",
+    "name": "Xiao-Wei Pan"
+   },
+   {
+    "authorId": "2283580768",
+    "name": "Fang Cao"
+   }
+  ],
+  "abstract": "This paper proposes a Q-Learning-Based Distributed Energy-Efficient Routing (QDER) protocol for underwater acoustic sensor networks (UASNs). The routing problem is formulated as a Markov Decision Process (MDP) and a distributed Q-learning approach is proposed. Each sensor node is treated as an agent that independently selects its next-hop node based on a Q-table. The rewards function is designed that jointly considers node residual energy and depth information, enabling each node to learn an effective routing policy through distributed decision-making. Unlike centralized routing approaches that rely on extensive global information exchange, the proposed scheme allows nodes to make local decisions, thereby reducing communication overhead and energy consumption while maintaining efficient routing paths. In addition, link quality is designed in the reward to account for channel conditions, which improves the robustness of the routing strategy under noisy underwater acoustic environments. Simulation results demonstrate that the QDER achieves better system performance compared with Depth-Based Routing (DBR) and Deep Q-Network-Based Intelligent Routing (DQIR). Considering channel attenuation and noise, the proposed method with the link quality metric achieves improved network lifetime and energy efficiency. It also shows good robustness and adaptability under different signal-to-noise ratio (SNR) conditions."
+ },
+ {
+  "paperId": "8190ad5108d5d2cc8c30381156f4899a298f0967",
+  "externalIds": {
+   "DBLP": "journals/iotj/ZhaoWYYW26",
+   "DOI": "10.1109/JIOT.2026.3705497",
+   "CorpusId": 289525151
+  },
+  "title": "Multi-Agent Q-Learning-Based Efficient Opportunistic Routing for Underwater Acoustic-Optical Hybrid Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.1109/jiot.2026.3705497",
+   "status": "HYBRID",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JIOT.2026.3705497?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JIOT.2026.3705497, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-10-01",
+  "authors": [
+   {
+    "authorId": "2381806118",
+    "name": "Ruiqin Zhao"
+   },
+   {
+    "authorId": "2313043703",
+    "name": "Peng-Qi Wang"
+   },
+   {
+    "authorId": "2444281520",
+    "name": "Zhenggen Yu"
+   },
+   {
+    "authorId": "2322842792",
+    "name": "Xiang Yi"
+   },
+   {
+    "authorId": "2239422064",
+    "name": "Haiyan Wang"
+   }
+  ],
+  "abstract": "Underwater acoustic communications have traditionally been the dominant way of long-range underwater transmissions. In contrast, underwater optical communications offer the advantage of high data rate, albeit over a relatively short transmission range. Actually, both underwater acoustic and optical links play pivotal roles in marine surveillance, underwater resource exploration, and salvage operations. However, relying solely on either link makes achieving high-rate and reliable long-range communication in harsh underwater environments challenging. In this article, we propose a multi-agent Q-learning-based efficient opportunistic routing (MAQ-OR) scheme for underwater acoustic-optical hybrid networks (UAOHNs) that allocates the heterogeneous links based on message types and adaptively selects routing parameters through Q-learning according to the characteristics of candidate areas, ensuring efficient utilization of heterogeneous underwater links while improving network reliability. Hence, by designing lightweight redundancy tolerance and hybrid opportunistic forwarding mechanisms, the proposed routing scheme is enhanced. The simulation results have demonstrated that MAQ-OR effectively enhances the packet delivery ratio while reducing latency and energy consumption across various underwater environments. This work lays a solid foundation for building high-capability UAOHNs in harsh underwater environments."
+ },
+ {
+  "paperId": "f8591822e7b2c39952f409a15d203add968d2407",
+  "externalIds": {
+   "DOI": "10.1109/UComms71328.2026.11726145",
+   "CorpusId": 293256426
+  },
+  "title": "Q-learned Uneven Linear Routing for Underwater Acoustic Networks",
+  "venue": "2026 Eighth Underwater Communications and Networking Conference (UComms)",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.1109/ucomms71328.2026.11726145",
+   "status": "HYBRID",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/UComms71328.2026.11726145?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/UComms71328.2026.11726145, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-09-01",
+  "authors": [
+   {
+    "authorId": "2322675651",
+    "name": "Florian Mahieu"
+   },
+   {
+    "authorId": "2720738",
+    "name": "N. Morozs"
+   },
+   {
+    "authorId": "2239227750",
+    "name": "P. Mitchell"
+   },
+   {
+    "authorId": "3171764",
+    "name": "T. Tozer"
+   }
+  ],
+  "abstract": "Efficient end-to-end data delivery in multi-hop relay networks requires selecting routes that maximize throughput while minimizing delay. In underwater acoustic networks (UANs), this challenge is exacerbated by the restrictive communication environment. Route selection must balance two opposite approaches: increasing the number of relay hops, which accumulates delay due to repeated transmission overhead, or reducing hop count by skipping intermediate nodes, which increases transmission distances and packet error rates (PER) due to signal degradation, leading to higher retransmission rates. To address this, we introduce the Q-learned Uneven Linear Routing (QULR) protocol, which uses a Q-learning algorithm to dynamically balance these trade-offs and maintain an optimal route tailored for linear network topologies. This is particularly relevant for subsea pipeline and cable monitoring applications, where a chain of relay nodes maintains connectivity with end-devices over large distances. Simulations demonstrate that QULR consistently outperforms simpler approaches in throughput and retransmission costs, resulting in lower energy requirements, while remaining adaptable to evolving network conditions."
+ },
+ {
+  "paperId": "6323a87ed7df76c3b0ebd1cc5644ea79908d37a5",
+  "externalIds": {
+   "DBLP": "journals/iotj/TuCZWDTX26",
+   "DOI": "10.1109/JIOT.2026.3677469",
+   "CorpusId": 286825634
+  },
+  "title": "Dynamic Virtual Heat Fields for Void-Avoidance Opportunistic Routing in UASNs",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 1,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JIOT.2026.3677469?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JIOT.2026.3677469, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-06-15",
+  "authors": [
+   {
+    "authorId": "2197854487",
+    "name": "Shen'ao Tu"
+   },
+   {
+    "authorId": "9407206",
+    "name": "You-Gan Chen"
+   },
+   {
+    "authorId": "2401919010",
+    "name": "Yi-Hao Zhao"
+   },
+   {
+    "authorId": "2347472668",
+    "name": "Xu-Chen Wang"
+   },
+   {
+    "authorId": "2281904222",
+    "name": "Yan-Han Dong"
+   },
+   {
+    "authorId": "2281870947",
+    "name": "Yi Tao"
+   },
+   {
+    "authorId": "2311822570",
+    "name": "Xiao-Mei Xu"
+   }
+  ],
+  "abstract": "Underwater acoustic sensor networks (UASNs) have attracted considerable attention due to their broad application prospects. However, the challenges of limited battery replacement and unstable communication in underwater environments make it difficult for traditional routing protocols to balance stability and energy consumption under dynamic topologies. To address these challenges, we propose a dynamic virtual heat field-based void-avoidance opportunistic routing (DVHVOR) protocol. Inspired by the diffusion of heat from sources to cooler regions in nature, the protocol constructs a virtual heat field to guide efficient data forwarding without relying on precise 3-D localization. Specifically, it integrates hop count (HC), residual energy, and depth information into a heat-value metric. The sink periodically broadcasts packets, forming a dynamic and adaptive virtual heat field across the network. During data transmission, each node selects the neighbor with the highest heat value (HV) as the relay and employs a concurrent forwarding mechanism to improve both energy efficiency and adaptability to topology changes. Compared with conventional greedy routing strategies, the virtual heat field provides stable and tunable multipath guidance. Simulation results demonstrate that, relative to existing protocols, the proposed approach reduces the variance of residual energy by an average of 35.9%, decreases transmission delay by approximately 10.9%, and achieves superior performance across multiple metrics, including network lifetime, thereby validating its feasibility and advantages in dynamic and network-sparse scenarios."
+ },
+ {
+  "paperId": "7b7cada4fb2afc2c11e6f825a41ac52ded710dc7",
+  "externalIds": {
+   "DOI": "10.1109/jiot.2026.3746298",
+   "CorpusId": 294356449
+  },
+  "title": "Pareto-Constrained Q-Learning Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.1109/jiot.2026.3746298",
+   "status": "HYBRID",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/jiot.2026.3746298?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/jiot.2026.3746298, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": null,
+  "authors": [
+   {
+    "authorId": "2307499076",
+    "name": "Xiao-Feng Chen"
+   },
+   {
+    "authorId": "39579535",
+    "name": "Qiu-Na Niu"
+   },
+   {
+    "authorId": "2155117862",
+    "name": "Jing-Jing Wang"
+   },
+   {
+    "authorId": "2244356997",
+    "name": "Wei Shi"
+   },
+   {
+    "authorId": "2155868109",
+    "name": "Shuang Li"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "ddc569c6642c2396b7d750c732f71978c2a82b41",
+  "externalIds": {
+   "DOI": "10.1016/j.comnet.2026.112717",
+   "CorpusId": 291511147
+  },
+  "title": "LQSLR: A link quality and stability based layered routing protocol for underwater acoustic networks",
+  "venue": "Computer Networks",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.comnet.2026.112717?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.comnet.2026.112717, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-08-01",
+  "authors": [
+   {
+    "authorId": "2248682003",
+    "name": "Xiu-Juan Du"
+   },
+   {
+    "authorId": "2109665173",
+    "name": "Chong Li"
+   },
+   {
+    "authorId": "2118355074",
+    "name": "Li-Juan Wang"
+   },
+   {
+    "authorId": "2190156752",
+    "name": "Xiao-Jing Tian"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "fa9e182f8cdadbbaf6cc7b3bc293adc9234a8080",
+  "externalIds": {
+   "DOI": "10.1109/JIOT.2026.3732518",
+   "CorpusId": 291978322
+  },
+  "title": "Topology-Generalizable Reinforcement Learning for Adaptive Routing in IoUT Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.1109/jiot.2026.3732518",
+   "status": "HYBRID",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JIOT.2026.3732518?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JIOT.2026.3732518, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-11-15",
+  "authors": [
+   {
+    "authorId": "2271528464",
+    "name": "Jian-Min Yang"
+   },
+   {
+    "authorId": "2499297239",
+    "name": "Yong-Hui Zhong"
+   },
+   {
+    "authorId": "2327631985",
+    "name": "Yue Ma"
+   },
+   {
+    "authorId": "2498820400",
+    "name": "Mu-Zi Cui"
+   },
+   {
+    "authorId": "2271515457",
+    "name": "Zhuo-Qian Wu"
+   },
+   {
+    "authorId": "2377024671",
+    "name": "Peng-Yu Du"
+   },
+   {
+    "authorId": "2069677071",
+    "name": "Guang-Jie Han"
+   }
+  ],
+  "abstract": "Traditional reinforcement learning (RL)-based routing protocols for Internet of Underwater Things (IoUT) networks typically bind the state\u2013action space to node identities, requiring retraining after reclustering, node mobility, or topology changes. This leads to high learning overhead, poor generalization, and limited deployment adaptability. To address these issues, this article proposes TGRAR, a topology-generalizable RL routing framework. TGRAR constructs a shared Q-table using a feature-based state space and a policy-level action space, decoupling both cluster head (CH) election and routing policies from specific node identities. This enables cross-topology transfer and continual learning without rebuilding the Q-table after topology changes. To improve learning stability, TGRAR incorporates potential-based reward shaping (PBRS) to provide dense gradient signals and accelerate shared policy convergence. An autonomous underwater vehicle (AUV)-assisted data collection mechanism is also integrated, employing urgency-aware path planning based on CH residual energy, buffer occupancy, and positional relationships to mitigate energy holes. Furthermore, the qNEHVI-based multiobjective optimization algorithm automatically tunes reward function weights and cluster count parameters, achieving balanced optimization of the packet delivery ratio (PDR), energy consumption, and network lifetime. Simulations show that TGRAR outperforms QELAR, MLAR, QHUC, and QTRU across dynamic topology and varying node density scenarios, demonstrating superior routing stability, energy balance, and network lifetime, as well as strong topology generalization and cross-scale scalability."
+ },
+ {
+  "paperId": "2d443175647e36eb58d4bcc245954c65066ec1a1",
+  "externalIds": {
+   "DOI": "10.1038/s41598-026-74771-2",
+   "CorpusId": 292848960
+  },
+  "title": "A QMIX-driven routing protocol for dynamic Underwater Acoustic Sensor Networks",
+  "venue": "Scientific Reports",
+  "year": 2026,
+  "citationCount": 1,
+  "openAccessPdf": {
+   "url": "https://www.nature.com/articles/s41598-026-74771-2_reference.pdf",
+   "status": "GOLD",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1038/s41598-026-74771-2?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1038/s41598-026-74771-2, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-10-11",
+  "authors": [
+   {
+    "authorId": "2288668352",
+    "name": "Adi Surendra Mohanraju M"
+   },
+   {
+    "authorId": "51300089",
+    "name": "A. Lokam"
+   },
+   {
+    "authorId": "2213601743",
+    "name": "Kiran Dasari"
+   }
+  ],
+  "abstract": "\n \n Reliable and energy-efficient data collection remains a fundamental challenge in Underwater Acoustic Sensor Networks (UASNs) owing to limited battery capacity, high propagation delay, dynamic network topology and unreliable communication links. To address these challenges, we propose a Cooperative Multi-Agent Reinforcement Learning (CMARL)-based data routing framework for dynamic UASNs. The routing problem is modeled as a Decentralized Partially Observable Markov Decision Process (Dec-POMDP), where each relay node acts as an autonomous routing agent using locally available information. The framework adopts a Centralized Training and Decentralized Execution (CTDE) paradigm, in which cooperative routing policies are learned using the QMIX algorithm and executed through trained local\n Q\n -networks. Each agent constructs its local observation from residual energy, relative forwarding progress towards the sink, estimated link quality and neighboring node availability, while the action space consists of cooperative next-hop selection. A UASN-oriented reward function that jointly optimizes packet delivery reliability, energy efficiency and network lifetime by encouraging reliable packet forwarding and discouraging inefficient routing decisions. Extensive simulation results show that the proposed framework consistently outperforms representative routing protocols across key metrics - packet delivery rate, end-to-end delay, and network lifetime, providing an effective, scalable and intelligent routing solution for next-generation UASNs.\n"
+ },
+ {
+  "paperId": "5ba31afce9e49714c6897705efca2a61347517b7",
+  "externalIds": {
+   "DBLP": "journals/iotj/ZhaoXSWW26",
+   "DOI": "10.1109/JIOT.2025.3646705",
+   "CorpusId": 284212532
+  },
+  "title": "Time-Reversal Cross-Layer Opportunistic Routing Protocol for Reliable Internet of Underwater Things",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 2,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JIOT.2025.3646705?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JIOT.2025.3646705, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-03-15",
+  "authors": [
+   {
+    "authorId": "49832846",
+    "name": "Rui-Qin Zhao"
+   },
+   {
+    "authorId": "2277153446",
+    "name": "Wei-Liang Xie"
+   },
+   {
+    "authorId": "2801776",
+    "name": "Xiao-Hong Shen"
+   },
+   {
+    "authorId": "2255246629",
+    "name": "Chao Wang"
+   },
+   {
+    "authorId": "2278802429",
+    "name": "Haiyan Wang"
+   }
+  ],
+  "abstract": "In the complex, time-varying Internet of Underwater Things (IoUT), traditional hierarchical routing struggles to balance reliability, low delay, and energy efficiency due to measurement delays, routing voids, and frequent transmission collisions. To address these challenges, we propose a high-reliability, time-reversal (TR)-based cross-layer opportunistic routing (HRT-TCOR) protocol that tightly integrates time-reversal, reservation-based multiple access control (MAC), and opportunistic forwarding to collaboratively optimize the physical, data link, and network layers. First, lightweight beacons enable void sensing and preselection of candidate-forwarding sets (CFSs). Next, a hybrid sender\u2013receiver cooperation strategy forms the CFS, while a two-tier suppression mechanism eliminates redundant transmissions. Finally, pipelined handshakes merge reception acknowledgments (ACKs) with channel reservations to eliminate interhop idle gaps and ensure seamless end-to-end reliable delivery. Simulations show that, under both good and poor channel conditions, HRT-TCOR consistently achieves the highest packet delivery ratio (PDR), a lower delay, and competitive energy efficiency compared to other protocols."
+ },
+ {
+  "paperId": "710b1f90b485f9b72a1e6de575b1980e2f441bec",
+  "externalIds": {
+   "DBLP": "journals/cn/HeTPZWH26",
+   "DOI": "10.1016/j.comnet.2026.112055",
+   "CorpusId": 285043989
+  },
+  "title": "ROAR: A resource-optimized adaptive routing protocol for underwater acoustic communication networks",
+  "venue": "Comput. Networks",
+  "year": 2026,
+  "citationCount": 5,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.comnet.2026.112055?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.comnet.2026.112055, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-01-01",
+  "authors": [
+   {
+    "authorId": "49264418",
+    "name": "Jin-Hua He"
+   },
+   {
+    "authorId": "2249530641",
+    "name": "Jie Tian"
+   },
+   {
+    "authorId": "1380209580",
+    "name": "Z. Pu"
+   },
+   {
+    "authorId": "2299509428",
+    "name": "Yunan Zhu"
+   },
+   {
+    "authorId": "2266007642",
+    "name": "Wei Wang"
+   },
+   {
+    "authorId": "2249538080",
+    "name": "Hai-Ning Huang"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "78f64b66d30026c7e3258f7f362c1ae9c047f765",
+  "externalIds": {
+   "DOI": "10.1016/j.oceaneng.2026.128200",
+   "CorpusId": 292293655
+  },
+  "title": "Energy-aware routing in underwater wireless sensor networks via temporal graph neural network and reinforcement learning",
+  "venue": "Ocean Engineering",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.oceaneng.2026.128200?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.oceaneng.2026.128200, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-11-01",
+  "authors": [
+   {
+    "authorId": "2242940837",
+    "name": "Cai-Xia Cai"
+   },
+   {
+    "authorId": "2503044646",
+    "name": "Chao-Yun Pu"
+   },
+   {
+    "authorId": "9228895",
+    "name": "Wen-Yang Gan"
+   },
+   {
+    "authorId": "2260104200",
+    "name": "Bing Sun"
+   },
+   {
+    "authorId": "2296666091",
+    "name": "Ya-Yu Yang"
+   },
+   {
+    "authorId": "2241851465",
+    "name": "Shahid Mumtaz"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "d99661d93a0a417ed8f6f1156cf9b2454cc83904",
+  "externalIds": {
+   "DBLP": "journals/tcom/WangXYW25",
+   "DOI": "10.1109/TCOMM.2025.3571905",
+   "CorpusId": 278814201
+  },
+  "title": "Bargaining Game-Based Opportunistic Routing Protocol for Underwater Sensor Networks",
+  "venue": "IEEE Transactions on Communications",
+  "year": 2025,
+  "citationCount": 9,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/TCOMM.2025.3571905?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/TCOMM.2025.3571905, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2025-11-01",
+  "authors": [
+   {
+    "authorId": "2198046518",
+    "name": "Yin Wang"
+   },
+   {
+    "authorId": "2297289675",
+    "name": "Na Xia"
+   },
+   {
+    "authorId": "2287852125",
+    "name": "Yu-Tao Yin"
+   },
+   {
+    "authorId": "2319799786",
+    "name": "Si-Zhou Wei"
+   }
+  ],
+  "abstract": "Due to the low bandwidth, high latency, and high communication energy cost of acoustic channel communication, data collection in underwater sensor networks is still severely limited, and it is particularly important to design an efficient and reliable routing protocol. Depth-based opportunistic routing has garnered significant attention due to its lack of reliance on 3-D geographic coordinates. Nevertheless, it suffers from the problems of void region and high energy consumption. In this paper, we propose an opportunistic routing protocol for underwater sensor networks based on the bargaining game. The protocol regards source and relay nodes as buyers and sellers, respectively, and establishes a multi-stage bargaining game model. In the phase of selecting the optimal relay set, the source and relay nodes make the decision of maximum payoff based on subgame perfect equilibrium to balance the energy consumption of the nodes. Subsequently, we introduce a recovery model to effectively mitigate the void region and long detour problems. In addition, an associated dynamic timing forwarding mechanism is set up to calculate timing based on node pricing and packet delivery probability, reducing end-to-end delay. Simulation results show that the proposed method significantly improves the network performance when compared with other representative underwater routing protocols."
+ },
+ {
+  "paperId": "50255a71bbdd0199f1abe9fa47147dff241b3e29",
+  "externalIds": {
+   "DBLP": "journals/tmc/HeHHL25",
+   "DOI": "10.1109/TMC.2025.3540774",
+   "CorpusId": 276302380
+  },
+  "title": "Environment-Tolerant Trust Opportunity Routing Based on Reinforcement Learning for Internet of Underwater Things",
+  "venue": "IEEE Transactions on Mobile Computing",
+  "year": 2025,
+  "citationCount": 16,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/TMC.2025.3540774?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/TMC.2025.3540774, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2025-07-01",
+  "authors": [
+   {
+    "authorId": "2282280013",
+    "name": "Yu He"
+   },
+   {
+    "authorId": "2069677071",
+    "name": "Guang-Jie Han"
+   },
+   {
+    "authorId": "2156380446",
+    "name": "Yun Hou"
+   },
+   {
+    "authorId": "143622585",
+    "name": "Chuan Lin"
+   }
+  ],
+  "abstract": "The Internet of Underwater Things (IoUT) has garnered significant interest due to its potential applications in monitoring underwater environments. However, the unique characteristics of acoustic communication, such as long propagation delays and high attenuation, present considerable obstacles for achieving efficient and dependable data transmission. Opportunistic routing is a crucial technique for enhancing packet delivery ratios by selecting a set of forwarding nodes and utilizing their cooperative forwarding to boost network throughput. Nevertheless, choosing an excessive number of forwarding nodes can lead to wasteful energy usage and extended communication delays. Moreover, the overlooked trustworthiness of forwarded nodes in most research works can undermine the effectiveness of opportunistic routing. Therefore, this study presents a novel trust opportunistic routing scheme that employs reinforcement learning to achieve resilience in constantly changing underwater settings. The combination of reinforcement learning and trust management enables the proposed opportunistic routing scheme to adapt to the unstable underwater environment and unknown malicious attacks. Initially, a method is introduced for measuring environmental fitness by considering multiple trust factors, including communication success rate, data reliability, and location dynamics. The proposed scheme then uses reinforcement learning to develop a reliable opportunistic routing method based on quantified state information. This component employs the obtained state to formulate action strategies and obtains reward values from environmental inputs. The reward update equation integrates these qualities to optimize the deployment of superior action strategies, finally achieving trust opportunistic routing for underwater data collection. Fundamental experimental results demonstrate that the proposed protocol performs exceptionally well in demanding underwater conditions, outperforming existing methods in packet transmission rate, energy efficiency, and end-to-end delay."
+ },
+ {
+  "paperId": "37b77cdddc35f44bae60bd02a162244abe2b47d1",
+  "externalIds": {
+   "DOI": "10.23919/transcom.2025ebp3155",
+   "CorpusId": 289159387
+  },
+  "title": "A spatio-temporal evolution network graph prediction-based routing protocol for mobile underwater acoustic network",
+  "venue": "IEICE transactions on communications",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.23919/transcom.2025ebp3155?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.23919/transcom.2025ebp3155, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": null,
+  "authors": [
+   {
+    "authorId": "2143708645",
+    "name": "Lu Shi"
+   },
+   {
+    "authorId": "2283302156",
+    "name": "Yang Li"
+   },
+   {
+    "authorId": "2281196325",
+    "name": "Linlin Hu"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "811dca991b4b79f76589005301d04c1e7288ae72",
+  "externalIds": {
+   "DOI": "10.1007/s11276-026-04233-0",
+   "CorpusId": 292498224
+  },
+  "title": "Oleer: optimized layer-based and energy-efficient routing protocol with enabled Q-learning for underwater sensor networks",
+  "venue": "Wireless networks",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1007/s11276-026-04233-0?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1007/s11276-026-04233-0, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-09-29",
+  "authors": [
+   {
+    "authorId": "2506119719",
+    "name": "Navya Solagudi"
+   },
+   {
+    "authorId": "48960688",
+    "name": "G. Raja"
+   },
+   {
+    "authorId": "145611719",
+    "name": "B. S. Begum"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "57274db14db11825edfe62b4fe83bec88dd98e06",
+  "externalIds": {
+   "DOI": "10.1016/j.aeue.2026.156665",
+   "CorpusId": 292883456
+  },
+  "title": "Energy-efficient routing scheme integrating small-world network with n-step DDQN for underwater wireless sensor networks",
+  "venue": "AEU - International Journal of Electronics and Communications",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.aeue.2026.156665?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.aeue.2026.156665, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-10-01",
+  "authors": [
+   {
+    "authorId": "2284264386",
+    "name": "Yan Zhao"
+   },
+   {
+    "authorId": "2501719365",
+    "name": "Jia Liu"
+   },
+   {
+    "authorId": "2337478972",
+    "name": "Chen Xu"
+   },
+   {
+    "authorId": "2492769788",
+    "name": "Xia Chen"
+   },
+   {
+    "authorId": "2501722623",
+    "name": "Zhao-Kun Liu"
+   },
+   {
+    "authorId": "2339325762",
+    "name": "Han-Yang Shi"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "28d3fedf10edca32bee6f82435ce42df19c0444e",
+  "externalIds": {
+   "PubMedCentral": "13315616",
+   "DOI": "10.1038/s41598-026-49338-w",
+   "CorpusId": 287825924,
+   "PubMed": "42036421"
+  },
+  "title": "Deep deterministic policy gradient based routing protocol for UWSNs",
+  "venue": "Scientific Reports",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://www.nature.com/articles/s41598-026-49338-w_reference.pdf",
+   "status": "GOLD",
+   "license": "CCBYNCND",
+   "disclaimer": "Notice: Paper or abstract available at https://pmc.ncbi.nlm.nih.gov/articles/PMC13315616, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-04-26",
+  "authors": [
+   {
+    "authorId": "9276819",
+    "name": "K. Gola"
+   },
+   {
+    "authorId": "2265269928",
+    "name": "Suchetana Chakraborty"
+   }
+  ],
+  "abstract": "Underwater Sensor Networks (UWSNs) monitor the oceans, detect seismic events, and explore the environment. However, these networks also suffer from several limitations, including dynamic topology, propagation delay, limited bandwidth, limited energy resources, and the problem of void nodes. The void node issue occurs when nodes lack next-hop neighbors to forward data packets, resulting in data loss and increased energy consumption. To address these shortcomings, this paper introduces D2PG-RP, a Deep Deterministic Policy Gradient-Based Routing Protocol for UWSNs, to optimize network performance and energy consumption. D2PG-RP uses an actor-critic network to optimize routing decisions to minimize energy consumption during data packet transmission. The proposed approach incorporates a reward function based on critical parameters, including depth information, propagation delay, residual energy, Node Mobility Factor (NMF), Node Reputation Score (NRS), and Acoustic Interference Level (AIL) to mitigate the impact of the void node problem, and select stable, reliable nodes for data forwarding without excessive noise. We perform the simulation in MATLAB 2024b. The results of our simulation study for underwater sensor networks demonstrate that D2PG-RP outperforms legacy Q-learning models in terms of energy consumption, network lifetime, end-to-end delay, and packet delivery ratio."
+ },
+ {
+  "paperId": "1873d94e929113f64391602f88ccc84270a7d13c",
+  "externalIds": {
+   "DBLP": "journals/telsys/GolaC26",
+   "DOI": "10.1007/s11235-026-01460-w",
+   "CorpusId": 289152731
+  },
+  "title": "MD2RL-RP: a deep reinforcement learning-based adaptive routing protocol for mobility-affected UWSNs",
+  "venue": "Telecommunications Systems",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.1007/s11235-026-01460-w?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1007/s11235-026-01460-w, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-06-09",
+  "authors": [
+   {
+    "authorId": "9276819",
+    "name": "K. Gola"
+   },
+   {
+    "authorId": "1830446",
+    "name": "S. Chakraborty"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "d47bf69745a55b3b2c041a6d61f53a816e974094",
+  "externalIds": {
+   "DOI": "10.1109/JSEN.2025.3633275",
+   "CorpusId": 283230765
+  },
+  "title": "Cross-Layer Cooperative Design of Network Coding and Distributed Opportunistic Routing for Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Sensors Journal",
+  "year": 2026,
+  "citationCount": 1,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JSEN.2025.3633275?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JSEN.2025.3633275, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-01-01",
+  "authors": [
+   {
+    "authorId": "2250458377",
+    "name": "Jie Ren"
+   },
+   {
+    "authorId": "2266418",
+    "name": "Yan-Bo Wu"
+   },
+   {
+    "authorId": "2152183877",
+    "name": "Min Zhu"
+   },
+   {
+    "authorId": "2394114300",
+    "name": "Xinyang Li"
+   }
+  ],
+  "abstract": "To improve the throughput and channel utilization of underwater acoustic sensor networks (UASNs), this article expands the research scenario from the singlesource- to-single-destination serial communication, typically suited for traditional routing protocols, to a multisourceto- multidestination framework. To fulfill the requirements for parallel communication, this work introduces network coding, which enables relay nodes to perform coding operations while forwarding data. The main work of this article is as follows. First, this article proposes an enhanced network-coding scheme tailored for the sparse links of UASNs by integrating opportunistic routing with a classical protocol. Second, it proposes a cross-layer scheme called opportunistic routing enhanced network coding (ORENC), optimized for multisource, multidestination scenarios, which outperforms conventional opportunistic routing. Both schemes for sensor information exchange are based on a listening mechanism, thereby incurring no additional overhead for the exchange of control information. This approach resolves challenges posed by equitable scheduling within a decentralized protocol. Furthermore, this design effectively addresses the challenges associated with mobility and asynchronous communication in UASNs. The simulation results, based on a network comprising four sources and four destinations, quantify the throughput improvements of our proposed method compared to three well-established benchmark protocols: vector-based forwarding (VBF), depth-based routing (DBR), and focused beam routing (FBR). The improved coding scheme achieves an average throughput gain of approximately 10% over all three benchmarks, while the ORENC protocol demonstrates a more substantial average improvement of 20%."
+ },
+ {
+  "paperId": "b5ad6d9fd91882342dd73feb67e99a7a391601c0",
+  "externalIds": {
+   "DBLP": "journals/eaai/KhoshvaghtHRAZYYH25",
+   "DOI": "10.1016/j.engappai.2025.110753",
+   "CorpusId": 277843297
+  },
+  "title": "An intelligent Q-learning-based tree routing method in underwater acoustic sensor networks",
+  "venue": "Engineering applications of artificial intelligence",
+  "year": 2025,
+  "citationCount": 15,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.engappai.2025.110753?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.engappai.2025.110753, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2025-07-01",
+  "authors": [
+   {
+    "authorId": "2102821517",
+    "name": "Parisa Khoshvaght"
+   },
+   {
+    "authorId": "2304474551",
+    "name": "Amir Haider"
+   },
+   {
+    "authorId": "2308469064",
+    "name": "Amir Masoud Rahmani"
+   },
+   {
+    "authorId": "66392434",
+    "name": "May S. Altulyan"
+   },
+   {
+    "authorId": "2236962207",
+    "name": "M. M. Zaidi"
+   },
+   {
+    "authorId": "66568412",
+    "name": "Mohammad Sadegh Yousefpoor"
+   },
+   {
+    "authorId": "2087478560",
+    "name": "Efat Yousefpoor"
+   },
+   {
+    "authorId": "2283657826",
+    "name": "Mehdi Hosseinzadeh"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "7de44d63409818462b8bc96a771acf584d238c77",
+  "externalIds": {
+   "DBLP": "journals/adhoc/ZhangLCC25",
+   "DOI": "10.1016/j.adhoc.2025.103856",
+   "CorpusId": 277778564
+  },
+  "title": "Double DQN-based Efficient Quality of Service Routing protocol in Internet of Underwater Things with mobile nodes",
+  "venue": "Ad hoc networks",
+  "year": 2025,
+  "citationCount": 10,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.adhoc.2025.103856?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.adhoc.2025.103856, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2025-04-01",
+  "authors": [
+   {
+    "authorId": "48985298",
+    "name": "Mei-Yan Zhang"
+   },
+   {
+    "authorId": "2315442342",
+    "name": "Yibo Liu"
+   },
+   {
+    "authorId": "2256936536",
+    "name": "Hao Chen"
+   },
+   {
+    "authorId": "66950588",
+    "name": "Wen-Yu Cai"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "5f4a69011bf11f5cfc11e4125dd57d855fefa680",
+  "externalIds": {
+   "DBLP": "journals/adhoc/ZhuLMBY27",
+   "DOI": "10.1016/j.adhoc.2026.104376",
+   "CorpusId": 290818472
+  },
+  "title": "A novel topology-aware and void-avoidance routing protocol for underwater wireless sensor networks",
+  "venue": "Ad hoc networks",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.2139/ssrn.5957775",
+   "status": "GREEN",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.adhoc.2026.104376?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.adhoc.2026.104376, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-07-01",
+  "authors": [
+   {
+    "authorId": "2668468",
+    "name": "Rong-Bo Zhu"
+   },
+   {
+    "authorId": "2261895722",
+    "name": "Wenjie Li"
+   },
+   {
+    "authorId": "2355923375",
+    "name": "Haohao Mai"
+   },
+   {
+    "authorId": "1710379",
+    "name": "A. Boukerche"
+   },
+   {
+    "authorId": "7317502",
+    "name": "Qiu-Ling Yang"
+   }
+  ],
+  "abstract": null
+ },
+ {
+  "paperId": "39bc1c76bdb6cbcfcbb46fda3ff001cf4eb5b6c2",
+  "externalIds": {
+   "DOI": "10.1109/ICSPCC70129.2026.11754341",
+   "CorpusId": 295555894
+  },
+  "title": "Q-Learning Routing with Incremental Topology Maintenance for Multi-Sink Underwater Acoustic Sensor Networks Under Ocean-Current Mobility",
+  "venue": "International Conference on Signal Processing, Communications and Computing",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://doi.org/10.1109/icspcc70129.2026.11754341",
+   "status": "HYBRID",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/ICSPCC70129.2026.11754341?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/ICSPCC70129.2026.11754341, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-07-01",
+  "authors": [
+   {
+    "authorId": "2271528464",
+    "name": "Jian-Min Yang"
+   },
+   {
+    "authorId": "2498820400",
+    "name": "Mu-Zi Cui"
+   },
+   {
+    "authorId": "2327921156",
+    "name": "Ying Huang"
+   },
+   {
+    "authorId": "2225017",
+    "name": "Hai-Quan Shi"
+   },
+   {
+    "authorId": "2329049105",
+    "name": "Jin-Wang Luo"
+   },
+   {
+    "authorId": "2499297239",
+    "name": "Yong-Hui Zhong"
+   },
+   {
+    "authorId": "2327631985",
+    "name": "Yue Ma"
+   }
+  ],
+  "abstract": "Underwater acoustic sensor networks (UASNs) suffer from severe routing degradation caused by continuous node displacement driven by ocean currents, which rapidly invalidates cached topology and link quality. Existing protocols either ignore current-induced mobility or rely on costly full topology recomputation, leading to high packet loss and excessive energy consumption. This paper proposes IR2P-DLMH, integrating four coordinated mechanisms. For a start, an event-driven incremental topology maintenance scheme updates only affected neighbor entries and Q-table values when cumulative displacement exceeds a threshold, avoiding global recomputation while staying synchronized with ocean-current-driven topology changes. Additionally, a link stability predictor evaluates candidate links at drift-projected future positions, proactively bypassing paths about to fail under current influence. Next, a capability-aware reward coefficient steers relay traffic toward hardware-superior nodes without centralized control. Ultimately, a multi-sink load balancing strategy jointly minimizes propagation distance and load deviation across sinks. Simulation results demonstrate that IR2P-DLMH significantly reduces packet loss ratio and energy consumption per packet while achieving lower end-to-end delay compared to VBF and HH-VBF under varying ocean current velocities and network densities."
+ },
+ {
+  "paperId": "ae7e134568f6730bc63b1e63f77040cf8363e4d0",
+  "externalIds": {
+   "DBLP": "conf/smc/ChengB25",
+   "DOI": "10.1109/SMC58881.2025.11343524",
+   "CorpusId": 285105207
+  },
+  "title": "QLMR-PO: Intelligent routing algorithm for underwater acoustic sensor networks combining learning automaton and Q-learning",
+  "venue": "IEEE International Conference on Systems, Man and Cybernetics",
+  "year": 2025,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/SMC58881.2025.11343524?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/SMC58881.2025.11343524, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2025-10-05",
+  "authors": [
+   {
+    "authorId": "2341636541",
+    "name": "Hao-Ran Cheng"
+   },
+   {
+    "authorId": "2370976945",
+    "name": "Xiang-Yu Bai"
+   }
+  ],
+  "abstract": "Routing algorithms in underwater acoustic sensor networks are the primary solution to address issues such as low bandwidth, long transmission delays, high bit error rates, and limited energy in underwater environments. However, many routing algorithms face challenges such as suboptimal path selection, low energy efficiency, and poor overall performance. To address these issues, this paper proposes an intelligent routing algorithm for underwater acoustic sensor networks (QLMR-PO) that combines learning automaton and Q-learning for efficient routing. First, we optimize the transmission power of each node using learning automaton. Then, we introduce multiple influencing factors into the reward function design and select the best relay node by choosing the maximum Q-value. Finally, we ensure the forward propagation of data by introducing depth information and a memory mechanism. Simulation results show that the proposed algorithm outperforms several Q-learning-based algorithms in terms of energy efficiency, end-to-end delay, network lifetime, and other performance metrics."
+ },
+ {
+  "paperId": "0d97deb1f7ed3044f70e3f87119611a230588cbe",
+  "externalIds": {
+   "DOI": "10.1038/s44459-026-00091-6",
+   "CorpusId": 295400701
+  },
+  "title": "A survey of routing protocols for internet of underwater things from a performance evaluation perspective",
+  "venue": "npj Wireless Technology",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://www.nature.com/articles/s44459-026-00091-6.pdf",
+   "status": "GOLD",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1038/s44459-026-00091-6?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1038/s44459-026-00091-6, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-11-02",
+  "authors": [
+   {
+    "authorId": "153074286",
+    "name": "Sarang Karim"
+   },
+   {
+    "authorId": "35653475",
+    "name": "F. Shaikh"
+   },
+   {
+    "authorId": "1706796",
+    "name": "S. Zeadally"
+   },
+   {
+    "authorId": "46619343",
+    "name": "Lubna Luxmi Dhirani"
+   },
+   {
+    "authorId": "1748585",
+    "name": "B. Chowdhry"
+   }
+  ],
+  "abstract": "In this paper, we present a review of IoUT routing protocols, categorizing them into four groups: geographic, opportunistic, void-handling, and clustering routing protocols. We compare and evaluate these routing categories using various performance metrics. Furthermore, we analyze the strengths, limitations, applications, and performance trade-offs of existing IoUT routing protocols across the evaluation scenarios considered. Finally, we discuss key challenges and future research directions for the development of IoUT routing protocols."
+ },
+ {
+  "paperId": "330ac197bae711bc73a23725b038c4506a24b4b8",
+  "externalIds": {
+   "DOI": "10.1088/1742-6596/3265/1/012025",
+   "CorpusId": 289546024
+  },
+  "title": "Link-Awareness-Based Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "Journal of Physics, Conference Series",
+  "year": 2026,
+  "citationCount": 0,
+  "openAccessPdf": {
+   "url": "https://iopscience.iop.org/article/10.1088/1742-6596/3265/1/012025/pdf",
+   "status": "GOLD",
+   "license": "CCBY",
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1088/1742-6596/3265/1/012025?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1088/1742-6596/3265/1/012025, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2026-06-01",
+  "authors": [
+   {
+    "authorId": "2284025533",
+    "name": "Tong Zhang"
+   },
+   {
+    "authorId": "2287980009",
+    "name": "Zhigang Shang"
+   },
+   {
+    "authorId": "2270799469",
+    "name": "Qiao Gang"
+   },
+   {
+    "authorId": "1901745583",
+    "name": "Ke-Fei Li"
+   }
+  ],
+  "abstract": "For underwater wireless sensor networks (UWSNs), constructing reliable and high-performance multi-hop routing paths among submerged sensor nodes continues to be a fundamental problem that significantly impacts the overall communication capability of the network. Given the constrained energy budgets of sensor nodes and the challenging propagation conditions, poorly selected forwarding routes and unexpected link failures during packet transmission may result in excessive delays and degraded delivery performance. This paper proposes a Link-Awareness-Based Routing Protocol (LARP) for UWSNs. In particular, the protocol leverages a Q-learning framework to enhance link-level transmission quality within UWSNs. The next-hop selection procedure is cast as a reinforcement learning task, where every network node operates as an independent learning agent. A composite reward function accounting for remaining energy, forwarding progress, and link quality is developed, with the best route determined via iterative Q-value updates. Extensive simulation experiments confirm that, relative to conventional routing schemes, the proposed LARP protocol yields notable gains in packet delivery ratio, transmission delay, and overall energy utilization."
+ },
+ {
+  "paperId": "03e7f22539bf6f75d4e8e8b1a3c084024d5473f6",
+  "externalIds": {
+   "DBLP": "journals/tgcn/WangC25",
+   "DOI": "10.1109/TGCN.2025.3540872",
+   "CorpusId": 276308942
+  },
+  "title": "Learning Automata-Based Routing and Data Dissemination for Underwater Wireless Sensor Networks",
+  "venue": "IEEE Transactions on Green Communications and Networking",
+  "year": 2025,
+  "citationCount": 5,
+  "openAccessPdf": {
+   "url": "",
+   "status": "CLOSED",
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/TGCN.2025.3540872?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/TGCN.2025.3540872, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2025-12-01",
+  "authors": [
+   {
+    "authorId": "2281683410",
+    "name": "Xiao-Nan Wang"
+   },
+   {
+    "authorId": "2135917397",
+    "name": "Xilan Chen"
+   }
+  ],
+  "abstract": "Underwater Wireless Sensor Networks (UWSNs) have enormous potential for exploring oceans that cover more than 70% of the earth. In UWSN, sensor nodes are deployed in a three-dimensional water region which is characterized by water depth, and continuously disseminate real-time underwater data to sink nodes through multi-hop communication. Due to mobility and limited energy of sink/sensor nodes, multi-hop marine data routing and dissemination suffer from long data transmission latency and low delivery ratios. In this paper, we propose a learning automata based routing and data dissemination framework for UWSN, and aim to reduce real-time underwater data access delays and improve data delivery ratios. The framework leverages learning automata to construct routing paths so that underwater data can be continuously delivered to sink nodes by reusing routing paths and supporting sink/sensor node mobility. The simulation results demonstrate the feasibility and superiority of the proposed framework."
+ },
+ {
+  "paperId": "a7ca04d559078e6bf1aa9ba46648b81ea8982e32",
+  "externalIds": {
+   "DBLP": "journals/iotj/OgundileBAOD25",
+   "DOI": "10.1109/JIOT.2025.3574076",
+   "CorpusId": 278950984
+  },
+  "title": "Path Priority Routing Protocol for Underwater Wireless Sensor Network",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2025,
+  "citationCount": 9,
+  "openAccessPdf": {
+   "url": "",
+   "status": null,
+   "license": null,
+   "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1109/JIOT.2025.3574076?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1109/JIOT.2025.3574076, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+  },
+  "publicationDate": "2025-08-01",
+  "authors": [
+   {
+    "authorId": "31568614",
+    "name": "O. Ogundile"
+   },
+   {
+    "authorId": "51245858",
+    "name": "O. Babalola"
+   },
+   {
+    "authorId": "2570285803",
+    "name": "Emmanuel O. Agboola"
+   },
+   {
+    "authorId": "2287705173",
+    "name": "O. Ogundile"
+   },
+   {
+    "authorId": "145281590",
+    "name": "I. Davidson"
+   }
+  ],
+  "abstract": "Underwater wireless sensor networks (UWSNs) are rapidly expanding, enabling advancements in marine technologies like seabed excavation, seismic monitoring, and environmental monitoring. UWSNs consist of small, battery-powered devices that communicate to forward data to a base station. Due to their seabed location, replacing batteries is challenging, making energy-efficient (E-E) communication crucial to extending the network\u2019s lifespan. Many routing protocols have been developed to address the challenges of underwater communication, but balancing energy consumption while maintaining high-quality service (QoS) remains difficult, especially in large-scale UWSNs. This article introduces a path priority routing protocol (PPRP) for UWSNs, which adapts the mobile selective-path priority table (MSPT) routing protocol from terrestrial wireless sensor networks (WSNs) to underwater conditions. The PPRP prioritises paths to the base station using simple yet effective rules, reducing overall energy consumption while balancing QoS requirements. Comparative analysis with recent routing protocols show that the PPRP is a performance-efficient alternative routing protocol for UWSNs."
+ }
+]

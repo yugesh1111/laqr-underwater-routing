@@ -16,7 +16,17 @@ run() { local set=$1 k=$2 x=$3 sc=$4 v=$5 n=$6 src=$7 sp=$8 s=$9 j=${10}; shift 
   echo "$set,$x,$sc,$v,$src,$($BIN $COMMON --fadingK=$k --nodes=$n --sources=$src --speed=$sp --seed=$s --dataJitter=$j "$@" 2>/dev/null | head -1)"; }
 export -f run; export BIN COMMON
 OUT=$R/ns3_eval_fading.csv
-echo "seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails" > "$OUT"
+# RESUME=1 keeps the rows already in $OUT and runs only the missing jobs (key: seedset, experiment,
+# scenario, variant, sources, nodes, seed, speed).
+if [ "${RESUME:-0}" = 1 ] && [ -s "$OUT" ]; then
+  DONE=$(awk -F, 'NR>1{print $1","$2","$3","$4","$5","$7","$8","$9}' "$OUT")
+else
+  DONE=""
+  echo "seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails" > "$OUT"
+fi
+skip_done() { if [ -z "$DONE" ]; then cat; else
+  awk -v done="$DONE" 'BEGIN{n=split(done,a,"\n"); for(i=1;i<=n;i++) d[a[i]]=1}
+    { if (!(($1","$3","$4","$5","$7","$6","$9","$8) in d)) print }'; fi; }
 {
 for cfg in "k5_eval 5 0" "k5_fresh 5 200" "k0_eval 0 0"; do
   set -- $cfg; set_=$1; k=$2; base=$3
@@ -31,5 +41,5 @@ for cfg in "k5_eval 5 0" "k5_fresh 5 200" "k0_eval 0 0"; do
     done
   done
 done
-} | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
+} | skip_done | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
 echo "wrote $OUT"

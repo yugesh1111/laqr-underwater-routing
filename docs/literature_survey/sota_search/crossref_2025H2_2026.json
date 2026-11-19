@@ -1,0 +1,994 @@
+[
+ {
+  "doi": "10.24425/ijet.2026.157924",
+  "title": "Deep Reinforcement Learning-enabled energyefficient routing protocol for underwater wireless sensor networks",
+  "venue": "International Journal of Electronics and Telecommunications",
+  "date": "2026-6-2",
+  "authors": "Yogeshwary Bommenahalli Huchegowda; Mahadeva Prasad M",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s11277-025-11900-6",
+  "title": "Deep Reinforcement Learning Model for Energy-Efficient Routing in Internet of Underwater Things using Stochastic Network Calculus",
+  "venue": "Wireless Personal Communications",
+  "date": "2026-1-21",
+  "authors": "Saravanan M; Kalaivani Chellappan",
+  "cites": 1
+ },
+ {
+  "doi": "10.1016/j.oceaneng.2026.128200",
+  "title": "Energy-aware routing in underwater wireless sensor networks via temporal graph neural network and reinforcement learning",
+  "venue": "Ocean Engineering",
+  "date": "2026-11",
+  "authors": "Caixia Cai; Chaoyun Pu; Wenyang Gan; Bing Sun",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/tmc.2025.3540774",
+  "title": "Environment-Tolerant Trust Opportunity Routing Based on Reinforcement Learning for Internet of Underwater Things",
+  "venue": "IEEE Transactions on Mobile Computing",
+  "date": "2025-7",
+  "authors": "Yu He; Guangjie Han; Yun Hou; Chuan Lin",
+  "cites": 19
+ },
+ {
+  "doi": "10.1109/jiot.2026.3706332",
+  "title": "Link Quality-Aware Routing Protocol for Underwater Wireless Sensor Networks: A Reinforcement Learning Approach",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-9",
+  "authors": "Xuerui Liu; Feng Zhou; Xiaofeng Ji; Xinghao Qu",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2026.3661284",
+  "title": "Intelligent Reinforcement-Learning Routing Protocol With Integrated Power Control for Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-4-15",
+  "authors": "Jianmin Yang; Ying Huang; Jiahui Wang; Jiajing Chen",
+  "cites": 5
+ },
+ {
+  "doi": "10.22232/stj.2025.13.01.20",
+  "title": "Q-Learning-based Energy-Efficient Custom Cooperative Routing Protocol for Underwater Wireless Sensor Network",
+  "venue": "Science &amp; Technology Journal",
+  "date": "2025-9-29",
+  "authors": "Payal Karmakar; Rajshekhar Rakshit; Alak Roy; Paresh Kumar Palai",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s11235-026-01460-w",
+  "title": "MD2RL-RP: a deep reinforcement learning-based adaptive routing protocol for mobility-affected UWSNs",
+  "venue": "Telecommunication Systems",
+  "date": "2026-6-9",
+  "authors": "Kamal Kumar Gola; Suchetana Chakraborty",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/jmse13122374",
+  "title": "A Q-Learning-Based Link-Aware Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "Journal of Marine Science and Engineering",
+  "date": "2025-12-14",
+  "authors": "Xinyang Li; Yanbo Wu; Min Zhu; Jie Ren",
+  "cites": 7
+ },
+ {
+  "doi": "10.1109/tgcn.2025.3540872",
+  "title": "Learning Automata-Based Routing and Data Dissemination for Underwater Wireless Sensor Networks",
+  "venue": "IEEE Transactions on Green Communications and Networking",
+  "date": "2025-12",
+  "authors": "Xiaonan Wang; Xilan Chen",
+  "cites": 4
+ },
+ {
+  "doi": "10.1109/jiot.2026.3746298",
+  "title": "Pareto-Constrained Q-Learning Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026",
+  "authors": "Xiaofeng Chen; Qiuna Niu; Jingjing Wang; Wei Shi",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/tcomm.2025.3571905",
+  "title": "Bargaining Game-Based Opportunistic Routing Protocol for Underwater Sensor Networks",
+  "venue": "IEEE Transactions on Communications",
+  "date": "2025-11",
+  "authors": "Yin Wang; Na Xia; Yutao Yin; Sizhou Wei",
+  "cites": 10
+ },
+ {
+  "doi": "10.1007/s11277-026-12077-2",
+  "title": "Retraction Note: HOCOR: Hybrid Optimization-Based Cooperative Opportunistic Routing for Underwater Wireless Sensor Networks",
+  "venue": "Wireless Personal Communications",
+  "date": "2026-5-18",
+  "authors": "Ashwini B. Gavali; Vinod M. Vaze; Swapnaja A. Ubale",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2026.3705497",
+  "title": "Multi-Agent Q-Learning-Based Efficient Opportunistic Routing for Underwater Acoustic-Optical Hybrid Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-10",
+  "authors": "Ruiqin Zhao; Pengqi Wang; Zhenggen Yu; Xiang Yi",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2025.3646705",
+  "title": "Time-Reversal Cross-Layer Opportunistic Routing Protocol for Reliable Internet of Underwater Things",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-3-15",
+  "authors": "Ruiqin Zhao; Weiliang Xie; Xiaohong Shen; Chao Wang",
+  "cites": 2
+ },
+ {
+  "doi": "10.1109/jsen.2025.3633275",
+  "title": "Cross-Layer Cooperative Design of Network Coding and Distributed Opportunistic Routing for Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Sensors Journal",
+  "date": "2026-1-1",
+  "authors": "Jie Ren; Yanbo Wu; Min Zhu; Xinyang Li",
+  "cites": 1
+ },
+ {
+  "doi": "10.1109/jiot.2025.3648348",
+  "title": "Location Spoofing Attacks and Defense Strategies on Underwater Geo-Opportunistic Routing Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-4-1",
+  "authors": "Lin Sun; Xiaohong Shen; Yuan Liu; Yifan Yuan",
+  "cites": 0
+ },
+ {
+  "doi": "10.1142/s0218126626500957",
+  "title": "Opportunistic Routing Protocol for Underwater Wireless Sensor Network with Sink Mobility through Deep Kronecker Neural Network",
+  "venue": "Journal of Circuits, Systems and Computers",
+  "date": "2025-12-26",
+  "authors": "S. Pradeep; B. R. Tapas Bapu; T. Godhavari; P. J. Sathish Kumar",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/electronics15102056",
+  "title": "A Routing and Cache Management Framework Based on Adaptive Q-Learning for Marine Opportunistic Networks",
+  "venue": "Electronics",
+  "date": "2026-5-12",
+  "authors": "Zerun Wang; Shengming Jiang",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s10791-026-10379-4",
+  "title": "Optimizing energy harvesting in underwater wireless sensor networks using integrated stochastic network calculus and adaptive underwater routing protocol",
+  "venue": "Discover Computing",
+  "date": "2026-7-31",
+  "authors": "C. Agnel Shyam Kumar; M. R. Christhu Raj",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/s26010017",
+  "title": "Adaptive Localization-Free Secure Routing Protocol for Underwater Sensor Networks",
+  "venue": "Sensors",
+  "date": "2025-12-19",
+  "authors": "Ayman Alharbi; Saleh Ibrahim",
+  "cites": 3
+ },
+ {
+  "doi": "10.1080/00295450.2026.2672883",
+  "title": "Void Avoidance in Underwater Acoustic Sensor Networks with Deformable Bi-Level Routing Attention-Based Multiagent Adaptive Deep Deterministic Policy Gradient Routing Protocol",
+  "venue": "Nuclear Technology",
+  "date": "2026-10-7",
+  "authors": "Ashok Battula; S. Emalda Roslin",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/informatics13100168",
+  "title": "A Review of Energy-Efficient Routing Protocols for Underwater Acoustic Wireless Sensor Networks",
+  "venue": "Informatics",
+  "date": "2026-10-10",
+  "authors": "Muhsin Hassanu Saleh",
+  "cites": 1
+ },
+ {
+  "doi": "10.54691/wyngbz29",
+  "title": "A Comprehensive Survey of Routing Protocols for Underwater Wireless Sensor Networks",
+  "venue": "Scientific Journal of Technology",
+  "date": "2026-3-22",
+  "authors": "Jinyu Liu",
+  "cites": 0
+ },
+ {
+  "doi": "10.1038/s41598-026-74771-2",
+  "title": "A QMIX-driven routing protocol for dynamic Underwater Acoustic Sensor Networks",
+  "venue": "Scientific Reports",
+  "date": "2026-10-11",
+  "authors": "Adi Surendra Mohanraju M; Anjaneyulu Lokam; Kiran Dasari",
+  "cites": 0
+ },
+ {
+  "doi": "10.36948/ijfmr.2026.v08i01.70053",
+  "title": "Energy Optimized Cross-Layer Routing Protocol for Underwater Acoustic Sensor Networks",
+  "venue": "International Journal For Multidisciplinary Research",
+  "date": "2026-2-27",
+  "authors": "NISHA SOMANI; NIRBHAY CHAUBBEY",
+  "cites": 0
+ },
+ {
+  "doi": "10.31127/tuje.1809878",
+  "title": "A Hybrid Cluster-Based Energy-Efficient Routing Framework for Underwater Wireless Sensor Networks",
+  "venue": "Turkish Journal of Engineering",
+  "date": "2025-12-16",
+  "authors": "Gurram Bhavana; Rajesh Mitukula",
+  "cites": 1
+ },
+ {
+  "doi": "10.1007/s10791-025-09776-y",
+  "title": "Detection and localization of deceptive nodes in underwater wireless sensor networks using secure routing",
+  "venue": "Discover Computing",
+  "date": "2025-11-4",
+  "authors": "R. Sambath Kumar; G. Sivaradje",
+  "cites": 5
+ },
+ {
+  "doi": "10.1016/j.adhoc.2026.104372",
+  "title": "Leveraging AUV trajectory optimization for robust software-defined underwater routing",
+  "venue": "Ad Hoc Networks",
+  "date": "2026-12",
+  "authors": "Muhammad Hassan; Hamza Yaqoob; Huma Ghafoor; Insoo Koo",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s41870-025-02902-5",
+  "title": "Improved fuzzy-driven clustering and routing protocol for underwater wireless sensor networks",
+  "venue": "International Journal of Information Technology",
+  "date": "2025-12-4",
+  "authors": "Hetal Panchal; Sachin Gajjar",
+  "cites": 1
+ },
+ {
+  "doi": "10.1007/s11235-026-01411-5",
+  "title": "Hybrid message encoding based routing protocol for underwater acoustic sensor networks",
+  "venue": "Telecommunication Systems",
+  "date": "2026-2-5",
+  "authors": "Aditya Roy; Sahadev Roy; Sanjeev Kumar Metya",
+  "cites": 4
+ },
+ {
+  "doi": "10.12732/ijam.v38i5s.315",
+  "title": "AI-DRIVEN ROUTING PROTOCOL IN THE UNDERWATER ACOUSTIC SENSOR NETWORK FOR COMMUNICATION SYSTEMS",
+  "venue": "International Journal of Applied Mathematics",
+  "date": "2025-10-8",
+  "authors": "L. R. Aravind Babu",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/photonics12090878",
+  "title": "Energy-Partitioned Routing Protocol Based on Advancement Function for Underwater Optical Wireless Sensor Networks",
+  "venue": "Photonics",
+  "date": "2025-8-30",
+  "authors": "Tian Bu; Menghao Yuan; Xulong Ji; Yang Qiu",
+  "cites": 0
+ },
+ {
+  "doi": "10.21647/hinweis.v3.i1.2026.15",
+  "title": "\"Comparative Analysis of Depth-based and Residual Energy-Aware Cooperative Routing Protocols in Underwater Wireless Sensor Network\"",
+  "venue": "Hinweis Science and Engineering",
+  "date": "2026",
+  "authors": "B. Sreekantha; K. Shaila",
+  "cites": 0
+ },
+ {
+  "doi": "10.14445/23488379/ijeee-v13i9p114",
+  "title": "Disaster Severity Weighted GCN-LSTM Routing Framework in Underwater Sensor Networks",
+  "venue": "International Journal of Electrical and Electronics Engineering",
+  "date": "2026-10-8",
+  "authors": "Ritu Bhardwaj; Ashwani Kush",
+  "cites": 0
+ },
+ {
+  "doi": "10.1038/s41598-025-29682-z",
+  "title": "VEER: a void-aware energy efficient routing algorithm for underwater wireless sensor networks",
+  "venue": "Scientific Reports",
+  "date": "2025-12-1",
+  "authors": "Gulista Khan; Kamal Kumar Gola; Wajid Ali; Gopal Kumar Gupta",
+  "cites": 3
+ },
+ {
+  "doi": "10.1016/j.comnet.2026.112913",
+  "title": "CLARE: Jointly optimized multi-AUV-assisted localization confidence and cross-layer routing for energy-efficient underwater sensor networks",
+  "venue": "Computer Networks",
+  "date": "2027-1",
+  "authors": "Altaf Hussain; Shuaiyong Li",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/electronics15143133",
+  "title": "An Intelligent Routing Scheme for Underwater Wireless Sensor Networks Against Wormhole Attacks",
+  "venue": "Electronics",
+  "date": "2026-7-16",
+  "authors": "Ye Chen; Ziyu Zhou; Zhigang Jin; Lin Chen",
+  "cites": 0
+ },
+ {
+  "doi": "10.1038/s41598-026-64120-8",
+  "title": "Parrot dandelion optimizer-based routing and spiking neural network enabled intrusion detection in underwater IoT",
+  "venue": "Scientific Reports",
+  "date": "2026-8-25",
+  "authors": "Ayyadurai M; Nithya Savarimuthu; Vishnupriya Gurunathan; Sujatha Kesavan",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.comnet.2026.112717",
+  "title": "LQSLR: A link quality and stability based layered routing protocol for underwater acoustic networks",
+  "venue": "Computer Networks",
+  "date": "2026-10",
+  "authors": "Xiujuan Du; Chong Li; Lijuan Wang; Xiaojing Tian",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.adhoc.2026.104307",
+  "title": "Intelligent and secure routing for stable underwater cognitive acoustic networks",
+  "venue": "Ad Hoc Networks",
+  "date": "2026-10",
+  "authors": "Ahmed Shabbir Choudhary; Abdul Rafay Hashmi; Huma Ghafoor; Insoo Koo",
+  "cites": 0
+ },
+ {
+  "doi": "10.31642/jokmc/2018/120107",
+  "title": "Link Quality Estimation VBF Routing for Underwater Wireless Sensor Networks (UWSNs)",
+  "venue": "Journal of Kufa for Mathematics and Computer",
+  "date": "2026-1-5",
+  "authors": "Hayder Khudhair",
+  "cites": 1
+ },
+ {
+  "doi": "10.33899/arej.2025.188674.1403",
+  "title": "The Effect of Routing Protocols on the Performance of Wireless Networks in Versatile Underwater Applications",
+  "venue": "Al-Rafidain Engineering Journal (AREJ)",
+  "date": "2025-9-1",
+  "authors": "Sanabil Ahmed Mahmood",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s11277-026-12254-3",
+  "title": "An Improved Fuzzy Logic-Based Reliable and Dynamic Underwater WSN Routing with Signal Attenuation-Aware Node Localization",
+  "venue": "Wireless Personal Communications",
+  "date": "2026-10-16",
+  "authors": "R. Nantha Kumar; S. Tamilselvan",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.oceaneng.2025.124025",
+  "title": "Multi-dimensional dynamic trust routing for multi-attack underwater acoustic sensor networks",
+  "venue": "Ocean Engineering",
+  "date": "2026-3",
+  "authors": "Lin Sun; Xiaohong Shen; Yifan Yuan; Weiliang Xie",
+  "cites": 5
+ },
+ {
+  "doi": "10.3390/app16147240",
+  "title": "AODV-Inspired Low-Overhead Routing for Underwater Drone Swarms Using Acoustic Communication",
+  "venue": "Applied Sciences",
+  "date": "2026-7-20",
+  "authors": "Ozgur Ozkaya; Jetmir Haxhibeqiri; Jean-Francois Determe; Jeroen Hoebeke",
+  "cites": 1
+ },
+ {
+  "doi": "10.1016/j.ress.2026.113605",
+  "title": "A physics-cognitive proactive opportunistic maintenance and routing collaborative framework for offshore wind farms under extreme met-ocean conditions",
+  "venue": "Reliability Engineering &amp; System Safety",
+  "date": "2027-2",
+  "authors": "Zhenyu Wu; Chengze Rong; Zhaoxiang Chen; Wenjuan Zhang",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.comnet.2026.112055",
+  "title": "ROAR: A resource-optimized adaptive routing protocol for underwater acoustic communication networks",
+  "venue": "Computer Networks",
+  "date": "2026-3",
+  "authors": "Jinghua He; Jie Tian; Zhanqing Pu; Yunan Zhu",
+  "cites": 5
+ },
+ {
+  "doi": "10.1109/jiot.2026.3677469",
+  "title": "Dynamic Virtual Heat Fields for Void-Avoidance Opportunistic Routing in UASNs",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-6-15",
+  "authors": "Shen'Ao Tu; Yougan Chen; Yihao Zhao; Xuchen Wang",
+  "cites": 1
+ },
+ {
+  "doi": "10.32604/cmc.2026.083670",
+  "title": "An Energy-Efficient and Reliability-Aware Climate-Conscious Clustered Routing Framework for Sustainable Ocean Observation in Underwater Wireless Sensor Networks",
+  "venue": "Computers, Materials &amp; Continua",
+  "date": "2026",
+  "authors": "Kiran Saleem",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.rineng.2026.113921",
+  "title": "GEA-AODV: geographic energy-aware AODV routing protocol for internet of underwater things (IoUT) networks",
+  "venue": "Results in Engineering",
+  "date": "2026-12",
+  "authors": "Ehab A. Hegazy; Sayed Nouh; Abdellatif I. Moustafa",
+  "cites": 0
+ },
+ {
+  "doi": "10.1504/ijcnds.2026.10075502",
+  "title": "A novel multi-hop distributed clustering-based routing protocol for underwater wireless sensor networks",
+  "venue": "International Journal of Communication Networks and Distributed Systems",
+  "date": "2026",
+  "authors": "V. Kiruthiga; V. Narmatha",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/jmse13081418",
+  "title": "Adaptive Power-Controlled Energy-Efficient Depth-Based Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "Journal of Marine Science and Engineering",
+  "date": "2025-7-25",
+  "authors": "Hongling Chu; Biao Wang; Tao Fang; Biao Liu",
+  "cites": 17
+ },
+ {
+  "doi": "10.1109/access.2026.3717575",
+  "title": "C\n                    <sup>2</sup>\n                    RP: A Bio-Inspired Caracal-Based Clustering and Routing Protocol for Energy Efficient Underwater Wireless Sensor Networks",
+  "venue": "IEEE Access",
+  "date": "2026",
+  "authors": "J. Murali; T. Shankar",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/jmse14141324",
+  "title": "Stable Incremental Underwater Object Detection via Adaptive Representation Routing and Topology-Preserved Replay",
+  "venue": "Journal of Marine Science and Engineering",
+  "date": "2026-7-19",
+  "authors": "Shaodong Zhang; Feng Tian; Haiyang Yao; Jinhao Shi",
+  "cites": 0
+ },
+ {
+  "doi": "10.30880/ijie.2026.18.01.003",
+  "title": "A Systematic Review of Energy Aware Routing Protocols for Underwater Acoustic Sensor Networks",
+  "venue": "International Journal of Integrated Engineering",
+  "date": "2026-4-15",
+  "authors": "Sudha Sakthivel; K. Venkatesan; K. Ramachandra Reddy; M. Muthulakshmi",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.oceaneng.2026.124534",
+  "title": "Underwater side-scan sonar object detection with multi-dimensional feature enhancement and adaptive attention routing network",
+  "venue": "Ocean Engineering",
+  "date": "2026-4",
+  "authors": "Zijian Zeng; Genping Zhao; Heng Wu; Chunhua He",
+  "cites": 7
+ },
+ {
+  "doi": "10.5755/j01.itc.55.2.43971",
+  "title": "A Survey on Routing\u00a0Void Detection and Repair\u00a0Technologies in Underwater\u00a0Wireless Sensor Networks",
+  "venue": "Information Technology and Control",
+  "date": "2026-7-23",
+  "authors": "Lijun Hao; Chunbo Ma; Jun Ao; Lin Li",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/s25227007",
+  "title": "Path-Routing Convolution and Scalable Lightweight Networks for Robust Underwater Acoustic Target Recognition",
+  "venue": "Sensors",
+  "date": "2025-11-17",
+  "authors": "Yue Zhao; Menghan Chen; Yuchen Lu; Liangliang Cheng",
+  "cites": 2
+ },
+ {
+  "doi": "10.1109/jiot.2025.3612375",
+  "title": "Fuzzy-Based Deterministic Routing With Probabilistic Flooding in Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2025-12-1",
+  "authors": "Bo Pang; Zhichuan Guo; Yating Liu",
+  "cites": 2
+ },
+ {
+  "doi": "10.1109/les.2026.3662046",
+  "title": "VAHR: A Void-Aware Hybrid Routing for Underwater Wireless Sensor Networks based on embedded system",
+  "venue": "IEEE Embedded Systems Letters",
+  "date": "2026",
+  "authors": "Yating Liu; Zhichuan Guo; Bo Pang",
+  "cites": 1
+ },
+ {
+  "doi": "10.1016/j.adhoc.2026.104376",
+  "title": "A novel topology-aware and void-avoidance routing protocol for underwater wireless sensor networks",
+  "venue": "Ad Hoc Networks",
+  "date": "2027-1",
+  "authors": "Rongxin Zhu; Wenjie Li; Haohao Mai; Azzedine Boukerche",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s11276-026-04119-1",
+  "title": "Dynamic cluster head routing protocol for intra and inter- cluster underwater acoustic wireless sensor networks",
+  "venue": "Wireless Networks",
+  "date": "2026-3-18",
+  "authors": "Aditya Roy; Sahadev Roy; Sanjeev Kumar Metya",
+  "cites": 3
+ },
+ {
+  "doi": "10.1088/1742-6596/3265/1/012025",
+  "title": "Link-Awareness-Based Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "Journal of Physics: Conference Series",
+  "date": "2026-6-1",
+  "authors": "Tong Zhang; Zhigang Shang; Gang Qi-ao; Kefei Li",
+  "cites": 0
+ },
+ {
+  "doi": "10.37385/jaets.v7i1.7298",
+  "title": "Investigating The Influence of Aquatic Algorithms on Underwater Wireless Routing Beyond Surface Constraints",
+  "venue": "Journal of Applied Engineering and Technological Science (JAETS)",
+  "date": "2025-12-29",
+  "authors": "Hamdi Aziz; Istikmal Istikmal; Rendy Munadi",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.adhoc.2025.103856",
+  "title": "Double DQN-based Efficient Quality of Service Routing protocol in Internet of Underwater Things with mobile nodes",
+  "venue": "Ad Hoc Networks",
+  "date": "2025-8",
+  "authors": "Meiyan Zhang; Yibo Liu; Hao Chen; Wenyu Cai",
+  "cites": 9
+ },
+ {
+  "doi": "10.1051/itmconf/20268701021",
+  "title": "Secure Hybrid Routing Strategy for Efficient Path Identification in Underwater Wireless Sensor Networks",
+  "venue": "ITM Web of Conferences",
+  "date": "2026",
+  "authors": "Sunith Kumar T; Yashwanth N; Bhaskar Awadhiya; Anush Bekal",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/network6020030",
+  "title": "Toward Efficient Virtual Cell-Based Topology Management and Adaptive Routing for Underwater Wireless Sensor Networks",
+  "venue": "Network",
+  "date": "2026-5-15",
+  "authors": "Yusor Rafid Bahar Al-Mayouf; Omar Adil Mahdi; Sameer Sami Hassan; Namar A. Taha",
+  "cites": 1
+ },
+ {
+  "doi": "10.1504/ijcnds.2026.156161",
+  "title": "A novel multi-hop distributed clustering-based routing protocol for underwater wireless sensor networks",
+  "venue": "International Journal of Communication Networks and Distributed Systems",
+  "date": "2026",
+  "authors": "V. Kiruthiga; V. Narmatha",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.comnet.2026.112525",
+  "title": "BDI-based orthogonal routing protocol for energy-efficient and low-latency communication in underwater wireless sensor networks",
+  "venue": "Computer Networks",
+  "date": "2026-9",
+  "authors": "Danish Sarwr; Lei Wang; Nadia Shamshad; Kiran Saleem",
+  "cites": 0
+ },
+ {
+  "doi": "10.22214/ijraset.2026.80886",
+  "title": "A Comparative Study of Clustering, Routing, and Security Algorithms for IoT-Enabled Underwater Wireless Sensor Networks",
+  "venue": "International Journal for Research in Applied Science and Engineering Technology",
+  "date": "2026-4-30",
+  "authors": "Mr. V. Balasubramaniyam",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/tgcn.2026.3707821",
+  "title": "Efficient Opportunistic Routing in UASNs Using Dual-Time-Scale Learning: Fast LNB-2 and Slow Q-Learning",
+  "venue": "IEEE Transactions on Green Communications and Networking",
+  "date": "2026",
+  "authors": "Weiliang Xie; Xiaohong Shen; Junkai Wang; Lin Sun",
+  "cites": 0
+ },
+ {
+  "doi": "10.23919/transcom.2025ebp3155",
+  "title": "A Spatio-Temporal Evolution Network Graph Prediction-Based Routing Protocol for Mobile Underwater Acoustic Network",
+  "venue": "IEICE Transactions on Communications",
+  "date": "2026-11",
+  "authors": "Lu Shi; Yang Li; Linlin Hu",
+  "cites": 0
+ },
+ {
+  "doi": "10.22266/ijies2026.0228.35",
+  "title": "Drift-aware Fuzzy Cluster-based Routing with Hierarchical Clustering for Dynamic Underwater Wireless Sensor Networks",
+  "venue": "International Journal of Intelligent Engineering and Systems",
+  "date": "2026-2-28",
+  "authors": "Seema Swamy Gowda; Naveen Ibakkanavar Guddappa; Prathiba Nagaraja",
+  "cites": 0
+ },
+ {
+  "doi": "10.1088/2631-8695/ae5cfa",
+  "title": "A stability-oriented MISWO-based clustering and controlled multi-hop routing framework for energy-efficient underwater wireless sensor networks",
+  "venue": "Engineering Research Express",
+  "date": "2026-4-1",
+  "authors": "Manoj Kumar Agrawal; Rohit Agarwal; Lekhraj",
+  "cites": 0
+ },
+ {
+  "doi": "10.1142/s0218126626501057",
+  "title": "Identification of Abnormal Node and Efficient Routing Using Optimal Fuzzy Model in Underwater Sensor Network",
+  "venue": "Journal of Circuits, Systems and Computers",
+  "date": "2026-2-16",
+  "authors": "A. Arul Rex; R. Jemila Rose",
+  "cites": 0
+ },
+ {
+  "doi": "10.33411/ijist/1830",
+  "title": "Communication-Aware Autonomous Underwater Vehicle Framework with Multimodal Temporal Transformer for Integrated Perception, Routing, and Predictive Maintenance",
+  "venue": "International Journal of Innovations in Science and Technology",
+  "date": "2026-5-18",
+  "authors": "Zaheer Ahmad; Adnan Karamat; Naveed Ilyas",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s11276-026-04233-0",
+  "title": "Oleer: optimized layer-based and energy-efficient routing protocol with enabled Q-learning for underwater sensor networks",
+  "venue": "Wireless Networks",
+  "date": "2026-9-29",
+  "authors": "Navya Solagudi; G. Thavasi Raja; B. Shameedha Begum",
+  "cites": 0
+ },
+ {
+  "doi": "10.1504/ijahuc.2026.154336",
+  "title": "Energy harvesting-based routing for prolonging sensor node lifespan in underwater networks using stochastic network calculus",
+  "venue": "International Journal of Ad Hoc and Ubiquitous Computing",
+  "date": "2026",
+  "authors": "S.R. Vignesh; Rajeev Sukumaran",
+  "cites": 0
+ },
+ {
+  "doi": "10.1016/j.robot.2026.105579",
+  "title": "An ant colony-simulated annealing co-evolutionary algorithm for underwater vehicle routing problem",
+  "venue": "Robotics and Autonomous Systems",
+  "date": "2026-10",
+  "authors": "Jinsi Cai; Haiyan Xiao; Bingju Lu; Yichen Li",
+  "cites": 0
+ },
+ {
+  "doi": "10.1038/s44459-026-00091-6",
+  "title": "A survey of routing protocols for internet of underwater things from a performance evaluation perspective",
+  "venue": "npj Wireless Technology",
+  "date": "2026-11-2",
+  "authors": "Sarang Karim; Faisal Karim Shaikh; Sherali Zeadally; Lubna Luxmi Dhirani",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s44163-026-01724-z",
+  "title": "Bio-inspired adaptive optimization for energy-aware and reliable routing in dynamic underwater Internet of Things networks",
+  "venue": "Discover Artificial Intelligence",
+  "date": "2026-7-12",
+  "authors": "Judy Simon; Jutur Naga Vishnu Vardhan; Polasi Phani Kumar; Nellore Kapileswar",
+  "cites": 0
+ },
+ {
+  "doi": "10.1049/wss2.70036",
+  "title": "Towards Efficient Data Collection in Internet of Underwater Things: A Review on Routing Techniques, Acoustic Modems and Simulation Tools",
+  "venue": "IET Wireless Sensor Systems",
+  "date": "2026-1",
+  "authors": "Dhivya Bharathi R; Jayavignesh Thyagarajan",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/s26217058",
+  "title": "Quality-of-Service-Aware and Energy-Efficient Cluster-Based Routing Protocol for Reliable Data Transfer in the Internet of Underwater Things",
+  "venue": "Sensors",
+  "date": "2026-11-8",
+  "authors": "Sabeen Arain; Sarang Karim; Intesab Hussain Sadhayo; Sherali Zeadally",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s40722-026-00543-9",
+  "title": "Adaptive energy-efficient routing and congestion control for cooperative autonomous underwater vehicles in ocean-monitoring missions",
+  "venue": "Journal of Ocean Engineering and Marine Energy",
+  "date": "2026-9-4",
+  "authors": "Raju Singh",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/app162010033",
+  "title": "RACA-MAC: A Routing-Aware and Collision-Avoidance MAC for Distributed Underwater Acoustic Networks",
+  "venue": "Applied Sciences",
+  "date": "2026-10-10",
+  "authors": "Xueying Li; Zhanqing Pu; Yunan Zhu; Jinghua He",
+  "cites": 0
+ },
+ {
+  "doi": "10.1080/02533839.2025.2523424",
+  "title": "Energy-efficient underwater sensor networks using optimal clustering and routing protocol",
+  "venue": "Journal of the Chinese Institute of Engineers",
+  "date": "2025-7-29",
+  "authors": "J Maheswari; J Senthil Kumar",
+  "cites": 0
+ },
+ {
+  "doi": "10.1504/ijaacs.2026.10078117",
+  "title": "A comprehensive review on DV-hop-based localisation and flooding routing protocols in underwater acoustic sensor networks",
+  "venue": "International Journal of Autonomous and Adaptive Communications Systems",
+  "date": "2026",
+  "authors": "Pankaj Singh Yadav; Pabitra Mohan Khilar",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s12652-026-05077-4",
+  "title": "Metaheuristic-enhanced cluster-based routing protocol for optimized energy efficiency in underwater wireless sensor networks",
+  "venue": "Journal of Ambient Intelligence and Humanized Computing",
+  "date": "2026-5",
+  "authors": "J. Maheswari; J. Senthil Kumar",
+  "cites": 1
+ },
+ {
+  "doi": "10.1504/ijaacs.2026.155838",
+  "title": "A comprehensive review on DV-hop-based localisation and flooding routing protocols in underwater acoustic sensor networks",
+  "venue": "International Journal of Autonomous and Adaptive Communications Systems",
+  "date": "2026",
+  "authors": "Pankaj Singh Yadav; Pabitra Mohan Khilar",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2025.3574076",
+  "title": "Path Priority Routing Protocol for Underwater Wireless Sensor Network",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2025-8-1",
+  "authors": "Olayinka O. Ogundile; Oluwaseyi P. Babalola; Emmanuel O. Agboola; Olabisi M. Ogundile",
+  "cites": 10
+ },
+ {
+  "doi": "10.1109/jiot.2026.3730747",
+  "title": "MAC and Cross-Layer Routing Designs for a Large-Scale Underwater Acoustic Cellular Network",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-11",
+  "authors": "Jiayao Li; Fangjiong Chen; Yan Wang; Zilong Jiang",
+  "cites": 0
+ },
+ {
+  "doi": "10.1038/s41598-026-69727-5",
+  "title": "Energy efficient and reliable routing in underwater internet of things using grid based fuzzy logic and multi hop forwarding",
+  "venue": "Scientific Reports",
+  "date": "2026-9-9",
+  "authors": "Hira Gul; Mukhtiar Ahmad; Fareed Ahmad Jokhio; Mohammad Siraj",
+  "cites": 0
+ },
+ {
+  "doi": "10.1049/wss2.70021",
+  "title": "A Depth\u2010Distance Based Energy\u2010Efficient and Energy\u2010Balanced Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "IET Wireless Sensor Systems",
+  "date": "2026-1",
+  "authors": "O. O. Ogundile; A. A. Owoade; T. A. Aladeyelu; O. P. Babalola",
+  "cites": 2
+ },
+ {
+  "doi": "10.1007/s42417-026-02621-6",
+  "title": "A Secure and Energy-Efficient Routing Scheme for Underwater Acoustic Sensor Networks: Leveraging HBCAO and a Novel Tiny Symmetric Encryption Algorithm",
+  "venue": "Journal of Vibration Engineering &amp; Technologies",
+  "date": "2026-7-9",
+  "authors": "Ritesh Dhanare; Smita Athanere Parte; Ankur Ratmele",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/ojcoms.2026.3717107",
+  "title": "Explainable AI-Driven Intrusion Detection and Blockchain-Based Trust Evolution for Secure Routing in Underwater Sensor Networks",
+  "venue": "IEEE Open Journal of the Communications Society",
+  "date": "2026",
+  "authors": "V.P. Tharun Krisshna; M. Lalith Kishore; R. S. Vignesh; T. V. Padmavathy",
+  "cites": 0
+ },
+ {
+  "doi": "10.38124/ijisrt/26mar489",
+  "title": "A Comprehensive Review on Underwater Sensor Network Lifetime Enhancement Using Advanced Routing Methodologies",
+  "venue": "International Journal of Innovative Science and Research Technology",
+  "date": "2026-3-16",
+  "authors": "B. Grace Jemimah; S. L. Chakradhar; E. Haswanth; Y. Tharun",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2025.3614832",
+  "title": "<i>K</i>\n                    -Means++-Based Secure and Efficient Routing Protocol Design for Underwater Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-1-15",
+  "authors": "Jianmin Yang; Zhuoqian Wu; Ying Huang; Ming Gong",
+  "cites": 6
+ },
+ {
+  "doi": "10.1109/jsen.2026.3670110",
+  "title": "An Adaptive Clustering Routing Algorithm With High Survivability Based on Dynamic Hierarchical Head Backup for Underwater Optical-Acoustic Hybrid Wireless Sensor Networks",
+  "venue": "IEEE Sensors Journal",
+  "date": "2026-4",
+  "authors": "Xi Yang; Wei Zhu; Jiamin Li; Xiangsheng Zeng",
+  "cites": 2
+ },
+ {
+  "doi": "10.1016/j.aeue.2026.156665",
+  "title": "Energy-efficient routing scheme integrating small-world network with n-step DDQN for underwater wireless sensor networks",
+  "venue": "AEU - International Journal of Electronics and Communications",
+  "date": "2027-1",
+  "authors": "Yan Zhao; Jia Liu; Chen Xu; Xia Chen",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2026.3701593",
+  "title": "A Multiobjective Improved Arctic Puffin Optimization Algorithm for Energy-Balanced Clustering and Routing in Underwater Wireless Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-8",
+  "authors": "Xinyue Yu; Rui Hou; Wei Li; Yuanai Xie",
+  "cites": 0
+ },
+ {
+  "doi": "10.1007/s41870-025-02620-y",
+  "title": "Fuzzy-ant colony clustering energy efficient routing protocol (FACERP) for underwater wireless sensor networks",
+  "venue": "International Journal of Information Technology",
+  "date": "2025-7-17",
+  "authors": "Yogita Singh; Krishna Delvadia; Munisha Devi; Aarti Sangwan",
+  "cites": 2
+ },
+ {
+  "doi": "10.1109/jiot.2025.3637824",
+  "title": "MO-CRP: An NSGA-II-Based Multiobjective Optimization Cluster Routing Protocol for Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-2-1",
+  "authors": "Yihao Zhao; Yougan Chen; Shen'Ao Tu; Xuchen Wang",
+  "cites": 1
+ },
+ {
+  "doi": "10.1016/j.engappai.2025.110753",
+  "title": "An intelligent Q-learning-based tree routing method in underwater acoustic sensor networks",
+  "venue": "Engineering Applications of Artificial Intelligence",
+  "date": "2025-7",
+  "authors": "Parisa Khoshvaght; Amir Haider; Amir Masoud Rahmani; May Altulyan",
+  "cites": 15
+ },
+ {
+  "doi": "10.1109/joe.2025.3621805",
+  "title": "Interference-Avoidance and Low-Latency Cross-Layer Multipath Routing for Underwater Acoustic Communication Networks",
+  "venue": "IEEE Journal of Oceanic Engineering",
+  "date": "2026-1",
+  "authors": "Yufan Yuan; Foyuan Nie; Jiayi Su; Jingyu Qian",
+  "cites": 4
+ },
+ {
+  "doi": "10.1007/s12083-025-02065-x",
+  "title": "A unique optimization-based routing path communication in underwater wireless sensor networks using Manta-Ray Foraging-Crow search optimization",
+  "venue": "Peer-to-Peer Networking and Applications",
+  "date": "2025-7-28",
+  "authors": "Sravani Chintada; M. N. V. S. S. Kumar; Madhu Ramarakula",
+  "cites": 3
+ },
+ {
+  "doi": "10.3389/fmars.2026.1767826",
+  "title": "Adaptive energy-efficient and secure clustering-based routing architecture for underwater wireless sensor networks in marine environmental and ecosystem monitoring",
+  "venue": "Frontiers in Marine Science",
+  "date": "2026-3-31",
+  "authors": "Jyoti Sharma; Salil Bharany; Abdulrahman Mohammed Alamoudi; Heba G. Mohamed",
+  "cites": 1
+ },
+ {
+  "doi": "10.1109/tits.2025.3538077",
+  "title": "Source Location Privacy Protection Algorithm for Polyhedral Phantom Routing Based on Secure Zone in Autonomous Underwater Vehicle-Aided UASNs",
+  "venue": "IEEE Transactions on Intelligent Transportation Systems",
+  "date": "2025-9",
+  "authors": "Guangjie Han; Ru Xia; Hao Wang; Chuan Lin",
+  "cites": 4
+ },
+ {
+  "doi": "10.1016/j.oceaneng.2026.126465",
+  "title": "Joint relay deployment and power allocation optimization for lifetime maximization in AUV-assisted underwater acoustic sensor networks",
+  "venue": "Ocean Engineering",
+  "date": "2026-7",
+  "authors": "Hengyu Xu; Fang Ye; Hang Su; Bin Li",
+  "cites": 1
+ },
+ {
+  "doi": "10.1038/s41598-025-27808-x",
+  "title": "Employing feedforward backpropagated neural network for Doppler scale estimation in underwater acoustic CP-OFDM communication",
+  "venue": "Scientific Reports",
+  "date": "2025-12-12",
+  "authors": "Muhammad Muzzammil; Shahzad Saleem; Niaz Ahmed; Gang Qiao",
+  "cites": 1
+ },
+ {
+  "doi": "10.1002/ett.70422",
+  "title": "Energy Optimization and Void Hole Avoidance Using Cooperative Four Hop by Hop Forwarding Verification in\n                    <scp>IoT</scp>\n                    \u2010Enabled Underwater Wireless Sensor Network",
+  "venue": "Transactions on Emerging Telecommunications Technologies",
+  "date": "2026-4-23",
+  "authors": "Altaf Hussain; Shuaiyong Li; Tariq Hussain; Muhammad Nawaz Khan",
+  "cites": 1
+ },
+ {
+  "doi": "10.1007/s11277-026-11967-9",
+  "title": "Retraction Note: Void Hole Avoidance Based on Sink Mobility and Adaptive Two Hop Vector-Based Forwarding in Underwater Wireless Sensor Networks",
+  "venue": "Wireless Personal Communications",
+  "date": "2026-3",
+  "authors": "Zia Ur Rehman; Arshad Iqbal; Bailin Yang; Tariq Hussain",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2026.3732518",
+  "title": "Topology-Generalizable Reinforcement Learning for Adaptive Routing in IoUT Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-11",
+  "authors": "Jianmin Yang; Yonghui Zhong; Yue Ma; Muzi Cui",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2026.3700858",
+  "title": "EBMIF: Energy-Balanced Multipath Interest Forwarding in Underwater Named Data Networking",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2026-8",
+  "authors": "Wei Hou; Yingjian Liu; Xuehan Chen; Leyan Xu",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/jiot.2025.3583776",
+  "title": "TBR: Secure Routing Design for UWSN Based on Trust Management Models",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2025-9-1",
+  "authors": "Zhixin Liu; Zhen Sun; Jiawei Su; Yazhou Yuan",
+  "cites": 3
+ },
+ {
+  "doi": "10.1109/jiot.2025.3606958",
+  "title": "Cross-Medium Transmission With Mobile AUV Relay Path Planning: Enhancing Underwater Acoustic and Radio Mixed-Link Performance",
+  "venue": "IEEE Internet of Things Journal",
+  "date": "2025-11-15",
+  "authors": "Zhonghan Hao; Wei Li; Qinyu Zhang; Qiang Chen",
+  "cites": 5
+ },
+ {
+  "doi": "10.1109/access.2026.3682132",
+  "title": "Emotion-Specific Routing With Acoustic Descriptors for Efficient Speech Emotion Recognition",
+  "venue": "IEEE Access",
+  "date": "2026",
+  "authors": "T. Maheswara Reddy Yenumula; Kasem Khalil; Ashok Kumar",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/su182110857",
+  "title": "From Diving Sites Toward Sustainable Underwater Trails: Formal and Informal Routes, Underwater Attractions, and Nature Conservation Considerations in Selected Polish Case Studies",
+  "venue": "Sustainability",
+  "date": "2026-10-26",
+  "authors": "Anna \u0179r\u00f3bek; Piotr Dynowski; Zofia Zdunko",
+  "cites": 0
+ },
+ {
+  "doi": "10.3390/electronics15163721",
+  "title": "An Improved Q-Learning-Based AODV Routing Protocol for Marine Cross-Medium Acoustic\u2013Radio Collaborative Networks",
+  "venue": "Electronics",
+  "date": "2026-8-20",
+  "authors": "Yuance Liu; Zongxuan Han; Shuhui Wang; Qizheng Tian",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/tccn.2026.3748441",
+  "title": "Flexible Data Routing Scheme Based on Minimal Unique Concatenation-Enabled MARL Toward Spatio-Temporally Dynamic AUG-Assisted UWSN",
+  "venue": "IEEE Transactions on Cognitive Communications and Networking",
+  "date": "2026",
+  "authors": "Yuan Liu; Guangjie Han; Chuan Lin; Jinfang Jiang",
+  "cites": 0
+ },
+ {
+  "doi": "10.1038/s41598-026-49338-w",
+  "title": "Deep deterministic policy gradient based routing protocol for UWSNs",
+  "venue": "Scientific Reports",
+  "date": "2026-4-26",
+  "authors": "Kamal Kumar Gola; Suchetana Chakraborty",
+  "cites": 1
+ },
+ {
+  "doi": "10.3390/e28030346",
+  "title": "A Q-Learning-Based Distributed Energy-Efficient Routing Protocol in UASNs",
+  "venue": "Entropy",
+  "date": "2026-3-19",
+  "authors": "Xuan Geng; Qingyuan Li; Xiaowei Pan; Fang Cao",
+  "cites": 2
+ },
+ {
+  "doi": "10.1109/tnse.2026.3703089",
+  "title": "A Shipborne Relay-Assisted Covert Communication Location Optimization Method in Underwater Acoustic Communication Networks",
+  "venue": "IEEE Transactions on Network Science and Engineering",
+  "date": "2026",
+  "authors": "Xuejing Ma; Biao Wang; Kun Chen; Wen Tian",
+  "cites": 0
+ },
+ {
+  "doi": "10.1109/tgcn.2026.3663133",
+  "title": "Clustering Routing Protocol for Dynamic UASN Based on Voronoi Dynamic Clustering and Multi-Index Cluster Head Selection",
+  "venue": "IEEE Transactions on Green Communications and Networking",
+  "date": "2026",
+  "authors": "Zhixin Liu; Rong Gui; Jiawei Su; Yazhou Yuan",
+  "cites": 1
+ }
+]

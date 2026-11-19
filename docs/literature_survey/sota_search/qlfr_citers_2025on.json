@@ -1,0 +1,307 @@
+[
+ {
+  "paperId": "0d97deb1f7ed3044f70e3f87119611a230588cbe",
+  "externalIds": {
+   "DOI": "10.1038/s44459-026-00091-6",
+   "CorpusId": 295400701
+  },
+  "title": "A survey of routing protocols for internet of underwater things from a performance evaluation perspective",
+  "venue": "npj Wireless Technology",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-11-02"
+ },
+ {
+  "paperId": "8190ad5108d5d2cc8c30381156f4899a298f0967",
+  "externalIds": {
+   "DBLP": "journals/iotj/ZhaoWYYW26",
+   "DOI": "10.1109/JIOT.2026.3705497",
+   "CorpusId": 289525151
+  },
+  "title": "Multi-Agent Q-Learning-Based Efficient Opportunistic Routing for Underwater Acoustic-Optical Hybrid Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-10-01"
+ },
+ {
+  "paperId": "318603c7aab1727ec41350f5ba7dc80525016438",
+  "externalIds": {
+   "DBLP": "journals/iotj/LiuZJQQ26",
+   "DOI": "10.1109/JIOT.2026.3706332",
+   "CorpusId": 289531448
+  },
+  "title": "Link Quality-Aware Routing Protocol for Underwater Wireless Sensor Networks: A Reinforcement Learning Approach",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-09-01"
+ },
+ {
+  "paperId": "f8591822e7b2c39952f409a15d203add968d2407",
+  "externalIds": {
+   "DOI": "10.1109/UComms71328.2026.11726145",
+   "CorpusId": 293256426
+  },
+  "title": "Q-learned Uneven Linear Routing for Underwater Acoustic Networks",
+  "venue": "2026 Eighth Underwater Communications and Networking Conference (UComms)",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-09-01"
+ },
+ {
+  "paperId": "cadcc0478868d93bb84bed484c4793edfc4a5e49",
+  "externalIds": {
+   "DOI": "10.3390/electronics15163721",
+   "CorpusId": 291277394
+  },
+  "title": "An Improved Q-Learning-Based AODV Routing Protocol for Marine Cross-Medium Acoustic\u2013Radio Collaborative Networks",
+  "venue": "Electronics",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-08-20"
+ },
+ {
+  "paperId": "a87951f70600929f4ac36a0559eaad00643874cb",
+  "externalIds": {
+   "DOI": "10.1007/s11277-026-12193-z",
+   "CorpusId": 290716893
+  },
+  "title": "Hybrid Q-Learning Technique for Range Free Localization Protocol in Underwater Wireless Sensor Networks",
+  "venue": "Wireless personal communications",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-07-29"
+ },
+ {
+  "paperId": "640f861c505986d9e7276c33b7eb678486ec65a7",
+  "externalIds": {
+   "DBLP": "journals/iotj/FangHZGLA26",
+   "DOI": "10.1109/JIOT.2026.3686268",
+   "CorpusId": 287677852
+  },
+  "title": "A Hierarchical Control Framework for Autonomous Subsea Pipeline Leak Localization With a Crewed Submersible Vehicle",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-07-01"
+ },
+ {
+  "paperId": "39bc1c76bdb6cbcfcbb46fda3ff001cf4eb5b6c2",
+  "externalIds": {
+   "DOI": "10.1109/ICSPCC70129.2026.11754341",
+   "CorpusId": 295555894
+  },
+  "title": "Q-Learning Routing with Incremental Topology Maintenance for Multi-Sink Underwater Acoustic Sensor Networks Under Ocean-Current Mobility",
+  "venue": "International Conference on Signal Processing, Communications and Computing",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-07-01"
+ },
+ {
+  "paperId": "fb1ec8bfb6e78465f90697da24c698129f65d7ef",
+  "externalIds": {
+   "DBLP": "journals/iotj/YangHWCZH26",
+   "DOI": "10.1109/JIOT.2026.3661284",
+   "CorpusId": 285418894
+  },
+  "title": "Intelligent Reinforcement-Learning Routing Protocol With Integrated Power Control for Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2026,
+  "citationCount": 3,
+  "publicationDate": "2026-04-15"
+ },
+ {
+  "paperId": "fcd087fbb690c29b3cd8781e60b13b7508201a6d",
+  "externalIds": {
+   "DBLP": "journals/entropy/GengLPC26",
+   "PubMedCentral": "13025225",
+   "DOI": "10.3390/e28030346",
+   "CorpusId": 286734573,
+   "PubMed": "41899998"
+  },
+  "title": "A Q-Learning-Based Distributed Energy-Efficient Routing Protocol in UASNs",
+  "venue": "Entropy",
+  "year": 2026,
+  "citationCount": 1,
+  "publicationDate": "2026-03-01"
+ },
+ {
+  "paperId": "2cc55cb6641015413048c86bed3b0ffc59bbc9f5",
+  "externalIds": {
+   "DOI": "10.1049/wss2.70036",
+   "CorpusId": 290762933
+  },
+  "title": "Towards Efficient Data Collection in Internet of Underwater Things: A Review on Routing Techniques, Acoustic Modems and Simulation Tools",
+  "venue": "IET Wireless Sensor Systems",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": "2026-01-01"
+ },
+ {
+  "paperId": "d4b22b812a56f89de726be78757ec1b39b634cda",
+  "externalIds": {
+   "DBLP": "journals/tccn/FengWHZZH26",
+   "DOI": "10.1109/TCCN.2025.3620368",
+   "CorpusId": 282084405
+  },
+  "title": "Communication-Aware Hierarchical Routing for FANET: A Reinforcement Learning Approach",
+  "venue": "IEEE Transactions on Cognitive Communications and Networking",
+  "year": 2026,
+  "citationCount": 7,
+  "publicationDate": null
+ },
+ {
+  "paperId": "002f9a8c7171ad59fa72415b12e57c46a0289290",
+  "externalIds": {
+   "DBLP": "journals/access/TomovicSNR26",
+   "DOI": "10.1109/ACCESS.2026.3654655",
+   "CorpusId": 284851327
+  },
+  "title": "Asynchronous Low Duty-Cycling for Reduced Event-Reporting Delay in Underwater Acoustic Sensor Networks",
+  "venue": "IEEE Access",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": null
+ },
+ {
+  "paperId": "9be8468d4abd3c67d1c0f8e6d8180b02303e9b54",
+  "externalIds": {
+   "DBLP": "journals/tgcn/XieSWSYW26",
+   "DOI": "10.1109/TGCN.2026.3707821",
+   "CorpusId": 289738211
+  },
+  "title": "Efficient Opportunistic Routing in UASNs Using Dual-Time-Scale Learning: Fast LNB-2 and Slow Q-Learning",
+  "venue": "IEEE Transactions on Green Communications and Networking",
+  "year": 2026,
+  "citationCount": 0,
+  "publicationDate": null
+ },
+ {
+  "paperId": "42caf3f2b6061bea434c43469726ea7f4fd91fb2",
+  "externalIds": {
+   "DOI": "10.3390/jmse13122374",
+   "CorpusId": 283885953
+  },
+  "title": "A Q-Learning-Based Link-Aware Routing Protocol for Underwater Wireless Sensor Networks",
+  "venue": "Journal of Marine Science and Engineering",
+  "year": 2025,
+  "citationCount": 6,
+  "publicationDate": "2025-12-14"
+ },
+ {
+  "paperId": "ae7e134568f6730bc63b1e63f77040cf8363e4d0",
+  "externalIds": {
+   "DBLP": "conf/smc/ChengB25",
+   "DOI": "10.1109/SMC58881.2025.11343524",
+   "CorpusId": 285105207
+  },
+  "title": "QLMR-PO: Intelligent routing algorithm for underwater acoustic sensor networks combining learning automaton and Q-learning",
+  "venue": "IEEE International Conference on Systems, Man and Cybernetics",
+  "year": 2025,
+  "citationCount": 0,
+  "publicationDate": "2025-10-05"
+ },
+ {
+  "paperId": "35aeeab37ed55d4b18956a5b76d169add48365b4",
+  "externalIds": {
+   "DOI": "10.3390/photonics12090878",
+   "CorpusId": 281122926
+  },
+  "title": "Energy-Partitioned Routing Protocol Based on Advancement Function for Underwater Optical Wireless Sensor Networks",
+  "venue": "Photonics",
+  "year": 2025,
+  "citationCount": 0,
+  "publicationDate": "2025-08-30"
+ },
+ {
+  "paperId": "1a6f41c044f05b8de62a59ce02487cf6a84c7e63",
+  "externalIds": {
+   "DBLP": "journals/tcss/LinHLSZW25",
+   "DOI": "10.1109/TCSS.2024.3476321",
+   "CorpusId": 273520220
+  },
+  "title": "How to Perform Energy-Balanced Underwater Data Collection in AUV-Aided UASNs: A Social Welfare-Based Node Clustering Approach",
+  "venue": "IEEE Transactions on Computational Social Systems",
+  "year": 2025,
+  "citationCount": 10,
+  "publicationDate": "2025-08-01"
+ },
+ {
+  "paperId": "07b90176b35769ec51aeae84c7f4c29d5f95f403",
+  "externalIds": {
+   "DBLP": "journals/iotj/XuSLPXC25",
+   "DOI": "10.1109/JIOT.2025.3527692",
+   "CorpusId": 275481410
+  },
+  "title": "Joint Power Control and Multipath Routing for Internet of Underwater Things in Varying Environments",
+  "venue": "IEEE Internet of Things Journal",
+  "year": 2025,
+  "citationCount": 9,
+  "publicationDate": "2025-06-01"
+ },
+ {
+  "paperId": "542c207f3b0e205520c117da7997a8a43629000f",
+  "externalIds": {
+   "DBLP": "journals/tgcn/DaiLHYL25",
+   "DOI": "10.1109/TGCN.2024.3445142",
+   "CorpusId": 271985935
+  },
+  "title": "Relay Selection and Power Control for Mobile Underwater Acoustic Communication Networks: A Dual-Thread Reinforcement Learning Approach",
+  "venue": "IEEE Transactions on Green Communications and Networking",
+  "year": 2025,
+  "citationCount": 8,
+  "publicationDate": "2025-06-01"
+ },
+ {
+  "paperId": "a64260aada1927f3b6c333cdd1eff0efb55868b7",
+  "externalIds": {
+   "DBLP": "journals/adhoc/JinWLLS25",
+   "DOI": "10.1016/j.adhoc.2025.103797",
+   "CorpusId": 276827683
+  },
+  "title": "Energy-efficient Nonuniform Cluster-based Routing Protocol with Q-Learning for UASNs",
+  "venue": "Ad hoc networks",
+  "year": 2025,
+  "citationCount": 8,
+  "publicationDate": "2025-03-01"
+ },
+ {
+  "paperId": "91b1d7553462c8eb0ddc5fcf38cf742f222621d2",
+  "externalIds": {
+   "DOI": "10.1109/ICEARS64219.2025.10940751",
+   "CorpusId": 277500408
+  },
+  "title": "Quality of Service in Wireless Sensor Networks: A Comparison of Routing Protocols based on Machine Learning",
+  "venue": "2025 International Conference on Electronics and Renewable Systems (ICEARS)",
+  "year": 2025,
+  "citationCount": 0,
+  "publicationDate": "2025-02-11"
+ },
+ {
+  "paperId": "237d0ea6a96e36c41b90be30b7e42e7f037f0b41",
+  "externalIds": {
+   "DBLP": "journals/iot/CumiaMP25",
+   "DOI": "10.1016/j.iot.2025.101534",
+   "CorpusId": 276333467
+  },
+  "title": "Extending battery lifespan in IoT extreme sensor networks through collaborative reinforcement learning-powered task offloading",
+  "venue": "Internet of Things",
+  "year": 2025,
+  "citationCount": 5,
+  "publicationDate": "2025-02-01"
+ },
+ {
+  "paperId": "32ae51d65aca2f3ac5e037b80570aca043a18c8b",
+  "externalIds": {
+   "DBLP": "journals/jnca/ChenthilJRB25",
+   "DOI": "10.1016/j.jnca.2025.104136",
+   "CorpusId": 276489001
+  },
+  "title": "Energy-efficient hierarchical dynamic depth adjustment routing protocol for UWSN with distributed sink mobility and semantic self-healing",
+  "venue": "Journal of Network and Computer Applications",
+  "year": 2025,
+  "citationCount": 8,
+  "publicationDate": "2025-02-01"
+ }
+]
