@@ -1,0 +1,3 @@
+mobility,variant,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails
+rw,laqr_e,laqr,300,101,3,0.92,2.56188,4366.14,36740.9,48.384,7625,27
+rw,qlfr,qlfr,300,101,3,0.84,2.0317,4514.74,40103.5,39.696,15250,11
