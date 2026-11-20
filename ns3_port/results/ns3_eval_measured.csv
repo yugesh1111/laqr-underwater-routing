@@ -1,0 +1,13 @@
+seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails
+kmeas9_eval,load,desync,qlfr,1,qlfr,300,0,3,0.88,1.28598,2679.95,78827.6,28.12,15250,0
+kmeas9_eval,load,desync,qlfr,2,qlfr,300,0,3,0.9,1.4792,3190.12,64697.1,33.28,15250,3
+kmeas9_eval,load,desync,qlfr,5,qlfr,300,0,3,0.852,2.38532,4611.92,41375.9,34.708,15250,9
+kmeas9_eval,density,desync,qlfr,5,qlfr,100,0,3,0.552,1.83665,871.632,74117.2,13.384,5250,6
+kmeas9_eval,load,desync,qlfr,10,qlfr,300,0,3,0.618,2.98419,5043.37,41639.2,23.88,15250,10
+kmeas9_eval,density,sync,qlfr,5,qlfr,100,0,3,0.376,2.10387,757.336,90302.5,10.564,5250,6
+kmeas9_eval,density,desync,qlfr,5,qlfr,200,0,3,0.736,2.21936,2483.87,50270.4,24.944,10250,6
+kmeas9_eval,density,sync,qlfr,5,qlfr,200,0,3,0.628,2.57496,2286.23,56780.2,22,10250,6
+kmeas9_eval,speed,desync,qlfr,5,qlfr,300,0,1,0.864,2.47464,4458.66,36762.1,33.192,15250,8
+kmeas9_eval,speed,desync,qlfr,5,qlfr,300,0,5,0.872,2.36878,4610.52,43498.6,35.124,15250,6
+kmeas9_eval,density,desync,qlfr,5,qlfr,300,0,3,0.852,2.38532,4611.92,41375.9,34.708,15250,9
+kmeas9_eval,density,sync,qlfr,5,qlfr,300,0,3,0.808,2.63897,4208.45,44740.3,30.184,15250,20
