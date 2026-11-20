@@ -1,39 +1,79 @@
-# LAQR: Link-Aware, Collision-Aware Q-Learning Anypath Routing for Underwater Acoustic Sensor Networks
+# LAQR-E: Link-Aware Q-Learning Anypath Routing for Underwater Acoustic Sensor Networks
 
-**Author:** Amritha S ([@Amritha902](https://github.com/Amritha902))
+**Author:** Amritha S ([@Amritha902](https://github.com/Amritha902)). Final-year capstone project, being prepared for journal submission.
 
-This is a research project on routing in underwater acoustic sensor networks (UASNs). It contains:
-- a faithful re-implementation of the QLFR base paper;
-- a new protocol (LAQR / LAQR-CA);
-- evaluation in a Python simulator and in **ns-3** (UAN module);
-- a literature survey verified against publisher metadata.
+## What this project is
 
-**The idea in two lines.** Every underwater node forwards packets toward the surface through a ranked list of neighbours (Q-learning, from the base paper QLFR). Our protocol, **LAQR-CA**, decides how many neighbours each hop needs. Each node learns how often each neighbour really receives data, by noticing which neighbour it hears re-forwarding first, so lists are just long enough even when packets collide.
+Sensors on the seabed must send their readings to buoys at the surface. Underwater, radio does not work, so they use sound, and acoustic links are slow, lossy and collision-prone. Nodes also drift with currents, and batteries cannot be replaced. Packets therefore hop sensor to sensor, and each sensor must decide **which neighbours should forward each packet**.
 
-**Start here:**
-- [Vision board](docs/00_vision_board.md) ([illustrated version](docs/vision_board.html)): the project on one page.
-- [Week-by-week review posts](docs/reviews/README.md): what was built and run, in order.
-- [Research dossier](docs/09_research_dossier.md): state of the art, honest novelty, publication and patent plan.
-- [Runbook](docs/10_runbook.md): set up, verify, reproduce, demo.
+- **Base paper:** QLFR (Zhou, Cao, Xiang, *IEEE Internet of Things Journal* 2021, doi:[10.1109/JIOT.2020.3042901](https://doi.org/10.1109/JIOT.2020.3042901)). It does Q-learning anypath routing with one global forwarder-list length.
+- **Our protocol: LAQR-E.**
+  1. A **rank-attributed, censored implicit-ACK link estimator**: each node learns per-neighbour link reliability by overhearing forwards, with no extra packets. **Theorem 1** proves its bias is never positive.
+  2. **Per-hop forwarder lists**, sized to a reliability target ρ.
+  3. Routing state carried in data headers, sparse beacons, and one retransmission.
+  4. Two operating points: **ρ = 0.95** (energy and lifetime) and **ρ = 0.995** (reliability).
+- **Competitors:**
+  - QLFR as published;
+  - QLFR+R (QLFR plus our retransmission);
+  - QLFR-SR (QLFR plus our sparse beacons and retransmission);
+  - **QLAR** (*J. Mar. Sci. Eng.*, Dec 2025), re-implemented from its paper;
+  - DBR, plus Python baselines (EEDBR, DVOR, QELAR).
 
-**Watch the simulation:**
-- Live: `python3 ns3_port/gui/live.py --ns3 /path/to/ns-3`
-- Video: [`ns3_port/gui/ns3_simulation.mp4`](ns3_port/gui/ns3_simulation.mp4)
-- Replay: [`viewer.html`](ns3_port/gui/viewer.html)
-- Details: [`ns3_port/gui/`](ns3_port/gui/README.md)
+  **LQ-T2OR** (IEEE TGCN 2026) and **LQARP** (IEEE IoTJ 2026) come next ([survey](docs/literature_survey/competitors_2026.md)).
+- **Simulation:** ns-3.44 UAN module with Thorp path loss, ambient noise, ALOHA / UanMacCw collisions, Rician/Rayleigh fading (validated 54/54 against Monte-Carlo) and mobility (random walk or Gauss–Markov). Networks have 100–500 nodes. Every result uses held-out seeds 0–9 and fresh seeds 200–209, with paired 95% confidence intervals.
+- **Real-channel calibration:** measured sea-trial channels from the **Underwater Acoustic Channel Library**. See the dataset section below.
 
-## Key results
+## Dataset: Underwater Acoustic Channel Library (measured channels)
+
+- **Source:** Zenodo doi:[10.5281/zenodo.21287414](https://doi.org/10.5281/zenodo.21287414), CC BY 4.0; paper [arXiv:2609.03207](https://arxiv.org/abs/2609.03207); toolbox [github.com/uwa-channels](https://github.com/uwa-channels) (`pip install uwa-channels`).
+- **What it is:** measured, time-varying channel impulse responses and noise statistics from sea trials around the world, about 30 GB.
+- **What we used:** three recordings, from the Mariana Trench (8.7 km), Singapore (0.1–0.4 km) and the North Atlantic (3–7 km).
+- **What we found:** real fading is mild. Rician K is 9–75 at every hydrophone, and the deepest 1% fades are 2–3 dB, against 20 dB under Rayleigh fading. Our Rayleigh scenario is therefore a stress test, and we also run every protocol at the measured K = 9.
+- **Sample in this repository:** [`data/uwa_channels_sample/`](data/uwa_channels_sample/README.md) holds:
+  - per-hydrophone gain-over-time CSVs for the three recordings;
+  - 2 s of raw impulse response;
+  - the measured noise files;
+  - a description of each.
+
+  Analysis: [`scripts/uwa_channel_stats.py`](scripts/uwa_channel_stats.py), [`docs/13_measured_channels.md`](docs/13_measured_channels.md).
+
+## Key results (ns-3, final evaluation; [doc 14](docs/14_final_evaluation.md), [full tables](ns3_port/results/ns3_summary_v2.md))
+
+| LAQR-E against | Result |
+|---|---|
+| QLFR (base paper) | **Never worse in 64 comparisons** (8 scenarios × no fading / fresh seeds / K = 5 / Rayleigh × 2 settings). Without fading: +7 to +20 delivery points, 3–28% less energy per delivered packet. |
+| QLAR (2025) | **Delivers more in all 64 comparisons**, by 15–51 points. |
+| QLFR+R | ρ = 0.995 is never worse except in 2 Rayleigh scenarios, where QLFR+R spends 1.4× the energy. |
+| QLFR-SR (strongest) | ρ = 0.995 is **never worse in any channel**, at up to 44% more energy. ρ = 0.95 delivers 3–7 points more without fading, at 4–30% more energy in 5 scenarios. |
+| Costs (stated in the paper) | +0.1 to +2 s delay; shorter first-node lifetime under heavy load; loses to QLFR+R under Rayleigh fading. |
+
+Delivery without fading:
+
+| Protocol | Delivery |
+|---|---|
+| LAQR-E ρ = 0.995 | 0.83–0.99 (best in every scenario) |
+| QLFR | 0.62–0.95 |
+| QLAR | 0.36–0.82 |
+
+## Start here
+
+| Item | Link |
+|---|---|
+| Paper draft (PDF) | [`docs/paper/laqr_paper.pdf`](docs/paper/laqr_paper.pdf) (LaTeX in [`docs/paper/overleaf/`](docs/paper/overleaf/)) |
+| Literature survey master workbook | [`literature_survey_IF5plus.xlsx`](docs/literature_survey/literature_survey_IF5plus.xlsx) (sheet "PDFs to download" lists every paper we need, with DOI links) |
+| Competitor survey 2025–26 | [`competitors_2026.md`](docs/literature_survey/competitors_2026.md) |
+| Vision board, dossier, runbook | [vision board](docs/00_vision_board.md), [research dossier](docs/09_research_dossier.md), [runbook](docs/10_runbook.md) |
+| Live simulation GUI | `python3 ns3_port/gui/live.py --ns3 /path/to/ns-3`. Video: [`ns3_simulation.mp4`](ns3_port/gui/ns3_simulation.mp4); replay: [`viewer.html`](ns3_port/gui/viewer.html) |
+
+## Earlier milestones
 
 | Setting | Result |
 |---|---|
 | Base paper reproduction (Python) | QLFR end-to-end delay within 0.005–0.022 s of the paper at all 9 densities ([doc 01](docs/01_base_paper_reimplementation.md)) |
-| LAQR vs QLFR, Python (fading, no MAC) | +6.9 PDR points and 1.47× lifetime on fresh seeds ([doc 05](docs/05_final_protocol_LAQR.md)) |
-| LAQR vs QLFR, ns-3 (ALOHA, collisions) | Beacon-based link estimates miss data-time collisions: −23 to −45 PDR points ([doc 06](docs/06_ns3_port.md)) |
-| **LAQR-CA** (collision-aware estimator), ns-3 | Closes the gap (+22 to +45 points over LAQR) and matches QLFR under both ALOHA and UanMacCw. LAQR-CA+R beats QLFR + R by +2.2 to +3.2 points under carrier sensing ([doc 08](docs/08_collision_aware_estimator.md)) |
-| **LAQR-E (final protocol) vs QLFR, ns-3** | Never worse in delivery or energy in 32 comparisons (8 scenarios × 2 baselines × held-out and fresh seeds); cost: more delay and 18–20% shorter first-node lifetime under heavy load. +5 to +16 PDR points over QLFR as published except at light load (same PDR, 28% less energy); 7–32% less energy per delivered packet in every comparison, including against QLFR given the same retransmission ([doc 08e](docs/08e_final_laqr_e.md)) |
-| **GUI** | Live view of ns-3 running in real time, a video, an interactive replay and NetAnim output ([`ns3_port/gui/`](ns3_port/gui/README.md)) |
-| Robustness | DBR baseline, mobility (1–5 m/s), offered load (1–10 sources) and estimator ground truth ([`ns3_summary_sweeps.md`](ns3_port/results/ns3_summary_sweeps.md)) |
-| Ablation | Adaptive candidate lists carry the gain; Double Q-learning's benefit equals estimator smoothing ([docs 03](docs/03_dqevdr_v2_ablation.md), [04](docs/04_harsh_channel_ablation.md)) |
+| LAQR, Python (fading, no MAC) | +6.9 PDR points and 1.47× lifetime on fresh seeds ([doc 05](docs/05_final_protocol_LAQR.md)) |
+| Collision-aware estimator, ns-3 | Beacon-based estimates miss data-time collisions; overhearing-based estimation fixes it ([doc 06](docs/06_ns3_port.md), [doc 08](docs/08_collision_aware_estimator.md)) |
+| QLAR baseline | Implementation and diagnosis ([doc 11](docs/11_qlar_baseline.md)) |
+| Fading | [doc 12](docs/12_fading_results.md) |
 
 ## Repository layout
 
@@ -45,6 +85,7 @@ This is a research project on routing in underwater acoustic sensor networks (UA
 | [`docs/paper/`](docs/paper/) | Paper outline (source of every number) and related-work draft |
 | [`qlfr_repro/`](qlfr_repro/) | Python simulator: faithful QLFR, baselines (DBR, EEDBR, DVOR, QELAR), LAQR, all ablations, tests ([README](qlfr_repro/README.md)) |
 | [`ns3_port/`](ns3_port/) | ns-3.44 program running QLFR, LAQR and LAQR-CA over the UAN stack (ALOHA / UanMacCw), evaluation scripts, results and the [GUI](ns3_port/gui/README.md) |
+| [`data/uwa_channels_sample/`](data/uwa_channels_sample/README.md) | Sample of the measured Underwater Acoustic Channel Library (CC BY 4.0): gain series, raw impulse response excerpt, noise files |
 | [`scripts/`](scripts/) | Survey builder and verifiers (`build_lit_xlsx.py`, `verify_survey.py`, `verify_scan.py`, `sota_search.py`) |
 
 ## Reports
