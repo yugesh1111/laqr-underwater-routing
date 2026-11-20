@@ -105,3 +105,5 @@ kmeas9_eval,density,desync,qlfr,5,qlfr,200,1,3,0.724,2.34135,2601.33,47250.5,25.
 kmeas9_eval,speed,desync,qlfr,5,qlfr,300,1,1,0.852,2.26064,4382.44,39206.9,29.532,15250,5
 kmeas9_eval,density,sync,qlfr,5,qlfr,200,1,3,0.676,2.62012,2439.96,51175.4,23.664,10250,5
 kmeas9_eval,speed,desync,qlfr,5,qlfr,300,1,5,0.812,2.37066,4477.94,49492.4,35.588,15250,7
+kmeas9_eval,density,desync,qlfr,5,qlfr,300,1,3,0.812,2.4075,4317.88,43576.9,31.344,15250,11
+kmeas9_eval,density,sync,qlfr,5,qlfr,300,1,3,0.808,2.63802,4154.36,48511.9,30.016,15250,16
