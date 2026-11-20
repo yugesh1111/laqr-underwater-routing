@@ -300,6 +300,16 @@ J.~Guo, S.~Song, H.~Chen, B.~Huangfu, J.~Liu, and J.-H. Cui, ``Aqua-sim fourth
   \url{http://dx.doi.org/10.1109/JIOT.2025.3571022}
 \BIBentrySTDinterwordspacing
 
+\bibitem{li2025qlar}
+X.~Li, Y.~Wu, M.~Zhu, and J.~Ren, ``A {Q}-learning-based link-aware routing
+  protocol for underwater wireless sensor networks,'' \emph{J. Mar. Sci. Eng.},
+  vol.~13, no.~12, p. 2374, 2025.
+
+\bibitem{li2026uwachannels}
+Z.~Li, M.~Chitre, D.~A. Cuji, J.~Preisig, A.~C. Singer, M.~Stojanovic, and
+  P.~van Walree, ``Underwater acoustic channel library,'' 2026,
+  arXiv:2609.03207; data: doi:10.5281/zenodo.21287414.
+
 \bibitem{vanhasselt2010double}
 H.~van Hasselt, ``Double {Q}-learning,'' in \emph{Advances in Neural
   Information Processing Systems 23 (NIPS 2010)}, 2010, pp. 2613--2621.

@@ -1,0 +1,41 @@
+\subsection{Final evaluation: a 2025 competitor, fading, and fair retransmission}\label{sec:final}
+\emph{Changes since the evaluation above.} Diagnosing the 2025 competitor (below) showed that senders whose packets collide retried after identical, fixed acknowledgement timeouts and collided again. We therefore add a uniform random delay, $U(0,1)$~s, to the timeout of \emph{every} retransmitting protocol, ours and the baselines alike. The delay was chosen on development seeds 101--103 and then frozen. All results in this subsection are re-run with it, under the same scenarios, seeds and statistics as before. They are evaluated without fading (evaluation seeds 0--9 and fresh seeds 200--209), under Rician fading with $K=5$, and under Rayleigh fading (seeds 0--9).
+
+\emph{The 2025 competitor.} QLAR~\cite{li2025qlar} is a Q-learning router that compares itself with QLFR in ns-3. Its reward combines residual energy, distance advance and link expiration time, and it uses position-carrying adaptive hellos and implicit-acknowledgement retransmission. We implemented it from the paper. Every parameter the paper leaves open was tuned in QLAR's favour on the development seeds: the action set restricted to neighbours that advance toward a sink, the hello-interval bounds, the range used in the link-expiration time, and the retransmission limit. We give QLAR exact neighbour positions and velocities, which makes our linear predictor at least as accurate as its extended Kalman filter.
+
+\emph{Two operating points.} We report LAQR-E with $\rho=0.95$ (the default) and with $\rho=0.995$, a reliability setting selected for fading on the development seeds. A self-tuning $\rho$ that steered each node toward a target rate of failed hops did not work: the nodes settled at the same $\rho$ with and without fading, because failed hops are dominated by collisions in every channel.
+
+\begin{table}[t]
+\centering
+\caption{Delivery ratio without fading, evaluation seeds 0--9 (mean of 10 seeds; all protocols with the randomised timeout).}\label{tab:final}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Scenario & \multicolumn{2}{c}{LAQR-E} & QLFR & QLFR+R & QLFR-SR & QLAR \\
+ & $\rho$ .95 & $\rho$ .995 & & & & \\
+\midrule
+Density, spread & 0.915 & \textbf{0.930} & 0.800 & 0.880 & 0.880 & 0.472 \\
+Density, simult. & 0.888 & \textbf{0.906} & 0.703 & 0.862 & 0.864 & 0.478 \\
+1 source & 0.954 & \textbf{0.984} & 0.952 & 0.948 & 0.896 & 0.608 \\
+2 sources & 0.961 & \textbf{0.993} & 0.894 & 0.931 & 0.892 & 0.590 \\
+5 sources & 0.950 & \textbf{0.965} & 0.844 & 0.896 & 0.902 & 0.538 \\
+10 sources & 0.812 & \textbf{0.825} & 0.615 & 0.791 & 0.816 & 0.361 \\
+1 m/s & 0.972 & \textbf{0.983} & 0.860 & 0.904 & 0.898 & 0.823 \\
+5 m/s & 0.930 & \textbf{0.950} & 0.853 & 0.899 & 0.894 & 0.444 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Results} (Table~\ref{tab:final}; paired 95\% CIs in the supplementary tables).
+\begin{itemize}
+\item \emph{Against QLFR as published,} neither LAQR-E setting is worse in any of the 64 comparisons (8 scenarios $\times$ 4 channel and seed sets $\times$ 2 settings). Without fading, $\rho=0.95$ delivers $+6.7$ to $+19.7$ points more in every scenario except one source, where the difference is not significant, and spends 3--28\% less energy per delivered packet.
+\item \emph{Against QLAR,} LAQR-E delivers more in all 64 comparisons, by 15--51 points. QLAR's single next hop is chosen from positions that age between hellos. With 300 nodes moving at 3--5~m/s and several sources contending, a large share of its hops fail, and a single next hop has no alternative forwarder to cover them.
+\item \emph{Against QLFR+R,} $\rho=0.95$ is never worse without fading. At $K=5$ it is worse only with 10 sources ($-2.1\pm2.0$ points). Under Rayleigh fading it loses 2.6--8.6 points in six scenarios, but uses $0.64$--$0.66\times$ the energy and lives $1.36$--$1.56\times$ as long. With $\rho=0.995$, LAQR-E is never worse than QLFR+R without fading or at $K=5$. Under Rayleigh it is worse in two scenarios (10 sources, $-4.5\pm1.9$; 5~m/s, $-3.9\pm1.8$), where QLFR+R spends $1.4\times$ the energy.
+\item \emph{Against QLFR-SR} (QLFR with LAQR-E's sparse beacons and retransmission), $\rho=0.995$ is never worse in any channel or seed set. Without fading it delivers 3--10 points more in 7 of 8 scenarios, but spends 3--44\% more energy. With $\rho=0.95$, LAQR-E delivers 3--7 points more in 7 of 8 scenarios without fading, at 1.04--1.30$\times$ the energy in five of them. It is worse with 10 sources on the fresh seeds ($-1.2\pm1.1$), and under Rayleigh fading in five scenarios ($-2.1$ to $-4.3$).
+\end{itemize}
+The two settings are therefore operating points on a delivery--energy front, not one dominant protocol: $\rho=0.95$ for energy and lifetime, $\rho=0.995$ when delivery matters most. The only channel in which either setting loses to a baseline is Rayleigh fading. Section~\ref{sec:measured} shows that measured ocean channels fade far less.
+
+\subsection{How harsh is real fading? Measured channels}\label{sec:measured}
+To calibrate the fading scenarios, we analysed measured, time-varying impulse responses from the Underwater Acoustic Channel Library~\cite{li2026uwachannels}. We used three recordings: the Mariana Trench (8.7~km, 18~kHz, 8 hydrophones), Singapore (0.1--0.4~km, 25~kHz, 3 hydrophones) and the North Atlantic (3--7~km, 13~kHz, 12 hydrophones). For each hydrophone we summed the impulse-response energy over delay. This is the gain seen by a packet whose receiver combines the multipath. We then matched a Rician $K$ to the moments of that gain.
+
+The median $K$ was about 3800, 35 and 39 for the three recordings, and the smallest value at any hydrophone was 9. The 1\% fade depth was at most 3.1~dB, against 20~dB under Rayleigh fading and about 8~dB at $K=5$. The gains decorrelate after 1--5~s, so successive transmissions are correlated rather than independent. These are three point-to-point recordings, each under a minute long. They capture small-scale fading, not slow shadowing. Within that limit they suggest that $K=5$ and Rayleigh fading are stress tests rather than typical conditions, and that LAQR-E's losses to QLFR+R are confined to channels harsher than any we measured.

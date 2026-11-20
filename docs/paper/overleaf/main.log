@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.10)  19 NOV 2026 09:09
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.10)  20 NOV 2026 06:47
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -836,17 +836,17 @@ Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
 put line 56.
  [3]) (./sections/setup.tex) (./sections/results.tex
 [4]
-<figures/reproduction_delay.png, id=314, 722.7pt x 274.626pt>
+<figures/reproduction_delay.png, id=322, 722.7pt x 274.626pt>
 File: figures/reproduction_delay.png Graphic file (type png)
 <use figures/reproduction_delay.png>
 Package pdftex.def Info: figures/reproduction_delay.png  used on input line 9.
 (pdftex.def)             Requested size: 252.0pt x 95.76015pt.
-<figures/python_fading.pdf, id=317, 425.24652pt x 157.31746pt>
+<figures/python_fading.pdf, id=325, 425.24652pt x 157.31746pt>
 File: figures/python_fading.pdf Graphic file (type pdf)
 <use figures/python_fading.pdf>
 Package pdftex.def Info: figures/python_fading.pdf  used on input line 19.
 (pdftex.def)             Requested size: 252.0pt x 93.22696pt.
-<figures/delivery_energy.pdf, id=321, 420.93353pt x 162.81168pt>
+<figures/delivery_energy.pdf, id=329, 420.93353pt x 162.81168pt>
 File: figures/delivery_energy.pdf Graphic file (type pdf)
 <use figures/delivery_energy.pdf>
 Package pdftex.def Info: figures/delivery_energy.pdf  used on input line 72.
@@ -858,20 +858,20 @@ Underfull \hbox (badness 1400) in paragraph at lines 78--79
 
 [5 <./figures/reproduction_delay.png> <./figures/python_fading.pdf> <./figures/
 delivery_energy.pdf>]
-<figures/estimator_accuracy.pdf, id=373, 420.93353pt x 157.24689pt>
+<figures/estimator_accuracy.pdf, id=381, 420.93353pt x 157.24689pt>
 File: figures/estimator_accuracy.pdf Graphic file (type pdf)
 <use figures/estimator_accuracy.pdf>
 Package pdftex.def Info: figures/estimator_accuracy.pdf  used on input line 84.
 
 (pdftex.def)             Requested size: 252.0pt x 94.1401pt.
  (./sections/correlation_result.tex) [6 <./figures/estimator_accuracy.pdf>]
-<figures/load.pdf, id=412, 420.93353pt x 157.24689pt>
+<figures/load.pdf, id=420, 420.93353pt x 157.24689pt>
 File: figures/load.pdf Graphic file (type pdf)
 <use figures/load.pdf>
 Package pdftex.def Info: figures/load.pdf  used on input line 97.
 (pdftex.def)             Requested size: 252.0pt x 94.1401pt.
  (./sections/frontier_result.tex
-<figures/frontier.pdf, id=416, 498.69626pt x 137.313pt>
+<figures/frontier.pdf, id=424, 498.69626pt x 137.313pt>
 File: figures/frontier.pdf Graphic file (type pdf)
 <use figures/frontier.pdf>
 Package pdftex.def Info: figures/frontier.pdf  used on input line 10.
@@ -879,32 +879,32 @@ Package pdftex.def Info: figures/frontier.pdf  used on input line 10.
 ) (./sections/laqre_result.tex [7 <./figures/load.pdf>] [8 <./figures/frontier.
 pdf>]
 (./sections/laqre_cw_stress.tex)
-<figures/eval_er.pdf, id=495, 498.71445pt x 258.91733pt>
+<figures/eval_er.pdf, id=504, 498.71445pt x 258.91733pt>
 File: figures/eval_er.pdf Graphic file (type pdf)
 <use figures/eval_er.pdf>
 Package pdftex.def Info: figures/eval_er.pdf  used on input line 58.
 (pdftex.def)             Requested size: 516.0pt x 267.90465pt.
-)
-<figures/mobility.pdf, id=498, 227.70163pt x 149.01012pt>
+) (./sections/final_eval.tex [9] [10 <./figures/eval_er.pdf>])
+<figures/mobility.pdf, id=554, 227.70163pt x 149.01012pt>
 File: figures/mobility.pdf Graphic file (type pdf)
 <use figures/mobility.pdf>
-Package pdftex.def Info: figures/mobility.pdf  used on input line 110.
+Package pdftex.def Info: figures/mobility.pdf  used on input line 111.
 (pdftex.def)             Requested size: 252.0pt x 164.91887pt.
-) (./sections/discussion.tex [9] [10 <./figures/eval_er.pdf>]) (./main.bbl [11 
-<./figures/mobility.pdf>]) [12] (./main.aux)
+) (./sections/discussion.tex [11 <./figures/mobility.pdf>])
+(./main.bbl [12]) [13] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 0A5FCFB92AC913C600AE3320F16C788A;7960.
+(rerunfilecheck)             Checksum: 3B2A4ECB079DEFB99154B4CF3BB0E789;8675.
  ) 
 Here is how much of TeX's memory you used:
- 23106 strings out of 476106
- 427819 string characters out of 5793932
- 1955975 words of memory out of 5000000
- 44566 multiletter control sequences out of 15000+600000
- 679868 words of font info for 163 fonts, out of 8000000 for 9000
+ 23128 strings out of 476106
+ 428222 string characters out of 5793932
+ 1956975 words of memory out of 5000000
+ 44578 multiletter control sequences out of 15000+600000
+ 680975 words of font info for 164 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  84i,10n,93p,2041b,830s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></us
@@ -928,10 +928,10 @@ e1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type
 tmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive
 /texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (12 pages, 548529 bytes).
+Output written on main.pdf (13 pages, 556386 bytes).
 PDF statistics:
- 746 PDF objects out of 1000 (max. 8388607)
- 575 compressed objects within 6 object streams
- 116 named destinations out of 1000 (max. 500000)
- 389 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 767 PDF objects out of 1000 (max. 8388607)
+ 595 compressed objects within 6 object streams
+ 122 named destinations out of 1000 (max. 500000)
+ 405 words of extra memory for PDF output out of 10000 (max. 10000000)
 
