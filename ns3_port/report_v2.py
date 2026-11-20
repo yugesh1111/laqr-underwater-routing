@@ -14,12 +14,12 @@ NAMES = dict(r.NAMES, laqr_e="LAQR-E (ρ 0.95)", laqr_e995="LAQR-E fading profil
              qlfr_r="QLFR+R", qlfr_h2r="QLFR-SR (sparse beacons + retx)", qlar="QLAR (JMSE 2025)",
              qlfr="QLFR as published")
 SETS = [("eval", "No fading, evaluation seeds 0–9"), ("fresh", "No fading, fresh seeds 200–209"),
-        ("k5_eval", "Rician K = 5, seeds 0–9"), ("k0_eval", "Rayleigh, seeds 0–9")]
+        ("k5_eval", "Rician K = 5, seeds 0–9"), ("kmeas9_eval", "Measured-channel fading, Rician K = 9 (lowest measured), seeds 0–9"), ("k0_eval", "Rayleigh, seeds 0–9")]
 
 
 def load():
     parts = []
-    for f in ["ns3_eval_v2.csv", "ns3_eval_v2b.csv"]:
+    for f in ["ns3_eval_v2.csv", "ns3_eval_v2b.csv", "ns3_eval_measured.csv"]:
         p = r.R / f
         if p.exists():
             parts.append(pd.read_csv(p))

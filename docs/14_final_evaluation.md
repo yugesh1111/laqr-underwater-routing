@@ -55,4 +55,4 @@ Raw data: `ns3_port/results/ns3_eval_v2.csv`, `ns3_eval_v2b.csv`. Full tables: `
    - Delay is +0.1 to +1 s against the retransmitting baselines and up to +2 s against QLFR as published, which drops the slow packets.
    - Lifetime is shorter than QLFR's under heavy load: 0.69–0.84×.
    - Against QLFR-SR, ρ = 0.95 spends 4–30% more energy to deliver 3–7 points more.
-5. **Measured channels** (`13_measured_channels.md`) have K ≥ 9. Rayleigh, the only channel where LAQR-E loses, is therefore a stress test, not the typical case. A K = 9 run on every protocol is in progress (`run_eval_measured.sh`).
+5. **Measured channels** (`13_measured_channels.md`) have K ≥ 9. At K = 9 (every protocol, seeds 0–9), **LAQR-E is never worse than any baseline in any scenario, with either setting**. Rayleigh, the only channel where it loses, is a stress test harsher than anything measured at sea.

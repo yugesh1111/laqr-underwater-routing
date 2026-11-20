@@ -41,6 +41,7 @@ Sensors on the seabed must send their readings to buoys at the surface. Underwat
 
 | LAQR-E against | Result |
 |---|---|
+| **At fading measured on real ocean channels (K = 9)** | **Never worse than any baseline in any scenario** (QLFR, QLFR+R, QLFR-SR, QLAR), with either setting. ρ = 0.995 has the highest delivery of all protocols in every scenario (0.81–0.99). |
 | QLFR (base paper) | **Never worse in 64 comparisons** (8 scenarios × no fading / fresh seeds / K = 5 / Rayleigh × 2 settings). Without fading: +7 to +20 delivery points, 3–28% less energy per delivered packet. |
 | QLAR (2025) | **Delivers more in all 64 comparisons**, by 15–51 points. |
 | QLFR+R | ρ = 0.995 is never worse except in 2 Rayleigh scenarios, where QLFR+R spends 1.4× the energy. |

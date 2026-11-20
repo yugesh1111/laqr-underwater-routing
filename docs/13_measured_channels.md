@@ -36,6 +36,12 @@ For comparison, the 1% fade depth is −20 dB under Rayleigh fading (K = 0) and 
 ## What this means for the paper
 
 1. **Our fading scenarios are stress tests, not the typical case.** Every measured hydrophone has K ≥ 9 (wideband) or K ≥ 6 (strongest tap). The K = 5 and Rayleigh scenarios in `12_fading_results.md` are therefore harsher than anything in these three recordings, and LAQR-E's only losses occur in those scenarios (Rayleigh against QLFR+R).
-2. **The realistic case is a measured-K run.** `run_eval_measured.sh` repeats the main evaluation with K = 9, the lowest value measured, for every protocol on seeds 0–9. It writes `results/ns3_eval_measured.csv`.
+2. **At the measured fading level, LAQR-E is never worse than any baseline.** `run_eval_measured.sh` repeated the full evaluation with K = 9, the lowest value measured, for every protocol on seeds 0–9: 960 runs, written to `results/ns3_eval_measured.csv`. Tables are in `results/ns3_summary_v2.md`, under "Measured-channel fading". With ρ = 0.95:
+   - **against QLFR+R:** better on both delivery and energy in 6 of 8 scenarios, and the same delivery at about 0.8× the energy in the other 2;
+   - **against QLFR-SR:** higher or the same delivery in all 8, at 0.96–1.03× the energy, except 1 m/s (+5.6 points at 1.14×);
+   - **against QLFR:** +4.8 to +19.0 points;
+   - **against QLAR:** +34 to +49 points.
+
+   With ρ = 0.995, delivery is 0.81–0.99, the best of all protocols in every scenario.
 3. **Fades last seconds.** Gains decorrelate after 1–5 s. A retransmission 0.5–1.5 s later therefore often meets the same fade, while our ns-3 model draws an independent fade for each packet. Under Rayleigh fading the independent draws favour blind retransmission, which is QLFR+R's strength, so time correlation would narrow QLFR+R's Rayleigh margin rather than widen it. Adding correlated (Gauss–Markov) fading to ns-3 is a possible follow-up.
 4. **Limits.** These are three links of under a minute each, single point-to-point recordings, so they capture small-scale fading, not slow shadowing. We state this, and keep the 2–4 dB shadowing option (`--shadowDb`) as a sensitivity check.

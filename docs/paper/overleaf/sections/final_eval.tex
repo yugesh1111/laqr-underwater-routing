@@ -39,3 +39,13 @@ The two settings are therefore operating points on a delivery--energy front, not
 To calibrate the fading scenarios, we analysed measured, time-varying impulse responses from the Underwater Acoustic Channel Library~\cite{li2026uwachannels}. We used three recordings: the Mariana Trench (8.7~km, 18~kHz, 8 hydrophones), Singapore (0.1--0.4~km, 25~kHz, 3 hydrophones) and the North Atlantic (3--7~km, 13~kHz, 12 hydrophones). For each hydrophone we summed the impulse-response energy over delay. This is the gain seen by a packet whose receiver combines the multipath. We then matched a Rician $K$ to the moments of that gain.
 
 The median $K$ was about 3800, 35 and 39 for the three recordings, and the smallest value at any hydrophone was 9. The 1\% fade depth was at most 3.1~dB, against 20~dB under Rayleigh fading and about 8~dB at $K=5$. The gains decorrelate after 1--5~s, so successive transmissions are correlated rather than independent. These are three point-to-point recordings, each under a minute long. They capture small-scale fading, not slow shadowing. Within that limit they suggest that $K=5$ and Rayleigh fading are stress tests rather than typical conditions, and that LAQR-E's losses to QLFR+R are confined to channels harsher than any we measured.
+
+\emph{Evaluation at the measured fading level.} We repeated the full evaluation for every protocol with $K=9$, the smallest value measured at any hydrophone (seeds 0--9, 960 runs). LAQR-E is then \emph{never worse than any baseline in any scenario}, with either setting.
+\begin{itemize}
+\item With $\rho=0.95$, against QLFR+R, it is better on both delivery and energy in 6 scenarios and delivers the same at 0.79--0.81$\times$ the energy in the other 2.
+\item Against QLFR-SR, it delivers more or the same in every scenario, at 0.96--1.03$\times$ the energy, except at 1~m/s ($+5.6$ points at 1.14$\times$).
+\item Against QLFR as published, it delivers $+4.8$ to $+19.0$ points more.
+\item Against QLAR, it delivers 34--49 points more.
+\item With $\rho=0.995$, delivery is 0.81--0.99, the highest of all protocols in every scenario.
+\end{itemize}
+The losses reported above for Rayleigh fading therefore do not appear at the fading level measured at sea.

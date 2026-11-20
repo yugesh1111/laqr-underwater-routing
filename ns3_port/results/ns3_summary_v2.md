@@ -242,6 +242,86 @@ Ratios are ours / baseline; ΔPDR in points; lifetime = projected time until the
 | 5 m/s | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +2.6 ± 1.3 | 1.04 ± 0.01 | 1.01 | 0.97 ± 0.03 | +0.06 | higher PDR, more energy |
 | 5 m/s | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +51.4 ± 1.8 | 1.04 ± 0.03 | 0.46 | 0.92 ± 0.07 | -1.39 | **higher PDR, less energy per delivered packet** |
 
+## Measured-channel fading, Rician K = 9 (lowest measured), seeds 0–9
+
+| Scenario | LAQR-E (ρ 0.95) | LAQR-E fading profile (ρ 0.995) | QLFR as published | QLFR+R | QLFR-SR (sparse beacons + retx) | QLAR (JMSE 2025) |
+|---|---|---|---|---|---|---|
+| Density 100–500, spread-out | 0.898 / 4420 / 3.24 | 0.920 / 4783 / 3.25 | 0.773 / 4489 / 2.29 | 0.863 / 5375 / 2.98 | 0.881 / 4351 / 3.10 | 0.439 / 4348 / 4.62 |
+| Density 100–500, simultaneous | 0.882 / 4298 / 3.45 | 0.902 / 4667 / 3.47 | 0.697 / 4227 / 2.52 | 0.854 / 5549 / 3.35 | 0.869 / 4331 / 3.32 | 0.433 / 4452 / 5.18 |
+| 1 source | 0.952 / 1890 / 1.98 | 0.990 / 2130 / 1.73 | 0.898 / 2671 / 1.32 | 0.896 / 2795 / 1.42 | 0.896 / 1968 / 1.69 | 0.608 / 2849 / 3.21 |
+| 2 sources | 0.959 / 2576 / 2.17 | 0.994 / 2903 / 2.06 | 0.893 / 3141 / 1.54 | 0.898 / 3437 / 1.72 | 0.893 / 2501 / 2.00 | 0.593 / 3250 / 3.49 |
+| 5 sources | 0.933 / 4378 / 3.15 | 0.955 / 4708 / 3.18 | 0.837 / 4435 / 2.37 | 0.890 / 5225 / 2.92 | 0.900 / 4300 / 3.10 | 0.501 / 4489 / 4.77 |
+| 10 sources | 0.804 / 6009 / 4.70 | 0.813 / 6211 / 4.73 | 0.614 / 5049 / 3.01 | 0.804 / 7561 / 5.09 | 0.806 / 6108 / 4.73 | 0.332 / 5989 / 6.34 |
+| 1 m/s | 0.954 / 4057 / 2.71 | 0.971 / 4347 / 2.79 | 0.848 / 4277 / 2.36 | 0.896 / 5045 / 2.83 | 0.898 / 3575 / 2.53 | 0.759 / 5215 / 4.51 |
+| 5 m/s | 0.887 / 4285 / 3.47 | 0.922 / 4721 / 3.57 | 0.839 / 4486 / 2.37 | 0.894 / 5449 / 2.94 | 0.894 / 4449 / 3.37 | 0.395 / 4215 / 4.66 |
+
+| Scenario | Ours | Against | ΔPDR | Energy | J/pkt | Lifetime | Δdelay (s) | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Density 100–500, spread-out | LAQR-E (ρ 0.95) | QLFR as published | +12.5 ± 1.0 | 0.98 ± 0.01 | 0.89 | 0.84 ± 0.02 | +0.95 | **better on both** |
+| Density 100–500, spread-out | LAQR-E (ρ 0.95) | QLFR+R | +3.5 ± 0.7 | 0.82 ± 0.01 | 0.80 | 1.12 ± 0.04 | +0.26 | **better on both** |
+| Density 100–500, spread-out | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | +1.8 ± 0.7 | 1.02 ± 0.02 | 0.99 | 1.00 ± 0.01 | +0.13 | higher PDR, same energy |
+| Density 100–500, spread-out | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +46.0 ± 1.2 | 1.02 ± 0.02 | 0.51 | 0.95 ± 0.04 | -1.38 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, spread-out | LAQR-E fading profile (ρ 0.995) | QLFR as published | +14.6 ± 0.8 | 1.07 ± 0.01 | 0.93 | 0.77 ± 0.02 | +0.96 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, spread-out | LAQR-E fading profile (ρ 0.995) | QLFR+R | +5.6 ± 0.8 | 0.89 ± 0.01 | 0.84 | 1.03 ± 0.04 | +0.27 | **better on both** |
+| Density 100–500, spread-out | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +3.9 ± 0.8 | 1.10 ± 0.02 | 1.04 | 0.92 ± 0.02 | +0.15 | higher PDR, more energy |
+| Density 100–500, spread-out | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +48.1 ± 1.3 | 1.10 ± 0.02 | 0.53 | 0.87 ± 0.05 | -1.37 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, simultaneous | LAQR-E (ρ 0.95) | QLFR as published | +18.5 ± 1.0 | 1.02 ± 0.01 | 0.86 | 0.79 ± 0.02 | +0.93 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, simultaneous | LAQR-E (ρ 0.95) | QLFR+R | +2.7 ± 0.8 | 0.77 ± 0.01 | 0.76 | 1.17 ± 0.03 | +0.11 | **better on both** |
+| Density 100–500, simultaneous | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | +1.3 ± 0.6 | 0.99 ± 0.01 | 0.98 | 1.02 ± 0.02 | +0.14 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, simultaneous | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +44.8 ± 1.4 | 0.97 ± 0.01 | 0.48 | 1.04 ± 0.04 | -1.72 | **better on both** |
+| Density 100–500, simultaneous | LAQR-E fading profile (ρ 0.995) | QLFR as published | +20.5 ± 1.1 | 1.10 ± 0.01 | 0.90 | 0.72 ± 0.02 | +0.95 | **higher PDR, less energy per delivered packet** |
+| Density 100–500, simultaneous | LAQR-E fading profile (ρ 0.995) | QLFR+R | +4.7 ± 1.1 | 0.84 ± 0.02 | 0.80 | 1.08 ± 0.03 | +0.13 | **better on both** |
+| Density 100–500, simultaneous | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +3.3 ± 0.6 | 1.08 ± 0.02 | 1.03 | 0.94 ± 0.02 | +0.16 | higher PDR, more energy |
+| Density 100–500, simultaneous | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +46.9 ± 1.6 | 1.05 ± 0.02 | 0.51 | 0.96 ± 0.04 | -1.70 | **higher PDR, less energy per delivered packet** |
+| 1 source | LAQR-E (ρ 0.95) | QLFR as published | +5.4 ± 3.0 | 0.71 ± 0.03 | 0.67 | 1.28 ± 0.05 | +0.66 | **better on both** |
+| 1 source | LAQR-E (ρ 0.95) | QLFR+R | +5.6 ± 2.7 | 0.68 ± 0.02 | 0.64 | 1.37 ± 0.05 | +0.56 | **better on both** |
+| 1 source | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | +5.6 ± 3.1 | 0.96 ± 0.03 | 0.91 | 1.05 ± 0.07 | +0.29 | **better on both** |
+| 1 source | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +34.4 ± 7.7 | 0.66 ± 0.02 | 0.42 | 1.38 ± 0.10 | -1.22 | **better on both** |
+| 1 source | LAQR-E fading profile (ρ 0.995) | QLFR as published | +9.2 ± 1.2 | 0.80 ± 0.03 | 0.72 | 1.09 ± 0.05 | +0.41 | **better on both** |
+| 1 source | LAQR-E fading profile (ρ 0.995) | QLFR+R | +9.4 ± 1.2 | 0.76 ± 0.03 | 0.69 | 1.16 ± 0.08 | +0.32 | **better on both** |
+| 1 source | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +9.4 ± 1.0 | 1.08 ± 0.03 | 0.98 | 0.89 ± 0.04 | +0.04 | higher PDR, more energy |
+| 1 source | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +38.2 ± 6.6 | 0.75 ± 0.02 | 0.46 | 1.17 ± 0.07 | -1.47 | **better on both** |
+| 2 sources | LAQR-E (ρ 0.95) | QLFR as published | +6.6 ± 1.1 | 0.82 ± 0.03 | 0.76 | 1.09 ± 0.06 | +0.63 | **better on both** |
+| 2 sources | LAQR-E (ρ 0.95) | QLFR+R | +6.1 ± 1.8 | 0.75 ± 0.03 | 0.70 | 1.25 ± 0.08 | +0.45 | **better on both** |
+| 2 sources | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | +6.6 ± 1.6 | 1.03 ± 0.02 | 0.96 | 0.98 ± 0.04 | +0.17 | **higher PDR, less energy per delivered packet** |
+| 2 sources | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +36.6 ± 2.4 | 0.79 ± 0.02 | 0.49 | 1.12 ± 0.09 | -1.32 | **better on both** |
+| 2 sources | LAQR-E fading profile (ρ 0.995) | QLFR as published | +10.1 ± 1.1 | 0.93 ± 0.03 | 0.83 | 0.93 ± 0.05 | +0.52 | **better on both** |
+| 2 sources | LAQR-E fading profile (ρ 0.995) | QLFR+R | +9.6 ± 0.8 | 0.85 ± 0.03 | 0.76 | 1.07 ± 0.05 | +0.35 | **better on both** |
+| 2 sources | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +10.1 ± 1.2 | 1.16 ± 0.02 | 1.04 | 0.84 ± 0.03 | +0.06 | higher PDR, more energy |
+| 2 sources | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +40.1 ± 2.6 | 0.89 ± 0.02 | 0.53 | 0.96 ± 0.07 | -1.42 | **better on both** |
+| 5 sources | LAQR-E (ρ 0.95) | QLFR as published | +9.6 ± 1.3 | 0.99 ± 0.02 | 0.89 | 0.92 ± 0.05 | +0.79 | **higher PDR, less energy per delivered packet** |
+| 5 sources | LAQR-E (ρ 0.95) | QLFR+R | +4.2 ± 1.1 | 0.84 ± 0.04 | 0.80 | 1.11 ± 0.08 | +0.23 | **better on both** |
+| 5 sources | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | +3.3 ± 0.9 | 1.02 ± 0.03 | 0.98 | 1.03 ± 0.04 | +0.06 | higher PDR, same energy |
+| 5 sources | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +43.2 ± 2.9 | 0.98 ± 0.04 | 0.52 | 0.97 ± 0.07 | -1.62 | **higher PDR, less energy per delivered packet** |
+| 5 sources | LAQR-E fading profile (ρ 0.995) | QLFR as published | +11.8 ± 1.4 | 1.06 ± 0.02 | 0.93 | 0.83 ± 0.03 | +0.81 | **higher PDR, less energy per delivered packet** |
+| 5 sources | LAQR-E fading profile (ρ 0.995) | QLFR+R | +6.5 ± 0.9 | 0.90 ± 0.04 | 0.84 | 1.00 ± 0.05 | +0.26 | **better on both** |
+| 5 sources | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +5.6 ± 0.8 | 1.10 ± 0.05 | 1.03 | 0.93 ± 0.05 | +0.08 | higher PDR, more energy |
+| 5 sources | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +45.4 ± 3.8 | 1.05 ± 0.04 | 0.55 | 0.88 ± 0.05 | -1.59 | **higher PDR, less energy per delivered packet** |
+| 10 sources | LAQR-E (ρ 0.95) | QLFR as published | +19.0 ± 1.4 | 1.19 ± 0.02 | 0.91 | 0.74 ± 0.04 | +1.69 | **higher PDR, less energy per delivered packet** |
+| 10 sources | LAQR-E (ρ 0.95) | QLFR+R | +0.0 ± 1.6 | 0.79 ± 0.02 | 0.79 | 1.16 ± 0.06 | -0.39 | same PDR, less energy |
+| 10 sources | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | -0.1 ± 1.2 | 0.98 ± 0.01 | 0.99 | 1.06 ± 0.03 | -0.03 | same PDR, less energy |
+| 10 sources | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +47.2 ± 1.1 | 1.00 ± 0.02 | 0.42 | 0.99 ± 0.05 | -1.64 | **higher PDR, less energy per delivered packet** |
+| 10 sources | LAQR-E fading profile (ρ 0.995) | QLFR as published | +19.8 ± 1.5 | 1.23 ± 0.02 | 0.93 | 0.69 ± 0.03 | +1.72 | **higher PDR, less energy per delivered packet** |
+| 10 sources | LAQR-E fading profile (ρ 0.995) | QLFR+R | +0.9 ± 1.4 | 0.82 ± 0.01 | 0.81 | 1.08 ± 0.04 | -0.36 | same PDR, less energy |
+| 10 sources | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +0.7 ± 1.2 | 1.02 ± 0.01 | 1.01 | 0.99 ± 0.04 | -0.00 | no significant difference |
+| 10 sources | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +48.0 ± 1.3 | 1.04 ± 0.02 | 0.42 | 0.93 ± 0.05 | -1.61 | **higher PDR, less energy per delivered packet** |
+| 1 m/s | LAQR-E (ρ 0.95) | QLFR as published | +10.6 ± 1.6 | 0.95 ± 0.02 | 0.84 | 0.91 ± 0.03 | +0.36 | **better on both** |
+| 1 m/s | LAQR-E (ρ 0.95) | QLFR+R | +5.8 ± 1.0 | 0.81 ± 0.03 | 0.76 | 1.10 ± 0.04 | -0.12 | **better on both** |
+| 1 m/s | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | +5.6 ± 0.8 | 1.14 ± 0.04 | 1.07 | 0.88 ± 0.04 | +0.18 | higher PDR, more energy |
+| 1 m/s | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +19.5 ± 2.6 | 0.78 ± 0.03 | 0.62 | 1.38 ± 0.15 | -1.79 | **better on both** |
+| 1 m/s | LAQR-E fading profile (ρ 0.995) | QLFR as published | +12.2 ± 1.0 | 1.02 ± 0.02 | 0.89 | 0.84 ± 0.04 | +0.44 | **higher PDR, less energy per delivered packet** |
+| 1 m/s | LAQR-E fading profile (ρ 0.995) | QLFR+R | +7.4 ± 0.8 | 0.86 ± 0.04 | 0.80 | 1.01 ± 0.03 | -0.04 | **better on both** |
+| 1 m/s | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +7.3 ± 1.2 | 1.22 ± 0.05 | 1.13 | 0.81 ± 0.04 | +0.26 | higher PDR, more energy |
+| 1 m/s | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +21.2 ± 1.9 | 0.84 ± 0.03 | 0.65 | 1.27 ± 0.15 | -1.72 | **better on both** |
+| 5 m/s | LAQR-E (ρ 0.95) | QLFR as published | +4.8 ± 2.5 | 0.96 ± 0.02 | 0.90 | 1.00 ± 0.06 | +1.10 | **better on both** |
+| 5 m/s | LAQR-E (ρ 0.95) | QLFR+R | -0.6 ± 1.8 | 0.79 ± 0.03 | 0.79 | 1.23 ± 0.07 | +0.53 | same PDR, less energy |
+| 5 m/s | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | -0.7 ± 1.5 | 0.96 ± 0.03 | 0.97 | 1.11 ± 0.04 | +0.09 | same PDR, less energy |
+| 5 m/s | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | +49.2 ± 1.2 | 1.02 ± 0.03 | 0.45 | 0.98 ± 0.04 | -1.19 | **higher PDR, less energy per delivered packet** |
+| 5 m/s | LAQR-E fading profile (ρ 0.995) | QLFR as published | +8.3 ± 1.7 | 1.05 ± 0.03 | 0.96 | 0.87 ± 0.04 | +1.20 | **higher PDR, less energy per delivered packet** |
+| 5 m/s | LAQR-E fading profile (ρ 0.995) | QLFR+R | +2.8 ± 1.9 | 0.87 ± 0.04 | 0.84 | 1.08 ± 0.05 | +0.63 | **better on both** |
+| 5 m/s | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | +2.8 ± 1.5 | 1.06 ± 0.03 | 1.03 | 0.97 ± 0.03 | +0.19 | higher PDR, more energy |
+| 5 m/s | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | +52.7 ± 1.9 | 1.12 ± 0.04 | 0.48 | 0.86 ± 0.05 | -1.09 | **higher PDR, less energy per delivered packet** |
+
 ## Rayleigh, seeds 0–9
 
 | Scenario | LAQR-E (ρ 0.95) | LAQR-E fading profile (ρ 0.995) | QLFR as published | QLFR+R | QLFR-SR (sparse beacons + retx) | QLAR (JMSE 2025) |
@@ -350,6 +430,14 @@ Ratios are ours / baseline; ΔPDR in points; lifetime = projected time until the
 | k5_eval | LAQR-E fading profile (ρ 0.995) | QLFR+R | 7× **better on both**; 1× same PDR, less energy |
 | k5_eval | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | 6× higher PDR, more energy; 1× **higher PDR, less energy per delivered packet**; 1× no significant difference |
 | k5_eval | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | 5× **better on both**; 3× **higher PDR, less energy per delivered packet** |
+| kmeas9_eval | LAQR-E (ρ 0.95) | QLFR as published | 5× **better on both**; 3× **higher PDR, less energy per delivered packet** |
+| kmeas9_eval | LAQR-E (ρ 0.95) | QLFR+R | 6× **better on both**; 2× same PDR, less energy |
+| kmeas9_eval | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | 2× higher PDR, same energy; 2× **higher PDR, less energy per delivered packet**; 2× same PDR, less energy; 1× **better on both**; 1× higher PDR, more energy |
+| kmeas9_eval | LAQR-E (ρ 0.95) | QLAR (JMSE 2025) | 4× **higher PDR, less energy per delivered packet**; 4× **better on both** |
+| kmeas9_eval | LAQR-E fading profile (ρ 0.995) | QLFR as published | 6× **higher PDR, less energy per delivered packet**; 2× **better on both** |
+| kmeas9_eval | LAQR-E fading profile (ρ 0.995) | QLFR+R | 7× **better on both**; 1× same PDR, less energy |
+| kmeas9_eval | LAQR-E fading profile (ρ 0.995) | QLFR-SR (sparse beacons + retx) | 7× higher PDR, more energy; 1× no significant difference |
+| kmeas9_eval | LAQR-E fading profile (ρ 0.995) | QLAR (JMSE 2025) | 5× **higher PDR, less energy per delivered packet**; 3× **better on both** |
 | k0_eval | LAQR-E (ρ 0.95) | QLFR as published | 5× **better on both**; 2× same PDR, less energy; 1× **higher PDR, less energy per delivered packet** |
 | k0_eval | LAQR-E (ρ 0.95) | QLFR+R | 6× **worse** (lower PDR); 2× same PDR, less energy |
 | k0_eval | LAQR-E (ρ 0.95) | QLFR-SR (sparse beacons + retx) | 5× **worse** (lower PDR); 3× same PDR, less energy |
