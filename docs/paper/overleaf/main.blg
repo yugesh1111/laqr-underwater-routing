@@ -25,45 +25,45 @@ Warning--string name "july" is undefined
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 36 entries,
+You've used 45 entries,
             4087 wiz_defined-function locations,
-            1060 strings with 16441 characters,
-and the built_in function-call counts, 27687 in all, are:
-= -- 2608
-> -- 575
-< -- 79
-+ -- 274
-- -- 133
-* -- 1270
-:= -- 4260
-add.period$ -- 82
-call.type$ -- 36
-change.case$ -- 35
-chr.to.int$ -- 30
-cite$ -- 36
-duplicate$ -- 2286
-empty$ -- 2138
-format.name$ -- 166
-if$ -- 6601
+            1105 strings with 18241 characters,
+and the built_in function-call counts, 37505 in all, are:
+= -- 3408
+> -- 856
+< -- 189
++ -- 454
+- -- 203
+* -- 1778
+:= -- 5603
+add.period$ -- 100
+call.type$ -- 45
+change.case$ -- 45
+chr.to.int$ -- 294
+cite$ -- 45
+duplicate$ -- 2925
+empty$ -- 2801
+format.name$ -- 221
+if$ -- 8881
 int.to.chr$ -- 0
-int.to.str$ -- 36
-missing$ -- 393
-newline$ -- 195
-num.names$ -- 36
-pop$ -- 877
+int.to.str$ -- 45
+missing$ -- 498
+newline$ -- 222
+num.names$ -- 45
+pop$ -- 1100
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 2422
+skip$ -- 3145
 stack$ -- 0
-substring$ -- 608
-swap$ -- 1812
-text.length$ -- 69
+substring$ -- 1297
+swap$ -- 2430
+text.length$ -- 91
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 36
+type$ -- 45
 warning$ -- 0
-while$ -- 72
-width$ -- 38
-write$ -- 476
+while$ -- 113
+width$ -- 47
+write$ -- 571
 (There were 6 warnings)

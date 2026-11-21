@@ -1,4 +1,5 @@
 \subsection{Application: LAQR-E against the base paper}\label{sec:laqre}
+This subsection reports the first evaluation of LAQR-E, before the randomised retransmission timeout was introduced; Section~\ref{sec:final} gives the final comparison, including QLAR and fading, which supersedes the headline numbers here.
 LAQR-E combines the rank-attributed estimator with three changes that do not depend on it: routing state carried in data headers, beacons every second round, and one retransmission. We therefore compare it with QLFR as published, with QLFR given the same retransmission, and, at the end of this section, with QLFR given the beacon saving as well, which isolates what the per-hop lists add.
 LAQR-E's settings ($\rho=0.95$, one retransmission, beacons every second round) were chosen on development seeds 101--103 and then frozen. We compare it with two baselines:
 \begin{itemize}

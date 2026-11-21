@@ -5,7 +5,7 @@
 \emph{Python}: a faithful re-implementation of QLFR's own channel model (Rayleigh fading, BPSK) without a MAC layer, used to reproduce the base paper and to study a fading-dominated regime with optional log-normal shadowing.
 
 \subsection{Validation of the ns-3 set-up}
-A separate ns-3 program, with the same models and settings, prints what ns-3 computes, and an independent script compares every value with a calculation written from the textbook formulas. All 40 checks pass:
+A separate ns-3 program, with the same models and settings, prints what ns-3 computes, and an independent script compares every value with a calculation written from the textbook formulas. All 54 checks pass, 40 for the base channel and 14 for the fading model:
 \begin{itemize}
 \item Thorp path loss with spreading $k=1.5$ (within 0.002~dB, 10~m to 5~km);
 \item propagation delay $d/1500$~m/s;
@@ -13,15 +13,17 @@ A separate ns-3 program, with the same models and settings, prints what ns-3 com
 \item bytes on the air (66, i.e.\ 26.4~ms);
 \item reception time (propagation plus airtime);
 \item modem energy (power times airtime, exact);
-\item two-node delivery at 11 distances against the threshold-plus-BPSK prediction, with a predicted cutoff of 159.5~m.
+\item two-node delivery at 11 distances against the threshold-plus-BPSK prediction, with a predicted cutoff of 159.5~m;
+\item with fading, two-node delivery against Monte-Carlo link probabilities for Rician $K\in\{0,5\}$ at several distances.
 \end{itemize}
+\emph{Fading and mobility.} Fading is per packet and per receiver: the Thorp loss is multiplied by an independent Rician power gain with factor $K$ ($K=0$ is Rayleigh), applied to signal and interference alike. Mobility is a 3-D random walk or, for QLAR's own setting, Gauss--Markov. \emph{Packets.} Every data packet occupies 63~bytes on the air for every protocol; the routing header (sender, sequence number, $V$, depth, residual energy and 4~bytes per listed candidate) is the same for all protocols and is counted within these 63~bytes.
 The holding-time step $k=0.15$~s exceeds airtime plus the largest propagation difference between candidates (0.126~s), so a better-ranked forward always starts first. The 0.5~s acknowledgement window covers the 0.253~s worst case.
 
 \subsection{Protocols}
-QLFR~\cite{zhou2021qlfr} (with $P_{th}=0.90$ and $0.97$); DBR~\cite{yan2008dbr} (beaconless depth-based flooding); LAQR v1 (beacon estimates); LAQR-CA (rank-attributed estimates); LAQR-CB and LAQR-CB-HR (bias-corrected, $\rho=0.999$ and $0.9999$); ``+R'' variants with one implicit-acknowledgement retransmission, given to QLFR as well for a fair comparison; and LAQR-E (Section~\ref{sec:laqre}), with $\rho=0.95$, beacons every second round, the survival model and one retransmission.
+QLFR~\cite{zhou2021qlfr} (with $P_{th}=0.90$ and $0.97$); DBR~\cite{yan2008dbr} (beaconless depth-based flooding); LAQR v1 (beacon estimates); LAQR-CA (rank-attributed estimates); LAQR-CB and LAQR-CB-HR (bias-corrected, $\rho=0.999$ and $0.9999$); ``+R'' variants with one implicit-acknowledgement retransmission, given to QLFR as well for a fair comparison; LAQR-E (Section~\ref{sec:laqre}), with $\rho=0.95$ or $0.995$, beacons every second round, the survival model and one retransmission; QLFR-SR, i.e.\ QLFR with LAQR-E's beacon saving and retransmission; and QLAR~\cite{li2025linkaware} (Section~\ref{sec:final}).
 
 \subsection{Statistical protocol}
-Every setting was fixed on \emph{development} seeds (101--103 in ns-3; 100--104 in Python) before running \emph{evaluation} seeds 0--9; one Python revision was re-confirmed on fresh seeds 200--209. We report means with 95\% confidence intervals over seeds, and paired differences on identical seeds and topologies. A regression test re-runs nine ns-3 configurations and reproduces the committed results exactly.
+Every setting was fixed on \emph{development} seeds (101--103 in ns-3; 100--104 in Python) before running \emph{evaluation} seeds 0--9; one Python revision was re-confirmed on fresh seeds 200--209. We report means with 95\% confidence intervals over seeds, and paired differences between runs with the same seed, which share the initial placement. A regression test re-runs nine ns-3 configurations and reproduces the committed results exactly.
 
 \begin{table}[t]
 \centering
@@ -35,8 +37,10 @@ Propagation, noise & Thorp, spreading 1.5; ns-3 default noise \\
 MAC & ALOHA (default) or \texttt{UanMacCw} \\
 Energy & 2 W TX, 0.5 W RX, 1000 J initial \\
 Mobility & 3-D random walk, 3 m/s (1--5 m/s sweep) \\
+Fading & none; Rician $K=5$; measured $K=9$; Rayleigh \\
+Retransmission & 1 (QLAR: 3), timeout 0.5 s $+\,U(0,1)$ s \\
 Rounds & 50 $\times$ 20 s; one 63-byte packet per source per round \\
-Seeds & dev.\ 101--103; evaluation 0--9 \\
+Seeds & dev.\ 101--103; evaluation 0--9; fresh 200--209 \\
 \bottomrule
 \end{tabular}
 \end{table}

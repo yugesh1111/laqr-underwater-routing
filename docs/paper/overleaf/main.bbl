@@ -117,6 +117,11 @@ D.~S.~J. De~Couto, D.~Aguayo, J.~Bicket, and R.~Morris, ``A high-throughput
   [Online]. Available: \url{http://dx.doi.org/10.1145/938985.939000}
 \BIBentrySTDinterwordspacing
 
+\bibitem{li2026uwachannels}
+Z.~Li, M.~Chitre, D.~A. Cuji, J.~Preisig, A.~C. Singer, M.~Stojanovic, and
+  P.~van Walree, ``Underwater acoustic channel library,'' 2026,
+  arXiv:2609.03207; data: doi:10.5281/zenodo.21287414.
+
 \bibitem{li2018pro}
 \BIBentryALTinterwordspacing
 N.~Li, J.-F. Martinez-Ortega, V.~H. Diaz, and J.~A.~S. Fernandez, ``Probability
@@ -151,6 +156,18 @@ A.~Basalamah, S.~M. Kim, S.~Guo, T.~He, and Y.~Tobe, ``Link correlation aware
   plus 0.5em minus 0.4em\relax IEEE, Mar. 2012, p. 3036–3040. [Online].
   Available: \url{http://dx.doi.org/10.1109/infcom.2012.6195754}
 \BIBentrySTDinterwordspacing
+
+\bibitem{xie2026lqt2or}
+W.~Xie, X.~Shen, J.~Wang, L.~Sun, Y.~Yan, and H.~Wang, ``Efficient
+  opportunistic routing in {UASNs} using dual-time-scale learning: Fast {LNB-2}
+  and slow {Q}-learning,'' \emph{IEEE Trans. Green Commun. Netw.}, vol.~10, pp.
+  3527--3540, 2026.
+
+\bibitem{liu2026lqarp}
+X.~Liu, F.~Zhou, X.~Ji, X.~Qu, and G.~Qiao, ``Link quality-aware routing
+  protocol for underwater wireless sensor networks: A reinforcement learning
+  approach,'' \emph{IEEE Internet Things J.}, vol.~13, no.~17, pp.
+  39\,561--39\,576, 2026.
 
 \bibitem{yan2008dbr}
 \BIBentryALTinterwordspacing
@@ -201,6 +218,42 @@ H.~Fazli and P.~Ji, ``Eco-friendly reinforcement learning-based dynamic range
   minus 0.4em\relax IEEE, May 2026, p. 1–6. [Online]. Available:
   \url{http://dx.doi.org/10.1109/infocom59046.2026.11571314}
 \BIBentrySTDinterwordspacing
+
+\bibitem{geng2026qder}
+X.~Geng, Q.~Li, X.~Pan, and F.~Cao, ``A {Q}-learning-based distributed
+  energy-efficient routing protocol in {UASNs},'' \emph{Entropy}, vol.~28,
+  no.~3, p. 346, 2026.
+
+\bibitem{yang2026ir2p}
+J.~Yang, Y.~Huang, J.~Wang, J.~Chen, T.~Zhang, and G.~Han, ``Intelligent
+  reinforcement-learning routing protocol with integrated power control for
+  underwater acoustic sensor networks,'' \emph{IEEE Internet Things J.},
+  vol.~13, no.~8, pp. 17\,194--17\,208, 2026.
+
+\bibitem{chen2026pareto}
+X.~Chen, Q.~Niu, J.~Wang, W.~Shi, and S.~Li, ``Pareto-constrained {Q}-learning
+  routing protocol for underwater wireless sensor networks,'' \emph{IEEE
+  Internet Things J.}, 2026, early access.
+
+\bibitem{tu2026dvhvor}
+S.~Tu, Y.~Chen, Y.~Zhao, X.~Wang, Y.~Dong, and Y.~Tao, ``Dynamic virtual heat
+  fields for void-avoidance opportunistic routing in {UASNs},'' \emph{IEEE
+  Internet Things J.}, vol.~13, no.~12, pp. 26\,852--26\,864, 2026.
+
+\bibitem{zhao2026hrttcor}
+R.~Zhao, W.~Xie, X.~Shen, C.~Wang, and H.~Wang, ``Time-reversal cross-layer
+  opportunistic routing protocol for reliable internet of underwater things,''
+  \emph{IEEE Internet Things J.}, vol.~13, no.~6, pp. 11\,330--11\,344, 2026.
+
+\bibitem{ren2026orenc}
+J.~Ren, Y.~Wu, M.~Zhu, and X.~Li, ``Cross-layer cooperative design of network
+  coding and distributed opportunistic routing for underwater acoustic sensor
+  networks,'' \emph{IEEE Sensors J.}, vol.~26, no.~1, pp. 1329--1346, 2026.
+
+\bibitem{he2025trustor}
+Y.~He, G.~Han, Y.~Hou, and C.~Lin, ``Environment-tolerant trust opportunity
+  routing based on reinforcement learning for internet of underwater things,''
+  \emph{IEEE Trans. Mobile Comput.}, vol.~24, no.~7, pp. 6348--6360, 2025.
 
 \bibitem{darehshoorzadeh2011candidate}
 \BIBentryALTinterwordspacing
@@ -300,15 +353,10 @@ J.~Guo, S.~Song, H.~Chen, B.~Huangfu, J.~Liu, and J.-H. Cui, ``Aqua-sim fourth
   \url{http://dx.doi.org/10.1109/JIOT.2025.3571022}
 \BIBentrySTDinterwordspacing
 
-\bibitem{li2025qlar}
-X.~Li, Y.~Wu, M.~Zhu, and J.~Ren, ``A {Q}-learning-based link-aware routing
-  protocol for underwater wireless sensor networks,'' \emph{J. Mar. Sci. Eng.},
-  vol.~13, no.~12, p. 2374, 2025.
-
-\bibitem{li2026uwachannels}
-Z.~Li, M.~Chitre, D.~A. Cuji, J.~Preisig, A.~C. Singer, M.~Stojanovic, and
-  P.~van Walree, ``Underwater acoustic channel library,'' 2026,
-  arXiv:2609.03207; data: doi:10.5281/zenodo.21287414.
+\bibitem{zhou2026uwagan}
+M.~Zhou, Y.~Zakharov, J.~Wang, H.~Sun, and J.~Zhang, ``Underwater acoustic
+  channel simulator based on transferable generative adversarial network,''
+  \emph{IEEE Trans. Cogn. Commun. Netw.}, vol.~12, pp. 9367--9382, 2026.
 
 \bibitem{vanhasselt2010double}
 H.~van Hasselt, ``Double {Q}-learning,'' in \emph{Advances in Neural

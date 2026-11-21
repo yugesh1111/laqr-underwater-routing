@@ -1,5 +1,5 @@
 \section{Results}\label{sec:results}
-All numbers below are means over evaluation seeds 0--9 with 95\% confidence intervals; ``$\Delta$'' denotes a paired difference on identical seeds and topologies. Each number is produced by a committed script from a committed CSV file.
+All numbers below are means over evaluation seeds 0--9 with 95\% confidence intervals; ``$\Delta$'' denotes a paired difference between runs with the same seed, which share the initial node placement and source positions (later mobility and traffic draws differ between protocols, so pairing reduces variance but does not make the runs identical). Each number is produced by a committed script from a committed CSV file.
 
 \subsection{Reproducing the base paper}
 The Python re-implementation reproduces QLFR's reported delays within a few percent (for example 0.463~s against the paper's 0.445~s at 300 nodes; Fig.~\ref{fig:repro}) and its ranking against DBR, EEDBR and DVOR. QLFR's delivery follows the multipath-suppression threshold $P_{th}$. At $P_{th}=0.97$ it matches the paper's reported 0.97, but no single $P_{th}$ reproduces both that delivery and the paper's rising lifetime, which points to settings the paper does not report. We therefore use both $P_{th}=0.90$, which reproduces the lifetime trend, and $P_{th}=0.97$ as baselines.
