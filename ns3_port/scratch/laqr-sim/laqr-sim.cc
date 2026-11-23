@@ -195,6 +195,10 @@ struct Params
     double area{500}, R{150}, speed{3}, roundS{20}, helloWindow{6.0}, dataJitter{3.5}, k{0.15};
     uint32_t freshRounds{1}, helloEvery{1};
     double gamma{0.8}, alpha{0.5}, eIni{1000}, psiT{2}, psiR{0.5};
+    // Realistic-modem sensitivity (off by default): power drawn while idle/listening (W), and a fixed data
+    // payload with the routing header added on top (bytes; 0 = the 63-byte total of the paper's runs)
+    double psiIdle{0.0};
+    uint32_t payloadBytes{0};
     double pdrTh{0.90};
     uint32_t listLen0{3}, listLenMax{8};
     uint32_t fixedL{
@@ -676,7 +680,7 @@ LaqrSim::Build()
     AcousticModemEnergyModelHelper emh;
     emh.Set("TxPowerW", DoubleValue(P.psiT));
     emh.Set("RxPowerW", DoubleValue(P.psiR));
-    emh.Set("IdlePowerW", DoubleValue(0.0));
+    emh.Set("IdlePowerW", DoubleValue(P.psiIdle));
     emh.Set("SleepPowerW", DoubleValue(0.0));
     emh.Install(devs, sources);
 
@@ -1220,7 +1224,8 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
         return; // void: no shallower neighbour
     }
     listSum += h.plist.size();
-    uint32_t pay = P.dataBytes > h.GetSerializedSize() ? P.dataBytes - h.GetSerializedSize() : 0;
+    uint32_t pay = P.payloadBytes > 0 ? P.payloadBytes
+                                      : (P.dataBytes > h.GetSerializedSize() ? P.dataBytes - h.GetSerializedSize() : 0);
     Ptr<Packet> pkt = Create<Packet>(pay);
     pkt->AddHeader(h);
     dataTx++;
@@ -2294,6 +2299,11 @@ main(int argc, char* argv[])
     cmd.AddValue("killRound", "round at which nodes fail (0 = never)", P.killRound);
     cmd.AddValue("killFrac", "fraction of non-source sensors that fail at killRound", P.killFrac);
     cmd.AddValue("killSink", "1 = one sink also fails at killRound", P.killSink);
+    cmd.AddValue("eIni", "initial battery energy per sensor (J); 1000 = as in the paper", P.eIni);
+    cmd.AddValue("psiT", "modem transmit power draw (W); 2 = as in QLFR", P.psiT);
+    cmd.AddValue("psiR", "modem receive power draw (W); 0.5 = as in QLFR", P.psiR);
+    cmd.AddValue("psiIdle", "modem idle/listening power (W); 0 = as in the paper", P.psiIdle);
+    cmd.AddValue("payloadBytes", "fixed data payload, header added on top (0 = 63-byte total)", P.payloadBytes);
     cmd.AddValue("adaptRho", "self-tuning rho: target failed-hop rate (0 = fixed --rho)", P.adaptRho);
     cmd.AddValue("rhoMin", "self-tuning rho: lower bound", P.rhoMin);
     cmd.AddValue("rhoMax", "self-tuning rho: upper bound", P.rhoMax);
