@@ -291,6 +291,12 @@ struct Params
     double adaptRho{0}, rhoMin{0.95}, rhoMax{0.995}, rhoEta{0.05};
     double retxJitter{
         0}; // > 0: add U(0, retxJitter) s to the implicit-ACK timeout (desynchronises retries)
+    // Spurious-retry suppression (off by default). A pending retransmission is cancelled when the
+    // sender has overheard a SHALLOWER node transmit the same packet (header depth < own depth), which
+    // proves the packet already progressed. 1: check at the usual retry time; 2: also defer the
+    // decision by suppressWait seconds to give such a transmission time to be overheard.
+    uint32_t retxSuppress{0};
+    double suppressWait{0.5};
     bool cutHolds{
         false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
     std::string mac{"aloha"}; // aloha | cw
@@ -377,6 +383,7 @@ struct NodeState
     uint32_t mxN{0};
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
+    std::set<uint64_t> heardShallower; // --retxSuppress: packets overheard from a shallower node
 };
 
 // ------------------------------------------------------------------------------------------
@@ -500,6 +507,8 @@ class LaqrSim
     void SendData(uint32_t i, uint32_t src, uint32_t pktId);
     void Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData);
     void Fire(uint32_t j, uint64_t key);
+    void RetryDecide(uint32_t i, uint64_t key, bool firstRx);
+    double retrySuppressed{0}, retrySent{0}, retrySentSpurious{0}, suppressedSpurious{0};
     bool Receive(Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t proto, const Address& from);
     void LearnLink(Nbr& n, double ok);
     void LearnOverhearing(Nbr& n, uint32_t beaconTxseq);
@@ -1257,6 +1266,10 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     {
         S[j].heardFwd.insert({key, s});
     }
+    if (P.retxSuppress > 0 && h.depth < Depth(j))
+    {
+        S[j].heardShallower.insert(key);
+    }
     auto it = S[j].held.find(key);
     if (it != S[j].held.end())
     {
@@ -1850,9 +1863,35 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         {
             S[i].qlarFailed[key].insert(list[0]);
         }
-        retxTx++;
-        SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
+        bool firstRx = false; // diagnostic: a listed candidate did decode the attempt (ackMode >= 3)
+        for (uint32_t j : list)
+        {
+            firstRx = firstRx || gtRecv.count({i, key, j}) > 0;
+        }
+        if (P.retxSuppress >= 2)
+        {
+            Simulator::Schedule(Seconds(P.suppressWait), &LaqrSim::RetryDecide, this, i, key, firstRx);
+        }
+        else
+        {
+            RetryDecide(i, key, firstRx);
+        }
     }
+}
+
+void
+LaqrSim::RetryDecide(uint32_t i, uint64_t key, bool firstRx)
+{
+    if (P.retxSuppress > 0 && S[i].heardShallower.count(key))
+    {
+        retrySuppressed++;
+        suppressedSpurious += firstRx ? 1.0 : 0.0;
+        return;
+    }
+    retrySent++;
+    retrySentSpurious += firstRx ? 1.0 : 0.0;
+    retxTx++;
+    SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
 }
 
 void
@@ -1889,6 +1928,7 @@ LaqrSim::EndRound()
     for (auto& s : S)
     {
         s.heardFwd.clear();
+        s.heardShallower.clear();
         s.retxDone.clear();
         for (auto& [k, e] : s.held)
         {
@@ -1949,7 +1989,9 @@ LaqrSim::Report() const
               << " helloSkipped=" << helloSkipped << " helloRx=" << helloRx << " dataRx=" << dataRx
               << " candRx=" << candRx << " voidDrops=" << voidDrops << " gen=" << gen
               << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
-              << " retxTx=" << retxTx << " ackOk=" << ackOk << " ackFail=" << ackFail
+              << " retxTx=" << retxTx << " retrySent=" << retrySent
+              << " retrySentSpurious=" << retrySentSpurious << " retrySuppressed=" << retrySuppressed
+              << " suppressedSpurious=" << suppressedSpurious << " ackOk=" << ackOk << " ackFail=" << ackFail
               << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
               << " estCorr=" << (gtN ? gtYc / gtN : 0) << " trueMean=" << (gtN ? gtT / gtN : 0)
               << " allTrue=" << (allN ? allT / allN : 0) << " fnNotFwd=" << fnNotFwd
@@ -2143,6 +2185,12 @@ main(int argc, char* argv[])
                  "QLAR: resend sink hops up to the retransmission limit",
                  P.qlarSinkRetx);
     cmd.AddValue("retxJitter", "random extra implicit-ACK timeout U(0, x) s", P.retxJitter);
+    cmd.AddValue("retxSuppress",
+                 "cancel a retry if a shallower node was overheard sending the packet (1: at retry "
+                 "time, 2: after suppressWait more)",
+                 P.retxSuppress);
+    cmd.AddValue("suppressWait", "retxSuppress=2: extra wait before the retry decision (s)",
+                 P.suppressWait);
     cmd.AddValue("adaptRho", "self-tuning rho: target failed-hop rate (0 = fixed --rho)", P.adaptRho);
     cmd.AddValue("rhoMin", "self-tuning rho: lower bound", P.rhoMin);
     cmd.AddValue("rhoMax", "self-tuning rho: upper bound", P.rhoMax);

@@ -174,9 +174,51 @@ Raw data: `ns3_port/results/ns3_retry_dev.csv` (`ns3_port/run_retry.sh`). Tables
 
 ### Next experiments
 
-1. **Spurious-retry suppression** (protocol change, development seeds first): cancel a pending retry when the sender overhears any later transmission of the same packet, or lengthen the wait for low-q first candidates. Measure energy and lifetime against delivery.
+1. **Spurious-retry suppression.** Done; see the next section.
 2. **Load-aware stopping rule:** stop adding candidates when (1 − π)·ΔΠ is below a threshold, with π learned from the shape of the "no forward heard" rate against list length (Section 2 above).
 3. **Retry delay:** test whether a longer or randomised retry delay lowers the 1.25–1.5 ratio, given that the measured channels decorrelate over 1–5 s.
+
+## Follow-up: suppressing spurious retries (23 Nov 2026, development seeds only)
+
+Raw data: `ns3_port/results/ns3_suppress_dev.csv` (`ns3_port/run_suppress_dev.sh`). Tables: `ns3_port/report_suppress.py`.
+
+### Rule (`--retxSuppress`, off by default)
+
+- A pending retransmission is cancelled when the sender has overheard a **shallower** node transmit the same packet. The data header already carries the transmitter's depth, so this needs no extra bytes or packets.
+- Such a transmission proves the packet has already moved closer to the sinks. So suppression can never cancel the only copy below the sender.
+- Transmissions from deeper nodes, such as the sender's own upstream retrying, are ignored.
+- **Mode 1** checks at the usual retry time. **Mode 2** defers the decision by `--suppressWait` seconds (0.5 or 1.0 s), to give a duplicate or downstream forward time to be overheard.
+- With the flag off, output is identical to the unmodified binary on all 13 regression configurations.
+
+### Screen
+
+- LAQR-E exactly as in the final evaluation (`run_eval_v2.sh` settings, including the U(0, 1) s randomised ACK timeout).
+- The 16 final-evaluation scenarios, no fading, development seeds 101–110.
+- Paired against LAQR-E without suppression. A delivery verdict counts only when the 95% interval of the paired difference excludes zero; energy uses the paired ratio and excludes one.
+
+| Variant | Delivery worse / better (of 16) | Energy lower / higher (of 16) | Energy ratio range | First-node lifetime ratio | Retries sent | Spurious retries removed |
+|---|---|---|---|---|---|---|
+| Mode 1 | 1 / 1 | 15 / 0 | 0.87–0.98 | 1.03–1.19 | 0.50–0.93× | 8–51% |
+| **Mode 2, 0.5 s** | **0 / 7** | **14 / 0** | 0.88–1.02 | 0.98–1.15 | 0.46–0.86× | 14–53% |
+| Mode 2, 1.0 s | 0 / 12 | 11 / 2 | 0.91–1.05 | 0.93–1.10 | 0.49–0.83× | 14–51% |
+
+- Mode 1's one delivery loss is 200 nodes, simultaneous traffic: −1.4 ± 1.1 points.
+- Mode 2 at 0.5 s gains +1.3 to +4.0 points where it gains (e.g. 10 sources +4.0 ± 1.6; 100 nodes simultaneous +3.8 ± 1.9; 400 nodes +1.5 to +1.8).
+- Delay changes by −0.22 to +0.17 s, lower in most scenarios.
+- Full per-scenario tables: `python3 ns3_port/report_suppress.py`.
+
+### Reading
+
+- **About half the retries are removed** at 300–500 nodes, with **no delivery loss** in mode 2. Energy falls 5–12% in most scenarios, and first-node lifetime rises up to 15%. These are LAQR-E's two reported costs.
+- **Delivery improves as well.** Every cancelled duplicate is one transmission fewer to collide with. That matches the retry test: under load, failures are mostly interference.
+- **A longer deferral (1.0 s) buys more delivery but gives back energy and delay** at 100 nodes and at 10 sources, where retries that are really needed are late. **0.5 s is the balanced setting.**
+- **About half the spurious retries remain.** In those cases the sender hears no shallower transmission at all within the window; its first candidate's forward is simply out of its range.
+
+### Status and next step
+
+- **Development seeds only.** Mode 2 with 0.5 s is the candidate. Nothing here may go in the paper until it is **frozen and re-run on the evaluation seeds (0–9), the fresh seeds (200–209) and K = 5**, paired against LAQR-E, QLFR-SR and QLFR+R, with the same Holm-corrected statistics as `14_final_evaluation.md`.
+- The decisive check is the comparison with QLFR-SR. LAQR-E currently spends 1.04–1.30× QLFR-SR's energy in 5 of 8 scenarios. A 5–12% saving at no delivery cost could close several of those gaps.
+- **Fairness:** the rule is protocol-agnostic. QLFR+R and QLFR-SR also retransmit, so the frozen evaluation should offer it to them too, as the randomised ACK timeout was.
 
 ## Building on macOS
 
