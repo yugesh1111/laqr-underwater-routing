@@ -44,3 +44,7 @@ The overhead table (`docs/18_overhead_and_complexity.md`) shows the estimator ad
 - **Computer Networks, Ad Hoc Networks, IEEE Sensors Journal:** the work is solid enough now. Points 2–5 are handled by framing and stated limitations.
 - **IEEE IoTJ / TGCN:** not yet. Point 1 is required, and point 2 would make it much stronger.
 - **Do not** rewrite the paper's storyline before point 1 is settled. Their full text decides how the novelty paragraph must be worded.
+
+### Update, same day: realistic modem energy and payload (`docs/21_energy_realism.md`)
+
+Point 5 is answered. With EvoLogics S2CM-HS power figures and a 64-byte payload, the ranking holds, and LAQR-E beats QLFR by 11–19 points at 0.76–0.88× energy in every profile. With longer packets, though, plain LAQR-E's lead over QLFR-SR shrinks to under 1 point; LAQR-E with retry suppression keeps +3.2–3.8 at 0.85–0.96× energy. Suppression should therefore be part of the proposed protocol.
