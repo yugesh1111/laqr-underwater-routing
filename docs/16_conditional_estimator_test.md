@@ -220,6 +220,53 @@ Raw data: `ns3_port/results/ns3_suppress_dev.csv` (`ns3_port/run_suppress_dev.sh
 - The decisive check is the comparison with QLFR-SR. LAQR-E currently spends 1.04–1.30× QLFR-SR's energy in 5 of 8 scenarios. A 5–12% saving at no delivery cost could close several of those gaps.
 - **Fairness:** the rule is protocol-agnostic. QLFR+R and QLFR-SR also retransmit, so the frozen evaluation should offer it to them too, as the randomised ACK timeout was.
 
+## Frozen evaluation of retry suppression (23 Nov 2026)
+
+Raw data: `ns3_port/results/ns3_eval_suppress.csv` (`ns3_port/run_eval_suppress.sh`, 2,880 runs). Tables: `ns3_port/results/ns3_summary_suppress.md` (`report_eval_suppress.py`).
+
+### Setup
+
+- **Frozen** on development seeds 101–110: `--retxSuppress=2 --suppressWait=0.5`. Nothing was tuned on the seeds below.
+- **Seed sets:** evaluation 0–9 (no fading), fresh 200–209 (no fading), Rician K = 5 (seeds 0–9).
+- **Scenarios:** the 8 final-evaluation scenarios.
+- **Protocols:** every retransmitting protocol is run with and without the rule, because it is protocol-agnostic: LAQR-E, QLFR+R and QLFR-SR, giving 6 variants.
+- **Platform:** all rows come from one binary on one platform (macOS), so no comparison mixes standard libraries.
+- **Statistics:** paired by seed; a delivery verdict uses a two-sided paired t-test, Holm-corrected within its family. Family A has 72 comparisons, family B 192. Energy verdicts use the paired ratio's 95% CI.
+
+### A. What the rule does to each protocol (24 comparisons each)
+
+| Protocol | Retries sent | Delivery: higher / lower | Energy lower / higher | Energy ratio | First-node lifetime | Delay change |
+|---|---|---|---|---|---|---|
+| LAQR-E | 0.62× | 2 / **0** | **24 / 0** | 0.90–0.98× | 0.99–1.14× | −0.21 to +0.18 s |
+| QLFR+R | 0.64× | 4 / **0** | 18 / 0 | 0.87–1.00× | 0.98–1.20× | −0.31 to +0.08 s |
+| QLFR-SR | 0.63× | 4 / **0** | 21 / 0 | 0.86–0.98× | 0.99–1.18× | −0.16 to +0.05 s |
+
+- **Confirmed on held-out seeds.** The rule never lowers delivery after Holm correction, for any protocol.
+- It cuts energy in every one of LAQR-E's 24 comparisons, by 2–10%. It also raises delivery significantly where traffic is heaviest: LAQR-E +1.4 points with simultaneous traffic, and +4.9 ± 1.1 at 10 sources on fresh seeds.
+- About 37% of all retries are cancelled.
+- **It is a generic fix, not an LAQR-E advantage.** The baselines gain about as much as LAQR-E does.
+
+### B. LAQR-E against the strongest baselines (24 comparisons each)
+
+| Comparison | Delivery: higher / lower | Energy lower / higher |
+|---|---|---|
+| LAQR-E vs QLFR-SR (as in the paper) | 17 / 0 | 6 / 11 |
+| LAQR-E vs QLFR-SR + suppression | 15 / **2** | 2 / 17 |
+| **LAQR-E + suppression vs QLFR-SR + suppression (fair)** | **16 / 0** | 8 / 11 |
+| LAQR-E + suppression vs QLFR-SR (paper’s baseline) | 18 / 0 | 15 / 3 |
+| LAQR-E + suppression vs QLFR+R + suppression | 14 / 0 | 19 / 0 |
+
+- **Fairness matters.** If only the baselines got the rule, unsuppressed LAQR-E would lose at 10 sources (−4.6 ± 1.6 points on evaluation seeds, −4.5 ± 1.2 on fresh). With the rule on both sides, LAQR-E is never worse in delivery.
+- **The relative picture against QLFR-SR does not change.** LAQR-E still delivers more in two thirds of the comparisons and still spends more energy in about half. For example, with the rule on both sides at 1 m/s, LAQR-E delivers +7.0 to +8.4 points for 1.2–1.5× the energy. The per-hop lists' energy cost against QLFR-SR remains the open weakness.
+- **Against QLFR+R** (beacons every round, as in QLFR), suppressed LAQR-E is never worse in delivery and never costlier in energy (14 higher, 19 lower energy, 0 losses).
+
+### What can go in the paper
+
+1. **A protocol-agnostic contribution.** Overhearing a shallower node send the packet cancels a pending implicit-ACK retry. It needs zero overhead, cannot cancel the only copy below the sender, and on held-out seeds saves 2–14% energy for every retransmitting protocol without ever lowering delivery.
+2. **The mechanism behind it:** 47–74% of retries are spurious because the sender missed the forward (q < 1).
+3. **Comparisons give the rule to every protocol** or to none, as was done for the randomised ACK timeout. The paper's main tables can stay as they are (no suppression), with this as an add-on section.
+4. **Caveat:** these runs are on macOS. The paper's existing numbers are Linux runs, so the add-on section reports its own baselines from this file and never mixes the two.
+
 ## Building on macOS
 
 `./ns3` fails under Python 3.15 (argparse). Configure ns-3 with CMake directly:

@@ -456,7 +456,16 @@ module.exports = {
         ["Check at retry time (mode 1)", "1 / 1", "15 / 0", "0.87–0.98×", "0.50–0.93×"],
         [B_("Wait 0.5 s more (mode 2)"), G("0 / 7"), G("14 / 0"), "0.88–1.02×", "0.46–0.86×"],
         ["Wait 1.0 s more", "0 / 12", "11 / 2", "0.91–1.05×", "0.49–0.83×"]],
-      noteY: 3.9, note: "Safe by construction: a shallower node sending the packet proves it already moved closer to the sinks (header depth; no extra bytes). Mode 2 at 0.5 s: never worse, +1.3 to +4.0 points where it gains, first-node lifetime up to 1.15×. Frozen evaluation on seeds 0–9, 200–209 and K = 5 is running." },
+      noteY: 3.9, note: "Safe by construction: a shallower node sending the packet proves it already moved closer to the sinks (header depth; no extra bytes). Mode 2 at 0.5 s: never worse, +1.3 to +4.0 points where it gains, first-node lifetime up to 1.15×. Development seeds only: next slide is the frozen evaluation." },
+    { type: "table", title: "Frozen evaluation: the fix helps every protocol",
+      colW: [0.24, 0.12, 0.16, 0.16, 0.16, 0.16], fontSize: 15,
+      rows: [["With vs without the rule (24 each)", "Retries sent", "Delivery higher / lower", "Energy lower / higher", "Energy ratio", "Lifetime"],
+        [B_("LAQR-E"), "0.62×", G("2 / 0"), G("24 / 0"), "0.90–0.98×", "0.99–1.14×"],
+        ["QLFR+R", "0.64×", "4 / 0", "18 / 0", "0.87–1.00×", "0.98–1.20×"],
+        ["QLFR-SR", "0.63×", "4 / 0", "21 / 0", "0.86–0.98×", "0.99–1.18×"],
+        [{ t: "LAQR-E vs QLFR-SR, both with the rule", b: true }, "–", G("16 / 0"), "8 / 11", "–", "–"],
+        ["LAQR-E without vs QLFR-SR with the rule", "–", X("15 / 2"), "2 / 17", "–", "–"]],
+      noteY: 5.0, note: "2,880 runs: seeds 0–9, fresh 200–209, K = 5; Holm-corrected. Never lowers delivery for any protocol; saves 2–14% energy. A generic fix, not an LAQR-E edge: the energy gap to QLFR-SR stays. Fairness: give it to all or none (macOS runs; docs/16)." },
 
     // ================================================================ CLOSE
     { section: "Close", type: "table", title: "Honest novelty: what is ours and what is not",
@@ -471,7 +480,7 @@ module.exports = {
         ["Double Q gain = estimator smoothing", "Not found", "New, modest"]],
       noteY: 6.15, note: "The repository is public, so outside the US the estimator is likely no longer patentable; a US filing would need to be by ≈ 7 Nov 2027 (docs/09). Ask a patent attorney." },
     { type: "closing", title: "What to remember, and what is next",
-      left: { h: "Remember", items: ["QLFR: one global list; we size each hop", "The estimator reads who received from the order of forwards", "Never worse than QLFR in 64 comparisons; beats QLAR in all", "Under load, losses share a floor; the retry beats it", "Half the retries are spurious; cutting them saves 5–12%"] },
-      right: { h: "Next", items: ["Frozen evaluation of retry suppression (running)", "Get the LQ-T2OR and LQARP PDFs, implement both", "Re-centre the paper on estimator + floor + retry", "Time-correlated fading (1–5 s)", "Portable random distributions, or name the platform"] } },
+      left: { h: "Remember", items: ["QLFR: one global list; we size each hop", "The estimator reads who received from the order of forwards", "Never worse than QLFR in 64 comparisons; beats QLAR in all", "Under load, losses share a floor; the retry beats it", "Half the retries are spurious; cutting them saves 2 to 14% for every protocol"] },
+      right: { h: "Next", items: ["Add retry suppression to the paper as a protocol-agnostic section", "Get the LQ-T2OR and LQARP PDFs, implement both", "Re-centre the paper on estimator + floor + retry", "Time-correlated fading (1–5 s)", "Portable random distributions, or name the platform"] } },
   ],
 };
