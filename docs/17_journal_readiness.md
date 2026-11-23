@@ -1,0 +1,38 @@
+# Is the work solid enough for a journal? (23 Nov 2026)
+
+Written after re-checking everything on a second machine (macOS), before touching the paper further.
+
+## 1. What was re-verified today, and how
+
+| Item | How it was checked | Result |
+|---|---|---|
+| Everything listed in the previous session's summary is in the repository | File-by-file inventory against `origin/main` (98 commits) | All present |
+| Main results reproduce on another machine | macOS re-run of LAQR-E, QLFR+R and QLFR-SR on evaluation, fresh and K = 5 seeds (`ns3_port/report_platform.py`) | Mean delivery differs by 0.40 points (max 2.1); 41/48 delivery and 40/48 energy verdicts identical; **no new losses**; every difference is a borderline same ↔ higher |
+| Simulator physics | `validate_ns3.py` on the macOS build | 54/54 |
+| Theorem 1 | Monte Carlo, 200 random configurations | PASS (max 3.44 SE) |
+| Base-paper reproduction code | `pytest` in `qlfr_repro/` | 11/11 |
+| Literature | 84 links opened; 50 survey rows re-verified against Crossref | 75/75 DOIs live; 50/50 rows match; 1 broken free-PDF link replaced (`docs/literature_survey/link_check_2026-11-23.md`) |
+| Bit-for-bit regression on macOS | `regression_test.sh` | Fails by design: libc++ and libstdc++ draw different random numbers from the same seed, and sort ties differ. Statistical reproduction (row 2) is what a journal requires; the paper names the platform. |
+
+## 2. What is solid
+
+1. **Method and evidence chain.** The failure of beacon estimates, the rank-attributed estimator, its theorem, ground truth on 7.3 M samples, and the closed gap all hold up and reproduce.
+2. **Evaluation discipline.** Settings are fixed on development seeds, then evaluated on held-out and fresh seeds, paired by seed, with Holm correction. Baselines are strengthened (QLFR+R, QLFR-SR); the 2025 competitor is tuned in its favour; channels are calibrated on measured sea-trial data. This is stronger than most papers in this area.
+3. **Honesty.** Costs and negative results are reported (delay, first-node lifetime, rules that failed, the artefact that was caught).
+4. **The 23 Nov mechanism results.** The common-mode floor, the partial independence of a retry and spurious-retry suppression explain where the gain comes from. They are a contribution in their own right, measured with ground truth and confirmed on frozen seeds.
+
+## 3. What a reviewer can still attack (ranked)
+
+| # | Weak point | Severity | What closes it |
+|---|---|---|---|
+| 1 | **LQ-T2OR and LQARP (2026) not implemented.** Our novelty claim against them rests on their abstracts. | High for IEEE IoTJ / TGCN; medium for Computer Networks | Get the two PDFs (college IEEE login), confirm how they measure link quality, implement both in ns-3 |
+| 2 | **Per-hop sizing never beats the best fixed list length**; against QLFR-SR, LAQR-E buys 3–7 points of delivery with more energy in about half the scenarios | Medium | Frame the paper around the estimator, the measured floor and the retry mechanism (done in Sec. L); or turn the floor into a rule that stops adding candidates (next experiment, development seeds first) |
+| 3 | Fading is independent per packet, while the measured channels stay correlated for 1–5 s | Medium | Time-correlated fading in the propagation model, and re-run the fading sets |
+| 4 | Simulation only | Low (standard in this field) | Stated; measured channels used for calibration |
+| 5 | 63-byte packets; first-node lifetime under heavy load | Low | Stated; suppression already helps lifetime by up to 1.14× |
+
+## 4. Verdict
+
+- **Computer Networks, Ad Hoc Networks, IEEE Sensors Journal:** the work is solid enough now. Points 2–5 are handled by framing and stated limitations.
+- **IEEE IoTJ / TGCN:** not yet. Point 1 is required, and point 2 would make it much stronger.
+- **Do not** rewrite the paper's storyline before point 1 is settled. Their full text decides how the novelty paragraph must be worded.
