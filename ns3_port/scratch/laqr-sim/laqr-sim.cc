@@ -437,6 +437,13 @@ class LaqrSim
     // prediction from true marginals, from the rule's estimates, and the online mixture prediction
     std::array<double, 9> bN{}, bMiss{}, bMarg{}, bRule{}, bMix{};
     double hopPredMix{0}, piSum{0};
+    // retry test (--retx > 0), by list length: first attempts on lists without a sink (hops, true
+    // failures), and retries of truly failed first attempts (hops, true failures, counting only
+    // receivers that had not decoded the packet before the retry); spurious retries are sent
+    // although a listed candidate decoded the first attempt (its forward was missed)
+    std::array<double, 9> a0N{}, a0F{}, a1N{}, a1F{};
+    double spurious{0};
+    std::map<std::pair<uint32_t, uint64_t>, std::set<uint32_t>> rtPrior;
     double thetaSum{0}, thetaN{0}; // ackMode 5: mean learned exponent over hops
     double dupHeard{0}, dupN{0};
     double fastRounds{0}, g1Sum{0}, g1N{0}; // adaptive beaconing diagnostics   // later-ranked
@@ -1777,6 +1784,52 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         rhoSum += 1.0 - std::pow(10.0, S[i].rhoX);
         rhoN += 1.0;
     }
+    if (P.retx > 0 && !list.empty())
+    {
+        // retry test (diagnostic only; reads state, draws no random numbers)
+        auto rit = S[i].retxDone.find(key);
+        uint32_t attempt = rit == S[i].retxDone.end() ? 0 : rit->second;
+        size_t b = std::min<size_t>(list.size(), 8);
+        if (attempt == 0 && !sinkListed)
+        {
+            bool fail = true;
+            for (uint32_t j : list)
+            {
+                fail = fail && !gtRecv.count({i, key, j});
+            }
+            a0N[b] += 1.0;
+            a0F[b] += fail ? 1.0 : 0.0;
+            if (fail)
+            {
+                std::set<uint32_t>& prior = rtPrior[{i, key}];
+                for (auto it = gtRecv.lower_bound({i, key, 0u});
+                     it != gtRecv.end() && std::get<0>(*it) == i && std::get<1>(*it) == key;
+                     ++it)
+                {
+                    prior.insert(std::get<2>(*it));
+                }
+            }
+            else if (m < 0)
+            {
+                spurious += 1.0;
+            }
+        }
+        else if (attempt == 1)
+        {
+            auto pit = rtPrior.find({i, key});
+            if (pit != rtPrior.end())
+            {
+                bool ok = false;
+                for (uint32_t j : list)
+                {
+                    ok = ok || (gtRecv.count({i, key, j}) && !pit->second.count(j));
+                }
+                a1N[b] += 1.0;
+                a1F[b] += ok ? 0.0 : 1.0;
+                rtPrior.erase(pit);
+            }
+        }
+    }
     // optional time diversity: nobody was heard forwarding and no sink could have taken it
     uint32_t maxRetx = P.retx + ((P.adaptRetx && S[i].fast) ? 1u : 0u);
     // QLAR: a sink never forwards, so no implicit ACK ever arrives and the paper's rule ("no
@@ -1918,6 +1971,12 @@ LaqrSim::Report() const
     {
         std::cerr << (b > 1 ? ";" : "") << bN[b] << ":" << bMiss[b] << ":" << bMarg[b] << ":"
                   << bRule[b] << ":" << bMix[b];
+    }
+    std::cerr << " spurious=" << spurious << " retry=";
+    for (size_t b = 1; b <= 8; ++b)
+    {
+        std::cerr << (b > 1 ? ";" : "") << a0N[b] << ":" << a0F[b] << ":" << a1N[b] << ":"
+                  << a1F[b];
     }
     std::cerr
               << " theta=" << (thetaN ? thetaSum / thetaN : 0)

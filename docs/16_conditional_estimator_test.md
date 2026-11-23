@@ -125,9 +125,58 @@ Raw data: `ns3_port/results/ns3_mixture_dev.csv` (`ns3_port/run_mixture.sh`).
 - **Spatial diversity saturates at π; time diversity does not.**
   - Above about 5–6 candidates, extra candidates buy almost nothing under load. From L = 6 to 8, failure moves 0.123 → 0.106 at 5 sources and 0.155 → 0.151 at 10, against the 0.022 → 0.008 that independence promises.
   - At ρ = 0.999 the target is infeasible on almost every hop, so the rule runs at the cap (mean list 5.1–5.5). That cap costs holding-time delay and duplicates.
-- **A retransmission is a new draw of the interference process.** A floor π = 0.13 becomes about π² ≈ 0.017 after one retry, if interference decorrelates over the retry delay.
-- **A mechanism for the evaluation's pattern.** This is a plausible reason why most of LAQR-E's gain over QLFR comes from the single retransmission (+R), and why QLFR-SR, which copies it, closes most of the gap. It turns the "novelty is not where the gain comes from" weakness (`15_vulnerability_audit.md`, point 3) into a measured explanation: under collisions, list length and retransmission are not interchangeable, and the per-hop rule should stop at the floor and spend the remaining budget on time diversity.
-- **Not yet shown:** that a retry's loss is close to independent of the first attempt's. The next measurement is hop failure after one retry against π² (ground truth on retransmitted copies). The list rule that follows: stop adding candidates when the marginal gain (1 − π)·ΔΠ falls below a threshold, and use the retry.
+- **Hypothesis (tested in the next section):** a retransmission is a new draw of the interference process, so it escapes the floor that more candidates cannot. If it were a fully independent draw, a floor π = 0.13 would become about π² ≈ 0.017 after one retry. This would explain why most of LAQR-E's gain over QLFR comes from the single retransmission (+R), and why QLFR-SR, which copies it, closes most of the gap (`15_vulnerability_audit.md`, point 3).
+
+## Follow-up: does a retry escape the floor? (23 Nov 2026)
+
+Raw data: `ns3_port/results/ns3_retry_dev.csv` (`ns3_port/run_retry.sh`). Tables: `ns3_port/report_retry.py`.
+- Development seeds 101–110, 300 nodes, spread-out traffic, ALOHA.
+- Two configurations, each with one retransmission:
+  - **cb:** LAQR-CB, ρ = 0.999, beacons every round;
+  - **e:** LAQR-E as evaluated (ρ = 0.95, sparse beacons, age model, U(0, 1) s randomised ACK timeout).
+- Diagnostic counters only. Output identical to the unmodified binary on all 13 regression configurations, three of which retransmit.
+
+**Method.**
+- For every first attempt that **truly** failed (no listed candidate decoded it, per ns-3 ground truth) and was retried, record whether the retry truly failed. A retry counts as a success only if a listed candidate decoded *the retry*: receivers that already held the packet before the retry are excluded.
+- **Independent expectation:** the failure rate of first attempts in the same run at the same list length. This is what a fresh, independent draw would give.
+
+| Config | Sources | PDR | First attempt fails | Retry fails, given first truly failed | Independent expectation | Ratio | Hop fails after both | Retries that were unnecessary |
+|---|---|---|---|---|---|---|---|---|
+| cb | 1 | 1.000 | 0.086 | 0.268 ± 0.039 | 0.134 | 2.11 ± 0.48 | 0.023 | 74% |
+| cb | 2 | 0.992 | 0.132 | 0.334 ± 0.025 | 0.198 | 1.70 ± 0.16 | 0.044 | 69% |
+| cb | 5 | 0.910 | 0.241 | 0.449 ± 0.011 | 0.292 | 1.54 ± 0.04 | 0.108 | 57% |
+| cb | 10 | 0.744 | 0.324 | 0.504 ± 0.007 | 0.364 | 1.38 ± 0.02 | 0.163 | 50% |
+| e | 1 | 0.966 | 0.105 | 0.401 ± 0.059 | 0.048 | 9.9 ± 4.4 | 0.042 | 53% |
+| e | 2 | 0.981 | 0.122 | 0.350 ± 0.021 | 0.103 | 3.5 ± 0.4 | 0.043 | 59% |
+| e | 5 | 0.946 | 0.223 | 0.360 ± 0.015 | 0.243 | 1.49 ± 0.07 | 0.080 | 57% |
+| e | 10 | 0.823 | 0.338 | 0.439 ± 0.009 | 0.352 | 1.25 ± 0.02 | 0.148 | 47% |
+
+"Unnecessary" means a listed candidate had decoded the first attempt, but the sender missed its forward. Intervals are 95% t-intervals over the 10 seeds.
+
+### Verdict
+
+1. **The π² prediction is wrong.** Given that the first attempt truly failed, the retry fails 0.36–0.50 of the time under load (5–10 sources), not about π. Failures persist over the 1–2 s retry delay: a retry fails 1.25–1.54× more often than an independent draw at the same list length, and the excess is significant in every cell.
+2. **The retry is still the strongest lever under load.**
+   - Within a run, one retry cuts hop failure from 0.24 to 0.11 (cb, 5 sources), from 0.32 to 0.16 (cb, 10), from 0.22 to 0.08 (e, 5) and from 0.34 to 0.15 (e, 10).
+   - It also breaks through the spatial floor. At L = 8 with 5 sources, the first attempt fails 0.18 and its retry 0.31, so both fail together 0.056. That is about half of the no-retry floor (0.106), even though the retries add traffic.
+   - So time diversity is **partial, not independent**, but list length and retransmission are still not interchangeable.
+3. **There are two kinds of failure.**
+   - At low load (1–2 sources), the retry fails 2–10× more often than an independent draw: when no candidate is reachable, re-broadcasting to a similar list a second later rarely helps. These failures are geometric (drift, weak links) and persist.
+   - Under load, most failures are interference and mostly transient (ratio 1.25–1.5).
+   - A rule should treat the two differently: retry under load; under geometric failure, change the list or wait for a beacon.
+4. **New cost finding: about half the retransmissions are unnecessary.** In 47–74% of retries, a listed candidate had already decoded the first attempt, and the sender simply missed its forward (q < 1). Each such retry is a duplicate: wasted energy and extra load that raises everyone's collision rate. It is the largest single energy lever found so far. Suppressing even part of it attacks LAQR-E's two reported costs, energy against QLFR-SR and first-node lifetime under load.
+
+### What the paper can now say
+
+- The per-hop rule is bounded by a measured common-mode floor π, which grows with load (0 to 0.13). Spatial diversity stops paying above about 5–6 candidates.
+- One retry is a partially independent draw (failure ratio 1.25–1.5 under load), so it breaks the floor. This is the mechanism behind the retransmission's large share of LAQR-E's gain.
+- About half the retries are spurious, caused by missed overhearing.
+
+### Next experiments
+
+1. **Spurious-retry suppression** (protocol change, development seeds first): cancel a pending retry when the sender overhears any later transmission of the same packet, or lengthen the wait for low-q first candidates. Measure energy and lifetime against delivery.
+2. **Load-aware stopping rule:** stop adding candidates when (1 − π)·ΔΠ is below a threshold, with π learned from the shape of the "no forward heard" rate against list length (Section 2 above).
+3. **Retry delay:** test whether a longer or randomised retry delay lowers the 1.25–1.5 ratio, given that the measured channels decorrelate over 1–5 s.
 
 ## Building on macOS
 
