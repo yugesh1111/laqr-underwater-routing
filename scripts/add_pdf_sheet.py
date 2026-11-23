@@ -1,4 +1,5 @@
-"""Adds/refreshes the 'PDFs to download' sheet in the literature-survey master workbook."""
+"""Adds/refreshes the 'PDFs to download' sheet in the literature-survey master workbook.
+Titles are the publishers' registered titles (Crossref, checked 23 Nov 2026; see docs/literature_survey/link_check_2026-11-23.md)."""
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
@@ -17,21 +18,21 @@ rows = [
   'Anypath Routing Protocol Design via Q-Learning for Underwater Sensor Networks (QLFR)',
   'Y. Zhou, T. Cao, W. Xiang', 'IEEE Internet Things J., vol. 8, no. 10', '10.1109/JIOT.2020.3042901', 'https://arxiv.org/pdf/2002.09623', IEEE + '; arXiv free', 'QLFR_IEEE_JIOT2020.3042901.pdf'),
  ('2 - Recommended', 'Recent RL routing with power control in IoTJ; related work and possible extra baseline', 2026,
-  'IR2P: RL routing with integrated power control for UWSNs', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026', '10.1109/JIOT.2026.3661284', '', IEEE, 'IR2P_JIOT2026.pdf'),
+  'Intelligent Reinforcement-Learning Routing Protocol With Integrated Power Control for Underwater Acoustic Sensor Networks (IR2P)', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026', '10.1109/JIOT.2026.3661284', '', IEEE, 'IR2P_JIOT2026.pdf'),
  ('2 - Recommended', 'Multi-objective Q-learning routing, IoTJ 2026; related work', 2026,
-  'Pareto-Constrained Q-Learning Routing for UWSNs', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026 (early access)', '10.1109/JIOT.2026.3746298', '', IEEE, 'ParetoQ_JIOT2026.pdf'),
+  'Pareto-Constrained Q-Learning Routing Protocol for Underwater Wireless Sensor Networks', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026 (early access)', '10.1109/JIOT.2026.3746298', '', IEEE, 'ParetoQ_JIOT2026.pdf'),
  ('2 - Recommended', 'Void-avoidance opportunistic routing, IoTJ 2026; related work', 2026,
-  'DVHVOR: Dynamic virtual heat fields based void-avoidance opportunistic routing', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026', '10.1109/JIOT.2026.3677469', '', IEEE, 'DVHVOR_JIOT2026.pdf'),
+  'Dynamic Virtual Heat Fields for Void-Avoidance Opportunistic Routing in UASNs (DVHVOR)', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026', '10.1109/JIOT.2026.3677469', '', IEEE, 'DVHVOR_JIOT2026.pdf'),
  ('2 - Recommended', 'Cross-layer opportunistic routing with suppression, IoTJ 2026; related work', 2026,
-  'HRT-TCOR: time-reversal cross-layer opportunistic routing', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026', '10.1109/JIOT.2025.3646705', '', IEEE, 'HRTTCOR_JIOT2026.pdf'),
+  'Time-Reversal Cross-Layer Opportunistic Routing Protocol for Reliable Internet of Underwater Things (HRT-TCOR)', '(see IEEE Xplore)', 'IEEE Internet Things J., 2026', '10.1109/JIOT.2025.3646705', '', IEEE, 'HRTTCOR_JIOT2026.pdf'),
  ('2 - Recommended', 'Link quality + stability routing, Computer Networks 2026 (target journal)', 2026,
-  'LQSLR: link quality and stability layered routing for UWSNs', '(see ScienceDirect)', 'Computer Networks, 2026', '10.1016/j.comnet.2026.112717', '', 'ScienceDirect (college login)', 'LQSLR_ComNet2026.pdf'),
+  'LQSLR: A link quality and stability based layered routing protocol for underwater acoustic networks', '(see ScienceDirect)', 'Computer Networks, 2026', '10.1016/j.comnet.2026.112717', '', 'ScienceDirect (college login)', 'LQSLR_ComNet2026.pdf'),
  ('2 - Recommended', 'Game-theoretic relay-set selection, IEEE TCOM; related work on candidate sets', 2025,
-  'Bargaining-game opportunistic routing for UASNs', '(see IEEE Xplore)', 'IEEE Trans. Commun., 2025', '10.1109/TCOMM.2025.3571905', '', IEEE, 'BargainOR_TCOM2025.pdf'),
+  'Bargaining Game-Based Opportunistic Routing Protocol for Underwater Sensor Networks', '(see IEEE Xplore)', 'IEEE Trans. Commun., 2025', '10.1109/TCOMM.2025.3571905', '', IEEE, 'BargainOR_TCOM2025.pdf'),
  ('2 - Recommended', 'RL candidate-set sizing (closest idea to our per-hop list sizing), IEEE TMC', 2025,
-  'Environment-tolerant trust opportunistic routing based on RL for UASNs', '(see IEEE Xplore)', 'IEEE Trans. Mobile Comput., 2025', '10.1109/TMC.2025.3540774', '', IEEE, 'TrustOR_TMC2025.pdf'),
+  'Environment-Tolerant Trust Opportunity Routing Based on Reinforcement Learning for Internet of Underwater Things', '(see IEEE Xplore)', 'IEEE Trans. Mobile Comput., 2025', '10.1109/TMC.2025.3540774', '', IEEE, 'TrustOR_TMC2025.pdf'),
  ('2 - Recommended', 'Same group as QLAR; listening mechanism without control packets', 2026,
-  'ORENC: network coding plus distributed opportunistic routing', '(see IEEE Xplore)', 'IEEE Sensors J., vol. 26, 2026', '10.1109/JSEN.2025.3633275', '', IEEE, 'ORENC_JSEN2026.pdf'),
+  'Cross-Layer Cooperative Design of Network Coding and Distributed Opportunistic Routing for Underwater Acoustic Sensor Networks (ORENC)', '(see IEEE Xplore)', 'IEEE Sensors J., vol. 26, 2026', '10.1109/JSEN.2025.3633275', '', IEEE, 'ORENC_JSEN2026.pdf'),
  ('3 - From IEEE ComSoc digest Aug 2026', 'Data-driven acoustic channel simulator; cite next to our measured-channel section', 2026,
   'Underwater Acoustic Channel Simulator Based on Transferable Generative Adversarial Network',
   'M. Zhou, Y. Zakharov, J. Wang, H. Sun, J. Zhang', 'IEEE Trans. Cogn. Commun. Netw., vol. 12, pp. 9367-9382', '10.1109/TCCN.2026.3705810', '', IEEE, 'UWAChannelGAN_TCCN2026.pdf'),
@@ -42,19 +43,19 @@ rows = [
   'Multi-Agent Deep Contrastive Reinforcement Learning-Based Energy-Efficient Routing for Internet of Things',
   'Y. Wang, F. Shang, J. Lei, Y. Li', 'IEEE Trans. Green Commun. Netw., vol. 10, pp. 3298-3311', '10.1109/TGCN.2026.3700255', '', IEEE, 'MADCRL_TGCN2026.pdf'),
  ('4 - Already have / open access', '2025 competitor; implemented as baseline (PDF received)', 2025,
-  'A Q-Learning-Based Link-Aware Routing Protocol for UWSNs (QLAR)', 'X. Li, Y. Wu, M. Zhu, J. Ren', 'J. Mar. Sci. Eng., 13(12), 2374', '10.3390/jmse13122374', 'https://www.mdpi.com/2077-1312/13/12/2374/pdf', 'Open access (received)', 'QLAR_JMSE2025.pdf'),
+  'A Q-Learning-Based Link-Aware Routing Protocol for Underwater Wireless Sensor Networks (QLAR)', 'X. Li, Y. Wu, M. Zhu, J. Ren', 'J. Mar. Sci. Eng., 13(12), 2374', '10.3390/jmse13122374', 'https://www.mdpi.com/2077-1312/13/12/2374/pdf', 'Open access (received)', 'QLAR_JMSE2025.pdf'),
  ('4 - Already have / open access', 'Measured channel dataset used in our paper', 2026,
   'Underwater Acoustic Channel Library', 'Z. Li, M. Chitre, D. A. Cuji, J. Preisig, A. C. Singer, M. Stojanovic, P. van Walree', 'arXiv:2609.03207; data Zenodo', '10.5281/zenodo.21287414', 'https://arxiv.org/pdf/2609.03207', 'Open access', 'UWAChannelLibrary_arXiv2026.pdf'),
  ('4 - Already have / open access', 'Q-learning energy/depth/link-quality reward; related work', 2026,
-  'QDER: Q-learning distributed energy-efficient routing', '(see MDPI)', 'Entropy 28(3) 346', '10.3390/e28030346', 'https://www.mdpi.com/1099-4300/28/3/346/pdf', 'Open access', 'QDER_Entropy2026.pdf'),
+  'A Q-Learning-Based Distributed Energy-Efficient Routing Protocol in UASNs (QDER)', '(see MDPI)', 'Entropy 28(3) 346', '10.3390/e28030346', 'https://www.mdpi.com/1099-4300/28/3/346/pdf', 'Open access', 'QDER_Entropy2026.pdf'),
  ('4 - Already have / open access', 'Survey with performance-evaluation perspective; cite for positioning', 2026,
   'Survey of underwater networking performance evaluation (npj Wireless Technology)', '(see Nature)', 'npj Wireless Technology, Nov 2026', '', 'https://www.nature.com/articles/s44459-026-00091-6.pdf', 'Open access', 'npj_survey2026.pdf'),
  ('5 - Classic baselines', 'Depth-based routing baseline (implemented)', 2008,
   'DBR: Depth-Based Routing for Underwater Sensor Networks', 'H. Yan, Z. Shi, J.-H. Cui', 'NETWORKING 2008, LNCS', '10.1007/978-3-540-79549-0_7', '', 'Springer (college login)', 'DBR_Yan2008.pdf'),
  ('5 - Classic baselines', 'First Q-learning UASN routing (implemented in Python)', 2010,
-  'QELAR: A Machine-Learning-Based Adaptive Routing Protocol for UWSNs', 'T. Hu, Y. Fei', 'IEEE Trans. Mobile Comput., 2010', '10.1109/TMC.2010.28', '', IEEE, 'QELAR_Hu2010.pdf'),
+  'QELAR: A Machine-Learning-Based Adaptive Routing Protocol for Energy-Efficient and Lifetime-Extended Underwater Sensor Networks', 'T. Hu, Y. Fei', 'IEEE Trans. Mobile Comput., 2010', '10.1109/TMC.2010.28', '', IEEE, 'QELAR_Hu2010.pdf'),
  ('5 - Classic baselines', 'RL multi-path routing with channel awareness', 2019,
-  'CARMA: Channel-Aware RL-Based Multi-Path Adaptive Routing for UWSNs', 'V. Di Valerio et al.', 'IEEE J. Sel. Areas Commun., 2019', '10.1109/JSAC.2019.2933968', 'https://www.ece.neu.edu/fac-ece/basagni/papers/DiValerioLPPSB19.pdf', 'Free copy', 'CARMA_JSAC2019.pdf'),
+  'CARMA: Channel-Aware Reinforcement Learning-Based Multi-Path Adaptive Routing for Underwater Wireless Sensor Networks', 'V. Di Valerio et al.', 'IEEE J. Sel. Areas Commun., 2019', '10.1109/JSAC.2019.2933968', 'https://ece.northeastern.edu/fac-ece/basagni/papers/DiValerioLPPSB19.pdf', 'Free copy', 'CARMA_JSAC2019.pdf'),
 ]
 
 wb = openpyxl.load_workbook(P)

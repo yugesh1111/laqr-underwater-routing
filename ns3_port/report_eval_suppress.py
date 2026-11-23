@@ -72,7 +72,7 @@ def per_seed(ss, pred, v):
             a = acc.setdefault(r["seed"], [])
             pdr = float(r["pdr"])
             a.append((pdr, float(r["energy_used"]), float(r["delay"]), float(r["lifetime"]),
-                      float(r["energy_used"]) / (int(r["sources"]) * 50 * max(pdr, 1e-3)), float(r["retrySent"] or 0)))
+                      float(r["energy_used"]) / (int(r["sources"]) * 50 * max(pdr, 1e-3)), float(r.get("retrySent") or 0)))
     return {s: [st.mean(c) for c in zip(*v_)] for s, v_ in acc.items()}
 
 
