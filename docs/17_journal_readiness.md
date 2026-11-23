@@ -31,6 +31,14 @@ Written after re-checking everything on a second machine (macOS), before touchin
 | 4 | Simulation only | Low (standard in this field) | Stated; measured channels used for calibration |
 | 5 | 63-byte packets; first-node lifetime under heavy load | Low | Stated; suppression already helps lifetime by up to 1.14× |
 
+### Update, same day: ablation (`docs/19_ablation_and_metrics.md`)
+
+Point 2 is now partly answered. At the measured fading level (K = 9):
+- removing the estimator costs LAQR-E 47 points;
+- with everything else equal, per-hop lists beat QLFR's global list by 2.9 points (significant in 5 of 8 scenarios) at equal energy.
+
+The overhead table (`docs/18_overhead_and_complexity.md`) shows the estimator adds no packets or bytes. Half-node lifetime is 1.07× QLFR's, and 1.20× with retry suppression.
+
 ## 4. Verdict
 
 - **Computer Networks, Ad Hoc Networks, IEEE Sensors Journal:** the work is solid enough now. Points 2–5 are handled by framing and stated limitations.

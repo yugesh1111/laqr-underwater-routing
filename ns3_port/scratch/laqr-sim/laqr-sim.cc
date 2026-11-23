@@ -297,6 +297,12 @@ struct Params
     // decision by suppressWait seconds to give such a transmission time to be overheard.
     uint32_t retxSuppress{0};
     double suppressWait{0.5};
+    // Reaction to change (off by default). At the start of round killRound, a fraction killFrac of the
+    // non-source sensors (chosen with a separate random stream, so nothing before the event changes) and,
+    // if killSink = 1, one sink stop transmitting and receiving for the rest of the run.
+    uint32_t killRound{0};
+    double killFrac{0.0};
+    uint32_t killSink{0};
     bool cutHolds{
         false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
     std::string mac{"aloha"}; // aloha | cw
@@ -384,6 +390,7 @@ struct NodeState
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
     std::set<uint64_t> heardShallower; // --retxSuppress: packets overheard from a shallower node
+    bool dead{false};                  // --killRound: this node failed
 };
 
 // ------------------------------------------------------------------------------------------
@@ -450,6 +457,7 @@ class LaqrSim
     // although a listed candidate decoded the first attempt (its forward was missed)
     std::array<double, 9> a0N{}, a0F{}, a1N{}, a1F{};
     double spurious{0};
+    uint32_t killed{0}; // --killRound: nodes failed at the event
     std::map<std::pair<uint32_t, uint64_t>, std::set<uint32_t>> rtPrior;
     double thetaSum{0}, thetaN{0}; // ackMode 5: mean learned exponent over hops
     double dupHeard{0}, dupN{0};
@@ -757,6 +765,39 @@ LaqrSim::StartRound()
     {
         Move();
     }
+    if (P.killRound > 0 && round == P.killRound)
+    {
+        // separate stream: the main generator's sequence is untouched, so runs with and without the
+        // event are identical up to this round
+        std::mt19937 kr(P.seed * 31337u + 11u);
+        std::vector<uint32_t> cand;
+        for (uint32_t i = 0; i < S.size(); ++i)
+        {
+            if (!S[i].sink && i >= P.nSources)
+            {
+                cand.push_back(i);
+            }
+        }
+        uint32_t nk = static_cast<uint32_t>(std::lround(P.killFrac * cand.size()));
+        for (uint32_t k = 0; k < nk && k < cand.size(); ++k) // partial Fisher-Yates on raw draws
+        {
+            uint32_t r = k + kr() % (cand.size() - k);
+            std::swap(cand[k], cand[r]);
+            S[cand[k]].dead = true;
+        }
+        if (P.killSink)
+        {
+            for (uint32_t i = 0; i < S.size(); ++i)
+            {
+                if (S[i].sink)
+                {
+                    S[i].dead = true;
+                    break;
+                }
+            }
+        }
+        killed = nk + (P.killSink ? 1 : 0);
+    }
     for (uint32_t i = 0; i < S.size(); ++i)
     {
         bool fast = P.adaptBeacon > 0 && !S[i].sink && Survival(i, 1) < P.adaptBeacon;
@@ -883,6 +924,10 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
     // Hellos arrive without a LaqrHeader; data packets carry one. Either way the header is
     // (re)written here so that it holds the current tx sequence number, V, depth and residual
     // energy.
+    if (S[i].dead)
+    {
+        return; // --killRound: a failed node sends nothing
+    }
     LaqrHeader h;
     Ptr<Packet> body = pkt->Copy();
     if (isData)
@@ -1205,6 +1250,10 @@ bool
 LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Address&)
 {
     uint32_t j = devIndex[dev];
+    if (S[j].dead)
+    {
+        return true; // --killRound: a failed node hears nothing
+    }
     Ptr<Packet> pkt = p->Copy();
     LaqrHeader h;
     pkt->RemoveHeader(h);
@@ -1982,6 +2031,57 @@ LaqrSim::Report() const
               << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << ","
               << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
               << sendFails << std::endl;
+    {
+        // richer metrics (diagnostic only, stderr): delay percentiles over delivered packets, projected
+        // lifetime of every sensor (e_ini * T / energy used; the first-node lifetime above is the
+        // minimum), and Jain's fairness index of energy use across sensors
+        std::vector<double> d, life, use;
+        for (auto& [k, v] : delivered)
+        {
+            d.push_back(v);
+        }
+        for (uint32_t i = 0; i < S.size(); ++i)
+        {
+            if (!S[i].sink)
+            {
+                double u = P.eIni - S[i].src->GetRemainingEnergy();
+                use.push_back(u);
+                life.push_back(P.eIni * T / std::max(u, 1e-12));
+            }
+        }
+        auto pct = [](std::vector<double> v, double q) -> double {
+            if (v.empty())
+            {
+                return std::nan("");
+            }
+            std::sort(v.begin(), v.end());
+            return v[std::min(v.size() - 1, size_t(q * (v.size() - 1) + 0.5))];
+        };
+        double s1 = 0, s2 = 0;
+        for (double u : use)
+        {
+            s1 += u;
+            s2 += u * u;
+        }
+        double jain = s2 > 0 ? s1 * s1 / (use.size() * s2) : 1.0;
+        // delivery per round of generation (learning curve): packets generated in round r and delivered
+        std::vector<double> gr(P.rounds + 1, 0.0), dr(P.rounds + 1, 0.0);
+        for (auto& [k, t] : t0)
+        {
+            size_t r = std::min<size_t>(P.rounds, size_t(t / P.roundS));
+            gr[r] += 1.0;
+            dr[r] += delivered.count(k) ? 1.0 : 0.0;
+        }
+        std::cerr << "curve killed=" << killed << " pdr=";
+        for (uint32_t r = 0; r < P.rounds; ++r)
+        {
+            std::cerr << (r ? ";" : "") << (gr[r] > 0 ? dr[r] / gr[r] : std::nan(""));
+        }
+        std::cerr << std::endl;
+        std::cerr << "metrics delayP50=" << pct(d, 0.5) << " delayP90=" << pct(d, 0.9)
+                  << " delayP99=" << pct(d, 0.99) << " lifeP10=" << pct(life, 0.1)
+                  << " lifeP50=" << pct(life, 0.5) << " energyJain=" << jain << std::endl;
+    }
     std::cerr << "debug meanRho=" << (rhoN > 0 ? rhoSum / rhoN : 0) << " qlarDist50m=" << qlarDist[0] << "/" << qlarDist[1] << "/" << qlarDist[2]
               << "/" << qlarDist[3] << "/" << qlarDist[4] << "/" << qlarDist[5]
               << " exhausted=" << retxExhausted << " exhaustedNoRx=" << exhaustedNoRx
@@ -2191,6 +2291,9 @@ main(int argc, char* argv[])
                  P.retxSuppress);
     cmd.AddValue("suppressWait", "retxSuppress=2: extra wait before the retry decision (s)",
                  P.suppressWait);
+    cmd.AddValue("killRound", "round at which nodes fail (0 = never)", P.killRound);
+    cmd.AddValue("killFrac", "fraction of non-source sensors that fail at killRound", P.killFrac);
+    cmd.AddValue("killSink", "1 = one sink also fails at killRound", P.killSink);
     cmd.AddValue("adaptRho", "self-tuning rho: target failed-hop rate (0 = fixed --rho)", P.adaptRho);
     cmd.AddValue("rhoMin", "self-tuning rho: lower bound", P.rhoMin);
     cmd.AddValue("rhoMax", "self-tuning rho: upper bound", P.rhoMax);
