@@ -332,6 +332,9 @@ struct Nbr
     double qHeard{0}, qSent{0}; // exponentially forgotten counts
     double ba{1}, bb{1};        // LAQR-TS: Beta posterior of data-plane reception (uniform prior)
     double gtR{0}, gtS{0}; // diagnostic only: true receptions / data packets listed on this link
+    // diagnostic only: true receptions / listings on this link counted only when every
+    // better-ranked candidate truly failed (the quantity the rank-attributed records target at q = 1)
+    double gtCR{0}, gtCS{0};
     // QLAR: position and velocity carried by the neighbour's last hello, and when it was heard
     bool hasPos{false};
     Vector pos{0, 0, 0}, vel{0, 0, 0};
@@ -368,6 +371,10 @@ struct NodeState
     bool fast{
         false}; // adaptive beaconing: this node's information goes stale (g(1) below threshold)
     uint32_t ccN{0};
+    // diagnostic only (mixture test): the same observables as ackMode 5, used to learn a
+    // common-mode floor pi so that P(hop fails) = pi + (1 - pi) prod(1 - p_eff)
+    double mxNoHeard{0}, mxQ{1}, mxFind{0}, mxPi{0};
+    uint32_t mxN{0};
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
 };
@@ -420,6 +427,16 @@ class LaqrSim
     // diagnostic only: hop-level failure (no listed candidate decoded) observed vs predicted from
     // independent marginals, using the list rule's estimates and the true per-link rates
     double hopN{0}, hopMiss{0}, hopPredRule{0}, hopPredTrue{0};
+    // diagnostic only (conditional-estimator test): at ranks >= 1 of lists without a sink, positions
+    // where every better-ranked candidate truly failed: true reception there, and the same link's
+    // true marginal rate; raw (and q-corrected) records at ranks >= 1; hop failure predicted from
+    // per-link conditional truth, from the raw records and from the q-corrected records
+    double cN{0}, cT{0}, cMarg{0}, recN1{0}, recY1{0}, recYc1{0}, recT1{0};
+    double hopPredCond{0}, hopPredRaw{0}, hopPredCB{0};
+    // mixture test, by list length L (index 1..8, lists without a sink): hops, observed misses,
+    // prediction from true marginals, from the rule's estimates, and the online mixture prediction
+    std::array<double, 9> bN{}, bMiss{}, bMarg{}, bRule{}, bMix{};
+    double hopPredMix{0}, piSum{0};
     double thetaSum{0}, thetaN{0}; // ackMode 5: mean learned exponent over hops
     double dupHeard{0}, dupN{0};
     double fastRounds{0}, g1Sum{0}, g1N{0}; // adaptive beaconing diagnostics   // later-ranked
@@ -1614,6 +1631,85 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
     }
     if (!list.empty() && !sinkListed)
     {
+        // conditional-estimator test (diagnostic only; reads state, draws no random numbers)
+        double predCond = 1.0, predRaw = 1.0, predCB = 1.0;
+        bool betterFailed = true;
+        for (uint32_t r = 0; r < list.size(); ++r)
+        {
+            Nbr& n = S[i].nbr[list[r]];
+            bool t = gtRecv.count({i, key, list[r]}) > 0;
+            // as PeffLink: links with too few data samples fall back to the scaled beacon estimate
+            double fb = std::clamp(n.p, 0.0, 1.0) *
+                        std::min(1.0, S[i].obsRate / std::max(1e-3, S[i].predRate));
+            bool sampled = n.nd >= P.minDataSamples;
+            double raw = sampled ? std::clamp(n.pd, 0.0, 1.0) : fb;
+            double cb = sampled && P.ackMode >= 4 ? std::min(1.0, raw / Overhearing(n)) : raw;
+            predCond *= 1.0 - (n.gtCR + 0.5) / (n.gtCS + 1.0);
+            predRaw *= 1.0 - raw;
+            predCB *= 1.0 - cb;
+            if (betterFailed)
+            {
+                if (r >= 1)
+                {
+                    cN += 1.0;
+                    cT += t ? 1.0 : 0.0;
+                    cMarg += (n.gtR + 0.5) / (n.gtS + 1.0);
+                }
+                n.gtCR += t ? 1.0 : 0.0;
+                n.gtCS += 1.0;
+            }
+            betterFailed = betterFailed && !t;
+        }
+        hopPredCond += predCond;
+        hopPredRaw += predRaw;
+        hopPredCB += predCB;
+        {
+            // mixture test (diagnostic only). Prediction uses pi learned from earlier hops only.
+            double fInd = 1.0, wSum = 0.0, wq = 0.0, marg = 1.0;
+            bool anyT = false;
+            for (uint32_t j : list)
+            {
+                double pe = Peff(i, j);
+                double w = fInd * pe;
+                wSum += w;
+                wq += w * Overhearing(S[i].nbr[j]);
+                fInd *= 1.0 - pe;
+                const Nbr& n = S[i].nbr[j];
+                marg *= 1.0 - (n.gtR + 0.5) / (n.gtS + 1.0);
+                anyT = anyT || gtRecv.count({i, key, j}) > 0;
+            }
+            NodeState& ns = S[i];
+            double mix = ns.mxPi + (1.0 - ns.mxPi) * fInd;
+            size_t b = std::min<size_t>(list.size(), 8);
+            bN[b] += 1.0;
+            bMiss[b] += anyT ? 0.0 : 1.0;
+            bMarg[b] += marg;
+            bRule[b] += fInd;
+            bMix[b] += mix;
+            hopPredMix += mix;
+            piSum += ns.mxPi;
+            // learn from observables only: no forward heard = F + (1 - F)(1 - qbar)
+            double qbar = wSum > 0 ? wq / wSum : 1.0;
+            double bw = ns.mxN == 0 ? 1.0 : P.betaC;
+            ns.mxNoHeard += bw * ((m < 0 ? 1.0 : 0.0) - ns.mxNoHeard);
+            ns.mxQ += bw * (qbar - ns.mxQ);
+            ns.mxFind += bw * (fInd - ns.mxFind);
+            ns.mxN++;
+            if (ns.mxN >= P.minHopSamples && ns.mxFind < 0.999)
+            {
+                double fObs = std::clamp((ns.mxNoHeard - (1.0 - ns.mxQ)) / ns.mxQ, 0.0, 1.0);
+                ns.mxPi = std::clamp((fObs - ns.mxFind) / (1.0 - ns.mxFind), 0.0, 0.9);
+            }
+        }
+        uint32_t lastRec = m >= 0 ? uint32_t(m) : uint32_t(list.size()) - 1;
+        for (uint32_t r = 1; r <= lastRec && r < list.size(); ++r)
+        {
+            double y = (int(r) == m) ? 1.0 : 0.0;
+            recN1 += 1.0;
+            recY1 += y;
+            recYc1 += P.ackMode >= 4 ? y / Overhearing(S[i].nbr[list[r]]) : y;
+            recT1 += gtRecv.count({i, key, list[r]}) ? 1.0 : 0.0;
+        }
         double predRule = 1.0, predTrue = 1.0;
         bool anyTrue = false;
         for (uint32_t j : list)
@@ -1808,6 +1904,22 @@ LaqrSim::Report() const
               << " hopMiss=" << (hopN ? hopMiss / hopN : 0)
               << " hopPredRule=" << (hopN ? hopPredRule / hopN : 0)
               << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0)
+              << " cN=" << cN << " cTrue=" << (cN ? cT / cN : 0)
+              << " cMarg=" << (cN ? cMarg / cN : 0) << " recN1=" << recN1
+              << " recY1=" << (recN1 ? recY1 / recN1 : 0)
+              << " recYc1=" << (recN1 ? recYc1 / recN1 : 0)
+              << " recT1=" << (recN1 ? recT1 / recN1 : 0)
+              << " hopPredCond=" << (hopN ? hopPredCond / hopN : 0)
+              << " hopPredRaw=" << (hopN ? hopPredRaw / hopN : 0)
+              << " hopPredCB=" << (hopN ? hopPredCB / hopN : 0)
+              << " hopPredMix=" << (hopN ? hopPredMix / hopN : 0)
+              << " meanPi=" << (hopN ? piSum / hopN : 0) << " byL=";
+    for (size_t b = 1; b <= 8; ++b)
+    {
+        std::cerr << (b > 1 ? ";" : "") << bN[b] << ":" << bMiss[b] << ":" << bMarg[b] << ":"
+                  << bRule[b] << ":" << bMix[b];
+    }
+    std::cerr
               << " theta=" << (thetaN ? thetaSum / thetaN : 0)
               << " dupRate=" << (dupN ? dupHeard / dupN : 0)
               << " fastFrac=" << fastRounds / std::max(1.0, double(S.size()) * P.rounds)

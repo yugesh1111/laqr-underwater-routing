@@ -1,0 +1,143 @@
+# Conditional-estimator test (23 Nov 2026)
+
+Raw data: `ns3_port/results/ns3_conditional_dev.csv` (`ns3_port/run_conditional.sh`). Development seeds 101–105 only; no evaluation seed was used and nothing was tuned.
+
+## Question
+
+With perfect overhearing (q = 1), the rank-attributed records for candidate c_r do not converge to its marginal reception rate. They converge to
+
+  P(c_r receives | every better-ranked candidate failed).
+
+This follows from the proof of Theorem 1 without the independence assumption: successes occur at rate P(A_0ᶜ…A_{r−1}ᶜ, A_r) and records at rate P(A_0ᶜ…A_{r−1}ᶜ).
+
+Two hypotheses follow:
+
+- **H1.** Under collision-correlated losses, this conditional rate is clearly below the marginal rate. Part of the raw estimator's 0.17–0.22 "bias" against the marginal ground truth is then correlation, not overhearing loss.
+- **H2.** A product of per-link conditional rates predicts hop failure, where the product of marginals underestimates it by up to 2.4× (`correlation_result.tex`). If so, the estimator would be correlation-aware for free, and dividing by the marginal overhearing rate (LAQR-CB) would discard that information.
+
+## Setup
+
+- The same setting as `run_correlation.sh`: 300 nodes, spread-out traffic, ALOHA, ρ = 0.999, 1/2/5/10 sources.
+- Both estimators: LAQR-CA (`--ackMode=3`, raw) and LAQR-CB (`--ackMode=4`, divided by q̂).
+- 5 seeds per cell; 95% t-intervals.
+- **New diagnostic counters only.** No random draws, no change to any protocol decision. The output was verified identical to the unmodified binary on all 13 regression configurations (same machine).
+
+Hop failure is the probability that no listed candidate decodes the packet; it is counted on lists without a sink. Each prediction is a mean, over hops, of Π(1 − p_j):
+
+| Column | p_j used for each listed link |
+|---|---|
+| marg | the link's true marginal reception rate |
+| cond | the link's true rate, counted only when every better-ranked candidate truly failed |
+| raw | the CA estimate (scaled beacon estimate until the link has enough data samples, as in the list rule) |
+| CB | the CA estimate divided by q̂ |
+
+## Results
+
+| Est. | Sources | PDR | Hop failure observed | Pred. marg | Pred. cond | Pred. raw | Pred. CB | Observed / marg | Observed / cond | Marg − cond at rank ≥ 1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CA | 1 | 1.000 | 0.067 | 0.107 | 0.114 | 0.063 | 0.063 | 0.63 ± 0.06 | 0.59 ± 0.05 | 0.063 ± 0.018 |
+| CA | 2 | 0.954 | 0.097 | 0.075 | 0.082 | 0.126 | 0.126 | 1.31 ± 0.20 | 1.19 ± 0.16 | 0.157 ± 0.018 |
+| CA | 5 | 0.842 | 0.157 | 0.071 | 0.079 | 0.243 | 0.243 | 2.20 ± 0.18 | 1.98 ± 0.16 | 0.203 ± 0.005 |
+| CA | 10 | 0.637 | 0.198 | 0.079 | 0.088 | 0.320 | 0.320 | 2.53 ± 0.15 | 2.27 ± 0.13 | 0.202 ± 0.007 |
+| CB | 1 | 1.000 | 0.069 | 0.108 | 0.115 | 0.064 | 0.064 | 0.64 ± 0.09 | 0.60 ± 0.08 | 0.066 ± 0.026 |
+| CB | 2 | 0.960 | 0.098 | 0.077 | 0.086 | 0.129 | 0.122 | 1.27 ± 0.10 | 1.15 ± 0.10 | 0.149 ± 0.009 |
+| CB | 5 | 0.797 | 0.156 | 0.078 | 0.086 | 0.234 | 0.203 | 1.99 ± 0.13 | 1.81 ± 0.12 | 0.200 ± 0.006 |
+| CB | 10 | 0.610 | 0.208 | 0.090 | 0.098 | 0.321 | 0.264 | 2.32 ± 0.11 | 2.12 ± 0.10 | 0.204 ± 0.003 |
+
+Other quantities (CA; CB is within 0.005):
+
+- Received-but-forward-missed records are 16–20% of all records.
+- False-positive records (`fpOther`, success recorded without a direct reception) are 5–7.5%.
+- Mean list length is 3.9 / 4.8 / 5.3 / 5.5 for 1 / 2 / 5 / 10 sources.
+
+## Verdict
+
+**H1 is confirmed.**
+- At ranks ≥ 1, given that every better-ranked candidate failed, a candidate is 0.06 (1 source) to 0.20 (5–10 sources) less likely to receive than its own marginal rate. The gap grows with load, as collisions do.
+- So the quantity the estimator targets is not the marginal ground truth the paper compares it against. Part of the reported 0.17–0.22 "bias" is this correlation gap.
+- Overhearing loss is still large: 16–20% of records are receptions whose forward the sender missed.
+
+**H2 is rejected.**
+- Per-link conditional rates barely improve the hop-failure prediction. Observed / predicted falls only from 2.2 to 2.0 (5 sources) and from 2.5 to 2.3 (10 sources).
+- Losses are common-mode per packet: one interfering transmission corrupts the copy at several candidates at once. Conditioning deepens down the list, so P(c₂ fails | c₀, c₁ failed) ≫ P(c₁ fails | c₀ failed). A rate pooled per link cannot represent this, so no per-link quantity, conditional or marginal, restores the product rule.
+
+**Why CA beats CB at load (unchanged).**
+- Both estimate-based products are pessimistic: CA predicts 0.24 against 0.157 observed (5 sources), CB 0.20.
+- The cause is overhearing loss, plus censored, rarely sampled candidates whose fallback estimate is low. This pessimism outweighs the correlation that marginals miss.
+- CB's correction makes it less pessimistic, so it names shorter lists (5.1 against 5.3) and delivers 4.5 points less at 5 sources. Observed hop failure is the same for both (0.156 against 0.157).
+- The paper's explanation, that CA's pessimism happens to compensate for correlation, stands. It is a regime coincidence, not a property of the estimator.
+
+## Consequences
+
+1. **Theorem 1 can be generalised** (a short corollary, no new assumption):
+   - Without independence, at q = 1, the estimate converges to the prefix-conditional reception rate.
+   - The paper should say that this, not the marginal, is what the records measure. It should also compare against conditional ground truth, not only marginal.
+2. **The correlation-aware rule must be hop-level, not link-level.**
+   - A natural model is a common-mode mixture: P(hop fails) = π + (1 − π) Π(1 − p_j), with π the per-sender probability that a copy is lost to a shared interference event.
+   - π is identifiable from the "no forward heard" rate, the same observable LAQR-CC used. LAQR-CC's power-law exponent θ cannot represent an additive floor, so it learned θ ≈ 1.
+   - **Next experiment:** fit π offline from these runs, check that the mixture predicts observed hop failure within its CI, and only then implement it as a list rule.
+3. **Reproducibility gap found on the way.**
+   - On macOS (clang, libc++) all 13 regression configurations differ from the committed Linux (libstdc++) results, by 0.004–0.02 PDR.
+   - `std::uniform_real_distribution`, `std::normal_distribution` and `std::gamma_distribution` are implementation-defined; only the `mt19937` stream is portable.
+   - "Bit-for-bit reproducible" holds only on the same standard library. **Fix:** replace the three distributions with portable implementations (re-running every result), or state the platform in the paper.
+
+## Follow-up: the common-mode mixture (23 Nov 2026)
+
+Raw data: `ns3_port/results/ns3_mixture_dev.csv` (`ns3_port/run_mixture.sh`).
+- Same setting as above, development seeds 101–110 (10 seeds).
+- Diagnostic counters only. Output was again verified identical to the unmodified binary on all 13 regression configurations, before and after rebuilding at the new path.
+
+**Model:** P(hop fails) = π + (1 − π) Π(1 − p_j). π is the probability that a copy is lost to an interference event shared by the whole list.
+
+### 1. The model form fits
+
+**Method.**
+- π is fitted on seeds 101–105, using each link's true marginal rate (LAQR-CB).
+- It is tested on seeds 106–110, bucketed by list length L.
+- Observed values carry 95% binomial intervals.
+
+| L | 5 sources: observed | independent | mixture (π = 0.084) | 10 sources: observed | independent | mixture (π = 0.130) |
+|---|---|---|---|---|---|---|
+| 1 | 0.458 ± 0.021 | 0.476 | 0.520 | 0.482 ± 0.018 | 0.502 | 0.566 |
+| 2 | 0.295 ± 0.018 | 0.248 | 0.312 | 0.345 ± 0.015 | 0.274 | 0.368 |
+| 3 | 0.219 ± 0.012 | 0.127 | 0.201 | 0.283 ± 0.012 | 0.148 | 0.259 |
+| 4 | 0.179 ± 0.013 | 0.071 | 0.149 | 0.224 ± 0.011 | 0.093 | 0.210 |
+| 5 | 0.142 ± 0.011 | 0.039 | 0.120 | 0.183 ± 0.010 | 0.053 | 0.176 |
+| 6 | 0.123 ± 0.010 | 0.022 | 0.105 | 0.155 ± 0.009 | 0.032 | 0.157 |
+| 7 | 0.099 ± 0.010 | 0.012 | 0.095 | 0.142 ± 0.009 | 0.021 | 0.148 |
+| 8 | 0.106 ± 0.006 | 0.008 | 0.092 | 0.151 ± 0.005 | 0.013 | 0.141 |
+
+**Result.**
+- Independence predicts that failure falls geometrically with L, to about 0.01 at L = 8. Instead, observed failure **floors** at 0.10 (5 sources) and 0.15 (10 sources).
+- On held-out seeds, the one-parameter mixture tracks the observed curve within about 0.02–0.03 for L ≥ 3, where independence is off by up to 12×.
+- The fitted floor grows with load: π = 0, 0.023, 0.084 and 0.130 for 1, 2, 5 and 10 sources. At 1 source there is no common-mode loss.
+- At L = 1–2 the mixture overpredicts by 0.02–0.08. Short lists occur at nodes whose few candidates are better than average, which the pooled fit does not capture.
+
+### 2. π cannot be learned online on top of the current estimates
+
+- The online learner used only observables: the "no forward heard" rate, the overhearing rate of the expected first forwarder, and the rule's own Π(1 − p̂). It learned **π ≈ 0** (0.002–0.009), so it predicted no better than the independent rule.
+- The reason is the same one that defeated LAQR-CC (θ ≈ 1). The rule's estimates are pessimistic: they predict 0.25 against 0.16 observed at 5 sources for CA, and 0.21 for CB. The observed failure is therefore *below* the independent prediction, and the excess that π should explain is negative and clamped to 0.
+- **The estimator's pessimism hides the floor.** Any calibration of the form "observed minus independent prediction" is unidentifiable while p̂ is biased low.
+- **Identifiable alternative, not yet tested:** use the *shape* of failure against L. π is the asymptote at long lists, and the per-link scale is the decay rate. Both can be fitted per sender from "no forward heard" rates bucketed by list length, without trusting the level of p̂.
+
+### 3. What this explains
+
+- **Spatial diversity saturates at π; time diversity does not.**
+  - Above about 5–6 candidates, extra candidates buy almost nothing under load. From L = 6 to 8, failure moves 0.123 → 0.106 at 5 sources and 0.155 → 0.151 at 10, against the 0.022 → 0.008 that independence promises.
+  - At ρ = 0.999 the target is infeasible on almost every hop, so the rule runs at the cap (mean list 5.1–5.5). That cap costs holding-time delay and duplicates.
+- **A retransmission is a new draw of the interference process.** A floor π = 0.13 becomes about π² ≈ 0.017 after one retry, if interference decorrelates over the retry delay.
+- **A mechanism for the evaluation's pattern.** This is a plausible reason why most of LAQR-E's gain over QLFR comes from the single retransmission (+R), and why QLFR-SR, which copies it, closes most of the gap. It turns the "novelty is not where the gain comes from" weakness (`15_vulnerability_audit.md`, point 3) into a measured explanation: under collisions, list length and retransmission are not interchangeable, and the per-hop rule should stop at the floor and spend the remaining budget on time diversity.
+- **Not yet shown:** that a retry's loss is close to independent of the first attempt's. The next measurement is hop failure after one retry against π² (ground truth on retransmitted copies). The list rule that follows: stop adding candidates when the marginal gain (1 − π)·ΔΠ falls below a threshold, and use the retry.
+
+## Building on macOS
+
+`./ns3` fails under Python 3.15 (argparse). Configure ns-3 with CMake directly:
+
+```bash
+cd ns-3
+cmake -S . -B cmake-cache -G Ninja -DCMAKE_BUILD_TYPE=Release -DNS3_EXAMPLES=OFF -DNS3_TESTS=OFF \
+  "-DNS3_ENABLED_MODULES=core;network;mobility;energy;uan;propagation;netanim"
+cmake --build cmake-cache -j 10
+```
+
+Then set `DYLD_LIBRARY_PATH=<ns-3>/build/lib` (macOS) when running the scripts.
