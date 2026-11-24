@@ -1,0 +1,73 @@
+\subsection{Where the gain comes from, what it costs, and how far it holds}\label{sec:robust}
+This subsection takes LAQR-E apart and stresses it outside the settings it was designed in. Every run uses Rician fading at the lowest level measured at sea ($K=9$, Section~\ref{sec:measured}), nothing is tuned, and, as in Section~\ref{sec:retry}, all runs come from one platform (macOS), so each comparison is against baselines re-run there. Unless stated otherwise, results are paired by seed, with 95\% confidence intervals and Holm-corrected delivery verdicts. ``LAQR-E+S'' is LAQR-E with retry suppression (Section~\ref{sec:retry}).
+
+\emph{A. Ablation.} Table~\ref{tab:ablation} adds LAQR-E's parts one at a time to QLFR, and removes each from LAQR-E, over the 8 final-evaluation scenarios (evaluation seeds 0--9; 2{,}240 runs). Per-hop lists built on beacon estimates collapse (0.26 delivery): the lists are far too short. The rank-attributed estimator restores them, and removing it from LAQR-E costs 47 points in all 8 scenarios, so the gain does not come from the add-ons alone. The retransmission carries most of the delivery (removing it costs 31 points), consistent with Theorem~\ref{thm:floor}. With the estimator, sparse beacons and the retry held equal, per-hop lists beat QLFR's global list (QLFR-SR) by 2.9 points, significantly in 5 of 8 scenarios, at 0.99$\times$ the energy. Once the retry is present, beaconing every second round costs no delivery and saves 27\% energy. The link-survival model is not significant in any scenario and can be dropped.
+
+\begin{table}[t]
+\centering
+\caption{Ablation at $K=9$ (8 scenarios, seeds 0--9). PDR, energy per delivered packet (J), half-node lifetime (s) and delay percentiles (s), pooled.}\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variant & PDR & J/pkt & Half-life & p50 / p99 \\
+\midrule
+QLFR as published & 0.794 & 27.4 & 79{,}387 & 2.09 / 4.93 \\
++ per-hop lists, beacon estimates & 0.262 & 56.1 & 128{,}060 & 0.92 / 1.53 \\
++ rank-attributed estimator & 0.644 & 29.1 & 94{,}477 & 1.76 / 4.26 \\
++ beacons every 2nd round & 0.553 & 23.2 & 144{,}539 & 1.80 / 4.18 \\
++ link-survival model & 0.598 & 21.8 & 139{,}267 & 1.90 / 4.37 \\
++ one retry & 0.887 & 21.3 & 90{,}851 & 2.70 / 6.96 \\
++ random retry delay (= LAQR-E) & \textbf{0.908} & 21.9 & 87{,}471 & 2.76 / 7.74 \\
++ retry suppression (= LAQR-E+S) & \textbf{0.916} & \textbf{19.9} & 94{,}941 & 2.70 / 8.19 \\
+\midrule
+QLFR-SR & 0.879 & 22.7 & 87{,}886 & 2.63 / 7.41 \\
+QLFR+R & 0.875 & 30.2 & 65{,}511 & 2.61 / 7.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{B. Overhead and richer metrics.} The estimator adds no packet and no byte: its records come from forwards the sender overhears anyway. LAQR-E sends 0.51 beacons per node per round (QLFR 1.02, QLAR 0.90), i.e.\ 15.3 control bytes per node per round against 30.6 and 48.5, and stores 25 bytes per neighbour (QLFR 20, QLAR about 40). Per packet it does $O(L)$ extra work to update the records of the $L$ listed candidates. By half-node lifetime LAQR-E lasts $1.07\times$ as long as QLFR, and LAQR-E+S $1.20\times$; the first-node weakness is confined to the busiest relays near the sinks (Jain fairness of energy use 0.92 against QLFR's 0.95). The retry has a clear cost in the delay tail: the 99th percentile rises from 4.9~s to 7.7~s.
+
+\emph{C. Warm-up and reaction to change.} Delivery logged per round (300 nodes, 5 sources, seeds 0--19) shows that LAQR-E needs a warm-up: a link's data-plane estimate is trusted after 3 samples, and censored lower-ranked candidates are sampled rarely, so its lists settle over 10--15 rounds. It is level with QLFR+R and QLFR-SR before that (0.78 against 0.81--0.85 in rounds 0--4) and ahead of them for good from round 15 (round 11 with suppression), i.e.\ after 220--300~s. After heavy failures at round 25 (100 nodes; 30\% or 50\% of the sensors, or 3 of the 5 sinks), every protocol loses 10--50 points, and LAQR-E stays level with QLFR-SR (all differences n.s.), 18--29 points ahead of QLFR and 24--48 ahead of QLAR: relearning the records for new neighbours does not make it slower to adapt.
+
+\emph{D. Real modem power and payload.} We replace QLFR's power model with the figures of a commercial modem (EvoLogics S2CM-HS: 3.5~W transmit, 0.8~W receive, 0.5~mW stand-by~\cite{evologics2016s2cm}) and the 63-byte packets with a 64-byte payload plus the routing header (2{,}400 runs; Table~\ref{tab:energy}). Against QLFR the ranking holds in every profile: $+11$ to $+19$ points at 0.76--0.88$\times$ the energy per delivered packet. With realistic packet lengths, however, plain LAQR-E's lead over QLFR-SR shrinks to under one point, while LAQR-E+S keeps $+3.2$ to $+3.8$ points at 0.85--0.96$\times$ the energy. Retry suppression should therefore be considered part of the protocol whenever packets are long. If the receiver stays awake between packets, idle listening is 96\% of the energy and every protocol's nodes die at the same time; lifetime then depends on the MAC's duty cycle, not on routing.
+
+\begin{table}[t]
+\centering
+\caption{Against QLFR-SR under four power and packet profiles ($K=9$, 8 scenarios, seeds 0--9): delivery difference in points (scenarios significantly higher), and ratio of energy per delivered packet.}\label{tab:energy}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{LAQR-E} & \multicolumn{2}{c}{LAQR-E+S} \\
+Profile & $\Delta$PDR & J/pkt & $\Delta$PDR & J/pkt \\
+\midrule
+QLFR power, 63 B & $+2.9$ (5/8) & 0.98 & $+3.8$ (6/8) & 0.89 \\
+QLFR power, 64 B pay. & $+0.9$ (2/8) & 0.95 & $+3.2$ (5/8) & 0.86 \\
+S2CM-HS, awake & $+0.2$ (1/8) & 1.00 & $+3.6$ (4/8) & 0.96 \\
+S2CM-HS, stand-by & $+0.6$ (2/8) & 0.95 & $+3.8$ (5/8) & 0.85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{E. Ocean currents, density and holes.} Beyond the random walk, we move nodes with Gauss-Markov mobility (memory 0.85, as in QLAR's evaluation) and with the meandering-current model of Caruso et al.~\cite{caruso2008meandering}, in which neighbours drift together along a meandering jet (720 runs; 100 and 300 nodes; 1 and 3~m/s; seeds 0--9). The ranking does not depend on the mobility model (Table~\ref{tab:stress}). QLAR benefits from predictable motion as intended, but still trails LAQR-E by 21--49 points. The density sweep (60, 100 and 150 nodes, 840 runs with the failure tests above) reveals a limit of per-hop sizing: its gain over QLFR-SR needs enough candidates. It is $+3$ to $+6$ points at 300 nodes, $+1.5$ at 150, and zero at 60--100 nodes, where LAQR-E and QLFR-SR tie and LAQR-E+S gives the same delivery for 4--8\% less energy. A node-free sphere of radius 200~m (wider than the radio range) costs every protocol 5--15 points at 60--100 nodes: none of the protocols compared, ours included, has void recovery.
+
+\begin{table}[t]
+\centering
+\caption{Delivery under three mobility models (5 sources, 3~m/s, seeds 0--9) and LAQR-E's paired difference to QLFR-SR in points ($\Delta$; * = 95\% CI excludes 0). RW: random walk; GM: Gauss-Markov; MCM: meandering current; $N$: nodes; SR: QLFR-SR; E: LAQR-E.}\label{tab:stress}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model, $N$ & QLFR & SR & QLAR & E & E+S & $\Delta$ \\
+\midrule
+RW, 300 & 0.832 & 0.898 & 0.493 & 0.932 & 0.937 & $+3.4^*$ \\
+GM, 300 & 0.829 & 0.898 & 0.604 & 0.940 & 0.945 & $+4.2^*$ \\
+MCM, 300 & 0.835 & 0.894 & 0.689 & 0.952 & 0.954 & $+5.8^*$ \\
+RW, 100 & 0.536 & 0.796 & 0.308 & 0.793 & 0.795 & $-0.2$ \\
+GM, 100 & 0.530 & 0.811 & 0.341 & 0.800 & 0.807 & $-1.1$ \\
+MCM, 100 & 0.524 & 0.816 & 0.416 & 0.808 & 0.828 & $-0.8$ \\
+\bottomrule
+\end{tabular}
+\end{table}

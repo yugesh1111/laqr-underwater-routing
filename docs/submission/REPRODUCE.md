@@ -1,0 +1,38 @@
+# Reproducing every table in the paper
+
+**Build:**
+- ns-3.44 with the UAN module and `ns3_port/scratch/laqr-sim/laqr-sim.cc`; see `docs/INSTALL.md` and `ns3_port/build_ns3.sh`.
+- On macOS with Python ≥ 3.13, `./ns3` fails. Build with plain CMake + Ninja (`docs/16_conditional_estimator_test.md`, "Mac build").
+
+**Run pattern:**
+- Every run script is `./run_X.sh <ns3_dir> <jobs>`. It writes a CSV to `ns3_port/results/`.
+- Every report is `python3 report_X.py` (standard library or pandas). It writes `results/ns3_summary_X.md`.
+- **Exact reproduction:** `ns3_port/regression_test.sh` reproduces 13 reference configurations bit for bit on Linux (libstdc++). On macOS (libc++) the same seeds draw different random numbers, so results agree statistically, not exactly (`results/ns3_platform_check.md`).
+
+| Paper table | What it shows | Run script | Raw data (`ns3_port/results/`) | Report → summary |
+|---|---|---|---|---|
+| Params (Table I) | Simulation parameters | — (constants in `laqr-sim.cc` and `run_eval.sh`) | — | — |
+| `tab:main` | ns-3 baselines and LAQR-CA/CB, 100–500 nodes | `run_eval.sh` (tags `ca`, `cb`, `cw`, ...), `run_cb_eval.sh` | `ns3_eval*.csv` | `report.py`, `report_ca.py`, `report_cb.py` → `ns3_summary.md`, `_ca`, `_cb` |
+| `tab:corr` | Hop failure vs independent prediction | `run_correlation.sh` | `ns3_correlation.csv` | `report_frontier.py` → `ns3_summary_frontier.md` |
+| `tab:frontier` | Against QLFR's fixed-length curve | `run_frontier.sh`, `run_load_sweep.sh` | `ns3_frontier.csv`, `ns3_load_sweep.csv` | `report_frontier.py` → `ns3_summary_frontier.md` |
+| `tab:laqre`, `tab:laqres` | LAQR-E / LAQR-E+S against QLFR and QLFR+R | `run_eval_er.sh`, `run_eval_er_cw.sh`, `run_stress_er.sh`, `run_eval_es.sh` | `ns3_eval_er*.csv`, `ns3_stress_er.csv`, `ns3_eval_es.csv` | `report_er.py`, `report_es.py` → `ns3_summary_er.md`, `_es` |
+| `tab:final` | Final evaluation: QLAR, QLFR-SR, fading, measured channels | `run_eval_er.sh`, `run_eval_h2r.sh`, `run_eval_fading.sh`, `run_eval_measured.sh` | `ns3_eval_er.csv`, `ns3_eval_h2r.csv`, `ns3_eval_fading.csv`, `ns3_eval_measured.csv` | `report_er.py`, `report_fading.py` → `ns3_summary_er.md`, `_fading` |
+| `tab:floor` | Common-mode floor by list length | `run_mixture.sh` | `ns3_mixture_dev.csv` | `report_mixture.py` |
+| `tab:retry` | Retry after a truly failed first attempt | `run_retry.sh` | `ns3_retry_dev.csv` | `report_retry.py` |
+| `tab:supp` | Frozen evaluation of retry suppression | `run_suppress_dev.sh` (development), `run_eval_suppress.sh` | `ns3_suppress_dev.csv`, `ns3_eval_suppress.csv` | `report_suppress.py`, `report_eval_suppress.py` → `ns3_summary_suppress.md` |
+| `tab:ablation` (+ Sec. VI-M B) | Ablation, delay percentiles, half-node lifetime, Jain fairness | `run_ablation_final.sh` | `ns3_ablation_final.csv` | `report_ablation.py` → `ns3_summary_ablation.md`; overhead: `docs/18_overhead_and_complexity.md` |
+| Sec. VI-M C | Warm-up and heavy failures | `run_learning.sh`, `run_sparse.sh` (`s_*` rows) | `ns3_learning.csv`, `ns3_sparse.csv` | `report_learning.py`, `report_mobility_sparse.py` → `ns3_summary_learning.md`, `_sparse` |
+| `tab:energy` | Real modem power and payload | `run_energy_realism.sh` (+ ablation rows as reference) | `ns3_energy_realism.csv` | `report_energy_realism.py` → `ns3_summary_energy_realism.md` |
+| `tab:stress` (+ Sec. VI-M E) | Mobility models; density and holes | `run_mobility.sh`, `run_sparse.sh` (`d*` rows) | `ns3_mobility.csv`, `ns3_sparse.csv` | `report_mobility_sparse.py` → `ns3_summary_mobility.md`, `_sparse` |
+| Theorem 1 check | Monte Carlo of the estimator's mean | — | — | `scripts/check_estimator_theorem.py` |
+| Theorem 2 check | Monte Carlo + held-out ns-3 test | — | `ns3_retry_dev.csv` | `scripts/check_floor_theorem.py` |
+| Validation (54 checks) | ns-3 physics against first principles | — | `ns3_validation_raw.csv` | `validate_ns3.py` → `ns3_validation.md` |
+
+**Seeds:**
+- Development: 101–110 (all settings chosen here).
+- Evaluation: 0–9. Fresh: 200–209.
+- Learning curves and heavy failures: 0–19.
+
+**Platforms:** the sections up to VI-K were run on Linux; VI-L and VI-M on macOS.
+
+The rows for `tab:main` to `tab:final` were compiled from docs 08b–14 and the report scripts' headers. Run them once on a clean machine before the artefact is published.

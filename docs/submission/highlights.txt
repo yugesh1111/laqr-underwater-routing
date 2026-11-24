@@ -1,0 +1,5 @@
+Beacon link estimates miss data-time collisions in underwater anypath routing
+Forward order yields a zero-overhead link estimator with a closed-form bias
+A second theorem explains the measured loss floor and why one retry escapes it
+LAQR-E is never worse than QLFR and beats the 2025 router QLAR by 15-53 points
+Ablation, real modem power, ocean currents and failures test where gains hold

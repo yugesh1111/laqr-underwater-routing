@@ -59,3 +59,7 @@ Point 5 is answered. With EvoLogics S2CM-HS power figures and a 64-byte payload,
 ### Update, 24 Nov: second theorem (`docs/24_second_theorem.md`)
 
 Theorem 2 derives the loss floor, the retry's ability to break it, and the retry's excess failure from one two-state model with persistence κ. It passes Monte Carlo (3.1 SE). In ns-3, κ = 0.43–0.50 across protocols and loads, and on held-out seeds the model predicts retry failure with half the error of an independent or a fully persistent retry. It under-predicts at short lists (link-level persistence is not modelled); that is stated in the paper.
+
+### Update, 24 Nov: submission package (`docs/submission/`)
+
+The paper now contains the reviewer-item results (Sec. VI-M: ablation, overhead, warm-up, failures, real modem power, mobility, density and holes) and updated limitations; it is 18 pages. Cover letter, highlights, declarations and a table-by-table reproduction map are drafted. **Six author decisions block submission** (`docs/submission/README.md`): the code link in the paper does not resolve and the repository is private; the author list; the generative-AI declaration; the patent clock; LQ-T2OR/LQARP for IEEE venues; suggested reviewers.
