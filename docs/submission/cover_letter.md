@@ -30,4 +30,4 @@ Yours sincerely,
 [Corresponding author name]
 [Affiliation, address]
 [E-mail, ORCID]
-On behalf of all authors: [Amritha S, Yugeshwaran P, ...]
+On behalf of all authors: Amritha S, Yugeshwaran P [, supervisor if any]
