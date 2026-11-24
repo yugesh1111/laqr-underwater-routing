@@ -55,3 +55,7 @@ Point 5 is answered. With EvoLogics S2CM-HS power figures and a 64-byte payload,
 - **New limitation, stated openly:** the per-hop list gain over QLFR-SR needs about 150 nodes or more in the 500 m cube. At 60–100 nodes, LAQR-E ties QLFR-SR, and suppression saves 4–8% energy at equal delivery.
 - After heavy failures (30–50% of sensors, or 3 of 5 sinks), LAQR-E is as resilient as QLFR-SR and far ahead of QLFR and QLAR.
 - A 200 m hole costs every protocol about the same; none has void recovery.
+
+### Update, 24 Nov: second theorem (`docs/24_second_theorem.md`)
+
+Theorem 2 derives the loss floor, the retry's ability to break it, and the retry's excess failure from one two-state model with persistence κ. It passes Monte Carlo (3.1 SE). In ns-3, κ = 0.43–0.50 across protocols and loads, and on held-out seeds the model predicts retry failure with half the error of an independent or a fully persistent retry. It under-predicts at short lists (link-level persistence is not modelled); that is stated in the paper.
