@@ -20,9 +20,9 @@ This research did not receive any specific grant from funding agencies in the pu
 
 ## Data availability
 
-> Choose one after deciding on `README.md`, blocker 1:
-> - "All simulators, scripts, raw results and the regression test are openly available at [URL / DOI]."
-> - "The code and data will be made openly available on acceptance; reviewers can access them on request."
+Decided 24 Nov 2026: release on acceptance.
+
+> The simulators, scripts, raw results (CSV) and the regression test that reproduces every reported number will be made openly available on acceptance of this paper. Until then, they are available to the editor and reviewers on request.
 
 ## Declaration of generative AI and AI-assisted technologies
 

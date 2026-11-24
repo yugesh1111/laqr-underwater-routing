@@ -19,7 +19,7 @@ We submit our manuscript, **"Learning How Many Forwarders Each Hop Needs: Collis
 
 **Why it fits *[journal]*.** [One or two sentences on the journal's scope, e.g. its interest in routing, wireless sensor networks and reproducible network simulation.]
 
-We report the costs and limits openly: a longer delay tail, a warm-up of 10–15 rounds, a gain over the strongest baseline that needs dense networks, and no recovery from routing voids. [Code availability sentence, once the authors have decided: see `README.md`, blocker 1.]
+We report the costs and limits openly: a longer delay tail, a warm-up of 10–15 rounds, a gain over the strongest baseline that needs dense networks, and no recovery from routing voids. The simulators, scripts, raw results and a regression test will be released openly on acceptance, and are available to the editor and reviewers on request now.
 
 This manuscript is original, has not been published, and is not under consideration elsewhere. All authors have approved it and agree to its submission. The authors declare no competing interests. [Edit if any.]
 

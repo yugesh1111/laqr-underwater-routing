@@ -18,14 +18,10 @@
 
 ## Blockers: decisions only you (Amritha and Yugeshwaran) can make
 
-1. **The code link in the paper is wrong, and the paper claims the code is open.**
-   - The paper's title footnote and "Data and code availability" point to `github.com/Amritha902/underwater`, which GitHub cannot resolve (checked 24 Nov 2026).
-   - The real repository, `yugesh1111/laqr-underwater-routing`, is **private**.
-   - Choose one:
-     - (a) make the repository public (reviewer item 9) and change the link;
-     - (b) say "will be released on acceptance", and give reviewers access on request;
-     - (c) deposit a frozen snapshot (e.g. Zenodo, which gives a DOI) and link that.
-   - Before (a) or (c), read point 4.
+1. ~~**The code link in the paper is wrong.**~~ **Decided 24 Nov 2026: release on acceptance.**
+   - The paper, cover letter and data-availability statement now say that code and data will be released on acceptance and are available to reviewers on request. The non-existent `github.com/Amritha902/underwater` link is gone.
+   - **To do when a reviewer asks:** give access to `yugesh1111/laqr-underwater-routing`. Access to a private repository needs a GitHub account, so make an anonymised snapshot if the journal is double-blind.
+   - **To do on acceptance:** make the repository public, or deposit a frozen snapshot on Zenodo (it gives a DOI), and put the link in the camera-ready version. Check point 4 first.
 2. **Authors.** The manuscript lists only "Amritha S", with no affiliation or e-mail. Add Yugeshwaran P and any supervisor, in the agreed order, with affiliations, e-mails, ORCIDs and the corresponding author (`main.tex`, `\author{...}`).
 3. **Generative-AI declaration.** Elsevier and IEEE require authors to declare AI assistance. Large parts of the code, simulation scripts, analysis and text were produced with Claude (Anthropic). `declarations.md` has honest wording; edit it to match what you did yourselves.
 4. **Patent clock.** `docs/09_research_dossier.md` §7 assumes the work is already public, but the repository is private now.
