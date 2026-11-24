@@ -48,3 +48,10 @@ The overhead table (`docs/18_overhead_and_complexity.md`) shows the estimator ad
 ### Update, same day: realistic modem energy and payload (`docs/21_energy_realism.md`)
 
 Point 5 is answered. With EvoLogics S2CM-HS power figures and a 64-byte payload, the ranking holds, and LAQR-E beats QLFR by 11–19 points at 0.76–0.88× energy in every profile. With longer packets, though, plain LAQR-E's lead over QLFR-SR shrinks to under 1 point; LAQR-E with retry suppression keeps +3.2–3.8 at 0.85–0.96× energy. Suppression should therefore be part of the proposed protocol.
+
+### Update, 24 Nov: mobility, density, holes and heavy failures (`docs/22_ocean_current_mobility.md`, `docs/23_sparse_holes_failures.md`)
+
+- The ranking does not depend on the mobility model. Under the meandering-current model, LAQR-E beats QLFR-SR by 5–6 points at 300 nodes, as it does under the random walk and Gauss-Markov. QLAR still trails by 21–49 points.
+- **New limitation, stated openly:** the per-hop list gain over QLFR-SR needs about 150 nodes or more in the 500 m cube. At 60–100 nodes, LAQR-E ties QLFR-SR, and suppression saves 4–8% energy at equal delivery.
+- After heavy failures (30–50% of sensors, or 3 of 5 sinks), LAQR-E is as resilient as QLFR-SR and far ahead of QLFR and QLAR.
+- A 200 m hole costs every protocol about the same; none has void recovery.

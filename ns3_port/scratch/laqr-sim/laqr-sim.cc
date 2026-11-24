@@ -306,7 +306,17 @@ struct Params
     // if killSink = 1, one sink stop transmitting and receiving for the rest of the run.
     uint32_t killRound{0};
     double killFrac{0.0};
-    uint32_t killSink{0};
+    uint32_t killSink{0}; // number of surface sinks that fail at killRound
+    // Meandering-current mobility (off by default; Caruso, Paparella, Vieira, Erol, Gerla, INFOCOM 2008).
+    // Horizontal drift follows the stream function psi = -tanh[(y - B(t) sin(k(x - ct))) /
+    // sqrt(1 + k^2 B(t)^2 cos^2(k(x - ct)))], B(t) = A + eps cos(w t), with the paper's A = 1.2, c = 0.12,
+    // k = 2 pi / 7.5, w = 0.4, eps = 0.3. One meander wavelength spans the area (periodic in x, jet along the
+    // middle in y); --speed is the jet's peak speed. Depth follows a random walk at mcmVz m/s.
+    uint32_t mcm{0};
+    double mcmVz{0.1};
+    // Routing hole (off by default): no sensor is placed in, or can move into, a sphere of radius holeR (m)
+    // at the centre of the volume.
+    double holeR{0};
     bool cutHolds{
         false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
     std::string mac{"aloha"}; // aloha | cw
@@ -478,6 +488,26 @@ class LaqrSim
         return Simulator::Now().GetSeconds();
     }
 
+    bool InHole(const Vector& v) const
+    {
+        double h = P.area / 2;
+        return P.holeR > 0 &&
+               (v.x - h) * (v.x - h) + (v.y - h) * (v.y - h) + (v.z - h) * (v.z - h) < P.holeR * P.holeR;
+    }
+
+    // Meandering current: dimensionless velocity at (X, Y), time tau (central differences of psi)
+    static void McmVel(double X, double Y, double tau, double& u, double& v)
+    {
+        const double A = 1.2, c = 0.12, k = 2 * M_PI / 7.5, w = 0.4, eps = 0.3, d = 1e-4;
+        double B = A + eps * std::cos(w * tau);
+        auto psi = [&](double x, double y) {
+            double ph = k * (x - c * tau);
+            return -std::tanh((y - B * std::sin(ph)) / std::sqrt(1 + k * k * B * B * std::cos(ph) * std::cos(ph)));
+        };
+        u = -(psi(X, Y + d) - psi(X, Y - d)) / (2 * d);
+        v = (psi(X + d, Y) - psi(X - d, Y)) / (2 * d);
+    }
+
     double Depth(uint32_t i) const
     {
         return S[i].mob->GetPosition().z;
@@ -572,7 +602,12 @@ LaqrSim::Build()
         S[i].sink = i >= P.nSensors;
         S[i].mob = nodes.Get(i)->GetObject<ConstantPositionMobilityModel>();
         double z = S[i].sink ? 0.0 : (i < P.nSources ? P.area : ux(rng));
-        S[i].mob->SetPosition(Vector(ux(rng), ux(rng), z));
+        Vector v(ux(rng), ux(rng), z);
+        while (!S[i].sink && InHole(v)) // only with --holeR > 0, so the default draws are unchanged
+        {
+            v = Vector(ux(rng), ux(rng), i < P.nSources ? P.area : ux(rng));
+        }
+        S[i].mob->SetPosition(v);
     }
 
     UanTxMode mode = UanTxModeFactory::CreateMode(UanTxMode::PSK,
@@ -789,18 +824,16 @@ LaqrSim::StartRound()
             std::swap(cand[k], cand[r]);
             S[cand[k]].dead = true;
         }
-        if (P.killSink)
+        uint32_t ks = 0;
+        for (uint32_t i = 0; i < S.size() && ks < P.killSink; ++i)
         {
-            for (uint32_t i = 0; i < S.size(); ++i)
+            if (S[i].sink)
             {
-                if (S[i].sink)
-                {
-                    S[i].dead = true;
-                    break;
-                }
+                S[i].dead = true;
+                ks++;
             }
         }
-        killed = nk + (P.killSink ? 1 : 0);
+        killed = nk + ks;
     }
     for (uint32_t i = 0; i < S.size(); ++i)
     {
@@ -843,7 +876,28 @@ LaqrSim::Move()
         }
         Vector p = S[i].mob->GetPosition();
         double c[3];
-        if (P.gmAlpha > 0)
+        if (P.mcm)
+        {
+            // RK2 (midpoint) in 1-s steps; x is periodic, y and z reflect at the walls
+            double Ls = P.area / 7.5, sc = P.speed / Ls;
+            double X = p.x / Ls, Y = p.y / Ls - 3.75, t0 = Now() * sc;
+            int n = std::max(1, static_cast<int>(std::lround(P.roundS)));
+            double h = P.roundS / n * sc;
+            for (int s = 0; s < n; ++s)
+            {
+                double u1, v1, u2, v2, t = t0 + s * h;
+                McmVel(X, Y, t, u1, v1);
+                McmVel(X + 0.5 * h * u1, Y + 0.5 * h * v1, t + 0.5 * h, u2, v2);
+                X += h * u2;
+                Y += h * v2;
+            }
+            double dx = X * Ls - p.x, dy = (Y + 3.75) * Ls - p.y, dz = g(rng) * P.mcmVz * P.roundS;
+            S[i].vel = Vector(dx / P.roundS, dy / P.roundS, i < P.nSources ? 0.0 : dz / P.roundS);
+            c[0] = std::fmod(std::fmod(p.x + dx, P.area) + P.area, P.area);
+            c[1] = p.y + dy;
+            c[2] = p.z + dz;
+        }
+        else if (P.gmAlpha > 0)
         {
             // Gauss-Markov: v_k = a v_(k-1) + sqrt(1 - a^2) sigma w, zero-mean, RMS speed = speed
             double a = P.gmAlpha, sd = std::sqrt(1.0 - a * a) * P.speed / std::sqrt(3.0);
@@ -885,7 +939,17 @@ LaqrSim::Move()
         {
             c[2] = P.area; // sources stay at the bottom layer
         }
-        if (P.gmAlpha <= 0)
+        if (P.holeR > 0 && InHole(Vector(c[0], c[1], c[2])))
+        {
+            c[0] = p.x; // a node cannot drift into the hole: it stays where it was
+            c[1] = p.y;
+            c[2] = p.z;
+        }
+        if (P.mcm)
+        {
+            // velocity already set from the current's displacement
+        }
+        else if (P.gmAlpha <= 0)
         {
             // own velocity as the navigation system reports it: last displacement per second
             S[i].vel =
@@ -2298,7 +2362,10 @@ main(int argc, char* argv[])
                  P.suppressWait);
     cmd.AddValue("killRound", "round at which nodes fail (0 = never)", P.killRound);
     cmd.AddValue("killFrac", "fraction of non-source sensors that fail at killRound", P.killFrac);
-    cmd.AddValue("killSink", "1 = one sink also fails at killRound", P.killSink);
+    cmd.AddValue("killSink", "number of surface sinks that also fail at killRound", P.killSink);
+    cmd.AddValue("mcm", "1 = meandering-current mobility (Caruso et al. 2008)", P.mcm);
+    cmd.AddValue("mcmVz", "meandering current: vertical random-walk speed (m/s)", P.mcmVz);
+    cmd.AddValue("holeR", "radius of a node-free sphere at the volume centre (m; 0 = none)", P.holeR);
     cmd.AddValue("eIni", "initial battery energy per sensor (J); 1000 = as in the paper", P.eIni);
     cmd.AddValue("psiT", "modem transmit power draw (W); 2 = as in QLFR", P.psiT);
     cmd.AddValue("psiR", "modem receive power draw (W); 0.5 = as in QLFR", P.psiR);
