@@ -15,6 +15,7 @@
 | `highlights.txt` | 5 highlights, each ≤ 85 characters (Elsevier rule) | Ready |
 | `declarations.md` | Competing interests, funding, CRediT roles, data availability, generative-AI use | Draft: **authors must decide and sign** |
 | `REPRODUCE.md` | Every table → script → raw CSV → summary file | Ready |
+| `suggested_reviewers.md` | Reviewer shortlist with reasons | Draft: verify and check conflicts |
 
 ## Blockers: decisions only you (Amritha and Yugeshwaran) can make
 
@@ -29,7 +30,8 @@
    - In the US this opens a 12-month grace period; elsewhere it very likely ends patentability.
    - Decide before submitting or releasing anything. This is not legal advice: ask a patent attorney if a patent matters to you.
 5. **LQ-T2OR and LQARP (2026)** are not re-implemented. The paper says so. For IEEE IoTJ / TGCN they are required, and they need the full texts through the college IEEE login.
-6. **Suggested reviewers** (many journals ask for 3–5). They must have no conflict of interest with you, so choose them yourselves.
+   - Checked again on 24 Nov 2026: there is still no public full text (no arXiv, ResearchGate or institutional copy). Only the NWPU repository lists LQ-T2OR, with its abstract. Implementing either protocol from its abstract would misrepresent it, so this waits for the PDFs.
+6. **Suggested reviewers** (many journals ask for 3–5). `suggested_reviewers.md` has a shortlist of 9 people drawn from the cited work, with a suggested pick of five. Check their affiliations, e-mail addresses and any conflicts of interest yourselves before using it.
 
 ## Checked on 24 Nov 2026
 
