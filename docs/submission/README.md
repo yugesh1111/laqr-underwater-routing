@@ -31,6 +31,7 @@
    - Decide before submitting or releasing anything. This is not legal advice: ask a patent attorney if a patent matters to you.
 5. **LQ-T2OR and LQARP (2026)** are not re-implemented. The paper says so. For IEEE IoTJ / TGCN they are required, and they need the full texts through the college IEEE login.
    - Checked again on 24 Nov 2026: there is still no public full text (no arXiv, ResearchGate or institutional copy). Only the NWPU repository lists LQ-T2OR, with its abstract. Implementing either protocol from its abstract would misrepresent it, so this waits for the PDFs.
+   - 25 Nov 2026: neither author has IEEE Xplore access. Plan: submit to *Computer Networks*, which does not require these two baselines, and ask the corresponding authors for a copy of each paper. Authors are allowed to share their accepted versions on request. Implement both protocols if a reviewer asks, or before any IEEE IoTJ/TGCN submission.
 6. **Suggested reviewers** (many journals ask for 3–5). `suggested_reviewers.md` has a shortlist of 9 people drawn from the cited work, with a suggested pick of five. Check their affiliations, e-mail addresses and any conflicts of interest yourselves before using it.
 
 ## Checked on 24 Nov 2026
