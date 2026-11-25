@@ -16,6 +16,7 @@
 | `declarations.md` | Competing interests, funding, CRediT roles, data availability, generative-AI use | Draft: **authors must decide and sign** |
 | `REPRODUCE.md` | Every table → script → raw CSV → summary file | Ready |
 | `suggested_reviewers.md` | Reviewer shortlist with reasons | Draft: verify and check conflicts |
+| `paper_requests.md` | E-mails asking the LQ-T2OR and LQARP authors for their papers | Draft: fill in addresses and send |
 
 ## Blockers: decisions only you (Amritha and Yugeshwaran) can make
 
