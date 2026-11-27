@@ -1,0 +1,36 @@
+\subsection{Holding-time anypath is an accidental flood, and two zero-overhead rules that stop it}\label{sec:spacetime}
+Sections~\ref{sec:retry} and~\ref{sec:robust} show that time diversity (the retry) carries most of the delivery gain. This subsection measures where the remaining transmissions go, and finds that most of them buy almost nothing. All runs are Linux runs with the randomised retry timeout for every retransmitting protocol. Designs were frozen on development seeds 101--103 before any evaluation seed was run. Counters added for the diagnostics draw no random numbers, and every regression configuration reproduces exactly.
+
+\emph{A. The finding.} A counter of distinct forwarders per packet shows that every packet is forwarded by about 33 nodes for a 5--6-hop path. This holds for QLFR as published (33.1), QLFR-SR (34.2) and LAQR-E (33.2) alike: one development run, 300 nodes, 5 sources, $K=9$. The cause lies in holding-time anypath itself. A candidate suppresses its forward only if it overhears a better-ranked forward, yet candidates lie anywhere within the sender's range and are often out of each other's. Under a hard-range model, two points drawn uniformly in a sphere of radius $R$ are more than $R$ apart with probability exactly $17/32$. For candidates restricted to the upper half (shallower than the sender), the probability is 0.38, and 0.29 or 0.16 if each must also gain at least $R/4$ or $R/2$ in depth (Monte Carlo, $2\times10^6$ pairs). A candidate that cannot hear a better-ranked one forwards a duplicate whenever both decoded, and the two copies travel separate paths that fork again downstream. That redundancy is never chosen: it costs transmit energy, listening energy at every neighbour, and interference, which is the source of the common-mode floor of Theorem~\ref{thm:floor}.
+
+\emph{B. Audibility gating with retry release.} A candidate $j$ that receives a copy at rank $r$ checks its own neighbour table. A better-ranked sensor is \emph{hidden} from $j$ if it is not a fresh entry there, so $j$ could not overhear its forward. With threshold $t$, $j$ declines the copy if $t$ or more better-ranked sensors are hidden from it; sinks never forward and are ignored. $j$ remembers whose copy it declined. A further copy from the same sender means the sender heard no forward and is retrying, so nobody it can hear has the packet: this \emph{releases} $j$, which then forwards with its normal holding time. Hearing any other node send the packet means it has moved on, and $j$ forgets it. Redundancy thereby moves from uncoordinated copies (space) to the sender's retries (time), which Theorem~\ref{thm:floor} shows are the redundancy that breaks the common-mode floor. The rule needs no extra packet or byte: $j$ consults only the table it already keeps, and the release rides on the sender's existing retry. It lives entirely at the candidate, so it applies unchanged to any holding-time anypath protocol, including the base protocol QLFR (Algorithm~\ref{alg:spacetime}).
+
+\begin{proposition}[Fork bound]\label{prop:fork}
+Suppose a candidate overhears, within its holding time, every forward sent by a better-ranked candidate that is fresh in its table, and that fresh entries are exactly the audible ones. Then, with gating threshold $t$, at most $t$ candidates forward any gated attempt. Without gating, every candidate that decodes the copy may forward it.
+\end{proposition}
+\begin{proof}
+Let $f_1<\dots<f_m$ be the ranks of the candidates that forward the attempt. Holding times increase with rank, so $f_1,\dots,f_{k-1}$ forward before $f_k$'s holding time expires. Since $f_k$ forwards, it overheard none of them, so all $k-1$ are hidden from it. Gating lets $f_k$ forward only if fewer than $t$ better-ranked sensors are hidden from it, so $k-1<t$ for every $k\le m$, hence $m\le t$. Without gating, a candidate is suppressed only by a forward it overhears, and a candidate all of whose decoding predecessors are hidden from it forwards.
+\end{proof}
+
+With $t=2$ (one hidden better-ranked sensor tolerated), at most two copies leave a gated attempt. The assumptions fail in practice: overhearing fails under fading, a neighbour can move out of range while still fresh in the table, and adjacent ranks are only $k=0.15$~s apart against up to 0.1~s of propagation between candidates. The bound is therefore approached rather than met, and Table~\ref{tab:st} measures the result.
+
+\begin{algorithm}[t]
+\caption{Candidate side of space-time anypath at sensor $j$ (gating threshold $t$; gate the sender's first $N$ attempts)}\label{alg:spacetime}
+\begin{algorithmic}[1]
+\Statex \textbf{On receiving copy of packet $k$ from sender $s$, list $(c_1,\dots,c_L)$, attempt $a$:}
+\If{$j$ already forwarded $k$ \textbf{or} $j\notin$ list} \Return \EndIf
+\If{progress memory \textbf{and} $k$ was heard from a node $x\ne s$ shallower than $s$} \Return \Comment{stale copy}\EndIf
+\State $r\gets$ rank of $j$
+\If{$\mathit{declined}[k]=s$} $\mathit{declined}[k]\gets\varnothing$ \Comment{retry from $s$: release}
+\ElsIf{$a<N$ \textbf{and} $|\{i<r: c_i \text{ not a sink, not fresh at } j\}|\ge t$}
+  \State $\mathit{declined}[k]\gets s$; \Return \Comment{a hidden better-ranked candidate may forward}
+\EndIf
+\State forward $k$ after $k\cdot r$ unless a forward of $k$ is overheard first
+\Statex \textbf{On overhearing node $x$ send $k$:} \textbf{if} $\mathit{declined}[k]\notin\{\varnothing,x\}$ \textbf{then} $\mathit{declined}[k]\gets\varnothing$ \Comment{moved on}
+\end{algorithmic}
+\end{algorithm}
+
+\emph{C. Where the gated packets die.} A packet-fate diagnostic labels each lost packet. In the case that matters, its holder ran out of retries while a gated candidate still held a copy it had declined. With gating and three retries, this explains 49\% of the lost packets (development seeds 101--103; 5 and 10 sources at 3~m/s, and 5 sources at 5~m/s). The other losses: exhaustion with no declined copy held, 27\%; a cancelled retry while a copy was held, 6\%; other causes, 17\%. Plain exhaustion is rarer with gating than without it (6.7 against 16.1 lost packets per run), because fewer transmissions leave less interference and retries succeed more often. Of the declined copies, 70\% were cleared because the candidate heard the packet move on, 14\% were released by a retry, and 16\% heard nothing further.
+
+A copy declined on the sender's last attempt can never be released. The sender therefore stamps its attempt number in the unused high nibble of the packet-type byte (no extra byte), and gating can be restricted to the first $N$ attempts. Opening attempts moves the operating point along one smooth curve, from 0.946 delivery at 4{,}160~J (all four attempts gated) to 0.960 at 4{,}643~J (only the first gated). The no-gating variants continue that curve to 0.967 at 5{,}589~J. It is a tuning knob, not a gain; we keep $N$ unlimited.
+XXPENDINGXX

@@ -87,6 +87,59 @@ Theorem 2 suggests stopping list growth once the list-removable share (1 − π)
 
 On development runs, the online π̂ (the mixture fit from observed "no forward heard" outcomes) sat at about 0.005 with the raw estimator. The estimates are pessimistic enough to hide the floor; this is the same failure the paper reports for any online learner of π. The rule therefore rarely fired. When forced (η = 1–2 at 10 sources), it cut energy by 2–7% but lost 3–4 delivery points. It is not adopted. The option stays in the code, off by default.
 
-## 5. Held-out evaluation
+## 5. Where gated packets die, and which attempts to gate (`results/ns3_fate_dev.csv`, `results/ns3_ga_dev.csv`)
 
-`run_eval_st.sh`: 1,920 runs on evaluation seeds 0–9, all 8 scenarios, at K = 9 and without fading. Report: `report_st.py` → `results/ns3_summary_st.md`, `results/ns3_st_frontier.png`. Results: section 6, added when the runs finish.
+A packet-fate diagnostic labels every lost packet by its fate, using read-only counters; results are bit-identical with and without it. The labels:
+
+- **Gate-held:** the copy's holder ran out of retries while a gated candidate still held the copy it had declined from that holder.
+- **Exhausted:** the holder ran out of retries and no candidate held a declined copy.
+- **Held at a cancelled retry:** the holder cancelled a retry while a candidate still held a declined copy.
+- **Other:** none of these.
+
+Setup: development seeds 101–103; 5 and 10 sources at 3 m/s and 5 sources at 5 m/s; Rician K = 9.
+
+| Variant | Delivery | Lost / run | Gate-held | Exhausted | Held at a cancelled retry | Other |
+|---|---|---|---|---|---|---|
+| LAQR + 3 retries + suppression, no gating | 0.954 | 18.6 | 0 | 16.1 | 0 | 2.4 |
+| LAQR + gate 3 + release + 3 retries + suppression | 0.931 | 24.7 | 12.2 | 6.7 | 1.6 | 4.2 |
+| QLFR-97 + the same | 0.923 | 27.1 | 13.0 | 9.8 | 0.4 | 3.9 |
+
+**Half of gating's losses (49%) are copies that a gated candidate declined and nothing ever released.** Plain exhaustion is rarer with gating, 6.7 against 16.1 lost packets per run: fewer transmissions mean less interference, so retries succeed more often. How the 4,696 declines per run (4 scenarios × 3 seeds) were settled:
+
+- 70.5% were cleared, because the candidate heard the packet move on;
+- 13.8% were released by the sender's retry;
+- 15.6% never heard anything again.
+
+A copy declined on the sender's *last* attempt can never be released (211 per run). The sender therefore now stamps its attempt number in the high nibble of the type byte, which adds no bytes. With `--gateAttempts=N`, only the first N attempts are gated.
+
+Results on the 4 scenarios × 3 development seeds of screen 2, with 3 retries and suppression:
+
+| Variant | Delivery | Energy (J) | Lifetime (s) | Forwarders / packet | Gate-held lost / run |
+|---|---|---|---|---|---|
+| Gate all 4 attempts (frozen design) | 0.946 | 4,160 | 47,443 | 21.5 | 8.7 |
+| Gate attempts 1–3, last attempt open | 0.948 | 4,325 | 46,104 | 22.8 | 6.4 |
+| Gate attempts 1–2 | 0.954 | 4,442 | 44,240 | 24.0 | 4.2 |
+| Gate the first attempt only | 0.960 | 4,643 | 43,454 | 26.4 | 2.5 |
+| No gating, 2 retries | 0.963 | 4,861 | 39,633 | 35.8 | – |
+| No gating, 3 retries | 0.967 | 5,589 | 35,435 | 39.9 | – |
+
+Opening the last attempt alone buys only 0.2 points. Most held copies are stuck because the gated candidate missed the sender's later attempts, not because the last attempt was gated. Opening more attempts moves along one smooth delivery–energy curve that ends at the no-gating variants.
+
+So `--gateAttempts` is a tuning knob along the frontier, not a jump beyond it. It stays in the code, off by default; the frozen design is unchanged.
+
+The published configurations sit well inside that curve:
+
+| Configuration | Delivery | Energy (J) |
+|---|---|---|
+| LAQR-E | 0.905 | 4,274 |
+| Gating, frozen design | 0.946 | 4,160 |
+| QLFR-97-SR | 0.912 | 4,468 |
+| Gating, attempts 1–2 | 0.954 | 4,442 |
+
+Gating delivers 4 points more than LAQR-E for slightly less energy, and 4 points more than QLFR-97-SR for the same energy.
+
+## 6. Progress memory (results pending)
+
+## 7. Held-out evaluation
+
+`run_eval_st.sh`: 1,920 runs on evaluation seeds 0–9, all 8 scenarios, at K = 9 and without fading. Report: `report_st.py` → `results/ns3_summary_st.md`, `results/ns3_st_frontier.png`. Results are added when the runs finish.

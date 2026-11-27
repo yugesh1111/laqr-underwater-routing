@@ -105,7 +105,8 @@ class UanPropModelThorpFading : public UanPropModelThorp
 class LaqrHeader : public Header
 {
   public:
-    uint8_t type{0}; // 0 = hello, 1 = data
+    uint8_t type{0};    // 0 = hello, 1 = data
+    uint8_t attempt{0}; // the sender's attempt for this packet (0 = first): high nibble of type
     uint32_t src{0}, pktId{0}, sender{0}, txseq{0};
     float v{0}, depth{0}, energy{0};
     std::vector<uint32_t> plist;
@@ -142,7 +143,7 @@ class LaqrHeader : public Header
 
     void Serialize(Buffer::Iterator i) const override
     {
-        i.WriteU8(type);
+        i.WriteU8(uint8_t((type & 0x0f) | (std::min<uint8_t>(attempt, 15) << 4)));
         i.WriteHtonU32(src);
         i.WriteHtonU32(pktId);
         i.WriteHtonU32(sender);
@@ -159,7 +160,9 @@ class LaqrHeader : public Header
 
     uint32_t Deserialize(Buffer::Iterator i) override
     {
-        type = i.ReadU8();
+        uint8_t b = i.ReadU8();
+        type = b & 0x0f;
+        attempt = b >> 4;
         src = i.ReadNtohU32();
         pktId = i.ReadNtohU32();
         sender = i.ReadNtohU32();
@@ -311,6 +314,12 @@ struct Params
     uint32_t gate{0};
     // With --gate: 1 = the sender's retry of a declined copy releases the candidate.
     uint32_t gateRelease{0};
+    // Progress memory: 1 = a candidate ignores a copy if it has already heard the packet sent from
+    // a node shallower than this copy's sender (the packet is ahead; the copy is a stale retry).
+    uint32_t progressMemory{0};
+    // With --gate: gate only the sender's first N attempts (0 = all). N = retx leaves the last
+    // attempt open, so a copy is never declined when no retry is left to release it.
+    uint32_t gateAttempts{0};
     double suppressWait{0.5};
     // Reaction to change (off by default). At the start of round killRound, a fraction killFrac of
     // the non-source sensors (chosen with a separate random stream, so nothing before the event
@@ -418,6 +427,8 @@ struct NodeState
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
     std::set<uint64_t> heardShallower; // --retxSuppress: packets overheard from a shallower node
+    // packet -> (shallowest depth it was heard transmitted from, by which node)
+    std::map<uint64_t, std::pair<float, uint32_t>> ahead;
     // --gate: packets this node declined as a candidate, with the sender whose copy it declined
     std::map<uint64_t, uint32_t> gatedFrom;
     bool dead{false}; // --killRound: this node failed
@@ -569,6 +580,25 @@ class LaqrSim
     void Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData);
     void Fire(uint32_t j, uint64_t key);
     void RetryDecide(uint32_t i, uint64_t key, bool firstRx);
+
+    /// Holding-time anypath protocols, which the candidate-side duplicate filters apply to.
+    bool HoldingTimeAnypath() const
+    {
+        return P.protocol == "laqr" || P.protocol == "qlfr";
+    }
+
+    /// Records that node j heard packet `key` sent from depth `depth` by node s, and returns true
+    /// if j had already heard it from another node shallower than s (the packet is ahead of s).
+    bool HeardAhead(uint32_t j, uint32_t s, uint64_t key, float depth);
+
+    /// Candidate-side duplicate filters (progress memory, audibility gating with retry release).
+    /// Returns true if candidate j must not hold and forward this copy from sender s.
+    bool DropAsDuplicate(uint32_t j,
+                         uint32_t s,
+                         uint64_t key,
+                         const LaqrHeader& h,
+                         std::vector<uint32_t>::const_iterator pos,
+                         bool behind);
     double floorStops{0}, gatedOut{0}, gateReleased{0}, gateCleared{0};
 
     /// Audibility gating at candidate j (zero overhead: j's own neighbour table only). A
@@ -635,6 +665,29 @@ class LaqrSim
     std::array<uint32_t, 6> qlarDist{};
     double rhoSum{0}, rhoN{0}; // mean self-tuned rho over hops
     uint32_t qlarHoleCached{0}, loopDrops{0}, retxExhausted{0}, exhaustedNoRx{0};
+    // packet fate (diagnostic): packets whose holder gave up (retries exhausted), and those whose
+    // holder gave up, or cancelled a retry, while a gated candidate still held its declined copy
+    std::set<uint64_t> fateExhausted, fateGateHeld, fateSuppHeld;
+    uint32_t gatedOnLast{0}; // copies declined on the sender's last attempt (never releasable)
+    uint32_t gateOpened{0};  // candidates that would have been gated on an open attempt
+    uint32_t candBehind{0};  // candidate copies of packets already heard ahead of their sender
+    // (candidate, better-ranked sensor) pairs seen at reception, and those hidden from the
+    // candidate (not fresh in its neighbour table): how often holding-time suppression cannot work
+    double pairsN{0}, pairsHidden{0};
+
+    bool GateHeld(uint32_t i, uint64_t key) const
+    {
+        for (const auto& n : S)
+        {
+            auto g = n.gatedFrom.find(key);
+            if (g != n.gatedFrom.end() && g->second == i)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static constexpr double kNoNbr = -1000.0; // advertised V of a node without neighbours
 };
 
@@ -1314,6 +1367,10 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     h.v = S[i].V;
     h.depth = Depth(i);
     h.energy = Energy(i);
+    {
+        auto rd = S[i].retxDone.find((uint64_t(src) << 32) | pktId);
+        h.attempt = rd == S[i].retxDone.end() ? 0 : uint8_t(std::min<uint32_t>(rd->second, 15));
+    }
     bool dbr = P.protocol == "dbr";
     if (Qlar())
     {
@@ -1442,6 +1499,7 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     dataRx++;
     n.dataHeard++;
     uint64_t key = (uint64_t(h.src) << 32) | h.pktId;
+    bool behind = HeardAhead(j, s, key, h.depth);
     if (P.ackMode >= 3)
     {
         gtRecv.insert(
@@ -1511,32 +1569,97 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         return true; // not a candidate (Alg. 1, lines 4-5)
     }
     candRx++;
-    if (P.gate > 0 && (P.protocol == "laqr" || P.protocol == "qlfr"))
+    if (HoldingTimeAnypath() && DropAsDuplicate(j, s, key, h, pos, behind))
     {
-        // Audibility-gated forwarding with retry release (--gate, --gateRelease). In holding-time
-        // anypath, a candidate that cannot hear a better-ranked one forwards a duplicate whenever
-        // that one also received, and the copies then travel separate paths (a fork). Measured
-        // here, each packet is forwarded by about 30 distinct nodes for 5-6 hops. A gated candidate
-        // declines such a copy instead. If no forward follows, the sender retries; a repeat of a
-        // declined copy from the same sender therefore means "nobody forwarded", and releases j.
-        // Redundancy moves from uncoordinated copies (space) to the sender's retry (time).
-        // Zero overhead: j uses only its own neighbour table, and the retry is sent anyway.
-        auto g = S[j].gatedFrom.find(key);
-        bool retried = g != S[j].gatedFrom.end() && g->second == s;
-        if (retried && P.gateRelease > 0)
-        {
-            S[j].gatedFrom.erase(g);
-            gateReleased++;
-        }
-        else if (!MayForward(j, h.plist, pos))
-        {
-            gatedOut++; // a better-ranked candidate is hidden from j: forwarding would risk a fork
-            S[j].gatedFrom[key] = s;
-            return true;
-        }
+        return true;
     }
     double tau = P.k * double(pos - h.plist.begin()); // Eq. (15)
     S[j].held[key] = Simulator::Schedule(Seconds(tau), &LaqrSim::Fire, this, j, key);
+    return true;
+}
+
+bool
+LaqrSim::HeardAhead(uint32_t j, uint32_t s, uint64_t key, float depth)
+{
+    auto [a, fresh] = S[j].ahead.try_emplace(key, depth, s);
+    if (fresh)
+    {
+        return false;
+    }
+    bool behind = a->second.second != s && a->second.first < depth;
+    if (depth < a->second.first)
+    {
+        a->second = {depth, s};
+    }
+    return behind;
+}
+
+bool
+LaqrSim::DropAsDuplicate(uint32_t j,
+                         uint32_t s,
+                         uint64_t key,
+                         const LaqrHeader& h,
+                         std::vector<uint32_t>::const_iterator pos,
+                         bool behind)
+{
+    // In holding-time anypath a candidate suppresses its forward only if it overhears a
+    // better-ranked one first. Candidates lie anywhere in the sender's range and are often out of
+    // each other's, so every packet is forwarded by about 30 distinct nodes for 5-6 hops.
+    for (auto it = h.plist.begin(); it != pos; ++it)
+    {
+        if (!S[*it].sink) // diagnostic: better-ranked sensors hidden from j
+        {
+            auto nb = S[j].nbr.find(*it);
+            pairsN += 1;
+            pairsHidden += (nb == S[j].nbr.end() || !Fresh(j, nb->second)) ? 1 : 0;
+        }
+    }
+    if (behind)
+    {
+        candBehind++;
+        if (P.progressMemory > 0)
+        {
+            // Progress memory: the packet was already heard from a node shallower than s, so s's
+            // copy is stale (typically a retry after s missed the forward that carried the packet
+            // on), and forwarding it would only start a duplicate path.
+            return true;
+        }
+    }
+    if (P.gate == 0)
+    {
+        return false;
+    }
+    // Audibility gating with retry release: j declines a copy if better-ranked sensors are hidden
+    // from it (MayForward), and remembers whose copy it declined. A repeat from the same sender
+    // means that sender heard no forward, so nobody it can hear has the packet: j is released.
+    // Hearing another node send the packet means it has moved on (Receive clears the record).
+    // Redundancy moves from uncoordinated copies (space) to the sender's retries (time). Zero
+    // overhead: j uses only its own neighbour table, and the retry is sent anyway. With
+    // --gateAttempts=N only the sender's first N attempts (header attempt number) are gated.
+    auto g = S[j].gatedFrom.find(key);
+    bool retried = g != S[j].gatedFrom.end() && g->second == s;
+    bool gateOn = P.gateAttempts == 0 || h.attempt < P.gateAttempts;
+    if (retried && (P.gateRelease > 0 || !gateOn))
+    {
+        S[j].gatedFrom.erase(g);
+        gateReleased++;
+        return false;
+    }
+    if (MayForward(j, h.plist, pos))
+    {
+        return false;
+    }
+    if (!gateOn)
+    {
+        gateOpened++; // diagnostic: would have been gated, but the attempt is open
+        return false;
+    }
+    gatedOut++;
+    S[j].gatedFrom[key] = s;
+    if (h.attempt >= P.retx)
+    {
+        gatedOnLast++; // diagnostic: no retry is left to release this copy
+    }
     return true;
 }
 
@@ -2069,6 +2192,11 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
     if (m < 0 && !hasSink && S[i].retxDone[key] >= maxRetx)
     {
         retxExhausted++;
+        fateExhausted.insert(key);
+        if (P.gate > 0 && GateHeld(i, key))
+        {
+            fateGateHeld.insert(key);
+        }
         if (!gtRecv.count({i, key, list[0]}))
         {
             exhaustedNoRx++; // the (first) candidate never decoded any copy we sent
@@ -2110,6 +2238,10 @@ LaqrSim::RetryDecide(uint32_t i, uint64_t key, bool firstRx)
     {
         retrySuppressed++;
         suppressedSpurious += firstRx ? 1.0 : 0.0;
+        if (P.gate > 0 && GateHeld(i, key))
+        {
+            fateSuppHeld.insert(key);
+        }
         return;
     }
     retrySent++;
@@ -2153,6 +2285,7 @@ LaqrSim::EndRound()
     {
         s.heardFwd.clear();
         s.heardShallower.clear();
+        s.ahead.clear();
         s.retxDone.clear();
         for (auto& [k, e] : s.held)
         {
@@ -2279,12 +2412,45 @@ LaqrSim::Report() const
               << " retrySentSpurious=" << retrySentSpurious
               << " retrySuppressed=" << retrySuppressed << " floorStops=" << floorStops
               << " gatedOut=" << gatedOut << " gateReleased=" << gateReleased
-              << " gateCleared=" << gateCleared << " suppressedSpurious=" << suppressedSpurious
-              << " ackOk=" << ackOk << " ackFail=" << ackFail << " gtN=" << gtN
-              << " estMean=" << (gtN ? gtY / gtN : 0) << " estCorr=" << (gtN ? gtYc / gtN : 0)
-              << " trueMean=" << (gtN ? gtT / gtN : 0) << " allTrue=" << (allN ? allT / allN : 0)
-              << " fnNotFwd=" << fnNotFwd << " fnMissed=" << fnMissed << " fpOther=" << fpOther
-              << " hopN=" << hopN << " hopMiss=" << (hopN ? hopMiss / hopN : 0)
+              << " gateCleared=" << gateCleared << " gatedOnLast=" << gatedOnLast
+              << " gateOpened=" << gateOpened << " candBehind=" << candBehind
+              << " hiddenShare=" << (pairsN ? pairsHidden / pairsN : 0) << " lostFate=" <<
+        [this] {
+            // lost packets by fate: gate-held at exhaustion / exhausted otherwise /
+            // gate-held at a cancelled retry / none of these
+            uint32_t a = 0, b = 0, c = 0, o = 0;
+            for (const auto& [k, t] : t0)
+            {
+                if (delivered.count(k))
+                {
+                    continue;
+                }
+                if (fateGateHeld.count(k))
+                {
+                    a++;
+                }
+                else if (fateExhausted.count(k))
+                {
+                    b++;
+                }
+                else if (fateSuppHeld.count(k))
+                {
+                    c++;
+                }
+                else
+                {
+                    o++;
+                }
+            }
+            return std::to_string(a) + "/" + std::to_string(b) + "/" + std::to_string(c) + "/" +
+                   std::to_string(o);
+        }()
+              << " suppressedSpurious=" << suppressedSpurious << " ackOk=" << ackOk
+              << " ackFail=" << ackFail << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
+              << " estCorr=" << (gtN ? gtYc / gtN : 0) << " trueMean=" << (gtN ? gtT / gtN : 0)
+              << " allTrue=" << (allN ? allT / allN : 0) << " fnNotFwd=" << fnNotFwd
+              << " fnMissed=" << fnMissed << " fpOther=" << fpOther << " hopN=" << hopN
+              << " hopMiss=" << (hopN ? hopMiss / hopN : 0)
               << " hopPredRule=" << (hopN ? hopPredRule / hopN : 0)
               << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0) << " cN=" << cN
               << " cTrue=" << (cN ? cT / cN : 0) << " cMarg=" << (cN ? cMarg / cN : 0)
@@ -2478,6 +2644,14 @@ main(int argc, char* argv[])
     cmd.AddValue("gateRelease",
                  "With --gate: 1 = a sender's retry releases candidates that declined its copy",
                  P.gateRelease);
+    cmd.AddValue("gateAttempts",
+                 "With --gate: gate only the sender's first N attempts (0 = all, N = retx leaves "
+                 "the last attempt open)",
+                 P.gateAttempts);
+    cmd.AddValue("progressMemory",
+                 "1 = a candidate ignores a copy of a packet already heard from a node shallower "
+                 "than the copy's sender",
+                 P.progressMemory);
     cmd.AddValue("floorEta",
                  "LAQR-ST: floor-aware list stop, Q <= eta*pi/(1-pi) (0 = off)",
                  P.floorEta);
