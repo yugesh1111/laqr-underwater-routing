@@ -195,8 +195,9 @@ struct Params
     double area{500}, R{150}, speed{3}, roundS{20}, helloWindow{6.0}, dataJitter{3.5}, k{0.15};
     uint32_t freshRounds{1}, helloEvery{1};
     double gamma{0.8}, alpha{0.5}, eIni{1000}, psiT{2}, psiR{0.5};
-    // Realistic-modem sensitivity (off by default): power drawn while idle/listening (W), and a fixed data
-    // payload with the routing header added on top (bytes; 0 = the 63-byte total of the paper's runs)
+    // Realistic-modem sensitivity (off by default): power drawn while idle/listening (W), and a
+    // fixed data payload with the routing header added on top (bytes; 0 = the 63-byte total of the
+    // paper's runs)
     double psiIdle{0.0};
     uint32_t payloadBytes{0};
     double pdrTh{0.90};
@@ -288,34 +289,46 @@ struct Params
     uint32_t minDataSamples{
         3}; // ackMode 3: per-link samples before pd replaces the calibrated beacon estimate
     uint32_t retx{0}; // implicit-ACK retransmissions allowed per hop (any protocol)
-    // Self-tuning reliability target (LAQR-E2): > 0 is the target rate of failed hops (no forward overheard,
-    // lists without a sink). Each node moves log10(1 - rho_i) by -rhoEta * (observed - target) per hop, within
-    // [rhoMin, rhoMax]: lists lengthen where hops fail more often than targeted (e.g. under fading) and shorten
-    // where they do not. Uses only the implicit ACKs the estimator already collects.
+    // Self-tuning reliability target (LAQR-E2): > 0 is the target rate of failed hops (no forward
+    // overheard, lists without a sink). Each node moves log10(1 - rho_i) by -rhoEta * (observed -
+    // target) per hop, within [rhoMin, rhoMax]: lists lengthen where hops fail more often than
+    // targeted (e.g. under fading) and shorten where they do not. Uses only the implicit ACKs the
+    // estimator already collects.
     double adaptRho{0}, rhoMin{0.95}, rhoMax{0.995}, rhoEta{0.05};
     double retxJitter{
         0}; // > 0: add U(0, retxJitter) s to the implicit-ACK timeout (desynchronises retries)
     // Spurious-retry suppression (off by default). A pending retransmission is cancelled when the
-    // sender has overheard a SHALLOWER node transmit the same packet (header depth < own depth), which
-    // proves the packet already progressed. 1: check at the usual retry time; 2: also defer the
-    // decision by suppressWait seconds to give such a transmission time to be overheard.
+    // sender has overheard a SHALLOWER node transmit the same packet (header depth < own depth),
+    // which proves the packet already progressed. 1: check at the usual retry time; 2: also defer
+    // the decision by suppressWait seconds to give such a transmission time to be overheard.
     uint32_t retxSuppress{0};
+    // Floor-aware list stop (Theorem 2): stop adding candidates once Q <= floorEta * pi / (1 - pi),
+    // with pi the sender's online common-mode floor estimate (0 = off); estimates below floorPiMin
+    // are ignored.
+    double floorEta{0};
+    double floorPiMin{0.0};
+    // Audibility gating: 1 = a candidate stays silent if it cannot hear a better-ranked sensor.
+    uint32_t gate{0};
+    // With --gate: 1 = the sender's retry of a declined copy releases the candidate.
+    uint32_t gateRelease{0};
     double suppressWait{0.5};
-    // Reaction to change (off by default). At the start of round killRound, a fraction killFrac of the
-    // non-source sensors (chosen with a separate random stream, so nothing before the event changes) and,
-    // if killSink = 1, one sink stop transmitting and receiving for the rest of the run.
+    // Reaction to change (off by default). At the start of round killRound, a fraction killFrac of
+    // the non-source sensors (chosen with a separate random stream, so nothing before the event
+    // changes) and, if killSink = 1, one sink stop transmitting and receiving for the rest of the
+    // run.
     uint32_t killRound{0};
     double killFrac{0.0};
     uint32_t killSink{0}; // number of surface sinks that fail at killRound
-    // Meandering-current mobility (off by default; Caruso, Paparella, Vieira, Erol, Gerla, INFOCOM 2008).
-    // Horizontal drift follows the stream function psi = -tanh[(y - B(t) sin(k(x - ct))) /
-    // sqrt(1 + k^2 B(t)^2 cos^2(k(x - ct)))], B(t) = A + eps cos(w t), with the paper's A = 1.2, c = 0.12,
-    // k = 2 pi / 7.5, w = 0.4, eps = 0.3. One meander wavelength spans the area (periodic in x, jet along the
-    // middle in y); --speed is the jet's peak speed. Depth follows a random walk at mcmVz m/s.
+    // Meandering-current mobility (off by default; Caruso, Paparella, Vieira, Erol, Gerla, INFOCOM
+    // 2008). Horizontal drift follows the stream function psi = -tanh[(y - B(t) sin(k(x - ct))) /
+    // sqrt(1 + k^2 B(t)^2 cos^2(k(x - ct)))], B(t) = A + eps cos(w t), with the paper's A = 1.2, c
+    // = 0.12, k = 2 pi / 7.5, w = 0.4, eps = 0.3. One meander wavelength spans the area (periodic
+    // in x, jet along the middle in y); --speed is the jet's peak speed. Depth follows a random
+    // walk at mcmVz m/s.
     uint32_t mcm{0};
     double mcmVz{0.1};
-    // Routing hole (off by default): no sensor is placed in, or can move into, a sphere of radius holeR (m)
-    // at the centre of the volume.
+    // Routing hole (off by default): no sensor is placed in, or can move into, a sphere of radius
+    // holeR (m) at the centre of the volume.
     double holeR{0};
     bool cutHolds{
         false}; // cancel pending forwards at round end (true reproduces the flawed first runs)
@@ -359,7 +372,8 @@ struct Nbr
     double ba{1}, bb{1};        // LAQR-TS: Beta posterior of data-plane reception (uniform prior)
     double gtR{0}, gtS{0}; // diagnostic only: true receptions / data packets listed on this link
     // diagnostic only: true receptions / listings on this link counted only when every
-    // better-ranked candidate truly failed (the quantity the rank-attributed records target at q = 1)
+    // better-ranked candidate truly failed (the quantity the rank-attributed records target at q =
+    // 1)
     double gtCR{0}, gtCS{0};
     // QLAR: position and velocity carried by the neighbour's last hello, and when it was heard
     bool hasPos{false};
@@ -404,7 +418,9 @@ struct NodeState
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
     std::set<uint64_t> heardShallower; // --retxSuppress: packets overheard from a shallower node
-    bool dead{false};                  // --killRound: this node failed
+    // --gate: packets this node declined as a candidate, with the sender whose copy it declined
+    std::map<uint64_t, uint32_t> gatedFrom;
+    bool dead{false}; // --killRound: this node failed
 };
 
 // ------------------------------------------------------------------------------------------
@@ -455,10 +471,11 @@ class LaqrSim
     // diagnostic only: hop-level failure (no listed candidate decoded) observed vs predicted from
     // independent marginals, using the list rule's estimates and the true per-link rates
     double hopN{0}, hopMiss{0}, hopPredRule{0}, hopPredTrue{0};
-    // diagnostic only (conditional-estimator test): at ranks >= 1 of lists without a sink, positions
-    // where every better-ranked candidate truly failed: true reception there, and the same link's
-    // true marginal rate; raw (and q-corrected) records at ranks >= 1; hop failure predicted from
-    // per-link conditional truth, from the raw records and from the q-corrected records
+    // diagnostic only (conditional-estimator test): at ranks >= 1 of lists without a sink,
+    // positions where every better-ranked candidate truly failed: true reception there, and the
+    // same link's true marginal rate; raw (and q-corrected) records at ranks >= 1; hop failure
+    // predicted from per-link conditional truth, from the raw records and from the q-corrected
+    // records
     double cN{0}, cT{0}, cMarg{0}, recN1{0}, recY1{0}, recYc1{0}, recT1{0};
     double hopPredCond{0}, hopPredRaw{0}, hopPredCB{0};
     // mixture test, by list length L (index 1..8, lists without a sink): hops, observed misses,
@@ -492,7 +509,8 @@ class LaqrSim
     {
         double h = P.area / 2;
         return P.holeR > 0 &&
-               (v.x - h) * (v.x - h) + (v.y - h) * (v.y - h) + (v.z - h) * (v.z - h) < P.holeR * P.holeR;
+               (v.x - h) * (v.x - h) + (v.y - h) * (v.y - h) + (v.z - h) * (v.z - h) <
+                   P.holeR * P.holeR;
     }
 
     // Meandering current: dimensionless velocity at (X, Y), time tau (central differences of psi)
@@ -502,7 +520,8 @@ class LaqrSim
         double B = A + eps * std::cos(w * tau);
         auto psi = [&](double x, double y) {
             double ph = k * (x - c * tau);
-            return -std::tanh((y - B * std::sin(ph)) / std::sqrt(1 + k * k * B * B * std::cos(ph) * std::cos(ph)));
+            return -std::tanh((y - B * std::sin(ph)) /
+                              std::sqrt(1 + k * k * B * B * std::cos(ph) * std::cos(ph)));
         };
         u = -(psi(X, Y + d) - psi(X, Y - d)) / (2 * d);
         v = (psi(X + d, Y) - psi(X - d, Y)) / (2 * d);
@@ -550,6 +569,40 @@ class LaqrSim
     void Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData);
     void Fire(uint32_t j, uint64_t key);
     void RetryDecide(uint32_t i, uint64_t key, bool firstRx);
+    double floorStops{0}, gatedOut{0}, gateReleased{0}, gateCleared{0};
+
+    /// Audibility gating at candidate j (zero overhead: j's own neighbour table only). A
+    /// better-ranked sensor is "hidden" from j if it is not a fresh entry in that table, so j could
+    /// not overhear its forward and holding-time suppression cannot prevent a duplicate.
+    /// Returns true if j may hold and forward:
+    ///   gate 1: no better-ranked sensor is hidden;
+    ///   gate 2: the top-ranked sensor is not hidden;
+    ///   gate 3: at most one better-ranked sensor is hidden.
+    /// Sinks never forward and are skipped.
+    bool MayForward(uint32_t j,
+                    const std::vector<uint32_t>& list,
+                    std::vector<uint32_t>::const_iterator pos) const
+    {
+        uint32_t hidden = 0;
+        bool first = true;
+        for (auto it = list.begin(); it != pos; ++it)
+        {
+            if (S[*it].sink)
+            {
+                continue;
+            }
+            auto nb = S[j].nbr.find(*it);
+            bool h = nb == S[j].nbr.end() || !Fresh(j, nb->second);
+            if (h && (P.gate == 1 || (P.gate == 2 && first)))
+            {
+                return false;
+            }
+            hidden += h ? 1 : 0;
+            first = false;
+        }
+        return P.gate != 3 || hidden <= 1;
+    }
+
     double retrySuppressed{0}, retrySent{0}, retrySentSpurious{0}, suppressedSpurious{0};
     bool Receive(Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t proto, const Address& from);
     void LearnLink(Nbr& n, double ok);
@@ -1203,6 +1256,18 @@ LaqrSim::PriorityList(uint32_t i)
             miss *= 1.0 - Peff(i, j);
             double rho = P.adaptRho > 0 ? 1.0 - std::pow(10.0, S[i].rhoX) : P.rho;
             bool enough = P.ackMode == 5 ? miss <= target : 1.0 - miss >= rho;
+            if (P.floorEta > 0 && !enough)
+            {
+                // Theorem 2: candidates only remove the share (1 - pi) Q of hop failure F1 = pi +
+                // (1 - pi) Q. Once that share is small next to the common-mode floor pi, leave the
+                // rest to the retry.
+                double pi = S[i].mxPi;
+                if (pi > P.floorPiMin && miss <= P.floorEta * pi / (1.0 - pi))
+                {
+                    enough = true;
+                    floorStops++;
+                }
+            }
             if (enough || out.size() >= P.listLenMax)
             {
                 break;
@@ -1288,8 +1353,10 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
         return; // void: no shallower neighbour
     }
     listSum += h.plist.size();
-    uint32_t pay = P.payloadBytes > 0 ? P.payloadBytes
-                                      : (P.dataBytes > h.GetSerializedSize() ? P.dataBytes - h.GetSerializedSize() : 0);
+    uint32_t pay =
+        P.payloadBytes > 0
+            ? P.payloadBytes
+            : (P.dataBytes > h.GetSerializedSize() ? P.dataBytes - h.GetSerializedSize() : 0);
     Ptr<Packet> pkt = Create<Packet>(pay);
     pkt->AddHeader(h);
     dataTx++;
@@ -1394,6 +1461,15 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         it->second.Cancel(); // overheard during holding time (Alg. 1, lines 12-13)
         S[j].held.erase(it);
     }
+    if (P.gate > 0)
+    {
+        auto g = S[j].gatedFrom.find(key);
+        if (g != S[j].gatedFrom.end() && g->second != s)
+        {
+            S[j].gatedFrom.erase(g); // another node forwarded the packet: it has moved on
+            gateCleared++;
+        }
+    }
     if (S[j].sink)
     {
         if (!delivered.count(key))
@@ -1435,6 +1511,30 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         return true; // not a candidate (Alg. 1, lines 4-5)
     }
     candRx++;
+    if (P.gate > 0 && (P.protocol == "laqr" || P.protocol == "qlfr"))
+    {
+        // Audibility-gated forwarding with retry release (--gate, --gateRelease). In holding-time
+        // anypath, a candidate that cannot hear a better-ranked one forwards a duplicate whenever
+        // that one also received, and the copies then travel separate paths (a fork). Measured
+        // here, each packet is forwarded by about 30 distinct nodes for 5-6 hops. A gated candidate
+        // declines such a copy instead. If no forward follows, the sender retries; a repeat of a
+        // declined copy from the same sender therefore means "nobody forwarded", and releases j.
+        // Redundancy moves from uncoordinated copies (space) to the sender's retry (time).
+        // Zero overhead: j uses only its own neighbour table, and the retry is sent anyway.
+        auto g = S[j].gatedFrom.find(key);
+        bool retried = g != S[j].gatedFrom.end() && g->second == s;
+        if (retried && P.gateRelease > 0)
+        {
+            S[j].gatedFrom.erase(g);
+            gateReleased++;
+        }
+        else if (!MayForward(j, h.plist, pos))
+        {
+            gatedOut++; // a better-ranked candidate is hidden from j: forwarding would risk a fork
+            S[j].gatedFrom[key] = s;
+            return true;
+        }
+    }
     double tau = P.k * double(pos - h.plist.begin()); // Eq. (15)
     S[j].held[key] = Simulator::Schedule(Seconds(tau), &LaqrSim::Fire, this, j, key);
     return true;
@@ -1981,14 +2081,20 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         {
             S[i].qlarFailed[key].insert(list[0]);
         }
-        bool firstRx = false; // diagnostic: a listed candidate did decode the attempt (ackMode >= 3)
+        bool firstRx =
+            false; // diagnostic: a listed candidate did decode the attempt (ackMode >= 3)
         for (uint32_t j : list)
         {
             firstRx = firstRx || gtRecv.count({i, key, j}) > 0;
         }
         if (P.retxSuppress >= 2)
         {
-            Simulator::Schedule(Seconds(P.suppressWait), &LaqrSim::RetryDecide, this, i, key, firstRx);
+            Simulator::Schedule(Seconds(P.suppressWait),
+                                &LaqrSim::RetryDecide,
+                                this,
+                                i,
+                                key,
+                                firstRx);
         }
         else
         {
@@ -2101,9 +2207,9 @@ LaqrSim::Report() const
               << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
               << sendFails << std::endl;
     {
-        // richer metrics (diagnostic only, stderr): delay percentiles over delivered packets, projected
-        // lifetime of every sensor (e_ini * T / energy used; the first-node lifetime above is the
-        // minimum), and Jain's fairness index of energy use across sensors
+        // richer metrics (diagnostic only, stderr): delay percentiles over delivered packets,
+        // projected lifetime of every sensor (e_ini * T / energy used; the first-node lifetime
+        // above is the minimum), and Jain's fairness index of energy use across sensors
         std::vector<double> d, life, use;
         for (auto& [k, v] : delivered)
         {
@@ -2133,7 +2239,8 @@ LaqrSim::Report() const
             s2 += u * u;
         }
         double jain = s2 > 0 ? s1 * s1 / (use.size() * s2) : 1.0;
-        // delivery per round of generation (learning curve): packets generated in round r and delivered
+        // delivery per round of generation (learning curve): packets generated in round r and
+        // delivered
         std::vector<double> gr(P.rounds + 1, 0.0), dr(P.rounds + 1, 0.0);
         for (auto& [k, t] : t0)
         {
@@ -2151,26 +2258,37 @@ LaqrSim::Report() const
                   << " delayP99=" << pct(d, 0.99) << " lifeP10=" << pct(life, 0.1)
                   << " lifeP50=" << pct(life, 0.5) << " energyJain=" << jain << std::endl;
     }
-    std::cerr << "debug meanRho=" << (rhoN > 0 ? rhoSum / rhoN : 0) << " qlarDist50m=" << qlarDist[0] << "/" << qlarDist[1] << "/" << qlarDist[2]
-              << "/" << qlarDist[3] << "/" << qlarDist[4] << "/" << qlarDist[5]
+    std::cerr << "debug meanRho=" << (rhoN > 0 ? rhoSum / rhoN : 0)
+              << " qlarDist50m=" << qlarDist[0] << "/" << qlarDist[1] << "/" << qlarDist[2] << "/"
+              << qlarDist[3] << "/" << qlarDist[4] << "/" << qlarDist[5]
               << " exhausted=" << retxExhausted << " exhaustedNoRx=" << exhaustedNoRx
               << " loopDrops=" << loopDrops << " holeCached=" << qlarHoleCached
               << " helloSkipped=" << helloSkipped << " helloRx=" << helloRx << " dataRx=" << dataRx
               << " candRx=" << candRx << " voidDrops=" << voidDrops << " gen=" << gen
+              << " dataTx=" << dataTx << " fwdNodes=" <<
+        [this] {
+            size_t f = 0;
+            for (auto& n : S)
+            {
+                f += n.forwarded.size();
+            }
+            return f;
+        }()
               << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
               << " retxTx=" << retxTx << " retrySent=" << retrySent
-              << " retrySentSpurious=" << retrySentSpurious << " retrySuppressed=" << retrySuppressed
-              << " suppressedSpurious=" << suppressedSpurious << " ackOk=" << ackOk << " ackFail=" << ackFail
-              << " gtN=" << gtN << " estMean=" << (gtN ? gtY / gtN : 0)
-              << " estCorr=" << (gtN ? gtYc / gtN : 0) << " trueMean=" << (gtN ? gtT / gtN : 0)
-              << " allTrue=" << (allN ? allT / allN : 0) << " fnNotFwd=" << fnNotFwd
-              << " fnMissed=" << fnMissed << " fpOther=" << fpOther << " hopN=" << hopN
-              << " hopMiss=" << (hopN ? hopMiss / hopN : 0)
+              << " retrySentSpurious=" << retrySentSpurious
+              << " retrySuppressed=" << retrySuppressed << " floorStops=" << floorStops
+              << " gatedOut=" << gatedOut << " gateReleased=" << gateReleased
+              << " gateCleared=" << gateCleared << " suppressedSpurious=" << suppressedSpurious
+              << " ackOk=" << ackOk << " ackFail=" << ackFail << " gtN=" << gtN
+              << " estMean=" << (gtN ? gtY / gtN : 0) << " estCorr=" << (gtN ? gtYc / gtN : 0)
+              << " trueMean=" << (gtN ? gtT / gtN : 0) << " allTrue=" << (allN ? allT / allN : 0)
+              << " fnNotFwd=" << fnNotFwd << " fnMissed=" << fnMissed << " fpOther=" << fpOther
+              << " hopN=" << hopN << " hopMiss=" << (hopN ? hopMiss / hopN : 0)
               << " hopPredRule=" << (hopN ? hopPredRule / hopN : 0)
-              << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0)
-              << " cN=" << cN << " cTrue=" << (cN ? cT / cN : 0)
-              << " cMarg=" << (cN ? cMarg / cN : 0) << " recN1=" << recN1
-              << " recY1=" << (recN1 ? recY1 / recN1 : 0)
+              << " hopPredTrue=" << (hopN ? hopPredTrue / hopN : 0) << " cN=" << cN
+              << " cTrue=" << (cN ? cT / cN : 0) << " cMarg=" << (cN ? cMarg / cN : 0)
+              << " recN1=" << recN1 << " recY1=" << (recN1 ? recY1 / recN1 : 0)
               << " recYc1=" << (recN1 ? recYc1 / recN1 : 0)
               << " recT1=" << (recN1 ? recT1 / recN1 : 0)
               << " hopPredCond=" << (hopN ? hopPredCond / hopN : 0)
@@ -2189,8 +2307,7 @@ LaqrSim::Report() const
         std::cerr << (b > 1 ? ";" : "") << a0N[b] << ":" << a0F[b] << ":" << a1N[b] << ":"
                   << a1F[b];
     }
-    std::cerr
-              << " theta=" << (thetaN ? thetaSum / thetaN : 0)
+    std::cerr << " theta=" << (thetaN ? thetaSum / thetaN : 0)
               << " dupRate=" << (dupN ? dupHeard / dupN : 0)
               << " fastFrac=" << fastRounds / std::max(1.0, double(S.size()) * P.rounds)
               << " g1=" << (g1N ? g1Sum / g1N : 0) << std::endl;
@@ -2354,24 +2471,42 @@ main(int argc, char* argv[])
                  "QLAR: resend sink hops up to the retransmission limit",
                  P.qlarSinkRetx);
     cmd.AddValue("retxJitter", "random extra implicit-ACK timeout U(0, x) s", P.retxJitter);
+    cmd.AddValue("gate",
+                 "Audibility gating: 1 all better-ranked audible, 2 top-ranked audible, 3 at most "
+                 "one hidden",
+                 P.gate);
+    cmd.AddValue("gateRelease",
+                 "With --gate: 1 = a sender's retry releases candidates that declined its copy",
+                 P.gateRelease);
+    cmd.AddValue("floorEta",
+                 "LAQR-ST: floor-aware list stop, Q <= eta*pi/(1-pi) (0 = off)",
+                 P.floorEta);
+    cmd.AddValue("floorPiMin", "LAQR-ST: ignore floor estimates below this", P.floorPiMin);
     cmd.AddValue("retxSuppress",
                  "cancel a retry if a shallower node was overheard sending the packet (1: at retry "
                  "time, 2: after suppressWait more)",
                  P.retxSuppress);
-    cmd.AddValue("suppressWait", "retxSuppress=2: extra wait before the retry decision (s)",
+    cmd.AddValue("suppressWait",
+                 "retxSuppress=2: extra wait before the retry decision (s)",
                  P.suppressWait);
     cmd.AddValue("killRound", "round at which nodes fail (0 = never)", P.killRound);
     cmd.AddValue("killFrac", "fraction of non-source sensors that fail at killRound", P.killFrac);
     cmd.AddValue("killSink", "number of surface sinks that also fail at killRound", P.killSink);
     cmd.AddValue("mcm", "1 = meandering-current mobility (Caruso et al. 2008)", P.mcm);
     cmd.AddValue("mcmVz", "meandering current: vertical random-walk speed (m/s)", P.mcmVz);
-    cmd.AddValue("holeR", "radius of a node-free sphere at the volume centre (m; 0 = none)", P.holeR);
+    cmd.AddValue("holeR",
+                 "radius of a node-free sphere at the volume centre (m; 0 = none)",
+                 P.holeR);
     cmd.AddValue("eIni", "initial battery energy per sensor (J); 1000 = as in the paper", P.eIni);
     cmd.AddValue("psiT", "modem transmit power draw (W); 2 = as in QLFR", P.psiT);
     cmd.AddValue("psiR", "modem receive power draw (W); 0.5 = as in QLFR", P.psiR);
     cmd.AddValue("psiIdle", "modem idle/listening power (W); 0 = as in the paper", P.psiIdle);
-    cmd.AddValue("payloadBytes", "fixed data payload, header added on top (0 = 63-byte total)", P.payloadBytes);
-    cmd.AddValue("adaptRho", "self-tuning rho: target failed-hop rate (0 = fixed --rho)", P.adaptRho);
+    cmd.AddValue("payloadBytes",
+                 "fixed data payload, header added on top (0 = 63-byte total)",
+                 P.payloadBytes);
+    cmd.AddValue("adaptRho",
+                 "self-tuning rho: target failed-hop rate (0 = fixed --rho)",
+                 P.adaptRho);
     cmd.AddValue("rhoMin", "self-tuning rho: lower bound", P.rhoMin);
     cmd.AddValue("rhoMax", "self-tuning rho: upper bound", P.rhoMax);
     cmd.AddValue("rhoEta", "self-tuning rho: step in log10(1 - rho) per hop", P.rhoEta);
