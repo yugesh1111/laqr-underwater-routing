@@ -191,6 +191,69 @@ What the screen shows:
 
 Both are compared with LAQR-E, QLFR-97-SR, QLFR as published and QLAR.
 
-## 7. Held-out evaluation
+## 7. Held-out evaluation of gating (`results/ns3_eval_st.csv`, 1,920 runs; full tables `results/ns3_summary_st.md`)
 
-`run_eval_st.sh`: 1,920 runs on evaluation seeds 0–9, all 8 scenarios, at K = 9 and without fading. Report: `report_st.py` → `results/ns3_summary_st.md`, `results/ns3_st_frontier.png`. Results are added when the runs finish.
+**Setup.**
+- `run_eval_st.sh`: evaluation seeds 0–9, all 8 scenarios, at the measured fading level (Rician K = 9) and without fading.
+- Design frozen on the development seeds before any of these runs.
+- Both families get the same mechanisms.
+- The earlier rows for LAQR-E, QLFR-SR, QLFR and QLAR are reused unchanged (same seeds, same scenarios).
+
+**Pooled, K = 9:**
+
+| Protocol | Delivery | Energy (J) | J / delivered packet | First-node lifetime (s) | Forwarders / packet | Delay (s) |
+|---|---|---|---|---|---|---|
+| QLFR as published | 0.768 | 4,227 | 24.7 | 52,679 | – | 2.31 |
+| QLFR-SR (1 retry) | 0.877 | 4,144 | 21.1 | 46,505 | – | 3.09 |
+| QLFR-97-SR (1 retry) | 0.909 | 4,476 | 22.0 | 42,445 | 36.8 | 3.18 |
+| QLAR (2025) | 0.472 | 4,376 | 42.7 | 44,693 | – | 4.75 |
+| LAQR-E (1 retry) | 0.899 | 4,174 | 20.6 | 47,078 | – | 3.23 |
+| QLFR-97 + 3 retries, no gating | 0.951 | 5,119 | 23.6 | 36,061 | 39.5 | 3.75 |
+| LAQR + 3 retries, no gating | 0.967 | 5,227 | 23.3 | 37,086 | 38.3 | 3.90 |
+| QLFR-97 + gating + 3 retries | 0.943 | 4,022 | 18.9 | 45,231 | 23.6 | 4.20 |
+| **LAQR + gating + 2 retries** | 0.900 | **3,357** | **16.7** | **58,042** | **17.2** | 3.92 |
+| **LAQR + gating + 3 retries** | **0.941** | 3,866 | 18.1 | 49,708 | 20.6 | 4.35 |
+
+**Pooled, no fading:**
+
+| Protocol | Delivery | Energy (J) | J / delivered packet | First-node lifetime (s) | Forwarders / packet | Delay (s) |
+|---|---|---|---|---|---|---|
+| QLFR as published | 0.783 | 4,309 | 24.2 | 51,370 | – | 2.01 |
+| QLFR-SR (1 retry) | 0.876 | 4,212 | 21.2 | 45,977 | – | 2.72 |
+| QLFR-97-SR (1 retry) | 0.917 | 4,838 | 23.2 | 39,924 | 45.7 | 2.92 |
+| QLAR (2025) | 0.507 | 3,974 | 36.9 | 48,979 | – | 3.99 |
+| LAQR-E (1 retry) | 0.912 | 4,540 | 21.3 | 45,318 | – | 2.88 |
+| QLFR-97 + 3 retries, no gating | 0.946 | 5,484 | 25.2 | 33,870 | 48.8 | 3.52 |
+| LAQR + 3 retries, no gating | 0.960 | 5,591 | 24.4 | 37,212 | 46.5 | 3.59 |
+| QLFR-97 + gating + 3 retries | 0.943 | 4,024 | 18.5 | 45,514 | 27.4 | 2.94 |
+| **LAQR + gating + 2 retries** | 0.936 | **3,474** | **16.2** | **56,652** | **21.2** | 2.72 |
+| **LAQR + gating + 3 retries** | **0.946** | 3,802 | 17.3 | 51,772 | 23.3 | 2.94 |
+
+**Paired results.** Per seed, 8 scenarios; delivery verdicts are Holm-corrected within each comparison. Each cell gives K = 9 / no fading. Delivery and energy figures are means over the 8 scenarios.
+
+| LAQR + gating + 3 retries against | Delivery (points) | Energy | First-node lifetime | Better on both | Same delivery, less energy | Lower delivery |
+|---|---|---|---|---|---|---|
+| QLFR-SR | +6.4 / +7.0 (+3.0 to +9.5; higher in 8 / 7 scenarios) | 0.93× / 0.90× | 1.07× / 1.12× | 6 / 5 | 0 / 1 | 0 / 0 |
+| LAQR-E | +3.5 / +2.8 | 0.92× / 0.85× | 1.06× / 1.16× | 5 / 5 | 2 / 2 | 0 / 0 |
+| QLFR-97-SR | +2.8 / +2.6 | 0.86× / 0.78× | 1.19× / 1.32× | 4 / 5 | 3 / 2 | 0 / 0 |
+| QLFR as published | +14.4 / +13.6 | 0.88× / 0.86× | 1.02× / 1.07× | 7 / 6 | 0 / 1 | 0 / 0 |
+| QLAR | +43.6 / +41.1 | 0.83× / 0.89× | 1.18× / 1.14× | 7 / 5 | 0 / 0 | 0 / 0 |
+| QLFR-97 + gating + 3 retries (same bundle) | −0.1 / +0.4 | 0.96× / 0.94× | 1.10× / 1.14× | 0 / 1 | 6 / 5 | 0 / 0 |
+| LAQR + 3 retries, no gating | −2.5 / −1.2 | 0.76× / 0.72× | 1.36× / 1.44× | 0 / 1 | 2 / 0 | 5 / 7 |
+| *QLFR-97 gating vs QLFR-97 3 retries, no gating* | −0.6 / 0.0 | 0.80× / 0.74× | 1.25× / 1.34× | 0 / 1 | 4 / 4 | 2 / 2 |
+
+The rest of each row is scenarios where delivery is higher but more energy is spent, delivery is higher at less energy per delivered packet, or no difference is significant. The more-energy cases are all at 10 sources. There, gating with 3 retries delivers about 9 points more than LAQR-E or the QLFR variants for about 1.1× the energy, and 28–30 points more than QLFR as published for 1.3–1.4×.
+
+**What the held-out evaluation confirms.**
+
+1. **Against the protocols as published and tuned, gating improves both axes.**
+   - It delivers more than QLFR-SR in every scenario: significantly in 8 of 8 at K = 9 and 7 of 8 without fading.
+   - It uses 7–10% less energy, and is better on both in 5–6 scenarios.
+   - Against LAQR-E and QLFR-97-SR it is better on both, or equal in delivery for less energy, in 7 of 8 scenarios.
+2. **Within a family, gating is a frontier move, not a free gain.** With the same 3 retries, it cuts energy to 0.72–0.80× and lengthens first-node lifetime 1.25–1.44×. In exchange, delivery falls 0–2.5 points; LAQR is significantly lower in 5 (K = 9) and 7 (no fading) of 8 scenarios.
+3. **The gain belongs to the rule, not to LAQR.** Given the same bundle, LAQR and QLFR-97 deliver the same: within 0.5 points pooled, and significantly different in only 1–2 scenarios, where LAQR is higher. LAQR uses 4–6% less energy and lasts 10–14% longer.
+4. **Delay.** At K = 9, gating with 3 retries adds 1.1 s against LAQR-E (4.35 s against 3.23 s) and 0.45 s against 3 retries without gating. Without fading the delay is unchanged against LAQR-E (2.94 s against 2.88 s) and 0.65 s *lower* than 3 retries without gating, because fewer forks mean less contention.
+
+## 8. Held-out evaluation of progress memory (`results/ns3_eval_pm.csv`; running)
+
+`SET=pm ./run_eval_st.sh`: `laqr_pm3`, `q97_pm3`, `laqr_pm2` on the same seeds, scenarios and seed sets. Report: `python3 report_st.py pm` → `results/ns3_summary_pm.md`, `results/ns3_pm_frontier.png` and the paper figure. Results are added when the runs finish.
