@@ -1,5 +1,6 @@
 """Adds/refreshes the 'PDFs to download' sheet in the literature-survey master workbook.
-Titles are the publishers' registered titles (Crossref, checked 23 Nov 2026; see docs/literature_survey/link_check_2026-11-23.md)."""
+Titles are the publishers' registered titles (Crossref, checked 23 Nov 2026; see docs/literature_survey/link_check_2026-11-23.md;
+Hydrocast checked on Crossref 27 Nov 2026)."""
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
@@ -54,6 +55,8 @@ rows = [
   'DBR: Depth-Based Routing for Underwater Sensor Networks', 'H. Yan, Z. Shi, J.-H. Cui', 'NETWORKING 2008, LNCS', '10.1007/978-3-540-79549-0_7', '', 'Springer (college login)', 'DBR_Yan2008.pdf'),
  ('5 - Classic baselines', 'First Q-learning UASN routing (implemented in Python)', 2010,
   'QELAR: A Machine-Learning-Based Adaptive Routing Protocol for Energy-Efficient and Lifetime-Extended Underwater Sensor Networks', 'T. Hu, Y. Fei', 'IEEE Trans. Mobile Comput., 2010', '10.1109/TMC.2010.28', '', IEEE, 'QELAR_Hu2010.pdf'),
+ ('5 - Classic baselines', 'Forwarder set restricted to mutually audible nodes (closest prior work to audibility gating, Sec. VI)', 2010,
+  'Pressure Routing for Underwater Sensor Networks (Hydrocast)', 'U. Lee, P. Wang, Y. Noh, L. F. M. Vieira, M. Gerla, J.-H. Cui', 'IEEE INFOCOM 2010, pp. 1-9', '10.1109/INFCOM.2010.5461986', '', IEEE, 'Hydrocast_INFOCOM2010.pdf'),
  ('5 - Classic baselines', 'RL multi-path routing with channel awareness', 2019,
   'CARMA: Channel-Aware Reinforcement Learning-Based Multi-Path Adaptive Routing for Underwater Wireless Sensor Networks', 'V. Di Valerio et al.', 'IEEE J. Sel. Areas Commun., 2019', '10.1109/JSAC.2019.2933968', 'https://ece.northeastern.edu/fac-ece/basagni/papers/DiValerioLPPSB19.pdf', 'Free copy', 'CARMA_JSAC2019.pdf'),
 ]

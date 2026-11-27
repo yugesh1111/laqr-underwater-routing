@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Mechanism checks for LAQR-E: each new part does what it is designed to do. Small runs (100 nodes, 10 rounds).
+# Mechanism checks for LAQR-E and the duplicate filters: each part does what it is designed to do.
+# Small runs (100 nodes, 10 rounds).
 # Usage: ./check_mechanisms.sh [ns3_dir]
 set -uo pipefail
 NS3=${1:-/home/user/ns-3}
@@ -27,5 +28,20 @@ ok "survival model off: g is not learned (g1=$(val "$NA" g1))" '[ "$(val "$NA" g
 ok "survival model changes decisions when on (outputs differ)" '[ "$(echo "$A" | head -1)" != "$(echo "$NA" | head -1)" ]'
 P=$(echo "$A" | head -1 | cut -d, -f5)
 ok "delivery ratio is a probability (pdr=$P)" 'python3 -c "import sys; sys.exit(0 if 0 <= float(\"$P\") <= 1 else 1)"'
+# duplicate filters (Sec. VI, space-time anypath): off by default, active when enabled, and effective
+R3="${ER/--retx=1/--retx=3} --retxSuppress=1"
+U=$($BIN $C $R3 2>&1)
+ok "gating and progress memory stay off by default (gatedOut=$(val "$U" gatedOut))" '[ "$(val "$U" gatedOut)" = 0 ] && [ "$(val "$U" gateReleased)" = 0 ]'
+ok "hidden share of better-ranked candidates is a probability (hiddenShare=$(val "$U" hiddenShare))" 'python3 -c "import sys; h=float(\"$(val "$U" hiddenShare)\"); sys.exit(0 if 0 < h < 1 else 1)"'
+GT=$($BIN $C $R3 --gate=3 --gateRelease=1 2>&1)
+ok "gating declines copies and retries release some (gatedOut=$(val "$GT" gatedOut), released=$(val "$GT" gateReleased))" '[ "$(val "$GT" gatedOut)" -gt 0 ] && [ "$(val "$GT" gateReleased)" -gt 0 ]'
+ok "gating cuts distinct forwarders ($(val "$GT" fwdNodes) < $(val "$U" fwdNodes))" '[ "$(val "$GT" fwdNodes)" -lt "$(val "$U" fwdNodes)" ]'
+ok "the attempt number reaches candidates: copies are declined on the last attempt (gatedOnLast=$(val "$GT" gatedOnLast))" '[ "$(val "$GT" gatedOnLast)" -gt 0 ]'
+GA=$($BIN $C $R3 --gate=3 --gateRelease=1 --gateAttempts=1 2>&1)
+ok "gateAttempts=1 opens later attempts (gateOpened=$(val "$GA" gateOpened), gatedOnLast=$(val "$GA" gatedOnLast))" '[ "$(val "$GA" gateOpened)" -gt 0 ] && [ "$(val "$GA" gatedOnLast)" = 0 ]'
+PM=$($BIN $C $R3 --progressMemory=1 2>&1)
+ok "stale copies occur, and progress memory cuts distinct forwarders ($(val "$PM" fwdNodes) < $(val "$U" fwdNodes), candBehind=$(val "$U" candBehind))" '[ "$(val "$U" candBehind)" -gt 0 ] && [ "$(val "$PM" fwdNodes)" -lt "$(val "$U" fwdNodes)" ]'
+QG=$($BIN $C --protocol=qlfr --retx=3 --ackWait=0.5 --retxSuppress=1 --gate=3 --gateRelease=1 2>&1)
+ok "gating applies to QLFR too (gatedOut=$(val "$QG" gatedOut))" '[ "$(val "$QG" gatedOut)" -gt 0 ]'
 echo "passed $pass, failed $fail"
 [ $fail -eq 0 ]

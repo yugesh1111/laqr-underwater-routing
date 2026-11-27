@@ -1,11 +1,15 @@
-"""Space-time anypath: held-out evaluation report.
+"""Duplicate filters for holding-time anypath: held-out evaluation reports.
 
-Reads results/ns3_eval_st.csv (run_eval_st.sh: laqr_st, laqr_st2, laqr_r3s, q97_sr, q97_r3s, q97_st)
-and reuses the unchanged earlier rows for the same seeds and scenarios:
+Usage: python3 report_st.py [st|pm]
+  st (default): audibility gating with retry release. Reads results/ns3_eval_st.csv (run_eval_st.sh:
+      laqr_st, laqr_st2, laqr_r3s, q97_sr, q97_r3s, q97_st); writes results/ns3_summary_st.md and
+      results/ns3_st_frontier.png.
+  pm: progress memory. Also reads results/ns3_eval_pm.csv (SET=pm: laqr_pm3, q97_pm3, laqr_pm2); writes
+      results/ns3_summary_pm.md and results/ns3_pm_frontier.png.
+Both reuse the unchanged earlier rows for the same seeds and scenarios:
   - eval (no fading): laqr_e, qlfr_sr, qlar from ns3_eval_v2.csv; qlfr (as published) from ns3_eval_er.csv;
   - kmeas9_eval (Rician K = 9, the lowest fading measured at sea): ns3_eval_measured.csv.
-
-Writes results/ns3_summary_st.md and results/ns3_st_frontier.png.
+QLFR-SR is stored as qlfr_h2r (beacons every second round, one retry) in those files.
 
 Statistics as in the rest of the paper: per seed, a scenario's metrics are averaged over its densities;
 differences and ratios are taken per seed; mean and 95% CI (t, 9 d.o.f.). Delivery verdicts are
@@ -17,6 +21,7 @@ gives at least the QLFR point's delivery at its energy (and vice versa). Points 
 family's energy range are reported as not comparable rather than extrapolated.
 """
 
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -30,6 +35,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
 
 R = Path(__file__).resolve().parent / "results"
+PAPER_FIG = Path(__file__).resolve().parent.parent / "docs" / "paper" / "overleaf" / "figures"
 ROUNDS = 50
 SETS = [("kmeas9_eval", "Measured fading (Rician K = 9), seeds 0–9"), ("eval", "No fading, seeds 0–9")]
 NAMES = {
@@ -43,38 +49,64 @@ NAMES = {
     "qlfr_sr": "QLFR-SR (1 retry)",
     "qlfr": "QLFR as published",
     "qlar": "QLAR (2025)",
+    "laqr_pm3": "LAQR + 3 retries + progress memory",
+    "laqr_pm2": "LAQR + 2 retries + progress memory",
+    "q97_pm3": "QLFR-97 + 3 retries + progress memory",
 }
-LAQR = ["laqr_st2", "laqr_st", "laqr_e", "laqr_r3s"]
-QLFR = ["qlfr", "qlfr_sr", "q97_sr", "q97_st", "q97_r3s"]
-ORDER = LAQR + QLFR + ["qlar"]
 METRICS = ["pdr", "delay", "energy_used", "lifetime", "jpp", "fwdpp"]
-# (ours, baseline) pairs reported with paired CIs; the last two isolate gating within each family
-PAIRS = [
-    ("laqr_st", "laqr_e"),
-    ("laqr_st", "qlfr_sr"),
-    ("laqr_st", "q97_sr"),
-    ("laqr_st", "q97_r3s"),
-    ("laqr_st", "q97_st"),
-    ("laqr_st", "qlfr"),
-    ("laqr_st", "qlar"),
-    ("laqr_st", "laqr_r3s"),
-    ("q97_st", "q97_r3s"),
-]
+# Per report: protocol families (for the frontier), (ours, baseline) pairs with paired CIs, outputs.
+REPORTS = {
+    "st": dict(
+        laqr=["laqr_st2", "laqr_st", "laqr_e", "laqr_r3s"],
+        qlfr=["qlfr", "qlfr_sr", "q97_sr", "q97_st", "q97_r3s"],
+        # the last two isolate gating within each family
+        pairs=[("laqr_st", "laqr_e"), ("laqr_st", "qlfr_sr"), ("laqr_st", "q97_sr"), ("laqr_st", "q97_r3s"),
+               ("laqr_st", "q97_st"), ("laqr_st", "qlfr"), ("laqr_st", "qlar"), ("laqr_st", "laqr_r3s"),
+               ("q97_st", "q97_r3s")],
+        filled=("laqr_st", "laqr_st2", "q97_st"),
+        bars=["q97_r3s", "q97_st", "laqr_r3s", "laqr_st", "laqr_st2"],
+        title="Space-time anypath (audibility gating with retry release)",
+        md="ns3_summary_st.md",
+        png="ns3_st_frontier.png",
+    ),
+    "pm": dict(
+        laqr=["laqr_st2", "laqr_st", "laqr_e", "laqr_pm2", "laqr_pm3", "laqr_r3s"],
+        qlfr=["qlfr", "qlfr_sr", "q97_sr", "q97_st", "q97_pm3", "q97_r3s"],
+        # the first two isolate progress memory within each family (same retries, same suppression)
+        pairs=[("laqr_pm3", "laqr_r3s"), ("q97_pm3", "q97_r3s"), ("laqr_pm3", "laqr_e"), ("laqr_pm3", "q97_sr"),
+               ("laqr_pm3", "q97_pm3"), ("laqr_pm3", "qlfr"), ("laqr_pm3", "qlar"), ("laqr_pm2", "laqr_e"),
+               ("laqr_pm2", "q97_sr"), ("laqr_pm2", "laqr_st")],
+        filled=("laqr_pm3", "laqr_pm2", "q97_pm3", "laqr_st", "laqr_st2", "q97_st"),
+        bars=["q97_r3s", "q97_pm3", "q97_st", "laqr_r3s", "laqr_pm3", "laqr_pm2", "laqr_st"],
+        title="Progress memory (and audibility gating)",
+        md="ns3_summary_pm.md",
+        png="ns3_pm_frontier.png",
+        pdf="space_time_frontier.pdf",  # the paper's figure
+    ),
+}
+CFG = REPORTS["st"]
+LAQR, QLFR = CFG["laqr"], CFG["qlfr"]
+ORDER = LAQR + QLFR + ["qlar"]
+PAIRS = CFG["pairs"]
 
 
-def load():
+def load(with_pm=False):
     st = pd.read_csv(R / "ns3_eval_st.csv")
     st = st[st.columns[:24]]
+    if with_pm:
+        pm = pd.read_csv(R / "ns3_eval_pm.csv")
+        st = pd.concat([st, pm[pm.columns[:24]]], ignore_index=True)
     v2 = pd.read_csv(R / "ns3_eval_v2.csv")
     er = pd.read_csv(R / "ns3_eval_er.csv")
     me = pd.read_csv(R / "ns3_eval_measured.csv")
     parts = [
         st,
-        v2[(v2.seedset == "eval") & v2.variant.isin(["laqr_e", "qlfr_sr", "qlar"])],
+        v2[(v2.seedset == "eval") & v2.variant.isin(["laqr_e", "qlfr_h2r", "qlar"])],
         er[(er.seedset == "eval") & (er.variant == "qlfr")],
-        me[(me.seedset == "kmeas9_eval") & me.variant.isin(["laqr_e", "qlfr_sr", "qlfr", "qlar"])],
+        me[(me.seedset == "kmeas9_eval") & me.variant.isin(["laqr_e", "qlfr_h2r", "qlfr", "qlar"])],
     ]
     d = pd.concat(parts, ignore_index=True).dropna(subset=["pdr"])
+    d["variant"] = d.variant.replace({"qlfr_h2r": "qlfr_sr"})
     d["jpp"] = d.energy_used / (d.sources * ROUNDS * d.pdr.clip(lower=1e-3))
     # distinct forwarders per generated packet (only the new runs record it)
     d["fwdpp"] = d.fwdNodes / d.gen if "fwdNodes" in d else np.nan
@@ -162,7 +194,7 @@ def paired_tables(dd):
             "| Scenario | ΔPDR (points) | Holm p | Energy ratio | J/pkt ratio | Lifetime ratio | Δdelay (s) | Verdict |",
             "|---|---|---|---|---|---|---|---|",
         ]
-        for (lab, dp, er_, jr, lr, dl), pa in zip(rows, adj):
+        for (lab, dp, er_, jr, lr, dl), pa in zip(rows, adj, strict=True):
             v = r.verdict(dp, er_, jr)
             if pa >= 0.05 and ("PDR" in v and "same PDR" not in v):
                 v += " (not significant after Holm)"
@@ -204,7 +236,7 @@ def figure(d):
     ax.append(fig.add_subplot(1, 3, 2, sharey=ax[0]))
     bx = fig.add_subplot(1, 3, 3)
     style = {v: ("#1f4e9e", "o") for v in LAQR} | {v: ("#888888", "s") for v in QLFR} | {"qlar": ("#2a9d8f", "x")}
-    for a, (ss, title) in zip(ax, SETS):
+    for a, (ss, title) in zip(ax, SETS, strict=True):
         dd = d[d.seedset == ss]
         for fam, col, lab in [(LAQR, "#1f4e9e", "LAQR family"), (QLFR, "#888888", "QLFR family")]:
             pts = sorted(
@@ -212,10 +244,10 @@ def figure(d):
                 for v in fam
                 if (dd.variant == v).any()
             )
-            a.plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=1, alpha=0.5)
+            a.plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=1, alpha=0.5, label=lab)
             for e, p, v in pts:
                 c, m = style[v]
-                filled = v in ("laqr_st", "laqr_st2", "q97_st")
+                filled = v in CFG["filled"]
                 a.plot(e, p, marker=m, color=c, ms=7, mfc=c if filled else "white", ls="")
                 a.annotate(v, (e, p), fontsize=7, xytext=(4, -9), textcoords="offset points")
         q = dd[dd.variant == "qlar"]
@@ -226,15 +258,15 @@ def figure(d):
         a.set_xlabel("Network energy (J), mean over all scenarios")
         a.grid(alpha=0.3)
     ax[0].set_ylabel("Delivery ratio")
-    ax[0].plot([], [], "o", color="#1f4e9e", mfc="#1f4e9e", label="with audibility gating (filled)")
-    ax[0].plot([], [], "o", color="#1f4e9e", mfc="white", label="without gating (open)")
+    ax[0].plot([], [], "o", color="#1f4e9e", mfc="#1f4e9e", label="with a duplicate filter (filled)")
+    ax[0].plot([], [], "o", color="#1f4e9e", mfc="white", label="without (open)")
     ax[0].legend(fontsize=7, loc="lower right")
     dd = d[d.seedset == SETS[0][0]]
-    bars = [v for v in ["q97_r3s", "q97_st", "laqr_r3s", "laqr_st", "laqr_st2"] if dd[dd.variant == v].fwdpp.notna().any()]
+    bars = [v for v in CFG["bars"] if dd[dd.variant == v].fwdpp.notna().any()]
     vals = [dd[dd.variant == v].fwdpp.mean() for v in bars]
-    for i, (v, y) in enumerate(zip(bars, vals)):
-        # family colour; solid = with audibility gating, faded = without
-        bx.bar(i, y, color="#888888" if v.startswith("q97") else "#1f4e9e", alpha=1.0 if "_st" in v else 0.45)
+    for i, (v, y) in enumerate(zip(bars, vals, strict=True)):
+        # family colour; solid = with a duplicate filter, faded = without
+        bx.bar(i, y, color="#888888" if v.startswith("q97") else "#1f4e9e", alpha=1.0 if v in CFG["filled"] else 0.45)
         bx.annotate(f"{y:.1f}", (i, y), ha="center", va="bottom", fontsize=8)
     bx.set_xticks(range(len(bars)))
     bx.set_xticklabels(bars, fontsize=8, rotation=20)
@@ -242,17 +274,26 @@ def figure(d):
     bx.set_title(f"Forking, {SETS[0][1].split(',')[0]}", fontsize=10)
     bx.grid(alpha=0.3, axis="y")
     plt.tight_layout()
-    plt.savefig(R / "ns3_st_frontier.png", dpi=150)
+    plt.savefig(R / CFG["png"], dpi=150)
+    if "pdf" in CFG:
+        plt.savefig(PAPER_FIG / CFG["pdf"])
 
 
 def main():
-    d = load()
+    global CFG, LAQR, QLFR, ORDER, PAIRS
+    which = sys.argv[1] if len(sys.argv) > 1 else "st"
+    CFG = REPORTS[which]
+    LAQR, QLFR, PAIRS = CFG["laqr"], CFG["qlfr"], CFG["pairs"]
+    ORDER = LAQR + QLFR + ["qlar"]
+    d = load(with_pm=which == "pm")
     out = [
-        "# Space-time anypath: held-out evaluation",
+        f"# {CFG['title']}: held-out evaluation",
         "",
         "Gating = audibility-gated forwarding with retry release (`--gate=3 --gateRelease=1`), with retry "
-        "suppression (`--retxSuppress=1`). QLFR-97 = QLFR with delivery target 0.97 and sparse beacons. "
-        "Design frozen on development seeds 101–103 (`ns3_gate_dev.csv`, `ns3_st_dev*.csv`).",
+        "suppression (`--retxSuppress=1`). Progress memory (`--progressMemory=1`): a candidate ignores a copy "
+        "of a packet it has already heard from a node shallower than the copy's sender. QLFR-97 = QLFR with "
+        "delivery target 0.97 and sparse beacons. Designs frozen on development seeds 101–103 "
+        "(`ns3_gate_dev.csv`, `ns3_st_dev*.csv`, `ns3_pm_dev.csv`).",
         "Absolute table: PDR / network energy (J). Ratios are ours / baseline. Mean ± 95% CI over 10 seeds.",
         "",
     ]
@@ -264,9 +305,9 @@ def main():
         out += ["### Per scenario", ""] + absolute_table(dd) + [""]
         out += ["### Frontier", ""] + frontier_table(dd) + [""]
         out += paired_tables(dd)
-    (R / "ns3_summary_st.md").write_text("\n".join(out) + "\n")
+    (R / CFG["md"]).write_text("\n".join(out) + "\n")
     figure(d)
-    print("wrote", R / "ns3_summary_st.md", "and", R / "ns3_st_frontier.png")
+    print("wrote", R / CFG["md"], "and", R / CFG["png"])
 
 
 if __name__ == "__main__":

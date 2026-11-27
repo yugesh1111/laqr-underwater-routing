@@ -14,6 +14,16 @@ A new diagnostic counts how many distinct nodes forward each packet (`fwdNodes`,
 
 A shortest path from the sea floor to the surface needs about 5–6 hops, yet every packet is forwarded by about 33 nodes.
 
+**How often a candidate cannot hear a better-ranked one.** A read-only counter (`hiddenShare`) checks, at every candidate reception, each better-ranked sensor in the list. It counts the sensor as hidden if it is not fresh in the candidate's neighbour table. Same run:
+
+| Protocol | Better-ranked sensors hidden from the candidate |
+|---|---|
+| LAQR-E | 39% |
+| QLFR-SR | 38% |
+| QLFR as published | 52% |
+
+Geometry predicts the 38–39% of LAQR-E and QLFR-SR. Under a hard-range model, two points drawn uniformly in a sphere of radius R are more than R apart with probability exactly 17/32. For candidates in the upper half-sphere (shallower than the sender), a Monte Carlo of 2 × 10⁶ pairs gives 0.38. If each candidate must also gain at least R/4 or R/2 in depth, it gives 0.29 or 0.16.
+
 The cause is in holding-time anypath itself. A candidate suppresses its forward only if it overhears a better-ranked candidate forwarding first. Candidates sit anywhere within the sender's range, so they are often out of range of each other. A candidate that cannot hear a better-ranked one forwards a duplicate whenever both received. The two copies then travel separate paths and fork again at later hops.
 
 That redundancy is never chosen; it is a side effect of the geometry. It costs transmit energy and listening energy at about 34 neighbours per transmission. It also adds interference, the source of the common-mode floor in Theorem 2.
@@ -138,7 +148,48 @@ The published configurations sit well inside that curve:
 
 Gating delivers 4 points more than LAQR-E for slightly less energy, and 4 points more than QLFR-97-SR for the same energy.
 
-## 6. Progress memory (results pending)
+## 6. Progress memory: drop copies of packets that are already ahead (`--progressMemory`, `results/ns3_pm_dev.csv`)
+
+**A second source of duplicates.** Every node already records the depth of the sender of each copy it hears; the header carries it. A candidate is often handed a copy of a packet it has *already* heard from a node shallower than that copy's sender. This happens 4,000–4,900 times per run, i.e. 16–20 times per packet: `candBehind`, same run as section 1. There are two causes:
+- the sender missed the forward that carried the packet on, and retries;
+- the copy is a lagging fork.
+
+**Rule.** With progress memory, a candidate ignores such a copy, because the packet is already ahead of its sender.
+- **Overhead:** none. The depth is already in the header.
+- **Where it applies:** at the candidate, so it works for any holding-time anypath protocol.
+- **It never discards the packet's most advanced copy.** It drops a copy only after hearing another copy sent from a node shallower than that copy's sender.
+
+Matched comparison: development seeds 101–103, the 4 scenarios of screen 2, K = 9, 12 runs per row. Each row compares a variant with and without progress memory.
+
+| Variant | Delivery (points) | Energy | First-node lifetime | Delay | Forwarders / packet |
+|---|---|---|---|---|---|
+| LAQR + 3 retries + suppression | −0.1 | −6.4% | +12.5% | −0.21 s | 39.9 → 29.7 |
+| QLFR-97 + 3 retries + suppression | −0.1 | −11.2% | +25.8% | −0.22 s | 43.2 → 29.1 |
+| LAQR + 2 retries + suppression | −0.7 | −12.0% | +25.3% | −0.23 s | 35.8 → 24.7 |
+| LAQR-E (1 retry) | −2.2 | −19.4% | +38.6% | −0.31 s | 30.8 → 19.2 |
+| LAQR + gate 3 + release + 3 retries | −0.5 | −1.2% | +9.1% | +0.35 s | 21.5 → 17.6 |
+| QLFR-97 + gate 3 + release + 3 retries | −0.7 | −3.2% | +13.4% | +0.17 s | 24.0 → 18.8 |
+
+What the screen shows:
+
+1. **With 3 retries, progress memory costs nothing measurable.** Energy falls 6–11%, lifetime rises 13–26% and delay falls 0.2 s, at the same delivery, in both families.
+2. **The cost rises as retries fall.** With fewer retries, the dropped duplicates were carrying part of the reliability: −0.7 points with 2 retries, −2.2 with 1.
+3. **Lifetime gains exceed energy savings.** The relays near the sinks hear most of the duplicates, so they gain most.
+4. **It largely overlaps with gating.** On top of gating it adds 1–3% energy saving.
+5. **It is a better rule than gating at high delivery.** It drops a copy only when the packet has demonstrably moved on, so it never strands a declined copy, which was half of gating's losses (section 5). The development frontier:
+
+| Variant | Delivery | Energy (J) |
+|---|---|---|
+| LAQR + 2 retries + memory | 0.956 | 4,300 |
+| Gating, attempts 1–2 | 0.954 | 4,442 |
+| LAQR + 3 retries + memory | 0.966 | 5,193 |
+| No gating, 3 retries, no memory | 0.967 | 5,589 |
+
+**Frozen for the held-out evaluation** (`SET=pm ./run_eval_st.sh`):
+- `laqr_pm3` and `q97_pm3`: 3 retries + suppression + memory. Their no-memory controls, `laqr_r3s` and `q97_r3s`, are already in the space-time evaluation.
+- `laqr_pm2`: 2 retries, the balanced operating point.
+
+Both are compared with LAQR-E, QLFR-97-SR, QLFR as published and QLAR.
 
 ## 7. Held-out evaluation
 
