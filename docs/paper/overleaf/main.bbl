@@ -358,6 +358,30 @@ M.~Zhou, Y.~Zakharov, J.~Wang, H.~Sun, and J.~Zhang, ``Underwater acoustic
   channel simulator based on transferable generative adversarial network,''
   \emph{IEEE Trans. Cogn. Commun. Netw.}, vol.~12, pp. 9367--9382, 2026.
 
+\bibitem{evologics2016s2cm}
+{EvoLogics GmbH}, ``{S2CM-HS} series underwater acoustic modem: Product
+  information,''
+  \url{https://stema-systems.nl/wp-content/uploads/2018/05/EvoLogics_S2CM-HS-Product_Information.pdf},
+  2016, accessed 23 Nov. 2026.
+
+\bibitem{caruso2008meandering}
+\BIBentryALTinterwordspacing
+A.~Caruso, F.~Paparella, L.~F.~M. Vieira, M.~Erol, and M.~Gerla, ``The
+  meandering current mobility model and its impact on underwater mobile sensor
+  networks,'' in \emph{IEEE INFOCOM 2008 - The 27th Conference on Computer
+  Communications}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2008, pp.
+  221--225. [Online]. Available:
+  \url{http://dx.doi.org/10.1109/INFOCOM.2008.53}
+\BIBentrySTDinterwordspacing
+
+\bibitem{lee2010hydrocast}
+\BIBentryALTinterwordspacing
+U.~Lee, P.~Wang, Y.~Noh, L.~F.~M. Vieira, M.~Gerla, and J.-H. Cui, ``Pressure
+  routing for underwater sensor networks,'' in \emph{2010 Proceedings IEEE
+  INFOCOM}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, Mar. 2010, pp. 1--9.
+  [Online]. Available: \url{http://dx.doi.org/10.1109/INFCOM.2010.5461986}
+\BIBentrySTDinterwordspacing
+
 \bibitem{vanhasselt2010double}
 H.~van Hasselt, ``Double {Q}-learning,'' in \emph{Advances in Neural
   Information Processing Systems 23 (NIPS 2010)}, 2010, pp. 2613--2621.

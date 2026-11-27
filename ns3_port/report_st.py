@@ -35,7 +35,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (backend must be set first)
 
 R = Path(__file__).resolve().parent / "results"
-PAPER_FIG = Path(__file__).resolve().parent.parent / "docs" / "paper" / "overleaf" / "figures"
 ROUNDS = 50
 SETS = [("kmeas9_eval", "Measured fading (Rician K = 9), seeds 0–9"), ("eval", "No fading, seeds 0–9")]
 NAMES = {
@@ -81,7 +80,6 @@ REPORTS = {
         title="Progress memory (and audibility gating)",
         md="ns3_summary_pm.md",
         png="ns3_pm_frontier.png",
-        pdf="space_time_frontier.pdf",  # the paper's figure
     ),
 }
 CFG = REPORTS["st"]
@@ -275,8 +273,6 @@ def figure(d):
     bx.grid(alpha=0.3, axis="y")
     plt.tight_layout()
     plt.savefig(R / CFG["png"], dpi=150)
-    if "pdf" in CFG:
-        plt.savefig(PAPER_FIG / CFG["pdf"])
 
 
 def main():

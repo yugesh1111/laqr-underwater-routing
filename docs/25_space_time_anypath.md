@@ -1,6 +1,16 @@
-# Space-time anypath: audibility-gated forwarding with retry release (27 Nov 2026)
+# Holding-time anypath is an accidental flood: audibility gating and progress memory (27 Nov 2026)
 
-Code: `ns3_port/scratch/laqr-sim/laqr-sim.cc` (`--gate`, `--gateRelease`; `MayForward()` and the candidate branch of `Receive()`). All new options are off by default, and the 13 regression configurations are unchanged (13/13 PASS on Linux after the change).
+Code: `ns3_port/scratch/laqr-sim/laqr-sim.cc`.
+
+- **Options:** `--gate`, `--gateRelease`, `--gateAttempts` and `--progressMemory`.
+- **Where:** `HeardAhead()`, `DropAsDuplicate()` and `MayForward()`. The sender's attempt number travels in the high nibble of the packet-type byte.
+- **Defaults:** all new options are off by default.
+- **Checks:**
+  - the 13 regression configurations reproduce exactly (13/13 PASS on Linux);
+  - `check_mechanisms.sh` passes 18/18;
+  - completed held-out and development rows reproduce bit-for-bit with the final binary.
+- **Reports:** `python3 report_st.py [st|pm]`.
+- **Paper:** table from `tex_space_time.py`, figure from `fig_space_time.py`.
 
 ## 1. The finding that started this: anypath is an accidental flood
 
@@ -254,6 +264,44 @@ The rest of each row is scenarios where delivery is higher but more energy is sp
 3. **The gain belongs to the rule, not to LAQR.** Given the same bundle, LAQR and QLFR-97 deliver the same: within 0.5 points pooled, and significantly different in only 1–2 scenarios, where LAQR is higher. LAQR uses 4–6% less energy and lasts 10–14% longer.
 4. **Delay.** At K = 9, gating with 3 retries adds 1.1 s against LAQR-E (4.35 s against 3.23 s) and 0.45 s against 3 retries without gating. Without fading the delay is unchanged against LAQR-E (2.94 s against 2.88 s) and 0.65 s *lower* than 3 retries without gating, because fewer forks mean less contention.
 
-## 8. Held-out evaluation of progress memory (`results/ns3_eval_pm.csv`; running)
+## 8. Held-out evaluation of progress memory (`results/ns3_eval_pm.csv`, 960 runs; full tables `results/ns3_summary_pm.md`)
 
-`SET=pm ./run_eval_st.sh`: `laqr_pm3`, `q97_pm3`, `laqr_pm2` on the same seeds, scenarios and seed sets. Report: `python3 report_st.py pm` → `results/ns3_summary_pm.md`, `results/ns3_pm_frontier.png` and the paper figure. Results are added when the runs finish.
+**Setup.** `SET=pm ./run_eval_st.sh` ran `laqr_pm3`, `q97_pm3` and `laqr_pm2` on the same seeds 0–9, the same 8 scenarios, and both seed sets (K = 9 and no fading). The design was frozen on the development seeds (section 6) before any of these runs.
+
+**Pooled (K = 9 / no fading):**
+
+| Protocol | Delivery | Energy (J) | J / delivered packet | First-node lifetime (s) | Forwarders / packet | Delay (s) |
+|---|---|---|---|---|---|---|
+| LAQR-E (1 retry) | 0.899 / 0.912 | 4,174 / 4,540 | 20.6 / 21.3 | 47,078 / 45,318 | – | 3.23 / 2.88 |
+| QLFR-SR (1 retry) | 0.877 / 0.876 | 4,144 / 4,212 | 21.1 / 21.2 | 46,505 / 45,977 | – | 3.09 / 2.72 |
+| QLFR-97-SR (1 retry) | 0.909 / 0.917 | 4,476 / 4,838 | 22.0 / 23.2 | 42,445 / 39,924 | 36.8 / 45.7 | 3.18 / 2.92 |
+| **LAQR + 2 retries + memory** | **0.945 / 0.952** | **4,029 / 4,354** | **18.7 / 19.5** | **51,834 / 49,657** | 23.4 / 29.1 | **3.33 / 2.83** |
+| LAQR + 3 retries + memory | 0.963 / 0.957 | 4,846 / 5,237 | 21.8 / 23.0 | 42,178 / 41,131 | 28.0 / 34.8 | 3.78 / 3.36 |
+| LAQR + 3 retries, no filter | 0.967 / 0.960 | 5,227 / 5,591 | 23.3 / 24.4 | 37,086 / 37,212 | 38.3 / 46.5 | 3.90 / 3.59 |
+| QLFR-97 + 3 retries + memory | 0.951 / 0.942 | 4,684 / 4,976 | 21.5 / 22.8 | 42,619 / 41,134 | 28.1 / 34.2 | 3.57 / 3.20 |
+| QLFR-97 + 3 retries, no filter | 0.951 / 0.946 | 5,119 / 5,484 | 23.6 / 25.2 | 36,061 / 33,870 | 39.5 / 48.8 | 3.75 / 3.52 |
+| LAQR + gating + 3 retries | 0.941 / 0.946 | 3,866 / 3,802 | 18.1 / 17.3 | 49,708 / 51,772 | 20.6 / 23.3 | 4.35 / 2.94 |
+
+**Paired results** (per seed, 8 scenarios; delivery verdicts Holm-corrected; K = 9 / no fading):
+
+| Comparison | Delivery (points, mean) | Energy | First-node lifetime | Verdicts |
+|---|---|---|---|---|
+| LAQR, memory vs none (3 retries) | −0.1 / −0.2 | 0.94× / 0.96× | 1.13× / 1.11× | lower delivery in 1 / 1 scenario (≤ 0.9 points); otherwise level, mostly with less energy |
+| QLFR-97, memory vs none (3 retries) | +0.1 / −0.1 | 0.92× / 0.91× | 1.17× / 1.21× | lower delivery in 0 / 2 (≤ 0.9 points); 7 / 3 level with less energy |
+| LAQR + 2 retries + memory vs LAQR-E | +4.4 / +3.9 | 0.97× / 0.97× | 1.10× / 1.09× | **better on both in 5 / 6**; lower delivery in none |
+| LAQR + 2 retries + memory vs QLFR-SR | +7.3 / +8.1 (+5.8 to +9.7) | 0.98× / 1.03× | 1.11× / 1.06× | higher delivery in every scenario; better on both in 6 / 3 |
+| LAQR + 2 retries + memory vs QLFR-97-SR | +3.7 / +3.7 | 0.90× / 0.89× | 1.23× / 1.24× | better on both in 5 / 5; lower delivery in none |
+| LAQR + 2 retries + memory vs LAQR + gating + 3 retries | +0.9 / +1.1 (n.s.) | 1.05× / 1.15× | 1.04× / 0.95× | no significant delivery difference; gating 5–13% cheaper, 1.0 s / 0.1 s slower |
+| LAQR + 3 retries + memory vs QLFR-97 + 3 retries + memory | +1.5 / +1.5 | 1.03× / 1.03× | 0.98× / 0.99× | same rule in both families: LAQR keeps a small edge |
+
+**What the held-out evaluation confirms.**
+
+1. **Progress memory is close to a free gain for any retrying protocol.** With 3 retries it leaves average delivery unchanged (−0.2 to +0.1 points). It cuts energy by 4–9% and lengthens first-node lifetime by 11–21%, in both families and both channels. The few significant losses are at most 0.9 points.
+2. **The best overall configuration is LAQR-E with progress memory and a second retry.** Against LAQR-E it delivers 4.0–4.6 points more, pooled, and it does so on every axis at once:
+   - energy: 3.5–4% less (9% less per delivered packet);
+   - first-node lifetime: 10% longer;
+   - delay: no extra (3.33 s against 3.23 s; 2.83 s against 2.88 s).
+
+   It delivers less in no scenario. Against QLFR-SR it delivers 5.8–9.7 points more in every scenario at similar energy.
+3. **Gating and memory are alternatives, not a stack.** They reach the same delivery; gating spends 5–13% less energy and memory has up to 1 s less delay under fading. On development seeds, stacking them gave little (section 6).
+4. **The rules are not LAQR-specific.** QLFR-97 gains as much from memory as LAQR does; LAQR keeps a 1.5-point edge with the same rule.

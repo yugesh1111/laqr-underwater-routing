@@ -56,6 +56,29 @@ Delivery without fading:
 | QLFR | 0.62–0.95 |
 | QLAR | 0.36–0.82 |
 
+## Newest result: holding-time anypath is an accidental flood ([doc 25](docs/25_space_time_anypath.md))
+
+**The finding.** Every packet of a 5–6-hop path is forwarded by about 33 distinct nodes, in QLFR, QLFR-SR and LAQR-E alike.
+- **Why:** 38% of a candidate's better-ranked peers cannot hear each other, as geometry predicts (0.38 for candidates shallower than the sender). A candidate that cannot hear the forward it should yield to forwards a duplicate, and the copies fork again downstream.
+- **The fix:** two candidate-side rules. They add no byte and work in any holding-time protocol, QLFR included.
+
+| Rule | What it does |
+|---|---|
+| **Audibility gating with retry release** (`--gate=3 --gateRelease=1`) | A candidate that cannot hear 2 or more better-ranked candidates declines the packet. The sender's own retry releases it. At most 2 candidates then forward an attempt (proved under perfect overhearing). |
+| **Progress memory** (`--progressMemory=1`) | A candidate ignores a copy of a packet it has already heard from a node shallower than the copy's sender (a stale retry or a lagging fork). |
+
+**Held-out results:** evaluation seeds 0–9, 8 scenarios, the measured channel (Rician K = 9) and no fading. That is 2,880 new runs, with designs frozen on development seeds first. Full tables: [gating](ns3_port/results/ns3_summary_st.md), [progress memory](ns3_port/results/ns3_summary_pm.md).
+
+| Comparison (K = 9 / no fading; paired means) | Delivery | Energy | First-node lifetime | Delay (pooled) |
+|---|---|---|---|---|
+| **LAQR-E + progress memory + 2nd retry** vs LAQR-E | **+4.4 / +3.9 points** (less in no scenario) | **0.97× / 0.97×** | **1.10× / 1.09×** | same (3.33 vs 3.23 s; 2.83 vs 2.88 s) |
+| same vs QLFR-SR | **+5.8 to +9.7 points in every scenario** | 0.98× / 1.03× | 1.11× / 1.06× | – |
+| LAQR + gating + 3 retries vs QLFR-SR | +3.0 to +9.5 points, higher in 8 / 7 of 8 scenarios | 0.93× / 0.90× | 1.07× / 1.12× | +1.3 s / +0.2 s |
+| Progress memory, any protocol with 3 retries | unchanged on average (−0.2 to +0.1) | 0.91–0.96× | 1.11–1.21× | −0.1 to −0.3 s |
+| Gating, same protocol and retries | 0 to −2.5 points | 0.72–0.80× | 1.25–1.44× | −0.6 to +0.5 s |
+
+The gain belongs to the rules, not to LAQR. QLFR given the same rule comes within 1.5 points of LAQR.
+
 ## Start here
 
 | Item | Link |

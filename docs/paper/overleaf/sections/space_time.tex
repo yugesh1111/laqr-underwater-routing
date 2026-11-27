@@ -40,10 +40,21 @@ A copy declined on the sender's last attempt can never be released. The sender t
 
 \input{sections/space_time_table}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/space_time_frontier.pdf}
+\caption{Duplicate filters on held-out seeds 0--9. (a, b) Delivery against network energy, mean over all runs of the 8 scenarios, at the measured fading level ($K=9$) and without fading. Colour: protocol family (LAQR blue, QLFR orange; Q97: QLFR with target 0.97). Marker: circle, one retry; square, three retries without a filter (3R); triangle, audibility gating; diamond, progress memory, each with two or three retries (G2, G3, M2, M3). QLFR as published is off the scale (value in brackets); QLAR (0.47--0.51) lies far below. (c) Distinct forwarders per packet at $K=9$; hollow bars: no duplicate filter.}\label{fig:st}
+\end{figure*}
+
 \emph{E. Held-out evaluation.} Both rules were evaluated on seeds 0--9 in all 8 scenarios, at the measured fading level ($K=9$) and without fading. Both protocol families get the same mechanisms, so the comparison asks whether a rule moves a protocol's operating point, not which protocol is tuned better. Table~\ref{tab:st} pools the runs, and Fig.~\ref{fig:st} plots every variant's delivery against its energy. Paired results at $K=9$ (without fading in brackets), Holm-corrected within each comparison:
 \begin{itemize}
 \item \emph{Gating moves the operating point, not the frontier.} Against the same protocol with the same three retries and no filter, gating cuts energy to $0.76\times$ (LAQR) and $0.80\times$ (QLFR-97) [$0.72\times$, $0.74\times$]. It lengthens first-node lifetime $1.36\times$ and $1.25\times$ [$1.44\times$, $1.34\times$]. It costs $2.5$ and $0.6$ delivery points on average [$1.2$, $0.0$]: LAQR is significantly worse in 5 [7] of 8 scenarios, QLFR-97 in 2 [2].
 \item \emph{Against the protocols as published and tuned, gating improves both axes.} LAQR with gating and three retries delivers $+3.0$ to $+9.2$ [$+3.8$ to $+9.5$] points more than QLFR-SR, significantly in 8 [7] of 8 scenarios, at $0.93\times$ [$0.90\times$] the energy. It is better on both in 6 [5] scenarios. Against LAQR-E and QLFR-97-SR it is better on both, or level in delivery with less energy, in 7 [7] of 8. The exception is 10 sources, where it delivers about 9 points more for $1.1\times$ the energy. The cost is delay at $K=9$: 4.35~s against LAQR-E's 3.23~s. Without fading, the two delays are equal (2.94~s against 2.88~s).
 \item \emph{The gain belongs to the rule, not to LAQR.} Given the same bundle, LAQR and QLFR-97 deliver the same in 7 [6] of 8 scenarios, and LAQR is higher in the rest. LAQR uses $0.96\times$ [$0.94\times$] the energy and lasts $1.10\times$ [$1.14\times$] as long.
 \end{itemize}
-XXPENDINGXX
+
+\emph{F. Progress memory on held-out seeds.} With three retries, progress memory leaves delivery unchanged on average ($-0.2$ to $+0.1$ points per scenario). It cuts energy to $0.94\times$ [$0.96\times$] in LAQR and $0.92\times$ [$0.91\times$] in QLFR-97, and lengthens first-node lifetime $1.13\times$ [$1.11\times$] and $1.17\times$ [$1.21\times$]. Delivery is significantly lower in at most 2 of 8 scenarios, by at most 0.9 points.
+
+The rule pays most with a second retry. LAQR-E with progress memory and two retries delivers 0.945 [0.952] against LAQR-E's 0.899 [0.912]. It does so at $0.97\times$ the energy, with $1.10\times$ [$1.09\times$] the first-node lifetime and no extra delay (3.33~s against 3.23~s [2.83~s against 2.88~s]). It is better on both in 5 [6] of 8 scenarios and delivers less in none. Against QLFR-SR it delivers $+5.8$ to $+9.7$ [$+6.7$ to $+9.6$] points more in every scenario, at $0.98\times$ [$1.03\times$] the energy, and is better on both in 6 [3] scenarios.
+
+Gating with three retries reaches the same delivery for 5\% [13\%] less energy, but with 1.0~s [0.1~s] more delay. The two rules are therefore alternatives that should not be stacked: progress memory when delay matters, gating when energy does. Both keep the protocol-agnostic character: given the same rule, QLFR-97 comes within 1.5 points of LAQR.
