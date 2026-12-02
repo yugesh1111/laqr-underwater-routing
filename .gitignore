@@ -4,3 +4,6 @@ __pycache__/
 literature_survey/paper_downloads/pdfs/
 literature_survey/paper_downloads/pdfs.zip
 ns3_port/results/*.log
+
+# Copyrighted paper PDFs: never commit
+docs/literature_survey/paper_downloads/pdfs/

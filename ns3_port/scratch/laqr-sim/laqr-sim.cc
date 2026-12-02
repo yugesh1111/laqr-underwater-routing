@@ -9,6 +9,9 @@
  * p_hat), and per-hop lists: the smallest L with 1 - prod(1 - p_eff) >= rho. laqr --ackMode=3
  * LAQR-CA: p_eff learned from rank-attributed implicit ACKs (see CheckList). dbr Depth-based
  * routing (Yan, Shi, Cui 2008), beaconless baseline.
+ *   qlar          QLAR (Li, Wu, Zhu, Ren, JMSE 2025), single-path Q-learning baseline.
+ *   lqarp         LQARP (Liu et al., IEEE IoTJ 2026), single-path, model link quality.
+ *   lqt2or        LQ-T2OR (Xie et al., IEEE TGCN 2026), FIB holding-time OR with LNB-2 void risk.
  *   --retx=N      implicit-ACK retransmission, available to every protocol.
  *
  * Stack: UanPhyGen (BPSK, UanPhyPerCommonModes, SINR with interference), UanPropModelThorp,
@@ -105,10 +108,16 @@ class UanPropModelThorpFading : public UanPropModelThorp
 class LaqrHeader : public Header
 {
   public:
-    uint8_t type{0};    // 0 = hello, 1 = data
+    uint8_t type{0};    // 0 = hello, 1 = data, 2 = forwarding intent beacon (LQ-T2OR)
     uint8_t attempt{0}; // the sender's attempt for this packet (0 = first): high nibble of type
     uint32_t src{0}, pktId{0}, sender{0}, txseq{0};
     float v{0}, depth{0}, energy{0};
+    // Optional 4-byte field (flag bit 0x08 of the type byte), used only by the LQARP and LQ-T2OR
+    // baselines, so every other protocol's packets keep their size: LQARP carries the sender's
+    // number of feasible forwarding neighbours, LQ-T2OR data carries the sender's distance to the
+    // nearest sink.
+    bool hasAux{false};
+    float aux{0};
     std::vector<uint32_t> plist;
 
     static TypeId GetTypeId()
@@ -124,7 +133,7 @@ class LaqrHeader : public Header
 
     uint32_t GetSerializedSize() const override
     {
-        return 1 + 4 * 4 + 3 * 4 + 1 + 4 * plist.size();
+        return 1 + 4 * 4 + 3 * 4 + (hasAux ? 4 : 0) + 1 + 4 * plist.size();
     }
 
     static uint32_t F2U(float f)
@@ -143,7 +152,8 @@ class LaqrHeader : public Header
 
     void Serialize(Buffer::Iterator i) const override
     {
-        i.WriteU8(uint8_t((type & 0x0f) | (std::min<uint8_t>(attempt, 15) << 4)));
+        i.WriteU8(uint8_t((type & 0x07) | (hasAux ? 0x08 : 0x00) |
+                          (std::min<uint8_t>(attempt, 15) << 4)));
         i.WriteHtonU32(src);
         i.WriteHtonU32(pktId);
         i.WriteHtonU32(sender);
@@ -151,6 +161,10 @@ class LaqrHeader : public Header
         i.WriteHtonU32(F2U(v));
         i.WriteHtonU32(F2U(depth));
         i.WriteHtonU32(F2U(energy));
+        if (hasAux)
+        {
+            i.WriteHtonU32(F2U(aux));
+        }
         i.WriteU8(static_cast<uint8_t>(plist.size()));
         for (auto id : plist)
         {
@@ -161,7 +175,8 @@ class LaqrHeader : public Header
     uint32_t Deserialize(Buffer::Iterator i) override
     {
         uint8_t b = i.ReadU8();
-        type = b & 0x0f;
+        type = b & 0x07;
+        hasAux = (b & 0x08) != 0;
         attempt = b >> 4;
         src = i.ReadNtohU32();
         pktId = i.ReadNtohU32();
@@ -170,6 +185,10 @@ class LaqrHeader : public Header
         v = U2F(i.ReadNtohU32());
         depth = U2F(i.ReadNtohU32());
         energy = U2F(i.ReadNtohU32());
+        if (hasAux)
+        {
+            aux = U2F(i.ReadNtohU32());
+        }
         uint8_t n = i.ReadU8();
         plist.resize(n);
         for (auto& id : plist)
@@ -285,6 +304,29 @@ struct Params
     bool qlarReselect{false};
     bool qlarSinkRetx{
         true}; // literal reading: a sink hop, never implicitly ACKed, is resent up to the limit
+    // LQARP baseline (Liu, Zhou, Ji, Qu, Qiao, IEEE IoTJ 13(17) 39561, 2026): single-path
+    // Q-learning. Candidates: shallower, in range, model SNR above the detection threshold (Eqs.
+    // 29-33). Reward R = c_ene c_del c_nei / c_lin (Eqs. 34-41), update Eq. (16). The paper's
+    // link table comes from Bellhop; here it is the mean SNR of this simulator's own channel
+    // (Thorp + noise), i.e. the true mean link quality. alpha = 0.9 is the paper's; gamma is not
+    // given. Details and every reading we had to choose: docs/baselines/lqarp_lqt2or_notes.md.
+    double lqarpAlpha{0.9}, lqarpGamma{0.9};
+    double lqarpPsuccMax{1.0 - 1e-12}; // c_lin = log(1/P_succ) -> 0 as P_succ -> 1: floor
+    // LQ-T2OR baseline (Xie, Shen, Wang, Sun, Yan, Wang, IEEE TGCN 10, 3527, 2026): holding-time
+    // opportunistic routing with a forwarding intent beacon (FIB), a fast naive-Bayes void-risk
+    // estimator (LNB-2, Eqs. 13-22) and slow Q-learning with a cost reward and risk barrier (Eqs.
+    // 23-30); exponential holding time (Eqs. 31-37). Defaults are the paper's Table I.
+    double t2Alpha{0.1}, t2Gamma{0.9}, t2G{1.0};
+    double t2PhiMax{6.0}, t2Eta{0.5}, t2Kappa{1e-6};
+    double t2A1{0.33}, t2A2{0.33}, t2A3{0.33}, t2B1{0.5}, t2B2{0.5};
+    double t2Pi0{0.5}, t2GammaW{1.13}, t2AlphaRvr{0.5};
+    double t2Delta{0.1}, t2Theta{1.0}, t2Mu0{1.0}, t2Mu1{4.0};
+    // not given in the paper (our choices, see the notes)
+    double t2Rho{0.5};       // effective downstream link threshold for K3
+    double t2Beta{0.5};      // LNB-2 tracking step beta_t
+    double t2EminFrac{0.05}; // E_min as a fraction of the initial energy
+    double t2VbarRate{0.1};  // EWMA rate of the local V benchmark
+    uint32_t t2Bins{4}, t2BinSamples{50}; // equal-frequency bins from the first samples per node
     // Gauss-Markov mobility (velocity memory gmAlpha per round; 0 = the default random walk). RMS
     // speed stays --speed. QLAR's own evaluation uses Gauss-Markov with tuning parameter 0.85.
     double gmAlpha{0.0};
@@ -388,6 +430,16 @@ struct Nbr
     bool hasPos{false};
     Vector pos{0, 0, 0}, vel{0, 0, 0};
     double tPos{0};
+    double nFeasible{0}; // LQARP: the neighbour's advertised number of feasible forwarders
+};
+
+/// LQ-T2OR: one node's LNB-2 statistics (three evidence features K1, K2, K3).
+struct Lnb2
+{
+    bool ready{false};                               // bin edges fixed
+    std::array<std::vector<double>, 3> edges;        // inner bin edges per feature
+    std::array<std::vector<double>, 3> n1, n0, th;   // success/failure counts, tracked theta
+    std::vector<std::pair<std::array<double, 3>, int>> buf; // labelled samples before edges exist
 };
 
 struct NodeState
@@ -432,6 +484,13 @@ struct NodeState
     // --gate: packets this node declined as a candidate, with the sender whose copy it declined
     std::map<uint64_t, uint32_t> gatedFrom;
     bool dead{false}; // --killRound: this node failed
+    // LQ-T2OR
+    Lnb2 lnb;
+    std::set<std::pair<uint64_t, uint32_t>> fibHeard; // (packet, hop sender) FIBs overheard
+    std::map<uint64_t, std::pair<uint32_t, double>> t2Win; // own hop: FIB winner and its V
+    std::set<uint64_t> fibSent;                             // sinks: packets already answered
+    double vbar{0};
+    bool vbarInit{false};
 };
 
 // ------------------------------------------------------------------------------------------
@@ -689,6 +748,61 @@ class LaqrSim
     }
 
     static constexpr double kNoNbr = -1000.0; // advertised V of a node without neighbours
+
+    // ---- model link quality (LQARP's link table, LQ-T2OR's p_ij): the mean of this simulator's
+    // own channel, without interference. Cached per round (positions change only at round start).
+    Ptr<UanPropModelThorp> thorp;
+    Ptr<UanNoiseModelDefault> noise;
+    UanTxMode txMode;
+    std::vector<double> fadeDb{0.0}; // fixed sample of the fading/shadowing gain (dB)
+    std::map<uint64_t, double> snrCache, pCache;
+    double MeanSnrDb(uint32_t a, uint32_t b);
+    double LinkP(uint32_t a, uint32_t b);
+
+    bool Lqarp() const
+    {
+        return P.protocol == "lqarp";
+    }
+
+    bool Lqt2or() const
+    {
+        return P.protocol == "lqt2or";
+    }
+
+    // LQARP
+    uint32_t LqarpFeasible(uint32_t i);
+    int64_t LqarpNextHop(uint32_t i);
+    double lqarpZeroReward{0}, lqarpDecisions{0};
+
+    // LQ-T2OR
+    double SinkDistOf(uint32_t i) const
+    {
+        return S[i].sink ? 0.0 : SinkDist(S[i].mob->GetPosition());
+    }
+
+    bool T2Fresh(uint32_t i, uint32_t j) const
+    {
+        auto it = S[i].nbr.find(j);
+        return it != S[i].nbr.end() && Fresh(i, it->second) && !S[j].dead;
+    }
+
+    bool T2Void(uint32_t j) const;                    // Eq. (3)
+    std::vector<uint32_t> T2Candidates(uint32_t i);   // Eq. (12)
+    double T2MaxQ(uint32_t i, const std::vector<uint32_t>& c) const;
+    std::array<double, 3> T2Evidence(uint32_t i, uint32_t j); // Eq. (17)
+    double T2PNoVoid(uint32_t i, const std::array<double, 3>& x) const; // Eqs. (19)-(21)
+    void T2Learn(uint32_t i, const std::array<double, 3>& x, int y);    // Eq. (22)
+    double T2Phi(double p) const;                                       // Eq. (29)
+    double T2Reward(uint32_t i, uint32_t j, double pNoVoid, bool ok);    // Eqs. (23)-(28)
+    double T2FibAir() const;
+    double T2Guard() const;
+    double T2Tobs() const;
+    void T2Receive(uint32_t j, uint32_t s, uint64_t key, const LaqrHeader& h);
+    void T2Fire(uint32_t j, uint64_t key, uint32_t s);
+    void T2SendFib(uint32_t j, uint64_t key, uint32_t hopSender);
+    void T2Check(uint32_t i, uint64_t key);
+    uint32_t fibTx{0}, t2Wins{0}, t2NoWin{0}, t2Y1{0}, t2Y0{0};
+    double t2PSum{0}, t2PN{0};
 };
 
 void
@@ -725,6 +839,35 @@ LaqrSim::Build()
                                                   "BPSK");
     UanModesList modes;
     modes.AppendMode(mode);
+    txMode = mode;
+    if (Lqarp() || Lqt2or())
+    {
+        // model link quality for the two 2026 baselines: same Thorp loss and noise as the channel
+        thorp = CreateObject<UanPropModelThorp>();
+        noise = CreateObject<UanNoiseModelDefault>();
+        if (P.fadingK >= 0 || P.shadowDb > 0)
+        {
+            // a fixed sample of the channel's gain distribution (separate stream: nothing else
+            // changes), so LinkP is the true mean reception rate under fading and shadowing
+            std::mt19937 fr(P.seed * 48271u + 5u);
+            std::normal_distribution<double> n01(0.0, 1.0);
+            fadeDb.assign(256, 0.0);
+            for (double& f : fadeDb)
+            {
+                if (P.fadingK >= 0)
+                {
+                    double los = std::sqrt(P.fadingK / (P.fadingK + 1.0));
+                    double sc = std::sqrt(1.0 / (2.0 * (P.fadingK + 1.0)));
+                    double re = los + sc * n01(fr), im = sc * n01(fr);
+                    f += 10.0 * std::log10(std::max(re * re + im * im, 1e-12));
+                }
+                if (P.shadowDb > 0)
+                {
+                    f -= P.shadowDb * n01(fr);
+                }
+            }
+        }
+    }
     UanHelper uan;
     uan.SetPhy("ns3::UanPhyGen",
                "PerModel",
@@ -910,6 +1053,8 @@ LaqrSim::StartRound()
     {
         Move();
     }
+    snrCache.clear(); // positions changed
+    pCache.clear();
     if (P.killRound > 0 && round == P.killRound)
     {
         // separate stream: the main generator's sequence is untouched, so runs with and without the
@@ -1117,6 +1262,12 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
     h.depth = Depth(i);
     h.energy = Energy(i);
     h.txseq = S[i].txseq + 1;
+    if (Lqarp())
+    {
+        // every LQARP packet carries the sender's number of feasible forwarding neighbours
+        h.hasAux = true;
+        h.aux = float(LqarpFeasible(i));
+    }
     Ptr<Packet> out = body->Copy();
     out->AddHeader(h);
     if (S[i].dev->Send(out, S[i].dev->GetBroadcast(), 0))
@@ -1190,9 +1341,9 @@ LaqrSim::UpdateQ()
             newV[i] = 0;
             continue;
         }
-        if (Qlar())
+        if (Qlar() || Lqarp() || Lqt2or())
         {
-            continue; // QLAR updates its Q-values at forwarding time (Alg. 2)
+            continue; // these update their Q-values at forwarding time
         }
         double ei = Energy(i), di = Depth(i);
         double best = -1e18;
@@ -1400,6 +1551,42 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
             qlarDist[std::min(5, int(dtrue / 50.0))]++; // diagnostic: true distance to the next hop
         }
     }
+    else if (Lqarp())
+    {
+        int64_t nh = LqarpNextHop(i);
+        h.v = S[i].V;
+        if (nh >= 0)
+        {
+            h.plist = {uint32_t(nh)};
+        }
+    }
+    else if (Lqt2or())
+    {
+        // no list: every receiver decides itself whether it is a candidate (closer to a sink than
+        // the sender, energy above E_min, not a void node), from the sender's sink distance
+        std::vector<uint32_t> c = T2Candidates(i);
+        if (c.empty())
+        {
+            voidDrops++;
+            return; // routing failure due to RVR (Alg. 1, lines 9-10)
+        }
+        S[i].V = T2MaxQ(i, c);
+        h.v = S[i].V;
+        h.hasAux = true;
+        h.aux = float(SinkDistOf(i));
+        uint64_t key = (uint64_t(src) << 32) | pktId;
+        S[i].t2Win.erase(key); // this attempt's winner, if any, comes from its FIB
+        uint32_t pay = P.payloadBytes > 0 ? P.payloadBytes
+                                          : (P.dataBytes > h.GetSerializedSize()
+                                                 ? P.dataBytes - h.GetSerializedSize()
+                                                 : 0);
+        Ptr<Packet> pkt = Create<Packet>(pay);
+        pkt->AddHeader(h);
+        dataTx++;
+        Transmit(i, pkt, 0, true);
+        Simulator::Schedule(Seconds(T2Tobs()), &LaqrSim::T2Check, this, i, key);
+        return;
+    }
     else if (!dbr)
     {
         h.plist = PriorityList(i);
@@ -1475,6 +1662,34 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     n.depth = h.depth;
     n.energy = h.energy;
     n.lastRound = round;
+    if (Lqarp() && h.hasAux)
+    {
+        n.nFeasible = h.aux;
+    }
+    if (Lqt2or() && h.type != 0)
+    {
+        // historical local benchmark V-bar of Eq. (34): EWMA of the V values heard in data and FIBs
+        S[j].vbar = S[j].vbarInit ? S[j].vbar + P.t2VbarRate * (h.v - S[j].vbar) : h.v;
+        S[j].vbarInit = true;
+    }
+    if (h.type == 2)
+    {
+        // LQ-T2OR forwarding intent beacon for packet (src, pktId) on the hop sent by plist[0]
+        uint64_t fk = (uint64_t(h.src) << 32) | h.pktId;
+        uint32_t hop = h.plist.empty() ? 0 : h.plist[0];
+        S[j].fibHeard.insert({fk, hop});
+        auto hit = S[j].held.find(fk);
+        if (hit != S[j].held.end())
+        {
+            hit->second.Cancel(); // another candidate won this hop
+            S[j].held.erase(hit);
+        }
+        if (hop == j && !S[j].t2Win.count(fk))
+        {
+            S[j].t2Win[fk] = {s, h.v}; // the winner of our own hop (first FIB heard)
+        }
+        return true;
+    }
     if (Qlar() && h.type != 1)
     {
         // the hello carries the sender's position and velocity (its size includes qlarPosBytes)
@@ -1505,7 +1720,7 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         gtRecv.insert(
             {s, key, j}); // ground truth for the estimator check: j decoded s's copy of this packet
     }
-    if (P.ackMode > 0 || P.retx > 0)
+    if (P.ackMode > 0 || P.retx > 0 || Lqt2or())
     {
         S[j].heardFwd.insert({key, s});
     }
@@ -1514,7 +1729,10 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         S[j].heardShallower.insert(key);
     }
     auto it = S[j].held.find(key);
-    if (it != S[j].held.end())
+    // LQ-T2OR suppresses on the FIB, or on a copy already sent from closer to a sink than j (the
+    // winner's forward when its FIB was missed); not on the sender's own retry
+    bool ahead = !Lqt2or() || (h.hasAux && h.aux < SinkDistOf(j));
+    if (it != S[j].held.end() && ahead)
     {
         it->second.Cancel(); // overheard during holding time (Alg. 1, lines 12-13)
         S[j].held.erase(it);
@@ -1539,6 +1757,17 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
                    << delivered[key] << "\n";
             }
         }
+        if (Lqt2or() && S[j].fibSent.insert(key).second)
+        {
+            // a sink is the best possible relay: it claims the hop at once (after T_min) so the
+            // other candidates stand down; it never forwards
+            Simulator::Schedule(Seconds(P.t2Delta * P.R / 1500.0),
+                                &LaqrSim::T2SendFib,
+                                this,
+                                j,
+                                key,
+                                s);
+        }
         return true;
     }
     if (S[j].forwarded.count(key))
@@ -1561,6 +1790,11 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         candRx++;
         double tau = 2.0 * (P.R - std::min(gain, P.R)) / 1500.0;
         S[j].held[key] = Simulator::Schedule(Seconds(tau), &LaqrSim::Fire, this, j, key);
+        return true;
+    }
+    if (Lqt2or())
+    {
+        T2Receive(j, s, key, h);
         return true;
     }
     auto pos = std::find(h.plist.begin(), h.plist.end(), j);
@@ -1841,6 +2075,480 @@ LaqrSim::QlarHello(uint32_t i)
              false);
     double th = minLet > 1e17 ? P.qlarHmin : std::clamp(P.qlarTau * minLet, P.qlarHmin, P.qlarHmax);
     Simulator::Schedule(Seconds(th), &LaqrSim::QlarHello, this, i);
+}
+
+// ------------------------------------------------------------------------------------------
+// model link quality (LQARP, LQ-T2OR)
+double
+LaqrSim::MeanSnrDb(uint32_t a, uint32_t b)
+{
+    uint64_t k = (uint64_t(std::min(a, b)) << 32) | std::max(a, b);
+    auto it = snrCache.find(k);
+    if (it != snrCache.end())
+    {
+        return it->second;
+    }
+    // as UanPhyGen: received power = TxPower - path loss; noise = N(f_c) dB/Hz + 10 log10(B)
+    double loss = thorp->GetPathLossDb(S[a].mob, S[b].mob, txMode);
+    double noiseDb = noise->GetNoiseDbHz(P.fcHz / 1000.0) + 10.0 * std::log10(P.bwHz);
+    double snr = P.txPowerDb - loss - noiseDb;
+    snrCache[k] = snr;
+    return snr;
+}
+
+double
+LaqrSim::LinkP(uint32_t a, uint32_t b)
+{
+    // mean one-hop reception rate without interference: detection threshold, then BPSK
+    // PER = 1 - (1 - BER)^bits with BER = erfc(sqrt(SNR)) / 2 (UanPhyPerCommonModes), averaged
+    // over the fixed sample of fading/shadowing gains
+    uint64_t k = (uint64_t(std::min(a, b)) << 32) | std::max(a, b);
+    auto it = pCache.find(k);
+    if (it != pCache.end())
+    {
+        return it->second;
+    }
+    double snr = MeanSnrDb(a, b);
+    double bits = 8.0 * (P.payloadBytes > 0 ? P.payloadBytes + 35.0 : double(P.dataBytes));
+    double p = 0;
+    for (double f : fadeDb)
+    {
+        double s = snr + f;
+        if (s >= P.rxThreshDb)
+        {
+            double ber = 0.5 * std::erfc(std::sqrt(std::pow(10.0, s / 10.0)));
+            p += std::pow(1.0 - ber, bits);
+        }
+    }
+    p /= double(fadeDb.size());
+    pCache[k] = p;
+    return p;
+}
+
+// ------------------------------------------------------------------------------------------
+// LQARP
+uint32_t
+LaqrSim::LqarpFeasible(uint32_t i)
+{
+    // feasible forwarding neighbours: fresh, shallower, alive (energy > 0), decodable (SNR above
+    // the detection threshold)
+    uint32_t c = 0;
+    double di = Depth(i);
+    for (auto& [k, n] : S[i].nbr)
+    {
+        if (Fresh(i, n) && n.depth < di && n.energy > 0 && MeanSnrDb(i, k) > P.rxThreshDb)
+        {
+            c++;
+        }
+    }
+    return c;
+}
+
+int64_t
+LaqrSim::LqarpNextHop(uint32_t i)
+{
+    // candidate set, Eqs. (29)-(33): in range, SNR above threshold, shallower
+    double di = Depth(i);
+    Vector pi = S[i].mob->GetPosition();
+    std::vector<uint32_t> c;
+    double eSum = 0;
+    for (auto& [j, n] : S[i].nbr)
+    {
+        if (Fresh(i, n) && n.depth < di &&
+            CalculateDistance(pi, S[j].mob->GetPosition()) < P.R &&
+            MeanSnrDb(i, j) > P.rxThreshDb)
+        {
+            c.push_back(j);
+            eSum += S[j].sink ? P.eIni : n.energy;
+        }
+    }
+    if (c.empty())
+    {
+        S[i].V = kNoNbr;
+        return -1;
+    }
+    double eAvg = eSum / double(c.size());
+    int64_t best = -1, bestSink = -1;
+    double bestQ = -1e300, bestSec = -1e300, bestSinkSnr = -1e300;
+    lqarpDecisions++;
+    for (uint32_t j : c)
+    {
+        const Nbr& n = S[i].nbr[j];
+        double ej = S[j].sink ? P.eIni : n.energy;
+        double snr = MeanSnrDb(i, j);
+        // Eq. (36) with M = 2 (BPSK), Eq. (38): P_succ = (1 - p_e)^l
+        const double M = 2.0, sm = std::sqrt(M), l2 = std::log2(M);
+        double t = std::sqrt(3.0 * std::pow(10.0, snr / 10.0) * l2 / (2.0 * (M - 1.0)));
+        double pe = (sm - 1.0) / (sm * l2) * std::erfc(t) + (sm - 2.0) / (sm * l2) * std::erfc(3 * t);
+        pe = std::clamp(pe, 0.0, 0.5);
+        double bits = 8.0 * (P.payloadBytes > 0 ? P.payloadBytes + 35.0 : double(P.dataBytes));
+        double ps = std::clamp(std::pow(1.0 - pe, bits), 1e-300, P.lqarpPsuccMax);
+        double clin = std::log(1.0 / ps);                                   // Eq. (35)
+        double cene = 2.0 / M_PI * std::atan((ej - eAvg) / P.eIni);         // Eq. (39)
+        double cdel = ej / P.eIni * (di - n.depth);                         // Eq. (40)
+        double cnei = std::exp(std::min(S[j].sink ? 0.0 : n.nFeasible, 700.0)); // Eq. (41)
+        double r = cene * cdel * cnei / clin;                               // Eq. (34)
+        lqarpZeroReward += r == 0.0 ? 1.0 : 0.0;
+        double vj = S[j].sink ? 0.0 : n.V;
+        double& q = S[i].Q[j];
+        q = (1.0 - P.lqarpAlpha) * q + P.lqarpAlpha * (r + P.lqarpGamma * vj); // Eq. (16)
+        // ties (all rewards are 0 while every candidate has the same energy) are broken by the
+        // reward's energy-free part, our choice: the paper does not say
+        double sec = cdel * cnei / clin;
+        if (q > bestQ || (q == bestQ && sec > bestSec))
+        {
+            bestQ = q;
+            bestSec = sec;
+            best = j;
+        }
+        if (S[j].sink && snr > bestSinkSnr)
+        {
+            bestSinkSnr = snr;
+            bestSink = j;
+        }
+    }
+    S[i].V = bestQ;
+    // a sink in the candidate set is the destination: deliver to it (our reading, in LQARP's
+    // favour; the literal reward would rank a sink low because it has no forwarding neighbours)
+    return bestSink >= 0 ? bestSink : best;
+}
+
+// ------------------------------------------------------------------------------------------
+// LQ-T2OR
+bool
+LaqrSim::T2Void(uint32_t j) const
+{
+    if (S[j].sink)
+    {
+        return false;
+    }
+    uint32_t deg = 0;
+    bool forward = false;
+    double dj = SinkDistOf(j);
+    for (auto& [k, n] : S[j].nbr)
+    {
+        if (T2Fresh(j, k))
+        {
+            deg++;
+            forward = forward || SinkDistOf(k) < dj;
+        }
+    }
+    return deg <= 1 || !forward; // Eq. (3)
+}
+
+std::vector<uint32_t>
+LaqrSim::T2Candidates(uint32_t i)
+{
+    std::vector<uint32_t> c;
+    double di = SinkDistOf(i), emin = P.t2EminFrac * P.eIni;
+    for (auto& [j, n] : S[i].nbr)
+    {
+        if (T2Fresh(i, j) && SinkDistOf(j) < di && (S[j].sink || n.energy >= emin) && !T2Void(j))
+        {
+            c.push_back(j); // Eq. (12)
+        }
+    }
+    return c;
+}
+
+double
+LaqrSim::T2MaxQ(uint32_t i, const std::vector<uint32_t>& c) const
+{
+    if (c.empty())
+    {
+        return kNoNbr;
+    }
+    double m = -1e300;
+    for (uint32_t j : c)
+    {
+        auto it = S[i].Q.find(j);
+        m = std::max(m, it == S[i].Q.end() ? 0.0 : it->second);
+    }
+    return m;
+}
+
+std::array<double, 3>
+LaqrSim::T2Evidence(uint32_t i, uint32_t j)
+{
+    // two-hop evidence (Eqs. 14-17). Node j's neighbour table is read directly: the paper's
+    // MATLAB model has this two-hop view; carrying it in 24-bit beacons is not possible, so this
+    // is information LQ-T2OR gets for free here.
+    std::array<double, 3> x{0, 0, 0};
+    if (S[j].sink)
+    {
+        return x;
+    }
+    double dj = SinkDistOf(j);
+    for (auto& [u, nu] : S[i].nbr)
+    {
+        if (u == j || !T2Fresh(i, u) || !T2Fresh(j, u))
+        {
+            continue;
+        }
+        uint32_t deg = 0;
+        for (auto& [v, nv] : S[u].nbr)
+        {
+            deg += T2Fresh(u, v) ? 1 : 0;
+        }
+        double w = std::min(LinkP(i, u), LinkP(u, j)) /
+                   std::pow(double(std::max<uint32_t>(deg, 1)), P.t2GammaW); // Eq. (16)
+        (SinkDistOf(u) < dj ? x[0] : x[1]) += w;
+    }
+    for (auto& [k, nk] : S[j].nbr)
+    {
+        if (T2Fresh(j, k) && SinkDistOf(k) < dj && LinkP(j, k) > P.t2Rho)
+        {
+            x[2] += 1.0;
+        }
+    }
+    return x;
+}
+
+double
+LaqrSim::T2PNoVoid(uint32_t i, const std::array<double, 3>& x) const
+{
+    auto logit = [](double p) {
+        p = std::clamp(p, 1e-3, 1.0 - 1e-3);
+        return std::log(p / (1.0 - p));
+    };
+    double lam = logit(P.t2Pi0);
+    const Lnb2& L = S[i].lnb;
+    if (L.ready)
+    {
+        for (int f = 0; f < 3; ++f)
+        {
+            size_t b = std::upper_bound(L.edges[f].begin(), L.edges[f].end(), x[f]) -
+                       L.edges[f].begin();
+            lam += (f == 1 ? -1.0 : 1.0) * logit(L.th[f][b]); // Eq. (20), K2 enters negatively
+        }
+    }
+    return 1.0 / (1.0 + std::exp(-lam)); // Eq. (21)
+}
+
+void
+LaqrSim::T2Learn(uint32_t i, const std::array<double, 3>& x, int y)
+{
+    Lnb2& L = S[i].lnb;
+    auto apply = [this, &L](const std::array<double, 3>& v, int yy) {
+        for (int f = 0; f < 3; ++f)
+        {
+            size_t b = std::upper_bound(L.edges[f].begin(), L.edges[f].end(), v[f]) -
+                       L.edges[f].begin();
+            (yy ? L.n1 : L.n0)[f][b] += 1.0;
+            double a = P.t2AlphaRvr;
+            double hat = (L.n1[f][b] + a) / (L.n1[f][b] + L.n0[f][b] + 2.0 * a); // Eq. (19)
+            L.th[f][b] += P.t2Beta * (hat - L.th[f][b]);                          // Eq. (22)
+        }
+    };
+    if (L.ready)
+    {
+        apply(x, y);
+        return;
+    }
+    L.buf.push_back({x, y});
+    if (L.buf.size() < P.t2BinSamples)
+    {
+        return;
+    }
+    // equal-frequency bins from this node's first samples (the paper gives no bin edges)
+    uint32_t B = std::max<uint32_t>(P.t2Bins, 1);
+    for (int f = 0; f < 3; ++f)
+    {
+        std::vector<double> v;
+        for (auto& s : L.buf)
+        {
+            v.push_back(s.first[f]);
+        }
+        std::sort(v.begin(), v.end());
+        L.edges[f].clear();
+        for (uint32_t q = 1; q < B; ++q)
+        {
+            L.edges[f].push_back(v[std::min(v.size() - 1, size_t(double(q) / B * v.size()))]);
+        }
+        L.n1[f].assign(B, 0.0);
+        L.n0[f].assign(B, 0.0);
+        L.th[f].assign(B, 0.5);
+    }
+    L.ready = true;
+    for (auto& s : L.buf)
+    {
+        apply(s.first, s.second);
+    }
+    L.buf.clear();
+}
+
+double
+LaqrSim::T2Phi(double p) const
+{
+    return std::min(P.t2PhiMax, 1.0 + P.t2Eta * (-std::log(p + P.t2Kappa))); // Eq. (29)
+}
+
+double
+LaqrSim::T2Reward(uint32_t i, uint32_t j, double pNoVoid, bool ok)
+{
+    const double c = 1500.0, E0 = P.eIni;
+    double ei = Energy(i);
+    double ej = S[j].sink ? P.eIni : S[i].nbr[j].energy;
+    double cei = 1.0 - ei / E0, cej = 1.0 - ej / E0;
+    double ce = 0.5 * cei + 0.5 * cej;                               // Eq. (25)
+    double cb = (ei - ej) / E0;                                      // Eq. (26)
+    double cd = 1.0 - (SinkDistOf(i) - SinkDistOf(j)) / P.R;         // Eq. (27)
+    double ttx = 8.0 * P.dataBytes / P.rateBps;
+    double tprop = CalculateDistance(S[i].mob->GetPosition(), S[j].mob->GetPosition()) / c;
+    double ct = (tprop + ttx) / (P.R / c + ttx);                     // Eqs. (27)-(28)
+    double phi = T2Phi(pNoVoid);
+    t2PSum += pNoVoid;
+    t2PN += 1.0;
+    if (ok)
+    {
+        return -P.t2G - phi * (P.t2A1 * (ce + cb) + P.t2A2 * cd + P.t2A3 * ct); // Eq. (23)
+    }
+    return -P.t2G - phi * (P.t2B1 * cei + P.t2B2 * ct); // Eq. (24)
+}
+
+double
+LaqrSim::T2FibAir() const
+{
+    LaqrHeader f;
+    f.plist = {0};
+    return 8.0 * f.GetSerializedSize() / P.rateBps;
+}
+
+double
+LaqrSim::T2Guard() const
+{
+    return P.R / 1500.0 + T2FibAir(); // Eq. (32)
+}
+
+double
+LaqrSim::T2Tobs() const
+{
+    // observation window: the slowest likely holding time (3 / mu0), the FIB, and the winner's
+    // own DATA forward reaching us
+    return P.t2Delta * P.R / 1500.0 + 2.0 * T2Guard() + 3.0 / P.t2Mu0 + 2.0 * P.R / 1500.0 +
+           8.0 * P.dataBytes / P.rateBps + 0.2;
+}
+
+void
+LaqrSim::T2Receive(uint32_t j, uint32_t s, uint64_t key, const LaqrHeader& h)
+{
+    if (S[j].fibHeard.count({key, s}))
+    {
+        return; // this hop is already claimed
+    }
+    // self-check of the candidate conditions of Eq. (12)
+    if (!h.hasAux || SinkDistOf(j) >= h.aux || Energy(j) < P.t2EminFrac * P.eIni || T2Void(j))
+    {
+        return;
+    }
+    std::vector<uint32_t> c = T2Candidates(j);
+    if (c.empty())
+    {
+        return; // could not forward onward
+    }
+    candRx++;
+    double vj = T2MaxQ(j, c);                                                    // Eq. (33)
+    double pij = 1.0 / (1.0 + std::exp(-P.t2Theta * (vj - S[j].vbar)));         // Eq. (34)
+    double mu = P.t2Mu0 + P.t2Mu1 * pij;                                         // Eq. (35)
+    double tj = -std::log(std::max(1.0 - U(), 1e-12)) / mu;                      // Eq. (36)
+    double hold = P.t2Delta * P.R / 1500.0 + T2Guard() + tj;                     // Eq. (37)
+    auto it = S[j].held.find(key);
+    if (it != S[j].held.end())
+    {
+        it->second.Cancel();
+    }
+    S[j].held[key] = Simulator::Schedule(Seconds(hold), &LaqrSim::T2Fire, this, j, key, s);
+}
+
+void
+LaqrSim::T2Fire(uint32_t j, uint64_t key, uint32_t s)
+{
+    S[j].held.erase(key);
+    if (S[j].forwarded.count(key) || S[j].fibHeard.count({key, s}))
+    {
+        return;
+    }
+    S[j].forwarded.insert(key);
+    T2SendFib(j, key, s);
+    // the DATA follows the FIB once it is off the air (FIB airtime plus the MAC header and margin)
+    Simulator::Schedule(Seconds(T2FibAir() + 5e-3),
+                        &LaqrSim::SendData,
+                        this,
+                        j,
+                        uint32_t(key >> 32),
+                        uint32_t(key & 0xffffffffu));
+}
+
+void
+LaqrSim::T2SendFib(uint32_t j, uint64_t key, uint32_t hopSender)
+{
+    LaqrHeader f;
+    f.type = 2;
+    f.src = uint32_t(key >> 32);
+    f.pktId = uint32_t(key & 0xffffffffu);
+    f.sender = j;
+    f.plist = {hopSender};
+    Ptr<Packet> pkt = Create<Packet>(0);
+    pkt->AddHeader(f);
+    fibTx++;
+    Transmit(j, pkt, 0, true);
+}
+
+void
+LaqrSim::T2Check(uint32_t i, uint64_t key)
+{
+    auto w = S[i].t2Win.find(key);
+    if (w != S[i].t2Win.end())
+    {
+        // success: the winner's FIB was heard. Delayed weak label Y (Sec. IV-C): did the winner go
+        // on to forward the DATA (or is it a sink)?
+        uint32_t j = w->second.first;
+        double vj = S[j].sink ? 0.0 : w->second.second;
+        double p = 1.0;
+        if (!S[j].sink)
+        {
+            std::array<double, 3> x = T2Evidence(i, j);
+            p = T2PNoVoid(i, x);
+            int y = S[i].heardFwd.count({key, j}) ? 1 : 0;
+            (y ? t2Y1 : t2Y0)++;
+            T2Learn(i, x, y);
+        }
+        double r = T2Reward(i, j, p, true);
+        double& q = S[i].Q[j];
+        q += P.t2Alpha * (r + P.t2Gamma * vj - q); // Eq. (30)
+        t2Wins++;
+        return;
+    }
+    // failure: no FIB heard. The cost goes to the candidate the sender ranked first (highest Q),
+    // and the packet stays with the sender (Eq. 7), so the target uses the sender's own max Q.
+    t2NoWin++;
+    std::vector<uint32_t> c = T2Candidates(i);
+    if (!c.empty())
+    {
+        uint32_t j0 = c[0];
+        double qBest = -1e300;
+        for (uint32_t j : c)
+        {
+            double qj = S[i].Q.count(j) ? S[i].Q[j] : 0.0;
+            if (qj > qBest)
+            {
+                qBest = qj;
+                j0 = j;
+            }
+        }
+        double p = S[j0].sink ? 1.0 : T2PNoVoid(i, T2Evidence(i, j0));
+        double r = T2Reward(i, j0, p, false);
+        double vi = T2MaxQ(i, c);
+        double& q = S[i].Q[j0];
+        q += P.t2Alpha * (r + P.t2Gamma * vi - q);
+    }
+    // retransmission is offered to every protocol (--retx); the paper itself has none
+    if (P.retx > 0 && S[i].retxDone[key] < P.retx)
+    {
+        S[i].retxDone[key]++;
+        retxTx++;
+        SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
+    }
 }
 
 double
@@ -2477,6 +3185,18 @@ LaqrSim::Report() const
               << " dupRate=" << (dupN ? dupHeard / dupN : 0)
               << " fastFrac=" << fastRounds / std::max(1.0, double(S.size()) * P.rounds)
               << " g1=" << (g1N ? g1Sum / g1N : 0) << std::endl;
+    if (P.protocol == "lqarp")
+    {
+        std::cerr << "lqarp decisions=" << lqarpDecisions
+                  << " zeroRewardShare=" << lqarpZeroReward / std::max(1.0, lqarpDecisions)
+                  << std::endl;
+    }
+    if (P.protocol == "lqt2or")
+    {
+        std::cerr << "lqt2or fibTx=" << fibTx << " wins=" << t2Wins << " noWin=" << t2NoWin
+                  << " labelY1=" << t2Y1 << " labelY0=" << t2Y0
+                  << " meanPnovoid=" << (t2PN ? t2PSum / t2PN : 0) << std::endl;
+    }
 }
 
 // ------------------------------------------------------------------------------------------
@@ -2542,7 +3262,16 @@ main(int argc, char* argv[])
     Params P;
     bool calib = false;
     CommandLine cmd(__FILE__);
-    cmd.AddValue("protocol", "qlfr | laqr | dbr", P.protocol);
+    cmd.AddValue("protocol", "qlfr | laqr | dbr | qlar | lqarp | lqt2or", P.protocol);
+    cmd.AddValue("lqarpAlpha", "LQARP learning rate (paper: 0.9)", P.lqarpAlpha);
+    cmd.AddValue("lqarpGamma", "LQARP discount factor (not given in the paper)", P.lqarpGamma);
+    cmd.AddValue("t2Alpha", "LQ-T2OR learning rate (paper: 0.1)", P.t2Alpha);
+    cmd.AddValue("t2Gamma", "LQ-T2OR discount factor (paper: 0.9)", P.t2Gamma);
+    cmd.AddValue("t2Mu0", "LQ-T2OR base holding-time rate mu0 (paper: 1)", P.t2Mu0);
+    cmd.AddValue("t2Mu1", "LQ-T2OR holding-time rate gain mu1 (paper: 4)", P.t2Mu1);
+    cmd.AddValue("t2Rho", "LQ-T2OR downstream link threshold for K3 (not given)", P.t2Rho);
+    cmd.AddValue("t2Beta", "LQ-T2OR LNB-2 tracking step (not given)", P.t2Beta);
+    cmd.AddValue("t2Bins", "LQ-T2OR bins per evidence feature (not given)", P.t2Bins);
     cmd.AddValue("nodes", "number of sensor nodes", P.nSensors);
     cmd.AddValue("sources", "number of source nodes on the sea floor (offered load)", P.nSources);
     cmd.AddValue("rounds", "packet rounds", P.rounds);
