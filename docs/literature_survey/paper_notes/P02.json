@@ -1,0 +1,70 @@
+{
+ "id": 2,
+ "title": "Link Quality-Aware Routing Protocol for Underwater Wireless Sensor Networks: A Reinforcement Learning Approach",
+ "authors": "X. Liu, F. Zhou, X. Ji, X. Qu, G. Qiao",
+ "year": 2026,
+ "venue": "IEEE Internet Things J., vol. 13, no. 17, pp. 39561-39576",
+ "doi": "10.1109/JIOT.2026.3706332",
+ "pdf_pages": 16,
+ "problem": [
+  "Multipath fading causes packet loss Urick/Thorp models miss",
+  "Voids from poor links and energy depletion",
+  "Aqua-Sim channel model too simple"
+ ],
+ "method": [
+  "Bellhop rays + Urick loss summed coherently, band-averaged TL",
+  "Offline per-pair TL lookup table from measured SSP",
+  "Candidates: in range, SNR > 8.68 dB, shallower",
+  "Single-path Q-learning; next hop = argmax Q",
+  "Reward = c_ene*c_del*c_nei/c_lin (Eq. 34)",
+  "c_nei = exp(feasible onward neighbours) for void avoidance",
+  "State piggybacked in data header; one init broadcast"
+ ],
+ "data_source": [
+  "Simulator: Aqua-Sim NG on ns-3 with BellhopDataLoader",
+  "Channel model: Bellhop multipath TL + Wenz noise, SNR threshold",
+  "Dataset/sea trial: measured Western Pacific SSP only; no sea trial"
+ ],
+ "eval_setup": [
+  "10x6x6 km, range 4 km, up to 70 nodes, ALOHA MAC",
+  "1000 bit/s, 400-bit packets, BPSK, 24 kHz, SL 185 dB, alpha 0.9",
+  "Density sweep 200 s/200 J; long runs 400-1600 s/1000 J",
+  "30-node sparse run; 50-node ablation; Fig. 14 unified-channel test",
+  "baselines: RLOR, ROEVA, QLFR, QELAR, shortest path"
+ ],
+ "key_results": [
+  "PDR 99.63% vs 95.97% (QLFR) at 70 nodes",
+  "Energy/bit 8.23% below QLFR at 70 nodes",
+  "Long run PDR ~90%, ~11% above RLOR",
+  "Same link model: gain over RLOR falls to 1.06%",
+  "Same link model: gain over ROEVA only 0.03%",
+  "30 nodes: PDR ~86.3% falling to ~83%"
+ ],
+ "code_available": "No",
+ "data_available": "No",
+ "gaps": [
+  "Link quality is offline table, never learned from traffic",
+  "ALOHA collisions left to future work (footnote 1)",
+  "PDR gain mostly from channel model, not routing",
+  "Single-path; no anypath diversity",
+  "Detour mechanism claimed but not specified",
+  "c_lin -> 0 blows up reward; c_ene can flip sign",
+  "Discount factor gamma not given"
+ ],
+ "how_we_fill": [
+  "Online link estimates from overheard forwards, feeling collisions",
+  "Anypath with per-hop candidate-set sizing",
+  "Same channel for all protocols, so gains are routing gains",
+  "Evaluate at 100-500 nodes with mobility"
+ ],
+ "expected_gain": [
+  "Our ns-3 PDR 0.96/0.95 vs LQARP 0.35/0.36 at 300/500 nodes",
+  "Our LQARP gets oracle mean SNR, still collapses under real MAC",
+  "Paper's 70-node Aqua-Sim numbers not comparable to our scale"
+ ],
+ "similarity": 82,
+ "similarity_reason": "RL single-path UASN routing with explicit link-quality modelling, not learned online",
+ "group": "green",
+ "best_finding": "Fig. 14: with equal link models, PDR gain shrinks to ~1%; link-quality source dominates routing gains.",
+ "annotated_pdf": "pdfs/annotated/P02_annotated.pdf"
+}

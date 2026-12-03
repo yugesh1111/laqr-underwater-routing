@@ -1,0 +1,55 @@
+{
+ "id": 52,
+ "title": "Environment-Aware AUV Trajectory Design and Resource Management for Multi-Tier Underwater Computing",
+ "authors": "X. Hou, J. Wang, T. Bai, Y. Deng, Y. Ren, L. Hanzo",
+ "year": 2023,
+ "venue": "IEEE J. Selected Areas in Communications 41(2)",
+ "doi": "10.1109/JSAC.2022.3227103",
+ "pdf_pages": 16,
+ "problem": [
+  "Serve IoUT computing tasks with surface station, AUVs, devices",
+  "Ocean currents and vortices waste AUV propulsion energy",
+  "Joint offloading, caching, bandwidth, compute, trajectory is NP-hard"
+ ],
+ "method": [
+  "Profit = device time/energy savings minus AUV and station costs",
+  "Lamb-vortex current model sets AUV drag energy",
+  "SNR lower bound from LOS + shortest reflected paths",
+  "MDP solved with A3C actor-critic",
+  "NP-hardness via reduction to multiple TSP"
+ ],
+ "data_source": [
+  "Simulator: not named (custom numerical simulation)",
+  "Channel model: Thorp absorption, Wenz noise, multipath SNR bound",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "4 AUVs, 15 device groups, 190 devices; 200 m depth",
+  "30 kHz, 10 kHz BW, AUV 5 knots",
+  "baselines: GA, PSO, AC, DDPG; fixed offloading/caching schemes"
+ ],
+ "key_results": [
+  "Profit ~7.6e5 vs ~5.3e5 env-agnostic with 4 AUVs (Fig. 5)",
+  "Optimal fleet size exists, e.g. 5 AUVs for 300 devices",
+  "A3C converges higher than AC, DDPG, GA, PSO"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No multi-hop routing among sensors",
+  "No MAC, collisions or packet loss modelled",
+  "Simulator and RL hyper-parameters not fully specified",
+  "Device failure left to future work"
+ ],
+ "how_we_fill": [
+  "Not addressed: different layer (edge computing, AUV logistics)"
+ ],
+ "expected_gain": [
+  "Not comparable: profit metric, no delivery or routing results"
+ ],
+ "similarity": 15,
+ "similarity_reason": "AUV trajectory and edge-computing resource allocation; no routing",
+ "group": "yellow",
+ "best_finding": "Environment-aware AUV paths avoiding vortices raise system profit roughly 40% with four AUVs.",
+ "annotated_pdf": "pdfs/annotated/P52_annotated.pdf"
+}

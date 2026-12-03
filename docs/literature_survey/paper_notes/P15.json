@@ -1,0 +1,72 @@
+{
+ "id": 15,
+ "title": "Bargaining Game-Based Opportunistic Routing Protocol for Underwater Sensor Networks",
+ "authors": "Y. Wang, N. Xia, Y. Yin, S. Wei",
+ "year": 2025,
+ "venue": "IEEE Trans. Commun., 73(11), 10290-10304",
+ "doi": "10.1109/TCOMM.2025.3571905",
+ "pdf_pages": 15,
+ "problem": [
+  "Depth-based OR falls into voids and long detours",
+  "Too many candidates cause collisions and energy waste",
+  "Selfish nodes reluctant to spend energy relaying"
+ ],
+ "method": [
+  "Rubinstein-Stahl bargaining: sender buyer, neighbours sellers",
+  "Prices from hop count, social similarity, depth, residual energy",
+  "One-shot subgame perfect equilibrium from exchanged discount factors",
+  "Relays sorted by ascending price",
+  "Add relays until 1 - prod(1 - p) >= threshold 0.9",
+  "Link success p from Thorp/Urick SNR, BPSK formula",
+  "Sink beacons every 60 s give hop counts",
+  "Recovery mode forwards to shallowest deeper neighbour",
+  "Holding time from priority, price and link probability"
+ ],
+ "data_source": [
+  "Simulator: custom MATLAB (version not given)",
+  "Channel model: Thorp + Urick noise, BPSK AWGN, independent links",
+  "Dataset/sea trial: none (Evologics S2C parameters only)"
+ ],
+ "eval_setup": [
+  "50-450 nodes, 1 km cube, R = 200 m, 16 buoys",
+  "180 kHz, 62.5 kbps, 200 B, 0.1 pkt/s, 24 h",
+  "CSMA MAC; MCM mobility 0.3 m/s; 100 J initial",
+  "No retransmission; 50 runs, 95% confidence intervals",
+  "Baselines: GEDAR, EnOR, RLOR, ETTOR, GTRP"
+ ],
+ "key_results": [
+  "PDR ~0.90 at 350 nodes, ~0.93 at 450 (Fig. 6)",
+  "At 350 nodes PDR +23.0/10.4/36.5/30.4/33.5% vs baselines",
+  "Dead nodes near 0% at 450 nodes; RLOR/ETTOR >70%",
+  "Delay ~0.75-0.9 s; only GTRP lower",
+  "Residual energy ~60-85 J, rising with density"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Link probability modelled from distance, not learned",
+  "Eq. 23 assumes independent candidate losses",
+  "No common-mode loss floor considered",
+  "No retransmission; lost hop loses packet",
+  "Per-hop bargaining request/response overhead not measured",
+  "Hidden-terminal duplicates observed but not suppressed",
+  "Collision model under CSMA not described"
+ ],
+ "how_we_fill": [
+  "Learn link quality from overheard forwards (feels collisions)",
+  "Same smallest-set rule, but on learned estimates",
+  "Theorem 2: common-mode floor; one retry instead",
+  "Audibility gating and progress memory cut duplicates",
+  "No extra control packets"
+ ],
+ "expected_gain": [
+  "Not comparable: BGOR not implemented in our ns-3",
+  "Its modelled p overstates reliability under collisions",
+  "Must cite as prior reliability-target candidate sizing"
+ ],
+ "similarity": 80,
+ "similarity_reason": "Non-RL UASN OR sizing candidate set to reliability threshold",
+ "group": "green",
+ "best_finding": "Candidate set = cheapest relays until 1-prod(1-p) >= 0.9; prior art for our per-hop sizing.",
+ "annotated_pdf": "pdfs/annotated/P15_annotated.pdf"
+}

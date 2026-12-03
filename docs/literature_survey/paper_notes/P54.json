@@ -1,0 +1,63 @@
+{
+ "id": 54,
+ "title": "Deep Reinforcement Learning Based MAC Protocol for Underwater Acoustic Networks",
+ "authors": "X. Ye, Y. Yu, L. Fu",
+ "year": 2022,
+ "venue": "IEEE Trans. Mobile Computing, 21(5), 1625-1638",
+ "doi": "10.1109/TMC.2020.3029844",
+ "pdf_pages": 14,
+ "problem": [
+  "Long propagation delay wastes slots in UWAN MAC",
+  "Prior MACs need others' delays and schedules",
+  "Standard DQN assumes immediate reward"
+ ],
+ "method": [
+  "DR-DQN: reward (ACK) arrives 2D slots after action",
+  "Judicious replay pairs (s_t,a_t) with r_{t+2D+1}",
+  "Actions Transmit/Wait; observations Successful/Collided/Vacant",
+  "Collision inferred from missing ACK at single AP",
+  "Reward 1 if AP received any packet: sum throughput",
+  "State = last M = 30 action-observation pairs",
+  "Nimble training: retrain when reward shifts >5%"
+ ],
+ "data_source": [
+  "Simulator: Python, Keras DNN (8 layers, ResNet blocks)",
+  "Channel model: none; slotted, delay in whole slots",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "1-9 nodes, one AP; delays 1-8 slots",
+  "Coexistence with TDMA and ALOHA nodes",
+  "gamma 0.95, buffer 500, batch 32, lr 0.01, F 200",
+  "Baselines: slotted FAMA, DOTS, model-aware optimum"
+ ],
+ "key_results": [
+  "Throughput ~1.0 vs DOTS ~0.35, S-FAMA ~0.17",
+  "Gains +190% (DOTS) and +470% (slotted FAMA)",
+  "Near-optimal in all coexistence scenarios",
+  "Nimble training: >74% less energy, >57% less run-time"
+ ],
+ "code_available": "Yes: https://github.com/xwYe/DR-DLMA (partial simulation code, per paper)",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single AP, single hop; no relaying or routing",
+  "Collision = any overlap at AP; no capture or fading",
+  "Explicit ACK per slot assumed; ACK cost ignored",
+  "Only up to 9 nodes evaluated",
+  "Multi-pair interference left as future work"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath over ns-3 ALOHA/CW MAC, 100-500 nodes",
+  "Implicit ACK from overheard forwards, no ACK packets",
+  "Thorp + Rician channel; collisions emerge from real MAC"
+ ],
+ "expected_gain": [
+  "Not comparable: MAC throughput, not routing PDR",
+  "Shares idea: learn from delayed ACK feedback"
+ ],
+ "similarity": 40,
+ "similarity_reason": "RL MAC for UWANs that learns collisions; no routing",
+ "group": "yellow",
+ "best_finding": "Delay-aware replay re-pairs actions with ACKs arriving 2D later; same issue for our implicit-ACK rank attribution.",
+ "annotated_pdf": "pdfs/annotated/P54_annotated.pdf"
+}

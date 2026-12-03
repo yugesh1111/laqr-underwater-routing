@@ -1,0 +1,65 @@
+{
+ "id": 11,
+ "title": "Environment-Tolerant Trust Opportunity Routing Based on Reinforcement Learning for Internet of Underwater Things",
+ "authors": "Y. He, G. Han, Y. Hou, C. Lin",
+ "year": 2025,
+ "venue": "IEEE Trans. Mobile Comput., vol. 24, no. 7, pp. 6348-6360",
+ "doi": "10.1109/TMC.2025.3540774",
+ "pdf_pages": 13,
+ "problem": [
+  "Too many forwarders waste energy and add delay",
+  "OR ignores forwarder trustworthiness and malicious nodes"
+ ],
+ "method": [
+  "ETTOR: Q-learning assigns forwarding priorities to relay set",
+  "State = {link criterion, node dependability, location accessibility}",
+  "Link criterion = 1 - Ploss from Thorp + Wenz noise SNR",
+  "Dependability: residual energy, consumption-rate anomaly, data deviation",
+  "Location: normalised depth and neighbour count",
+  "Action = priority vector over neighbours summing to 1",
+  "Reward = local cost + remote sum p_i K_i success feedback",
+  "Next-priority member forwards if higher one fails"
+ ],
+ "data_source": [
+  "Simulator: Python 3.6 (custom)",
+  "Channel model: Thorp loss, Wenz noise, erfc packet loss",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "50-100 nodes, 2 km cube, 500 m range, 500 bps",
+  "20 B packets, 1 pkt/s; anchored nodes, 50-150 m drift",
+  "MAC not described; no attacker scenario simulated",
+  "baselines: RCAR, RLOR, PCAQR"
+ ],
+ "key_results": [
+  "PDR ~0.88 vs PCAQR ~0.85, RLOR ~0.82 at 100 nodes",
+  "At 50 nodes PDR ~0.62, below RLOR ~0.68",
+  "Delay ~8.5 s vs RCAR ~11 s at 100 nodes",
+  "Residual energy ~80% vs PCAQR ~73% at slot 100"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Link quality analytic, from SNR formula; collisions unseen",
+  "Claims to limit forwarder count but never sizes candidate set",
+  "Intro example multiplies candidate losses as independent",
+  "Trust claimed but no malicious nodes in evaluation",
+  "Text gamma 0.9 vs table 0.5; drift 150 vs 100 m",
+  "Weaker than RLOR in sparse network; tiny scale"
+ ],
+ "how_we_fill": [
+  "Implicit-ACK estimates capture collision and fading losses",
+  "Per-hop candidate count from reliability target",
+  "Theorem 2 corrects independent-loss arithmetic",
+  "Evaluate 100-500 nodes with real MAC in ns-3"
+ ],
+ "expected_gain": [
+  "Not comparable: Python sim, 100 nodes max, no MAC",
+  "Expect larger gain at high density where collisions dominate"
+ ],
+ "similarity": 80,
+ "similarity_reason": "RL opportunistic routing for UASNs; analytic link quality, no candidate-set sizing",
+ "group": "green",
+ "best_finding": "Names forwarder-count bloat as a problem but offers no sizing rule; our per-hop sizing fills it.",
+ "annotated_pdf": "pdfs/annotated/P11_annotated.pdf"
+}

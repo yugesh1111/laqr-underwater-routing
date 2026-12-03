@@ -1,0 +1,62 @@
+{
+ "id": 56,
+ "title": "AUV-Aided Hybrid Data Collection Scheme Based on Value of Information for Internet of Underwater Things",
+ "authors": "Z. Liu, X. Meng, Y. Liu, Y. Yang, Y. Wang",
+ "year": 2022,
+ "venue": "IEEE Internet of Things Journal 9(9), 6944-6955",
+ "doi": "10.1109/JIOT.2021.3115800",
+ "pdf_pages": 12,
+ "problem": [
+  "AUV collection too slow for urgent, delay-sensitive data",
+  "Pure multihop routing drains near-sink nodes unevenly",
+  "Need energy efficiency and timeliness together"
+ ],
+ "method": [
+  "Area split into equal cubes; one cluster per cube",
+  "CH = node nearest residual-energy-weighted centroid, fairness factor δ",
+  "VoI from historical-data abnormality; decay rate grows with importance",
+  "CH chooses multihop if expected VoI gain exceeds threshold",
+  "Greedy next-hop CH: energy, progress to sink, hop distance",
+  "Other CHs visited by one AUV per layer; TSP via GA"
+ ],
+ "data_source": [
+  "Simulator: unnamed numerical simulation (likely MATLAB, not stated)",
+  "Channel model: Thorp absorption, k=1.5, Shannon rate; no fading",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "500 static nodes, 600 m cube, 150 m clusters, 4 layers",
+  "20 kHz, 1 kHz BW; Pt/Pr 30/10 mW; AUV 5 m/s",
+  "100 packets x 1024 bit per node per round; 60% redundancy",
+  "No MAC; no packet loss modelled",
+  "baselines: SDCS, DGS-DGA, MAWH (HDCS without multihop)"
+ ],
+ "key_results": [
+  "Multihop CHs keep >90% of initial VoI (Fig. 6)",
+  "Cumulative VoI ~1400 vs ~880 (DGS-DGA) after 100 rounds",
+  "Energy within a few J of baselines (Fig. 12)",
+  "Lowest E/VoI at all node counts and AUV speeds"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Multihop routing is greedy single-path, no link quality",
+  "No MAC, collisions or packet loss in evaluation",
+  "Voids and routing loops explicitly left out",
+  "Assumes known node positions",
+  "No PDR or delay metric; only VoI and energy"
+ ],
+ "how_we_fill": [
+  "Learned link quality from overheard forwards",
+  "ns-3 UAN with real MAC; collisions simulated",
+  "Anypath candidate sets sized per hop for reliability"
+ ],
+ "expected_gain": [
+  "Not comparable: data-collection/VoI study, no PDR metric"
+ ],
+ "similarity": 32,
+ "similarity_reason": "AUV data collection with a small greedy multihop routing component",
+ "group": "yellow",
+ "best_finding": "Only urgent data needs multihop; routing reliability matters most for the few high-value packets.",
+ "annotated_pdf": "pdfs/annotated/P56_annotated.pdf"
+}

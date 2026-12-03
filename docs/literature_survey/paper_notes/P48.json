@@ -1,0 +1,61 @@
+{
+ "id": 48,
+ "title": "Design Guidelines on Trust Management for Underwater Wireless Sensor Networks",
+ "authors": "R. Zhu, A. Boukerche, L. Long, Q. Yang",
+ "year": 2024,
+ "venue": "IEEE Communications Surveys & Tutorials, 26(4), 2547-2576",
+ "doi": "10.1109/COMST.2024.3389728",
+ "pdf_pages": 30,
+ "problem": [
+  "Insider attacks defeat cryptography in unattended UWSNs",
+  "No dedicated survey of UWSN trust management",
+  "Acoustic channel loss confused with malicious behaviour"
+ ],
+ "method": [
+  "Survey: attacks, security requirements, security mechanisms",
+  "Trust lifecycle: evidence, evaluation, propagation, update, redemption",
+  "Evidence types: data-, link-, node-based; direct and indirect",
+  "Taxonomy: weighted-sum, logic, probability/statistics, cloud, ML/RL",
+  "Routing: trust-based end-to-end vs hop-by-hop forwarder choice",
+  "Q-learning trust routing (Keum & Ko, ATRP) reviewed",
+  "DS-evidence and Beta-trust relay selection reviewed",
+  "Open issues: overhead, cross-layer, sea trials, bootstrapping"
+ ],
+ "data_source": [
+  "Simulator: none (survey)",
+  "Channel model: qualitative only (1500 m/s, 10 Hz-100 kHz)",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "No experiments; comparison tables only (Tables I-VI)",
+  "Table V lists ~35 trust models by method and update rule"
+ ],
+ "key_results": [
+  "RL trust adapts online but trains slowly (verdict)",
+  "Weighted-sum simple but inaccurate under uncertainty",
+  "Few trust schemes sea-tested; most simulation only",
+  "Trust evidence flooding adds overhead; rarely quantified"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No quantitative comparison of surveyed trust models",
+  "Routing coverage brief; no PDR or energy numbers",
+  "Channel loss vs malice separation left open",
+  "Trust-evidence overhead not quantified",
+  "Table V citation numbers disagree with text (e.g. [92])"
+ ],
+ "how_we_fill": [
+  "Implicit-ACK link estimates measure true loss, incl. collisions",
+  "Overheard forwards give watchdog-style evidence with zero extra packets",
+  "ns-3 UAN with real MAC; channel calibrated from measured data"
+ ],
+ "expected_gain": [
+  "Not comparable: survey, no metrics; cite for trust/link-evidence framing"
+ ],
+ "similarity": 20,
+ "similarity_reason": "Trust-management survey; touches routing and link evidence, not RL OR",
+ "group": "yellow",
+ "best_finding": "Communication-trust evidence is overheard forwarding success; our implicit-ACK link estimates could double as trust evidence.",
+ "annotated_pdf": "pdfs/annotated/P48_annotated.pdf"
+}

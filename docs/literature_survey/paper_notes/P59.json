@@ -1,0 +1,61 @@
+{
+ "id": 59,
+ "title": "Federated Meta-Learning Enhanced Acoustic Radio Cooperative Framework for Ocean of Things",
+ "authors": "H. Zhao, F. Ji, Q. Guan, Q. Li, S. Wang, H. Dong, M. Wen",
+ "year": 2022,
+ "venue": "IEEE J. Selected Topics in Signal Processing",
+ "doi": "10.1109/JSTSP.2022.3144020",
+ "pdf_pages": 11,
+ "problem": [
+  "UWA chirp receivers hurt by Doppler and timing offset",
+  "Matched filter assumes sync, Gaussian noise, no Doppler",
+  "Single buoy has too little data to train a DL receiver",
+  "DL receivers generalise poorly to new channels"
+ ],
+ "method": [
+  "C-DNN: 4-layer fully connected DNN chirp demodulator",
+  "ARC/FML: buoys share model parameters over radio links",
+  "MAML-style local adaptation plus federated weighted aggregation",
+  "Random scheduling: AP picks N of K buoys (G=N/K)",
+  "Convergence bound on rounds Tz vs local epochs T0"
+ ],
+ "data_source": [
+  "Simulator: PyTorch and Matlab link-level simulation; no network simulator",
+  "Channel model: Rayleigh tapped-delay line, 12 ms excess delay; BELLHOP CIRs",
+  "Dataset/sea trial: measured CIRs NOF, NCS (Watermark) and Wanlu reservoir"
+ ],
+ "eval_setup": [
+  "Point-to-point chirp link; 200 symbols/frame, 10 ms symbols",
+  "Augmentation: symbol time offset 0.1-0.3, speeds 3-10 m/s",
+  "FML: alpha 0.001, beta 0.0001, G 0.3, N 10, 1000 symbols/node",
+  "Baselines: matched filter receiver; plain federated learning"
+ ],
+ "key_results": [
+  "C-DNN BER below matched filter under STO and Doppler",
+  "DNN 43,022 ops vs MF 1,844,159 at lambda=1",
+  "C-DNN generalises to measured channels; fails in unseen emergency conditions",
+  "FML test accuracy above FL across 50 rounds (Fig. 9)",
+  "T=5T0 converges over 10 rounds faster than T=T0"
+ ],
+ "code_available": "No",
+ "data_available": "No",
+ "gaps": [
+  "Physical layer only; no routing, MAC or multi-hop",
+  "Single link; no collisions or network load",
+  "No sea trial; future work only",
+  "Learning needs labelled training data and radio backhaul"
+ ],
+ "how_we_fill": [
+  "We learn per-link reliability online at the network layer",
+  "Our estimator needs no labels, only overheard data forwards",
+  "We evaluate multi-hop delivery with real MAC collisions"
+ ],
+ "expected_gain": [
+  "Not comparable: receiver design, not routing; no shared metric"
+ ],
+ "similarity": 12,
+ "similarity_reason": "DL physical-layer receiver with federated learning; no routing or OR",
+ "group": "yellow",
+ "best_finding": "Measured CIRs (NOF, NCS, Wanlu) show learned models fail outside training conditions; online adaptation matters.",
+ "annotated_pdf": "pdfs/annotated/P59_annotated.pdf"
+}

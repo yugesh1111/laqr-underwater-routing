@@ -1,0 +1,58 @@
+{
+ "id": 53,
+ "title": "Underwater Pollution Tracking Based on Software-Defined Multi-Tier Edge Computing in 6G-Based Underwater Wireless Networks",
+ "authors": "C. Lin, G. Han, J. Jiang, C. Li, S. B. H. Shah, Q. Liu",
+ "year": 2023,
+ "venue": "IEEE J. Selected Areas in Communications, 41(2), 491-503",
+ "doi": "10.1109/JSAC.2022.3233625",
+ "pdf_pages": 13,
+ "problem": [
+  "Track equipotential line of diffusing underwater pollution",
+  "USV-coordinated AUV flocks suffer long acoustic control delay",
+  "Distributed control plane lacks global view"
+ ],
+ "method": [
+  "SDN-AUVNS: network, control and application layers",
+  "Multi-tier MEC: MEC-C in flock, MEC-G global",
+  "MEC-C role shifted to flock geographic centre",
+  "Neighbour gradient estimate of concentration field",
+  "Artificial potential field + speed matching + navigation feedback",
+  "Inverse distance weighting fuses concentration samples"
+ ],
+ "data_source": [
+  "Simulator: MATLAB R2014b",
+  "Channel model: none; acoustic speed 1500 m/s only",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "8 AUVs, r=50 m, 2D 10x10 m field",
+  "mu = 0.01, 3000 slots; 3D scalability demo",
+  "Baselines: ASA averaging; static MEC-C from [17]"
+ ],
+ "key_results": [
+  "Detection error stabilises after ~1200 slots",
+  "More AUVs (3-12) stabilise error sooner",
+  "IDW error lower than plain averaging (Fig. 8c)",
+  "Dynamic MEC-C: lowest control-delay variance (Fig. 9)"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No packet loss, MAC or routing modelled",
+  "Static pollution field assumed",
+  "Tiny 10 m field; no networking metrics",
+  "Target concentration 2 (Table I) vs 4 (text)",
+  "Results qualitative; few reported numbers"
+ ],
+ "how_we_fill": [
+  "Not addressed; different problem (AUV control)"
+ ],
+ "expected_gain": [
+  "Not comparable: AUV tracking control, no routing metrics"
+ ],
+ "similarity": 10,
+ "similarity_reason": "AUV flock tracking with SDN/MEC; no routing or link learning",
+ "group": "yellow",
+ "best_finding": "Moving the controller to the flock centre equalises acoustic delay; delay-aware placement matters underwater.",
+ "annotated_pdf": "pdfs/annotated/P53_annotated.pdf"
+}

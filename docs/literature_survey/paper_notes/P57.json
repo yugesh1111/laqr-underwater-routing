@@ -1,0 +1,60 @@
+{
+ "id": 57,
+ "title": "Stochastic Optimization-Aided Energy-Efficient Information Collection in Internet of Underwater Things Networks",
+ "authors": "Z. Fang, J. Wang, J. Du, X. Hou, Y. Ren, Z. Han",
+ "year": 2022,
+ "venue": "IEEE Internet of Things Journal 9(3), 1775-1789",
+ "doi": "10.1109/JIOT.2021.3088279",
+ "pdf_pages": 15,
+ "problem": [
+  "Energy-efficient AUV information collection for IoUT nodes",
+  "Turbulent currents threaten AUV and cost energy",
+  "Balance energy, queue stability and Age of Information"
+ ],
+ "method": [
+  "H-AUV per cluster; V-AUV ferries data to surface",
+  "Ocean current: simplified 2-D Navier-Stokes Lamb vortices",
+  "PSO trajectory with vortex-distance penalty",
+  "Lyapunov drift-plus-penalty per time slot",
+  "ALM for node rates; closed form for AUV CPU frequency",
+  "M/G/1 vacation queue for V-AUV waiting time"
+ ],
+ "data_source": [
+  "Simulator: unnamed numerical simulation (not stated)",
+  "Channel model: LOS, Thorp + Wenz noise, Shannon capacity, FDMA",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "One cluster: 5 nodes, 400 m x 300 m, 8 vortices",
+  "20-30 kHz subcarriers, 1 kHz each; 20 kbps arrival",
+  "Slot 4 s; H-AUV 5 knot at 100 m depth",
+  "FDMA, error-free links, no collisions",
+  "baselines: Greedy shortest path; MEN/MEA/MTES weightings"
+ ],
+ "key_results": [
+  "Optimised MEN EE ~6.6e4 vs 4.3e4 bit/J at 19.5 kbps",
+  "Risk index 0.079 (MEN/MEA) vs 0.61 Greedy at α0=2500",
+  "Larger V: higher EE but longer queues and AoI",
+  "Greedy gives lowest AoI; MEN highest"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single-hop node-to-AUV only; no routing",
+  "Error-free FDMA links; no loss or contention",
+  "Five nodes in one cluster evaluated",
+  "No PDR metric reported"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath routing at 100-500 nodes",
+  "Real ALOHA/CW MAC; losses learned online"
+ ],
+ "expected_gain": [
+  "Not comparable: AUV trajectory/resource allocation, no routing"
+ ],
+ "similarity": 22,
+ "similarity_reason": "AUV trajectory and Lyapunov resource allocation; no multihop routing",
+ "group": "yellow",
+ "best_finding": "Drift-plus-penalty V trades energy against queue backlog; useful framing for energy-reliability trade-offs.",
+ "annotated_pdf": "pdfs/annotated/P57_annotated.pdf"
+}

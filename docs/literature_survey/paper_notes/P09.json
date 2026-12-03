@@ -1,0 +1,66 @@
+{
+ "id": 9,
+ "title": "CARMA: Channel-Aware Reinforcement Learning-Based Multi-Path Adaptive Routing for Underwater Wireless Sensor Networks",
+ "authors": "V. Di Valerio, F. Lo Presti, C. Petrioli, L. Picari, D. Spaccini, S. Basagni",
+ "year": 2019,
+ "venue": "IEEE J. Sel. Areas Commun., vol. 37, no. 11, pp. 2634-2647",
+ "doi": "10.1109/JSAC.2019.2933968",
+ "pdf_pages": 14,
+ "problem": [
+  "Routing fails to adapt to fast, asymmetric acoustic channels",
+  "Single-path fragile; flooding wastes energy"
+ ],
+ "method": [
+  "RL picks relay-set size and members per retransmission attempt",
+  "State = retry count; actions = subsets of neighbours",
+  "Cost: tx energy + downstream V_j*P_ij + drop penalty L",
+  "Model-based value iteration, gamma = 1",
+  "P_ij counted from all overheard packets, sliding window",
+  "Implicit ACK: sender overhears any relay forward",
+  "Max attempts K from ALOHA throughput, clipped to [3, 8]"
+ ],
+ "data_source": [
+  "Simulator: SUNSET SDCS with WOSS/Bellhop",
+  "Channel model: Bellhop, Trondheim fjord SSP, bathymetry, sediment",
+  "Dataset/sea trial: 6-node Evologics trial, Vibo Valentia, Italy"
+ ],
+ "eval_setup": [
+  "6/20/40 nodes, 1-4 km^2, static, CSMA MAC",
+  "lambda 0.01/0.04/0.1 pkt/s, 1000 B, BPSK 4000 b/s, 25.6 kHz",
+  "Sea trial: 64 B, 480 bps, two 30-min runs per protocol",
+  "baselines: CARP, QELAR, EFlood"
+ ],
+ "key_results": [
+  "PDR 100% at low/medium traffic, 88% at high (40 nodes)",
+  "High traffic: ~20% above CARP, 2x QELAR and EFlood",
+  "Sea trial PDR 98%/89% vs CARP 72%/63%",
+  "Sea trial latency 5.92 s vs CARP 89.27 s",
+  "Converged in <20 packets on stable channel"
+ ],
+ "code_available": "No",
+ "data_available": "No",
+ "gaps": [
+  "Eq. 2 assumes independent relay losses; no common-mode floor",
+  "Action space is power set of neighbours",
+  "Header carries all incoming P_ij (up to 30 B)",
+  "Link counts not attributed to forwarder rank",
+  "Explicit multi-relay sends cause duplicate forwards",
+  "Static, at most 40 nodes"
+ ],
+ "how_we_fill": [
+  "Theorem 2: common-mode loss caps extra candidates; prefer retry",
+  "Greedy smallest set meeting per-hop reliability target",
+  "Rank-attributed implicit-ACK estimates with no extra header fields",
+  "Audibility gating and progress memory suppress duplicates",
+  "Scale to 100-500 mobile nodes"
+ ],
+ "expected_gain": [
+  "Not comparable: CARMA not implemented in our ns-3",
+  "Expect lower header and duplicate cost at high density"
+ ],
+ "similarity": 93,
+ "similarity_reason": "RL UASN routing that learns link quality from traffic and adapts relay-set size",
+ "group": "green",
+ "best_finding": "Grow relay set only on retries, with P_ij from overheard traffic; must cite as closest prior work.",
+ "annotated_pdf": "pdfs/annotated/P09_annotated.pdf"
+}

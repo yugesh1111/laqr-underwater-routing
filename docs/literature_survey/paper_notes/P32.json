@@ -1,0 +1,69 @@
+{
+ "id": 32,
+ "title": "Propagation-Aware Scheduling MAC Protocol for Reliable Underwater Swarmed AUV Communications Networks",
+ "authors": "C. Yun, E. Oh, W. Lim",
+ "year": 2026,
+ "venue": "IEEE Internet of Things Journal, 13(5), 8749-8762",
+ "doi": "10.1109/JIOT.2025.3642314",
+ "pdf_pages": 14,
+ "problem": [
+  "Multi-swarm AUV uplink to mothership wastes time and collides",
+  "Dynamic slot schemes need heavy control exchange"
+ ],
+ "method": [
+  "Frame: beacon, uplink status, downlink ACK, data subframes",
+  "Uplink split into fixed areas, one per AUV group",
+  "Slots ordered by sorted propagation delay (Eqs. 5-8)",
+  "Guard time separates consecutive transmissions",
+  "Failed transmission restarts from beacon; ACK per frame",
+  "M/G/1 analysis of delay and uplink utilisation"
+ ],
+ "data_source": [
+  "Simulator: not named",
+  "Channel model: Thorp, Rayleigh fading, surface/bottom multipath, noise",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "8-32 AUVs in 4 groups, BS range 5100 m",
+  "AUV 2.5 m/s, 400-bit packets, 1 kbps, 50 s frames",
+  "Single hop, fully connected; no routing",
+  "baselines: AB-MAC, AST-TDMA, TDMA, slotted ALOHA"
+ ],
+ "key_results": [
+  "ROR 1.28-1.47 vs 1.55-1.62 TDMA family",
+  "Slotted ALOHA ROR ~6 from contention collisions",
+  "Uplink utilisation >40% vs <10% baselines",
+  "PADF 0.8-1.0 vs 0.06-0.36 baselines",
+  "Delay similar to AB-MAC (~310 s at 32 AUVs)"
+ ],
+ "collision_notes": [
+  "Contention-free scheduling avoids collisions and hidden/exposed nodes",
+  "Dynamic slots cause repeated scheduling collisions under long delay",
+  "Slotted ALOHA needs ~6 transmissions per delivered packet",
+  "Sorting by propagation delay prevents arrival overlap at BS",
+  "Single hop only; says nothing on multi-hop relay collisions"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single hop to one BS; no routing",
+  "Assumes error-free links, then models Thorp/Rayleigh",
+  "Fig. 9 distances: text 30-50 m, figure 1.5-3.5 km",
+  "At 3.5 km proposed delay exceeds AB-MAC, contrary to text",
+  "Abstract '>80% delay reduction' not shown vs AB-MAC",
+  "Simulator unnamed"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath where scheduling is impractical",
+  "Collision-aware link estimates under ALOHA/CW MAC",
+  "One implicit-ACK retry instead of full-frame restart"
+ ],
+ "expected_gain": [
+  "Not comparable: single-hop MAC, no routing"
+ ],
+ "similarity": 31,
+ "similarity_reason": "Underwater MAC scheduling; single hop, no routing",
+ "group": "yellow",
+ "best_finding": "Under contention, slotted ALOHA needs ~6 transmissions per delivery; collisions dominate cost.",
+ "annotated_pdf": "pdfs/annotated/P32_annotated.pdf"
+}

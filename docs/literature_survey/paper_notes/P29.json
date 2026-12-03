@@ -1,0 +1,63 @@
+{
+ "id": 29,
+ "title": "Opportunistic Routing for Opto-Acoustic Internet of Underwater Things",
+ "authors": "A. Celik, N. Saeed, B. Shihada, T. Y. Al-Naffouri, M.-S. Alouini",
+ "year": 2022,
+ "venue": "IEEE Internet of Things Journal 9(3), 2165–2179",
+ "doi": "10.1109/JIOT.2021.3090301",
+ "pdf_pages": 12,
+ "problem": [
+  "Underwater optical links are short-range and directional",
+  "Unicast routing wastes retransmissions on broken optical links",
+  "OR needs candidate coordination without duplicates"
+ ],
+ "method": [
+  "Sector-based OR (SectOR) for underwater optical networks",
+  "Link PDR from Beer-Lambert + geometric loss, OOK BER",
+  "Broadcast ExNT = 1/(1 - product of candidate PERs)",
+  "Local metrics: DP, EDP, energy, latency; global ExNT/energy/delay",
+  "Candidate set sized by sweeping pointing and divergence angles",
+  "Acoustic channel carries fast slotted ACK coordination"
+ ],
+ "data_source": [
+  "Simulator: analytical/numerical Monte Carlo (tool unnamed)",
+  "Channel model: Beer-Lambert optical loss, Poisson photon OOK",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "50 nodes, square SL x SL, SL 50–250 m",
+  "10,000 random realizations; 532 nm, 1 Gbps, PER 0.1",
+  "No MAC collisions; acoustic control assumed reliable",
+  "baselines: Dijkstra shortest-path unicast (TUR), LOR-DP"
+ ],
+ "key_results": [
+  "E2E PDR ~0.75 (GOR-ExNT) vs ~0.25 (TUR) at SL 250 m",
+  "LOR-EDP far above distance-only LOR-DP on PDR",
+  "Path discovery of local OR drops to ~61–66% at SL 250 m",
+  "LOR-ExNT finds longest paths for lowest ExNT"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Optical links; acoustic UASN not studied",
+  "Candidate losses assumed independent (Eq. 14)",
+  "Needs node locations; global metrics need full topology",
+  "No collisions; acoustic ACK assumed perfect",
+  "No learning; static analytic link model"
+ ],
+ "how_we_fill": [
+  "Acoustic-only UASN with real MAC collisions",
+  "Theorem 2 common-mode loss floor beyond independent-loss product",
+  "Learned, localisation-free link estimates from overheard forwards",
+  "Per-hop candidate sizing to reliability target"
+ ],
+ "expected_gain": [
+  "Not comparable: optical medium, analytical evaluation",
+  "Shows candidate-set sizing matters; our Theorem 2 corrects its independence assumption"
+ ],
+ "similarity": 62,
+ "similarity_reason": "Non-RL OR with link-quality metrics and candidate-set sizing, but optical.",
+ "group": "green",
+ "best_finding": "Broadcast ExNT 1/(1-prod PER) assumes independent losses; our common-mode floor shows where it overestimates.",
+ "annotated_pdf": "pdfs/annotated/P29_annotated.pdf"
+}

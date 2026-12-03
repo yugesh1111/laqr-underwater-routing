@@ -1,0 +1,66 @@
+{
+ "id": 12,
+ "title": "Intelligent Reinforcement-Learning Routing Protocol With Integrated Power Control for Underwater Acoustic Sensor Networks",
+ "authors": "J. Yang, Y. Huang, J. Wang, J. Chen, T. Zhang, G. Han",
+ "year": 2026,
+ "venue": "IEEE Internet Things J., vol. 13, no. 8, pp. 17194-17208",
+ "doi": "10.1109/JIOT.2026.3661284",
+ "pdf_pages": 15,
+ "problem": [
+  "Unstable links and energy limits hurt UWASN routing",
+  "Existing Q-routing ignores inter-node data rate"
+ ],
+ "method": [
+  "IR2P: single next-hop Q-learning, QELAR-style V-values",
+  "Reward: constant cost, energy, distance to sink, link quality",
+  "Link quality = successful / total transmissions per link",
+  "Success counted by implicit ACK: overhear next hop forwarding",
+  "P(success) set to latest R(si,sj) record (Eq. 42)",
+  "Three retransmissions, then re-select another next hop",
+  "Convex multi-band power allocation after next-hop choice",
+  "Nodes need 3-D positions; non-relays overhear headers"
+ ],
+ "data_source": [
+  "Simulator: MATLAB (custom)",
+  "Channel model: Thorp, Wenz noise, BPSK Rayleigh BER",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "300-600 nodes, 10 km cube, 2500 m range",
+  "64 B packets, 1000 bps, 100 sources, 100 packets",
+  "30 runs per size; static; sink collision-free",
+  "MAC not described",
+  "baselines: VBF, HH-VBF"
+ ],
+ "key_results": [
+  "Packet loss ~8% vs VBF ~30%, HH-VBF ~40% at 600",
+  "Delay ~14 s, 76% below VBF at 600 nodes",
+  "Energy per packet ~5 J vs ~36-44 J",
+  "Hop count ~7 vs 19-24"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single path; no opportunistic candidate set",
+  "Implicit ACK only for one designated next hop",
+  "Weak baselines (VBF, HH-VBF); no RL or OR baseline",
+  "No MAC model; sink assumed collision-free",
+  "Packet-loss metric defined as received fraction (typo)",
+  "Equation numbers mismatched in convexity proof"
+ ],
+ "how_we_fill": [
+  "Rank-attributed implicit ACK across all ranked candidates",
+  "Use estimates to size the anypath list per hop",
+  "One retry vs extra candidates via Theorem 2",
+  "Compare against QLFR and recent RL-OR in ns-3"
+ ],
+ "expected_gain": [
+  "Not comparable: single-path, MATLAB, weak baselines",
+  "Supports our choice of implicit-ACK link counting"
+ ],
+ "similarity": 78,
+ "similarity_reason": "Q-learning UASN routing learning link success via implicit ACK; single path, not OR",
+ "group": "green",
+ "best_finding": "Learns per-link success ratio from overheard forwards (implicit ACK) - closest prior to our estimator.",
+ "annotated_pdf": "pdfs/annotated/P12_annotated.pdf"
+}

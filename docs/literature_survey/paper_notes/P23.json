@@ -1,0 +1,62 @@
+{
+ "id": 23,
+ "title": "Aqua-Sim Fourth Generation: Towards General and Intelligent Simulation for Underwater Acoustic Networks",
+ "authors": "J. Guo, S. Song, H. Chen, B. Huangfu, J. Liu, J.-H. Cui",
+ "year": 2025,
+ "venue": "IEEE Internet of Things Journal",
+ "doi": "10.1109/JIOT.2025.3571022",
+ "pdf_pages": 12,
+ "problem": [
+  "UAN simulators split communication (MATLAB) and network (C++) simulation",
+  "DES simulators incompatible with Python AI frameworks",
+  "Coarse, fixed configuration limits new UAN studies"
+ ],
+ "method": [
+  "ns-3.38-based simulator extending Aqua-Sim TG",
+  "MATLAB functions callable from C++ via MATLAB Runtime",
+  "ns-3 UAN wrapped as Python package via cppyy for RL",
+  "UG, wave-glider and AUV mobility models",
+  "Adaptive public/private headers; tailer for cross-layer data",
+  "Subcarrier spectrum config; BPSK–64QAM modes",
+  "Range, Thorp, Bellhop, Bellhop3D propagation models"
+ ],
+ "data_source": [
+  "Simulator: Aqua-Sim FG on ns-3.38",
+  "Channel model: Range / Thorp / Bellhop / Bellhop3D (South Pacific data)",
+  "Dataset/sea trial: Daya Bay 5-node (2019), 21-node (2022); 140-node Danjiangkou (2023)"
+ ],
+ "eval_setup": [
+  "5-node cluster, ~1 km to BS; 21-node string, ~4 km hops",
+  "ALOHA and SFAMA MAC with static routing, 100 B, 1500 bps",
+  "DCMD DRL data collection: 3 AUVs, 25 sensors",
+  "baselines: real field results, pure-Python sim, Aqua-Sim TG"
+ ],
+ "key_results": [
+  "Simulated throughput/delay close to sea-trial values (Figs 7–8)",
+  "DRL in FG converges earlier, lower reward than pure Python",
+  "Adaptive header: ACK header 0.14 s vs 1.47 s in TG (GOAL)",
+  "140-node semi-physical network: 20 real + 120 virtual nodes"
+ ],
+ "code_available": "Yes: https://github.com/JLU-smartocean/aqua-sim-fg",
+ "data_available": "No",
+ "gaps": [
+  "No routing protocol (OR or RL) validated against field data",
+  "Only static routing tested in channel-interaction study",
+  "Sea-trial agreement shown visually, no error statistics",
+  "Field data not released"
+ ],
+ "how_we_fill": [
+  "We use ns-3 UAN module with real MAC collisions",
+  "Rician fading calibrated from measured channels",
+  "We evaluate learned OR at 100–500 nodes"
+ ],
+ "expected_gain": [
+  "Not comparable: simulator paper, no routing results",
+  "Possible future port of LAQR to Aqua-Sim FG for Bellhop realism"
+ ],
+ "similarity": 55,
+ "similarity_reason": "UASN simulator (ns-3 based) supporting RL; no routing contribution.",
+ "group": "yellow",
+ "best_finding": "ns-3 UAN simulator with Python RL bindings and Bellhop; credible alternative/validation platform for our ns-3 work.",
+ "annotated_pdf": "pdfs/annotated/P23_annotated.pdf"
+}

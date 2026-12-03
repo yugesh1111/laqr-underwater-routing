@@ -1,0 +1,60 @@
+{
+ "id": 41,
+ "title": "Achieving Fair-Effective Communications and Robustness in Underwater Acoustic Sensor Networks: A Semi-Cooperative Approach (SECOPA)",
+ "authors": "Y. Gou, T. Zhang, J. Liu, T. Yang, S. Song, J.-H. Cui",
+ "year": 2024,
+ "venue": "IEEE Trans. Mobile Computing",
+ "doi": "10.1109/TMC.2023.3310476",
+ "pdf_pages": 18,
+ "problem": [
+  "Concurrent links interfere; individual QoS harms global fairness",
+  "Fully cooperative MARL breaks when nodes malfunction"
+ ],
+ "method": [
+  "Joint link scheduling and power allocation per slot",
+  "DRQN agents, VDN mixing, centralized training decentralized execution",
+  "Reward: Jain fairness x effective links minus failed-tx penalty",
+  "Imperfect-environment generator: PLS, SLS, RLS malfunction curricula",
+  "Malfunctioning nodes act randomly with Bernoulli rate epsilon"
+ ],
+ "data_source": [
+  "Simulator: custom (not named), Bellhop for delay and spread",
+  "Channel model: Urick loss, Thorp absorption, Rayleigh fading, SINR",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "Single-hop, 3-6 Tx-Rx pairs, 1.4 km radius cylinder",
+  "Powers 0-64 W, 25 kHz, 5 kHz band, SINR 10 dB",
+  "One interfering mobile node at 2 W; slots 5 s Tx",
+  "baselines: Greedy, Random, N-TDMA, CQL, DR-DLMA"
+ ],
+ "key_results": [
+  "E-FR-AH: 85 of 86 transmissions successful",
+  "Delivery ratio ~0.9 at N=6 vs Greedy ~0 (Fig. 3b)",
+  "Failed-tx penalty raises delivery 23.82% at N=4",
+  "Delay 0.11-1.61 vs DR-DLMA 0.17-2.00 (Table 3)",
+  "RLS curriculum best utility at malfunction rates 0.01-0.2"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single-hop only; no relaying or forwarder choice",
+  "Needs explicit receiver feedback of signal strength",
+  "Must retrain when topology changes",
+  "At most 6 transmitter pairs evaluated"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath with per-hop candidate sets",
+  "Link quality inferred from overheard forwards, no feedback packets",
+  "Online estimates track mobility over 100-500 nodes"
+ ],
+ "expected_gain": [
+  "Not comparable: single-hop MAC power control, not routing",
+  "Shared lesson: penalising wasted transmissions raises delivery"
+ ],
+ "similarity": 40,
+ "similarity_reason": "MARL MAC-layer power and scheduling under collisions; single-hop, no routing.",
+ "group": "yellow",
+ "best_finding": "Penalising active-but-ineffective transmissions raised delivery 23.82%; mirrors our duplicate-suppression energy argument.",
+ "annotated_pdf": "pdfs/annotated/P41_annotated.pdf"
+}

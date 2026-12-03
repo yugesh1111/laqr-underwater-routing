@@ -1,0 +1,71 @@
+{
+ "id": 26,
+ "title": "Routing Protocol Design for Underwater Optical Wireless Sensor Networks: A Multiagent Reinforcement Learning Approach",
+ "authors": "X. Li, X. Hu, R. Zhang, L. Yang",
+ "year": 2020,
+ "venue": "IEEE Internet of Things Journal, 7(10), 9805-9818",
+ "doi": "10.1109/JIOT.2020.2989924",
+ "pdf_pages": 14,
+ "problem": [
+  "Optical UWSN links short-range and unstable under currents",
+  "Single-agent Q-learning routing unbalances energy, converges slowly"
+ ],
+ "method": [
+  "Multi-agent Q-learning; each node an agent",
+  "Distributed value function Eq. 2 adds neighbours' V-values",
+  "Global reward +1/-1 by progress to sink, energy-weighted",
+  "Local reward 0.6 energy + 0.4 link quality, on ACK",
+  "Negative reward K_non-ACK when no ACK returns",
+  "Link quality = link stability x RSS ratio",
+  "Link stability = product of neighbour-overlap ratios from hellos",
+  "Q init from distance-to-sink ratio (sigmoid)",
+  "Learning rate 0.8 if neighbourhood changed, else 0.5",
+  "Epsilon-greedy next-hop choice; single forwarder"
+ ],
+ "data_source": [
+  "Simulator: custom Python 3.5",
+  "Channel model: LOS clear-water optical, 65 m, 1 Gb/s",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "25 nodes, 150x150 m, 400 s, 200 packets, 20 runs",
+  "2-D Lagrangian current mobility; hello every 0.5 s",
+  "Tx 0.1 W, 4000-bit packets, 100 J, Poisson lambda 3",
+  "gamma 0.5, w1 0.2, w2 0.05; no MAC modelled",
+  "baselines: EMARL, MARL, double Q-learning, AODV"
+ ],
+ "key_results": [
+  "PDR 0.985 vs EMARL 0.97, MARL 0.89",
+  "PDR vs double-Q 0.545, AODV 0.785",
+  "Longest lifetime; double-Q network dies at ~220 s",
+  "Most even per-node route load (Fig. 11)",
+  "Learning energy exceeds 0.4 J/packet beyond 40 nodes",
+  "Recommends mean node degree below 14"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Optical, 25 nodes; not acoustic, not dense",
+  "No MAC; collisions not modelled",
+  "Link quality from hello RSS, not data delivery",
+  "Per-hop explicit ACK costs airtime underwater",
+  "Single forwarder; no anypath redundancy",
+  "Periodic 0.5 s hellos; overhead not counted in PDR",
+  "Does not scale past ~40 nodes by own analysis"
+ ],
+ "how_we_fill": [
+  "Acoustic ns-3 UAN with ALOHA/CW; real collisions",
+  "Implicit ACK from overheard forwards; no ACK packets",
+  "Anypath with per-hop candidate-set sizing",
+  "Scales to 100-500 nodes, sparse beacons"
+ ],
+ "expected_gain": [
+  "Not comparable: optical channel, 25 nodes, no MAC",
+  "Link-stability idea could complement our link estimator"
+ ],
+ "similarity": 65,
+ "similarity_reason": "Multi-agent Q-learning routing with link-quality reward; optical, single path",
+ "group": "green",
+ "best_finding": "Learning overhead itself can dominate energy past ~40 nodes; must report computation cost.",
+ "annotated_pdf": "pdfs/annotated/P26_annotated.pdf"
+}

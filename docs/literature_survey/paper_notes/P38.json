@@ -1,0 +1,56 @@
+{
+ "id": 38,
+ "title": "Towards the Underwater Internet of Things for Subsea Oil and Gas Monitoring",
+ "authors": "C. Stewart, B. Ayaz, N. Fough, R. Prabhu",
+ "year": 2025,
+ "venue": "Internet of Things (Elsevier)",
+ "doi": "10.1016/j.iot.2025.101510",
+ "pdf_pages": 31,
+ "problem": [
+  "Subsea oil and gas assets need wireless real-time monitoring",
+  "No UIoT architecture tailored to oil and gas needs"
+ ],
+ "method": [
+  "Survey of acoustic, optical, MI and EM channel models",
+  "Reviews physical, data-link and network layers of UWSN stack",
+  "Classifies routing by delivery, delay, energy, mobility goals",
+  "Reviews simulators: ns-2/ns-3, Aqua-Sim, DESERT, Bellhop",
+  "Discusses digital twin, big data, TinyML, blockchain, edge"
+ ],
+ "data_source": [
+  "Simulator: cites authors' earlier DBR/HH-VBF study [96]",
+  "Channel model: Thorp absorption, Urick SNR, BPSK Rayleigh BER",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "Cited study: 4 O&G sites, 45-2450 m depth",
+  "baselines: DBR vs HH-VBF end-to-end time only"
+ ],
+ "key_results": [
+  "DBR end-to-end 0.091-1.817 s vs HH-VBF 0.825-3.756 s",
+  "All four site topologies reached end-to-end connectivity",
+  "Modern acoustic modems top out near 60 kbit/s"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (survey)",
+ "gaps": [
+  "ns-3 UAN lacks native DBR, VBF, QELAR modules",
+  "Network simulators often skip fading and SDR",
+  "Collisions and latency make link-layer feedback stale",
+  "Routing header overhead rarely accounted for"
+ ],
+ "how_we_fill": [
+  "We implement OR and baselines inside ns-3 UAN",
+  "We use Thorp loss with measured-calibrated Rician fading",
+  "Link quality learned from overheard forwards, no added headers or packets"
+ ],
+ "expected_gain": [
+  "Not comparable: survey without PDR results",
+  "Our ns-3 setup addresses its stated simulator gap"
+ ],
+ "similarity": 45,
+ "similarity_reason": "Broad UIoT survey with routing and simulator sections; no RL or OR.",
+ "group": "yellow",
+ "best_finding": "States ns-3 UAN lacks DBR/VBF/QELAR modules and sims ignore fading; motivates our ns-3 testbed.",
+ "annotated_pdf": "pdfs/annotated/P38_annotated.pdf"
+}

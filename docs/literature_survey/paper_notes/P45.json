@@ -1,0 +1,61 @@
+{
+ "id": 45,
+ "title": "A Federated Deep Reinforcement Learning-Based Trust Model in Underwater Acoustic Sensor Networks",
+ "authors": "Y. He, G. Han, A. Li, T. Taleb, C. Wang, H. Yu",
+ "year": 2024,
+ "venue": "IEEE Trans. Mobile Computing 23(5), 5150-5161",
+ "doi": "10.1109/TMC.2023.3301825",
+ "pdf_pages": 12,
+ "problem": [
+  "Insider attacks by compromised UASN nodes",
+  "Fixed-threshold trust models fail in heterogeneous networks",
+  "Cross-region trust transfer is costly"
+ ],
+ "method": [
+  "Communication evidence: Beta(k,k) prior updated by successes/failures",
+  "Energy evidence: residual ratio × cosine of consumption trends",
+  "Data evidence: boxplot outlier filter, Gaussian tail score",
+  "DDPG trust model: state (C,E,D), action = trust",
+  "Reward: −weighted squared deviation from evidence",
+  "Pre-training in virtual environment; FL soft averaging (Eq. 12)"
+ ],
+ "data_source": [
+  "Simulator: TensorFlow 2.8.0 custom",
+  "Channel model: none; failures as probabilities",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "100 collectors, 500×500×500 m, 4 local controllers",
+  "Range 150 m, 1000 J initial energy",
+  "Malicious 0-50%; attacks: selective forward, DoS, tampering",
+  "lr 1e-3, minibatch 32",
+  "baselines: WEIGHT, ARTMM, TUMRL"
+ ],
+ "key_results": [
+  "Prediction error ≈ 0.17 vs 0.22 (TUMRL) at slot 100",
+  "ARTMM ≈ 0.29, WEIGHT ≈ 0.42 at 10% malicious",
+  "Worse than TUMRL for first 15 slots and at 0% malicious",
+  "Residual energy 98.35% vs 97.85% (TUMRL), 0% malicious"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No acoustic propagation, MAC or routing simulated",
+  "FL and controller links assumed trusted and lossless",
+  "Energy gains under one percentage point",
+  "Error test uses fixed interaction probabilities",
+  "Node count and density never varied"
+ ],
+ "how_we_fill": [
+  "Packet-level ns-3 UAN simulation with real MAC",
+  "Link evidence from overheard forwards, no extra packets"
+ ],
+ "expected_gain": [
+  "Not comparable: trust prediction, not routing delivery"
+ ],
+ "similarity": 22,
+ "similarity_reason": "Trust model for UASNs; link success evidence only loosely related",
+ "group": "yellow",
+ "best_finding": "Beta(k,k) prior on success counts avoids overconfident estimates from sparse link observations.",
+ "annotated_pdf": "pdfs/annotated/P45_annotated.pdf"
+}

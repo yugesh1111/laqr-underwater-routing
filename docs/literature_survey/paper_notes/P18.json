@@ -1,0 +1,75 @@
+{
+ "id": 18,
+ "title": "Distance-Vector-Based Opportunistic Routing for Underwater Acoustic Sensor Networks",
+ "authors": "Q. Guan, F. Ji, Y. Liu, H. Yu, W. Chen",
+ "year": 2019,
+ "venue": "IEEE Internet of Things Journal, 6(2), 3831-3839",
+ "doi": "10.1109/JIOT.2019.2891910",
+ "pdf_pages": 9,
+ "problem": [
+  "Depth-based routing suffers void regions",
+  "Depth-greedy forwarding takes long detours",
+  "OR signalling overhead for candidate selection"
+ ],
+ "method": [
+  "Sink query flood sets min hop count per node",
+  "Query ID orders rounds; same ID keeps minimum",
+  "Every receiver is a candidate; no list in header",
+  "Header carries previous forwarder's hop count n_p",
+  "Eq. 1 wait: 2[Ni-np+2]+ t0 + rand(0,CW) tslot [..]+",
+  "Nodes >=2 hops closer wait zero",
+  "Cancel if overheard copy has hop count <= own",
+  "Q1/Q2 buffers drop already-seen packets",
+  "Nodes with infinite hop count stay silent"
+ ],
+ "data_source": [
+  "Simulator: NS2 with built-in UWA network MAC",
+  "Channel model: Thorp propagation loss",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "100-500 nodes, 500 m cube, R = 100 m",
+  "10 kb/s, 128 B, Poisson 1 pkt/s per node",
+  "3 surface sinks; query every 20 s; 300 s runs",
+  "tslot 0.01 s; CW 802.11 default; Pt 2 W, Pr 0.75 W",
+  "Baselines: DBR, DUOR"
+ ],
+ "key_results": [
+  "PDR ~0.36 (100), ~0.97 (200), ~1.0 (300-500)",
+  "DUOR ~0.91, DBR ~0.53 PDR at 500 nodes",
+  "Hops ~5.4 (100) to ~4.6 (500), fewest of three",
+  "Delay ~1.1 s (100) to ~0.62 s (500)",
+  "No energy results despite energy claim in abstract"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No link-quality estimate; hop counts from lucky links",
+  "All receivers candidates; no candidate-set sizing",
+  "Suppression assumes candidates overhear each other",
+  "Ties broken by random backoff only",
+  "No retransmission or reliability target",
+  "Alg. 2 lacks explicit hop-decrease check",
+  "Query overhead and loss not evaluated",
+  "Only DBR and DUOR compared"
+ ],
+ "how_we_fill": [
+  "Learned per-link quality from overheard forwards",
+  "Smallest list meeting per-hop reliability target",
+  "Audibility gating for hidden candidates",
+  "One implicit-ACK retry (Theorem 2)"
+ ],
+ "expected_gain": [
+  "Our DVOR is approximate; compare qualitatively only",
+  "Approx lacks random backoff, 2*t0 step, nd<=Ni rule",
+  "Approx uses oracle hop counts, no query packets",
+  "Approx forbids forwarding unless hop count decreases",
+  "Approx adds (R-d)/V0 distance term not in paper",
+  "Paper's R = 100 m vs our 150 m"
+ ],
+ "similarity": 66,
+ "similarity_reason": "Non-RL UASN anypath baseline we compare against",
+ "group": "green",
+ "best_finding": "Exact Eq. 1 timer and Alg. 2 cancel rule; lets us make our DVOR faithful.",
+ "annotated_pdf": "pdfs/annotated/P18_annotated.pdf"
+}

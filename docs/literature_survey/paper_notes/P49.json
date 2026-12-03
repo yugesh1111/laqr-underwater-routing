@@ -1,0 +1,68 @@
+{
+ "id": 49,
+ "title": "A Medium Access Control Protocol Based on Parity Group-Graph Coloring for Underwater AUV-Aided Data Collection",
+ "authors": "J. Jiang, W. Tian, G. Han, F. Zhang",
+ "year": 2024,
+ "venue": "IEEE Internet of Things Journal, 11(4), 5967-5979",
+ "doi": "10.1109/JIOT.2023.3309251",
+ "pdf_pages": 13,
+ "problem": [
+  "AUV joining network creates new links and slot conflicts",
+  "Contention MACs collide; AUV-aided collection rarely studies MAC"
+ ],
+ "method": [
+  "AUV broadcasts planned SCAN path in advance",
+  "Zadoff-Chu preambles count neighbours; tx prob = 1/N",
+  "Interference graph: transmission jamming and half-duplex interference",
+  "Delay-aware rule: two senders may share slot (Eq. 11)",
+  "Odd slots above AUV path, even slots below",
+  "Distributed maximal-independent-set colouring per topology",
+  "AUV feedback on failed or idle slots; recolour at threshold"
+ ],
+ "data_source": [
+  "Simulator: not named",
+  "Channel model: Thorp attenuation, k=1.5; no fading or noise",
+  "Dataset/sea trial: AUV energy from REMUS 600 regression [46]"
+ ],
+ "eval_setup": [
+  "16-64 nodes, 4x4 km, range 1000 m, 2 W",
+  "AUV 1-2 m/s, 1024-bit data, 20-200-bit control",
+  "Single/two-hop to AUV; no multi-hop routing",
+  "baselines: CLMD, DACAP"
+ ],
+ "key_results": [
+  "PDR ~0.99 at 64 nodes vs 0.89 CLMD, 0.80 DACAP",
+  "Throughput ~1150 vs ~530/~400 b/s at 64 nodes",
+  "Preamble update 4x faster than CSMA/CA at 32 nodes",
+  "Lifetime below CLMD; above DACAP",
+  "Lowest average energy per packet"
+ ],
+ "collision_notes": [
+  "Random access makes collisions inevitable as density rises",
+  "Collisions: two senders to one receiver, plus half-duplex blocking",
+  "Long acoustic delay lets slots be reused if arrivals separate",
+  "Hidden terminals across independent groups still collide",
+  "Feedback recovers collisions; PDR falls as nodes increase"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "MAC only; no routing, no PHY",
+  "Needs node positions and known AUV path",
+  "Collision model is geometric, no fading or capture",
+  "Simulator and data rate unreported"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath under contention MAC (ALOHA/CW)",
+  "Learn collision losses from overheard forwards, no positions",
+  "Audibility gating handles hidden candidates"
+ ],
+ "expected_gain": [
+  "Not comparable: AUV data-collection MAC, no routing"
+ ],
+ "similarity": 34,
+ "similarity_reason": "Underwater MAC addressing collisions; touches routing only via topology",
+ "group": "yellow",
+ "best_finding": "Hidden terminals and half-duplex blocking cause collisions; propagation delay allows slot reuse.",
+ "annotated_pdf": "pdfs/annotated/P49_annotated.pdf"
+}

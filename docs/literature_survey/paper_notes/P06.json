@@ -1,0 +1,68 @@
+{
+ "id": 6,
+ "title": "Reinforcement Learning-Based Opportunistic Routing Protocol for Underwater Acoustic Sensor Networks",
+ "authors": "Y. Zhang, Z. Zhang, L. Chen, X. Wang",
+ "year": 2021,
+ "venue": "IEEE Trans. Veh. Technol., vol. 70, no. 3, pp. 2756-2770",
+ "doi": "10.1109/TVT.2021.3058282",
+ "pdf_pages": 15,
+ "problem": [
+  "Routing voids in sparse, mobile UASNs drop packets",
+  "OR timers add delay; RL routing alone less reliable"
+ ],
+ "method": [
+  "Candidate set = shallower AND above-average neighbours AND energy filter",
+  "Q-learning: state = holder plus candidates, action = pick relay",
+  "Reward = depth gain x p(d,l) x neighbours-above x energy",
+  "p(d,l) computed from Thorp + BPSK model, not measured",
+  "Transition probability = reward share among candidates (Eq. 16)",
+  "Holding time inversely proportional to Q; beta trades delay/PDR",
+  "Void recovery: forward downward to deeper, energy-rich neighbour",
+  "Sender requests Q values from neighbours by handshake (Fig. 7)"
+ ],
+ "data_source": [
+  "Simulator: not stated",
+  "Channel model: Thorp attenuation, k = 1.5, BPSK BER formula",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "50-600 nodes, 500 m cube, 100 m range, 25 kHz",
+  "50 B packets, 0.1 pkt/s, 5000 s, 100 rounds",
+  "Random Walk 2D mobility, 0-3 m/s horizontal",
+  "MAC not described",
+  "baselines: EE-DBR, VAPR, MURAO, RDBF, Flooding"
+ ],
+ "key_results": [
+  "PDR ~0.90 vs VAPR ~0.85, MURAO ~0.84 at 300 nodes (Fig. 11)",
+  "PDR ~0.98 at 600 nodes; VAPR ~0.96",
+  "Energy tax ~16 J vs Flooding ~27.5 J at 600",
+  "Delay ~1.6 s at 600; MURAO lower (~1.4 s)",
+  "Data integrity falls after 450 nodes from 'data conflict'",
+  "(gamma, beta) = (0.5, 2) gives best PDR"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Link success from analytic BER model; never learned from traffic",
+  "Candidate set from depth/neighbour/energy filters, no reliability target",
+  "MAC and collisions not modelled; integrity drop unexplained",
+  "Assumes candidates overhear each other to drop copies",
+  "Extra Q-request handshake per hop adds control traffic",
+  "Simulator and confidence intervals not reported"
+ ],
+ "how_we_fill": [
+  "Rank-attributed implicit-ACK estimates see collisions, no extra packets",
+  "Per-hop list sized to meet reliability target",
+  "Real ns-3 UAN MAC (ALOHA, CW) with collisions",
+  "Audibility gating handles candidates that cannot hear each other"
+ ],
+ "expected_gain": [
+  "Not comparable: RLOR not implemented in our ns-3",
+  "Its 0.90 PDR at 300 nodes is collision-free; ours 0.96 with MAC"
+ ],
+ "similarity": 86,
+ "similarity_reason": "Q-learning OR for UASNs, but model-based link quality and filter-based candidate set",
+ "group": "green",
+ "best_finding": "Widely cited RL-OR baseline; its reward uses modelled p(d,l), so collision losses are invisible.",
+ "annotated_pdf": "pdfs/annotated/P06_annotated.pdf"
+}

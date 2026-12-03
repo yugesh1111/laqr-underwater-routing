@@ -1,0 +1,67 @@
+{
+ "id": 30,
+ "title": "VAPR: Void-Aware Pressure Routing for Underwater Sensor Networks",
+ "authors": "Y. Noh, U. Lee, P. Wang, B. S. C. Choi, M. Gerla",
+ "year": 2013,
+ "venue": "IEEE Trans. Mobile Computing, 12(5), 895-908",
+ "doi": "10.1109/TMC.2012.53",
+ "pdf_pages": 14,
+ "problem": [
+  "3D voids trap greedy pressure routing",
+  "Recovery heuristics need costly flooding and cause hop stretch"
+ ],
+ "method": [
+  "Sonobuoy beacons carry depth, hop count, seq number, direction",
+  "Nodes set DF_dir up/down from beacon sender depth",
+  "NDF_dir = predecessor direction; filters trapped candidates",
+  "Data routed by directions only, hop count unused",
+  "Forwarding set: HydroCast greedy clustering, members within R",
+  "Holding timer and suppression inherited from HydroCast",
+  "Bloom-filter forwarding set in data header",
+  "Loop freedom via seq/hop Numbered Distance Condition"
+ ],
+ "data_source": [
+  "Simulator: QualNet (version not given)",
+  "Channel model: Thorp absorption, k=1.5, Rayleigh fading",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "50-550 nodes, 1.5 km cube, 1-64 sonobuoys",
+  "Range 250 m, 50 kbps, 105 dB re uPa",
+  "CSMA MAC; routing ARQ, 5 retries",
+  "MCM mobility 0.3 m/s; beacons 50-200 s; 1 h, 50 runs",
+  "Baselines: DBR, HydroCast (with recovery), HBR"
+ ],
+ "key_results": [
+  "1 sonobuoy, 550 nodes: PDR ~0.72 vs HydroCast ~0.33",
+  "1 sonobuoy: HBR ~0.37, DBR ~0.27",
+  "Latency ~5 s vs HydroCast ~19 s, DBR ~55 s",
+  "64 sonobuoys: VAPR ~ HydroCast ~0.99; DBR ~0.32",
+  "~40% nodes trapped with one sonobuoy",
+  "150 s beacon interval best PDR/energy tradeoff"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Needs 2-hop connectivity and pairwise distances",
+  "Link quality from analytic channel, not traffic",
+  "GPS-synchronised sonobuoys for sequence numbers",
+  "Routing instability up to 1,456 s with long beacons",
+  "Explicit ACK ARQ under CSMA"
+ ],
+ "how_we_fill": [
+  "Audibility gating from overheard forwards, no 2-hop exchange",
+  "Implicit-ACK link estimates feel collisions",
+  "Q-values carried in data headers, sparse beacons",
+  "Per-hop set sizing to reliability target"
+ ],
+ "expected_gain": [
+  "Not comparable: void avoidance not our focus",
+  "Shows duplicate suppression is key to DBR-class energy"
+ ],
+ "similarity": 58,
+ "similarity_reason": "Non-RL UASN opportunistic pressure routing baseline; reuses HydroCast candidate sets",
+ "group": "yellow",
+ "best_finding": "DBR's unsuppressed duplicates cost ~6x energy; mutually audible candidate sets fix it.",
+ "annotated_pdf": "pdfs/annotated/P30_annotated.pdf"
+}

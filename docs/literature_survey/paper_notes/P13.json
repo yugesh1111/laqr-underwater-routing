@@ -1,0 +1,65 @@
+{
+ "id": 13,
+ "title": "Time-Reversal Cross-Layer Opportunistic Routing Protocol for Reliable Internet of Underwater Things",
+ "authors": "R. Zhao, W. Xie, X. Shen, C. Wang, H. Wang",
+ "year": 2026,
+ "venue": "IEEE Internet Things J., vol. 13, no. 6, pp. 11330-11344",
+ "doi": "10.1109/JIOT.2025.3646705",
+ "pdf_pages": 15,
+ "problem": [
+  "OR suffers voids, collisions and redundant forwarding",
+  "Historical link ranking lags fast channel changes"
+ ],
+ "method": [
+  "HRT-TCOR: time-reversal PHY + reservation MAC (TRMAC) + OR",
+  "Beacons give neighbour counts; nodes with <=1 neighbour excluded",
+  "Primary CFS if neighbours <= N_th; above N_th backup",
+  "Receivers self-join CFS by progress >= delta_min",
+  "Priority from progress, energy, neighbours sets Probe holding time",
+  "First Probe wins; others back off (two-tier suppression)",
+  "TR focusing gain 3.9-8.9 dB raises per-link success",
+  "Next-hop P-R doubles as ACK (pipelined handshake)"
+ ],
+ "data_source": [
+  "Simulator: not stated",
+  "Channel model: Thorp + fixed PER 0.1 / 0.5 on DATA only",
+  "Dataset/sea trial: TR gain from published sea measurements"
+ ],
+ "eval_setup": [
+  "45-70 static nodes, 2 km cube, 500 m range",
+  "One source, Poisson 30 s mean, 1024-bit DATA, 5 kbps",
+  "Control packets assumed loss-free; 3600 s runs",
+  "baselines: DBR, DVOR, CITP, TR-DBR, HRT-TCOR (NoTRGain)"
+ ],
+ "key_results": [
+  "PER 0.1: PDR ~0.98-1.0 vs TR-DBR ~0.94-0.96",
+  "PER 0.5: PDR ~0.89-0.95 vs TR-DBR ~0.72-0.89",
+  "Delay ~8 s at PER 0.1; CITP faster (~7 s)",
+  "Energy efficiency below TR-DBR and CITP at PER 0.1"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Not RL; no learned link estimates",
+  "CFS size from neighbour thresholds, not reliability",
+  "Single source: MAC contention barely exercised",
+  "Lossless control frames make handshake unrealistically cheap",
+  "Fixed PER per link; no fading, no common-mode loss",
+  "PER 0.5 energy lower than PER 0.1 (Figs. 8, 12)"
+ ],
+ "how_we_fill": [
+  "Learned per-candidate success sizes the list per hop",
+  "Many sources, real ALOHA/CW contention in ns-3",
+  "No handshake: implicit ACK from overheard forwards",
+  "Common-mode floor explains retry vs extra candidate"
+ ],
+ "expected_gain": [
+  "Not comparable: needs TR PHY and reservation MAC",
+  "Our holding-time design avoids its per-hop handshake delay"
+ ],
+ "similarity": 62,
+ "similarity_reason": "Non-RL cross-layer OR with explicit MAC and CFS construction",
+ "group": "green",
+ "best_finding": "Shows MAC/handshake design dominates OR delay; co-authors Xie and Shen also wrote LQ-T2OR.",
+ "annotated_pdf": "pdfs/annotated/P13_annotated.pdf"
+}

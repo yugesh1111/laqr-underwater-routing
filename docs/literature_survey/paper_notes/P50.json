@@ -1,0 +1,60 @@
+{
+ "id": 50,
+ "title": "Efficient AUV-Aided Localization for Large-Scale Underwater Acoustic Sensor Networks",
+ "authors": "Y. Wang, S. Song, J. Liu, X. Guo, J. Cui",
+ "year": 2024,
+ "venue": "IEEE Internet of Things Journal, 11(19), 31776-31790",
+ "doi": "10.1109/JIOT.2024.3420448",
+ "pdf_pages": 15,
+ "problem": [
+  "Localising large UASNs with several AUVs of differing capability",
+  "Joint task assignment and waypoint placement for accuracy",
+  "Asynchronous clocks and sound-speed stratification bias ranging"
+ ],
+ "method": [
+  "MTA: task assignment as min-cost flow, solved by SPFA",
+  "LPR: three triangle waypoints per node, rotated via BFGS",
+  "IAL: Hello/Req/Rep time stamps, M rounds per waypoint",
+  "Least-squares clock skew and offset estimation",
+  "Ray-path stratification compensation with known SVP",
+  "Iterate: location refines delay, delay refines location"
+ ],
+ "data_source": [
+  "Simulator: not named (custom)",
+  "Channel model: SVP from Berger et al.; ranging noise 1%",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "10 km x 10 km x 3 km, three random scenarios",
+  "5-20 AUVs, 80-150 nodes, capability 1-5, range 200-400 m",
+  "Prior location noise 10%, clock offset 0.1 s, 100 runs",
+  "Baselines path: MTA, Opt, Gre, Gre-LPR; accuracy: JSL, AAL, LoMoB"
+ ],
+ "key_results": [
+  "Error 1.06 vs JSL 3.29 (scenario A, 6 iterations)",
+  "Error 1.50 vs 1.72 (B); 1.88 vs 1.98 (C)",
+  "EAL lowest error at every range 200-400 m (Fig. 15)",
+  "LPR shortens total AUV distance vs MTA and Gre"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No packet loss, collisions or MAC in message exchange",
+  "Assumes known SVP and prior node locations",
+  "Simulator unnamed; units of error not stated",
+  "Text r=100 conflicts with Table II range 200-400",
+  "Clock skew printed as 105 ppm; likely typo"
+ ],
+ "how_we_fill": [
+  "Our routing needs depth only, not full localisation",
+  "Real MAC collisions modelled in ns-3 UAN"
+ ],
+ "expected_gain": [
+  "Not comparable: localisation, not routing"
+ ],
+ "similarity": 15,
+ "similarity_reason": "AUV-aided localisation; only feeds geo-routing, no routing itself",
+ "group": "yellow",
+ "best_finding": "Localisation error drives geo-routing; avoiding full position dependence (depth-only) sidesteps this error source.",
+ "annotated_pdf": "pdfs/annotated/P50_annotated.pdf"
+}

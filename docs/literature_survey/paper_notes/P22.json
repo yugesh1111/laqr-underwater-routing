@@ -1,0 +1,68 @@
+{
+ "id": 22,
+ "title": "A Q-Learning-Based Distributed Energy-Efficient Routing Protocol in UASNs",
+ "authors": "X. Geng, Q. Li, X. Pan, F. Cao",
+ "year": 2026,
+ "venue": "Entropy 28(3), 346 (MDPI)",
+ "doi": "10.3390/e28030346",
+ "pdf_pages": 19,
+ "problem": [
+  "Centralized RL routing (DQIR) needs heavy global information exchange",
+  "Balance energy use while shortening paths in UASNs",
+  "Account for noisy channels in next-hop choice"
+ ],
+ "method": [
+  "Per-node distributed Q-table; state = current node, action = next hop",
+  "Reward = 0.8*residual energy + 0.2*depth (Eq. 8)",
+  "IQDER adds normalised receive-SNR link-quality term (Eqs. 9–10)",
+  "Unicast to single next hop with explicit ACK carrying Qmax",
+  "Sink Hello floods build candidate sets; periodic refresh",
+  "Pre-training with decaying epsilon-greedy, then online greedy",
+  "Retry, then mark next hop void until next Hello"
+ ],
+ "data_source": [
+  "Simulator: unnamed custom simulation",
+  "Channel model: error-free for main results; Thorp + SNR for IQDER",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "200–500 relays, 500x500x500 m3, range 100 m, 5000 bps",
+  "1 source at bottom, 1 sink at surface; 5e3 loops",
+  "gamma 0.5, alpha 0.9, mu 0.1; Ptx 2 W, Prx 1 W",
+  "No MAC or collision model described",
+  "baselines: DBR, DQIR (authors' earlier DQN routing)"
+ ],
+ "key_results": [
+  "E2E delay ~35% below DBR, close to DQIR",
+  "Info-exchange delay >50% below DQIR (~650 vs ~1500 ms)",
+  "Lifetime ~9,800 vs ~8,800 (DQIR) rounds at 500 nodes (Fig. 12)",
+  "Energy ratio ~0.21 vs 0.25 DQIR, 0.62 DBR at 500 nodes",
+  "IQDER lower BER than QDER at all SNRs",
+  "No delivery ratio reported"
+ ],
+ "code_available": "No",
+ "data_available": "On request",
+ "gaps": [
+  "Single unicast next hop; no anypath diversity",
+  "Error-free channel in main evaluation",
+  "No MAC, no collisions, no PDR metric",
+  "SNR link quality blind to collisions",
+  "Hello floods and per-hop ACKs add overhead",
+  "Static nodes; no mobility"
+ ],
+ "how_we_fill": [
+  "Anypath with per-hop sized candidate lists",
+  "ns-3 UAN with ALOHA/CW MAC and real collisions",
+  "Implicit-ACK link estimates that feel collisions, no extra packets",
+  "Thorp + calibrated Rician fading, mobility"
+ ],
+ "expected_gain": [
+  "Not directly comparable: no PDR, no MAC, error-free channel",
+  "Could add as unicast Q-routing baseline; expect lower PDR under collisions"
+ ],
+ "similarity": 72,
+ "similarity_reason": "Distributed Q-learning UASN routing with link quality in reward, but unicast, not OR.",
+ "group": "green",
+ "best_finding": "Recent 2026 Q-routing still uses collision-blind SNR link quality and error-free channels; our gap stands.",
+ "annotated_pdf": "pdfs/annotated/P22_annotated.pdf"
+}

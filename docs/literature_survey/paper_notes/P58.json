@@ -1,0 +1,55 @@
+{
+ "id": 58,
+ "title": "Coverage Enhancement of Underwater Internet of Things Using Multilevel Acoustic Communication Networks",
+ "authors": "J. Xu, M. A. Kishk, M.-S. Alouini",
+ "year": 2022,
+ "venue": "IEEE Internet of Things Journal 9(24)",
+ "doi": "10.1109/JIOT.2022.3196180",
+ "pdf_pages": 13,
+ "problem": [
+  "Most UACN analyses ignore the vertical (3-D) dimension",
+  "Maximise coverage of devices at random depths",
+  "Choose tier depths and station densities"
+ ],
+ "method": [
+  "K tiers of surface stations, tethered transceivers at tier depths",
+  "Stations and devices modelled as Poisson point processes",
+  "Nearest-station association; others are interference",
+  "Lambert-W inversion gives path-loss and SINR distributions",
+  "Optimise tether lengths under total-density constraint"
+ ],
+ "data_source": [
+  "Simulator: MATLAB 2020a Monte Carlo",
+  "Channel model: sonar equation, spreading 1.5, Thorp, no fading",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "Single- and two-tier networks; 0.3-2 stations/km2",
+  "20 kHz, SL 180 dB, DI 7.8 dB, tau 0.1-0.2",
+  "baselines: single-tier vs two-tier; analysis vs simulation"
+ ],
+ "key_results": [
+  "CP range 1.62/1.14/0.82 km for tau 0.1/0.15/0.2",
+  "Two-tier peak CP ~0.82 vs ~0.62 single-tier, U[2,3] km",
+  "Best two-tier CP 0.7032 at tethers 2.8 and 4.2 km"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single-hop downlink coverage only; no routing",
+  "No fading despite criticising Rayleigh",
+  "No MAC, traffic, mobility or energy"
+ ],
+ "how_we_fill": [
+  "Not addressed: we study multi-hop forwarding, not infrastructure placement",
+  "We include calibrated Rician fading and real MAC collisions"
+ ],
+ "expected_gain": [
+  "Not comparable: coverage probability, not delivery ratio"
+ ],
+ "similarity": 15,
+ "similarity_reason": "Stochastic-geometry coverage of acoustic infrastructure; unrelated to routing",
+ "group": "yellow",
+ "best_finding": "Spreading tier depths at least 2 km apart widens depth coverage; depth diversity matters.",
+ "annotated_pdf": "pdfs/annotated/P58_annotated.pdf"
+}

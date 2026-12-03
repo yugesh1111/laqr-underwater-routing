@@ -1,0 +1,56 @@
+{
+ "id": 64,
+ "title": "A Software-Defined Opto-Acoustic Network Architecture for Internet of Underwater Things",
+ "authors": "A. Celik, N. Saeed, B. Shihada, T. Y. Al-Naffouri, M.-S. Alouini",
+ "year": 2020,
+ "venue": "IEEE Communications Magazine",
+ "doi": "10.1109/MCOM.001.1900593",
+ "pdf_pages": 7,
+ "problem": [
+  "Acoustic links slow; optical links short and need pointing",
+  "Layered, hardware-fixed underwater networks cannot adapt",
+  "Separate layers give suboptimal cross-layer performance"
+ ],
+ "method": [
+  "Hybrid opto-acoustic network (UOAN) with OBSs and acoustic APs",
+  "SDN plus NFV MANO for application-specific cross-layer suites",
+  "Acoustic slice carries control; optical slices carry data",
+  "Multifaceted optical nodes replace pointing-and-tracking hardware"
+ ],
+ "data_source": [
+  "Simulator: unnamed numerical illustration",
+  "Channel model: Beer-Lambert optical; water types pure to harbor",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "50 nodes randomly in 500 m^3; surface station at origin",
+  "Widest-path routing; divergence angle pi/2 to pi/20",
+  "RSS localization with 8 anchors; baselines optical, acoustic, hybrid"
+ ],
+ "key_results": [
+  "Narrower beams and more faces raise E2E rate (Fig. 3a)",
+  "Connectivity at 0.1 Mbps E2E rises with narrower beams (Fig. 3b)",
+  "Hybrid opto-acoustic gives lowest localization RMSE (Fig. 3c)"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Vision paper; no routing protocol designed or evaluated",
+  "Claims OR boosts delivery without modelling duplicates or collisions",
+  "Needs central controller and underwater data center",
+  "Federated/ML routing named only as future work"
+ ],
+ "how_we_fill": [
+  "Fully distributed Q-learning OR, no controller",
+  "We quantify OR duplicates and suppress them",
+  "We show common-mode loss limits extra candidates"
+ ],
+ "expected_gain": [
+  "Not comparable: architecture vision, no acoustic routing results"
+ ],
+ "similarity": 30,
+ "similarity_reason": "Architecture vision; argues for OR underwater but no routing method",
+ "group": "yellow",
+ "best_finding": "Argues OR suits underwater since one of many candidates likely receives; our Theorem 2 bounds that gain.",
+ "annotated_pdf": "pdfs/annotated/P64_annotated.pdf"
+}

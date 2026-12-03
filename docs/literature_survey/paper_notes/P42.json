@@ -1,0 +1,59 @@
+{
+ "id": 42,
+ "title": "Joint Link Scheduling and Power Allocation in Imperfect and Energy-Constrained Underwater Wireless Sensor Networks",
+ "authors": "T. Zhang, Y. Gou, J. Liu, S. Song, T. Yang, J.-H. Cui",
+ "year": 2024,
+ "venue": "IEEE Trans. Mobile Computing 23(10)",
+ "doi": "10.1109/TMC.2024.3368425",
+ "pdf_pages": 18,
+ "problem": [
+  "Fair, efficient, reliable channel sharing in energy-limited UWSNs",
+  "Nodes may malfunction and transmit irrationally",
+  "Trade-off between spatial reuse and fairness"
+ ],
+ "method": [
+  "Deep MARL (DRQN with GRU) per node, CTDE training",
+  "VDN mixing network sums per-agent Q-values",
+  "Action = transmit power level; zero power means not scheduled",
+  "Team reward: spatial reuse + Jain fairness - failed-transmission penalty",
+  "Curriculum raises malfunction rate when utility beats threshold"
+ ],
+ "data_source": [
+  "Simulator: custom Python/PyTorch, propagation via arlpy (BELLHOP)",
+  "Channel model: Urick/Thorp loss, SINR physical model, 10 dB threshold",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "5 Tx-Rx pairs or 10 broadcast nodes; 4x1 km cylinder",
+  "Slotted, 3 s slots; 8 kHz, 3 kHz BW; 2-64 W",
+  "baselines: EPA, OLPA, RPA, SOLPA, Q-JSA, UDARMF, C-JSA"
+ ],
+ "key_results": [
+  "Utility 1.42 vs 1.16 (SOLPA), 0.99 (UDARMF) at eps=0.6",
+  "Utility 1.30 vs 1.15 (SOLPA) at eps=0.2",
+  "Delivery 0.991 vs 0.998 for centralized at eps=0",
+  "Spatial reuse 3.20, +8.75% to +99.31% over training variants"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single-hop links only; no routing",
+  "Only 5 transmitter-receiver pairs evaluated",
+  "Assumes perfect knowledge of all node positions",
+  "SINR threshold reception, no packet-level MAC collisions",
+  "Curriculum hyper-parameters hand-tuned by grid search"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath routing at 100-500 nodes in ns-3",
+  "Link quality learned from overheard forwards, no position oracle",
+  "Real ALOHA/CW MAC so collisions are simulated, not thresholded"
+ ],
+ "expected_gain": [
+  "Not comparable: scheduling/power, not routing; no shared metric"
+ ],
+ "similarity": 38,
+ "similarity_reason": "RL MAC/power scheduling for UWSNs; touches reliability, not routing",
+ "group": "yellow",
+ "best_finding": "Penalising failed transmissions in the reward raised delivery sharply; omitting it collapsed delivery ratio.",
+ "annotated_pdf": "pdfs/annotated/P42_annotated.pdf"
+}

@@ -1,0 +1,70 @@
+{
+ "id": 1,
+ "title": "Efficient Opportunistic Routing in UASNs Using Dual-Time-Scale Learning: Fast LNB-2 and Slow Q-Learning",
+ "authors": "W. Xie, X. Shen, J. Wang, L. Sun, Y. Yan, H. Wang",
+ "year": 2026,
+ "venue": "IEEE Trans. Green Commun. Netw., vol. 10, pp. 3527-3540",
+ "doi": "10.1109/TGCN.2026.3707821",
+ "pdf_pages": 14,
+ "problem": [
+  "Greedy forwarding falls into routing void regions (RVRs)",
+  "One learner cannot track fast void risk and long-term policy",
+  "Need reliability, delay, energy and balance jointly"
+ ],
+ "method": [
+  "Holding-time opportunistic routing with short forwarding intent beacon (FIB)",
+  "Fast scale: LNB-2 naive Bayes void-risk prior from two-hop evidence",
+  "Labels Y_ij from overheard FIB/DATA within T_obs, no ACK",
+  "Slow scale: Q-learning on cost reward with risk barrier phi(p)",
+  "Exponential random holding time, rate set by sigmoid of V_j",
+  "Candidate set: closer to sink, energy above E_min, non-void"
+ ],
+ "data_source": [
+  "Simulator: custom MATLAB platform (version not given)",
+  "Channel model: Thorp attenuation, BPSK; p_ij from physical model",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "1000x1000x1000 m, 100-350 nodes, 1 source, 1 sink, static",
+  "R=300 m, 5 kbps, 1024-bit packets, Poisson 30 s",
+  "No MAC or collision model described",
+  "alpha=0.1, gamma=0.9, epsilon=0.05; six reward-weight combinations",
+  "baselines: QELAR, DROR, QLFR"
+ ],
+ "key_results": [
+  "PDR ~0.99 vs QLFR ~0.97 at 350 nodes (Fig. 7)",
+  "PDR ~0.83 vs QLFR ~0.82 at 100 nodes",
+  "Delay ~5.3 s vs QLFR ~4.8 s at 100 nodes (Fig. 8)",
+  "Delay ~4.3 s vs QLFR ~4.4 s at 350 nodes",
+  "Energy and EBI similar to QLFR"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "LNB-2 learns void risk, not link delivery",
+  "p_ij is oracle physical model, collisions never seen",
+  "No MAC; no retransmissions; failure drops packet",
+  "Random timer: best candidate only more likely to win",
+  "Many parameters unspecified: bins, rho, T_obs, E_min, V-bar",
+  "Sign of logit(theta2) term in Eq. 20 ambiguous",
+  "Static nodes only"
+ ],
+ "how_we_fill": [
+  "Learn per-link delivery from overheard forwards, collisions included",
+  "Attribute implicit ACK to candidate rank, not just winner",
+  "Real ns-3 MAC (ALOHA/CW) with interference and fading",
+  "Per-hop candidate sizing plus one retry (Theorem 2)",
+  "Audibility gating and progress memory cut duplicate forwards",
+  "Evaluate with mobility at 100-500 nodes"
+ ],
+ "expected_gain": [
+  "Our ns-3 PDR 0.96/0.95 vs LQ-T2OR 0.70/0.68 at 300/500 nodes",
+  "Paper gains 1-2 points over QLFR; ours gains 9-13 points",
+  "Its numbers come from MATLAB without MAC; not directly comparable"
+ ],
+ "similarity": 90,
+ "similarity_reason": "Q-learning holding-time OR for UASNs with overhearing-based learned forwarding labels",
+ "group": "green",
+ "best_finding": "FIB-overhearing weak labels give feedback without ACKs; closest prior to our implicit-ACK estimator, but label void risk.",
+ "annotated_pdf": "pdfs/annotated/P01_annotated.pdf"
+}

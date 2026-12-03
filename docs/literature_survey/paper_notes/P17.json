@@ -1,0 +1,66 @@
+{
+ "id": 17,
+ "title": "An Opportunistic Routing Based on Directional Transmission in the Internet of Underwater Things",
+ "authors": "J. Jiang, Q. Yan, G. Han, H. Wang",
+ "year": 2023,
+ "venue": "IEEE Internet of Things Journal, 10(18), 16392-16403",
+ "doi": "10.1109/JIOT.2023.3267880",
+ "pdf_pages": 12,
+ "problem": [
+  "Too many OR forwarders waste energy and add delay",
+  "Omnidirectional transmission wastes energy and interferes"
+ ],
+ "method": [
+  "Multimodal directional transducer; beams ranked by angle to gateway",
+  "Primary and auxiliary forwarding regions from beam priority",
+  "Fuzzy utility: distance, angle, link PDR, residual energy",
+  "Forwarder count n*: minimise expected time s.t. P_F >= P_re",
+  "n* solved by particle swarm optimisation",
+  "Explicit ACK to sender suppresses lower-priority forwarders",
+  "AUV on spiral path collects from gateway nodes"
+ ],
+ "data_source": [
+  "Simulator: not named in the paper",
+  "Channel model: directional beam pattern; loss model not stated",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "100-600 nodes, 1500 m cube, R = 350 m",
+  "100 B data, 20 B ACK, 10 kbps, 300 J",
+  "Tethered near-static nodes; AUV 2 kn",
+  "MAC and P_re value not specified",
+  "Baselines: GEDAR, HAMA"
+ ],
+ "key_results": [
+  "PDR ~0.86 (100) to ~0.98 (600) (Fig. 10)",
+  "GEDAR PDR 0.62-0.92; HAMA 0.75-0.95",
+  "4 candidates give PDR ~0.95; little gain beyond (Fig. 7)",
+  "Delay ~500-650 s, AUV-dominated (Fig. 11)",
+  "Energy ~90-130 J vs GEDAR up to ~250 J"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Eq. 3-4 assume independent candidate losses",
+  "Link PDR from beacons; estimator not described",
+  "Needs neighbour coordinates and directional hardware",
+  "Simulator, MAC and channel model not reported",
+  "Explicit ACKs add control traffic",
+  "AUV collection makes delay incomparable"
+ ],
+ "how_we_fill": [
+  "Implicit-ACK link estimates from data forwards",
+  "Closed-form smallest set meeting per-hop target, no PSO",
+  "Theorem 2 common-mode floor; retry over more candidates",
+  "Omnidirectional, localisation-free, ns-3 with real MAC"
+ ],
+ "expected_gain": [
+  "Not comparable: different architecture (AUV, directional)",
+  "Its Fig. 7 saturation agrees with our diminishing returns"
+ ],
+ "similarity": 74,
+ "similarity_reason": "UASN OR with link-PDR modelling and optimised forwarder count",
+ "group": "green",
+ "best_finding": "Forwarder count chosen to minimise delay subject to P_F >= P_re; saturates near 4.",
+ "annotated_pdf": "pdfs/annotated/P17_annotated.pdf"
+}

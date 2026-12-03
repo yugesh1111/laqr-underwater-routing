@@ -1,0 +1,64 @@
+{
+ "id": 24,
+ "title": "Longevity-Oriented and Reliable Forwarding Percolation Routing in Underwater Acoustic Sensor Networks",
+ "authors": "Y. Liu, H. Wang, L. Cai, J. Hu, X. Shen",
+ "year": 2024,
+ "venue": "IEEE Internet of Things Journal, 11(6), 11031-11045",
+ "doi": "10.1109/JIOT.2023.3329715",
+ "pdf_pages": 15,
+ "problem": [
+  "Reliable, long-lived horizontal routing on seafloor grids",
+  "Fragile links and energy holes shorten network life"
+ ],
+ "method": [
+  "Source routing: activated link set chosen per hop",
+  "Max-min residual energy subject to ETE reliability >= Th",
+  "Per-hop target Th^(1/hops); at least 2 links per hop",
+  "ETE reliability via Markov chain over receiver states",
+  "Power control plus up to 3 retries for link >= 0.9",
+  "Energy flag bans nodes below beta x hop average",
+  "Recursive void recovery reselects previous hop"
+ ],
+ "data_source": [
+  "Simulator: custom Python discrete-event",
+  "Channel model: spreading 2, absorption 4.55 dB/km, FSK BER",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "3x3 to 7x7 grids (9-49 nodes), 500-850 m cells",
+  "TDMA slots + Zigzag decoding: assumed collision-free",
+  "500 bps, 256-bit packets, p0 4.5 W, pr 0.5 W",
+  "Th 0.95, beta 0.3, Du 1000, 500 runs",
+  "Baselines: VBF, EEGNBR, GEDAR, Multi-Shortest"
+ ],
+ "key_results": [
+  "ETE reliability 0.9-0.98 across all grid sizes",
+  "Multi-Shortest ~0.9; others fall to ~0.45-0.7 at 7x7",
+  "Highest median lifetime, ~20-25 Du-epochs",
+  "Delay similar to others; MAC delay excluded"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Independent link losses; no common-mode floor",
+  "Collision-free TDMA assumed; no contention",
+  "Static grid, full topology and time sync assumed",
+  "Exhaustive 2^a link-subset search limits scale",
+  "Link success analytic, not measured"
+ ],
+ "how_we_fill": [
+  "Theorem 2: shared losses cap extra candidates",
+  "ns-3 ALOHA/CW MAC; collisions real",
+  "Greedy smallest set meeting per-hop target",
+  "Implicit-ACK measured link quality, mobile 100-500 nodes"
+ ],
+ "expected_gain": [
+  "Not comparable: static grid source routing",
+  "Shares per-hop reliability-target sizing idea"
+ ],
+ "similarity": 52,
+ "similarity_reason": "Non-RL UASN multipath; sizes per-hop link sets to reliability target",
+ "group": "yellow",
+ "best_finding": "Per-hop target Th^(1/hops) to size link sets; close to our per-hop sizing.",
+ "annotated_pdf": "pdfs/annotated/P24_annotated.pdf"
+}

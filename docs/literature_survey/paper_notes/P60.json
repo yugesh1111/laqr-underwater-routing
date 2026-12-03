@@ -1,0 +1,58 @@
+{
+ "id": 60,
+ "title": "Modulation Recognition of Underwater Acoustic Signals Using Deep Hybrid Neural Networks",
+ "authors": "W. Zhang, X. Yang, C. Leng, J. Wang, S. Mao",
+ "year": 2022,
+ "venue": "IEEE Trans. Wireless Communications 21(8), 5977-5988",
+ "doi": "10.1109/TWC.2022.3144608",
+ "pdf_pages": 12,
+ "problem": [
+  "Identify modulation type of received underwater acoustic signals",
+  "Hand-crafted features generalise poorly across sea areas",
+  "Deep models too slow for real-time underwater nodes"
+ ],
+ "method": [
+  "R&CNN: two GRU layers (640, 320) on raw signal",
+  "Keeps all GRU time-step outputs, not just last",
+  "Inception-style multi-branch 1-D convolutions, no pooling",
+  "Two FC layers (120, 84), softmax output",
+  "Cross-entropy loss, Adam, lr 1e-4, 50 epochs"
+ ],
+ "data_source": [
+  "Simulator: none; TensorFlow 2.1 model training",
+  "Channel model: real channel (sea trials)",
+  "Dataset/sea trial: Qingdao Trestle 2020 and South China Sea 2020"
+ ],
+ "eval_setup": [
+  "Trestle: 4.2 m deep, 7 m link, 7 classes, 1400 signals",
+  "SCS: 80 m deep, 1 km link, 8 classes, 1600 signals",
+  "160 train / 40 validation per class; no separate test set",
+  "Band 10-20 kHz; 336 kHz sampling",
+  "baselines: LeNet5, AlexNet8, LSTM, CNN-LSTM, R&CNN-2D"
+ ],
+ "key_results": [
+  "Val. acc 98.21% (Trestle) vs 94.29% R&CNN-2D, 93.57% LSTM",
+  "Val. acc 99.38% (SCS) vs 99.54% R&CNN-2D",
+  "7.164 ms per signal vs 653.321 ms R&CNN-2D",
+  "Train-val accuracy gap <=0.9%"
+ ],
+ "code_available": "No",
+ "data_available": "No",
+ "gaps": [
+  "Physical-layer classification only; no networking",
+  "Tiny datasets; no SNR or distance sweep",
+  "Claims best on both sets; R&CNN-2D wins SCS validation",
+  "Sea-trial datasets not released"
+ ],
+ "how_we_fill": [
+  "Not addressed: our work is routing, not PHY"
+ ],
+ "expected_gain": [
+  "Not comparable: modulation recognition, no routing metric"
+ ],
+ "similarity": 8,
+ "similarity_reason": "Underwater PHY modulation recognition; unrelated to routing",
+ "group": "yellow",
+ "best_finding": "Real sea-trial signals differ from simulation; supports calibrating our fading from measured channels.",
+ "annotated_pdf": "pdfs/annotated/P60_annotated.pdf"
+}

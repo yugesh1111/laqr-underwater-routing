@@ -1,0 +1,62 @@
+{
+ "id": 20,
+ "title": "Dynamic Virtual Heat Fields for Void-Avoidance Opportunistic Routing in UASNs",
+ "authors": "S. Tu, Y. Chen, Y. Zhao, X. Wang, Y. Dong, Y. Tao, X. Xu",
+ "year": 2026,
+ "venue": "IEEE Internet of Things Journal, 13(12), 26852-26864",
+ "doi": "10.1109/JIOT.2026.3677469",
+ "pdf_pages": 13,
+ "problem": [
+  "Routing voids under mobile, sparse topologies",
+  "Single-metric (depth or hop) relays drain surface nodes",
+  "AI routing too heavy for sensor nodes"
+ ],
+ "method": [
+  "Sink floods HEAT packets; nodes compute heat value",
+  "HV = T0 lambda^HC theta tanh(depth, energy terms)",
+  "Per-hop QUERY/ACK handshake collects neighbour heat values",
+  "Single relay: highest HV above own",
+  "Next-hop discovery runs concurrently with data",
+  "No ACK: resend to second-best, trigger field refresh"
+ ],
+ "data_source": [
+  "Simulator: not named in the paper",
+  "Channel model: BELLHOP TL, Urick noise, BPSK BER threshold",
+  "Dataset/sea trial: measured Bohai Sea SSP, 21 May 2021"
+ ],
+ "eval_setup": [
+  "10-30 nodes, 2000x2000x83 m, one surface sink",
+  "15 J, 10 kHz, 1000 bps, 500-bit packets",
+  "Random mobility 0.2-2 m/s; 10 runs",
+  "lambda 0.9, theta 0.5; MAC not stated",
+  "Baselines: DBR, EEGNBR, QELAR, PPRP"
+ ],
+ "key_results": [
+  "Residual-energy variance -35.9% on average",
+  "Delay ~10.9% lower; ~2.4-2.7 s",
+  "Lifetime ~405 rounds at 30 nodes, best",
+  "PDR 0.92-0.98; below EEGNBR at 10 nodes"
+ ],
+ "code_available": "No",
+ "data_available": "No",
+ "gaps": [
+  "Not true anypath: one receiver per hop",
+  "Link quality unused in relay choice",
+  "Collisions and MAC not modelled",
+  "Control-packet energy ignored",
+  "Only 10-30 nodes"
+ ],
+ "how_we_fill": [
+  "Learned link quality drives candidate ranking",
+  "Anypath with sized lists, ns-3 real MAC",
+  "100-500 nodes"
+ ],
+ "expected_gain": [
+  "Not comparable: single-path, energy-balance focus"
+ ],
+ "similarity": 55,
+ "similarity_reason": "Non-RL hop-count/energy UASN routing; effectively single-relay",
+ "group": "yellow",
+ "best_finding": "Hop-count field mixed with energy/depth; second-best fallback on missing ACK.",
+ "annotated_pdf": "pdfs/annotated/P20_annotated.pdf"
+}

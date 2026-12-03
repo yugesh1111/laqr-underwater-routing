@@ -1,0 +1,67 @@
+{
+ "id": 21,
+ "title": "Cross-Layer Cooperative Design of Network Coding and Distributed Opportunistic Routing for Underwater Acoustic Sensor Networks",
+ "authors": "J. Ren, Y. Wu, M. Zhu, X. Li",
+ "year": 2026,
+ "venue": "IEEE Sensors J., 26(1), 1329-1346",
+ "doi": "10.1109/JSEN.2025.3633275",
+ "pdf_pages": 18,
+ "problem": [
+  "Serial single-flow routing limits UASN throughput",
+  "COPE needs neighbour reports; fails in sparse mobile UASNs"
+ ],
+ "method": [
+  "Modified COPE: queues O, E, F; code when O != F",
+  "XOR pairs only; no reception reports exchanged",
+  "ORENC pairs packets with near-orthogonal destination vectors",
+  "DBR variant pairs packets with large depth difference",
+  "Timer mu = alpha*avg BER + beta*distance ratio",
+  "BER from PHY of cached same-destination packets",
+  "Lower-priority nodes cancel on overheard forward"
+ ],
+ "data_source": [
+  "Simulator: ns-3.30.1 (Ubuntu 22.04)",
+  "Channel model: not stated; broadcast-only MAC, promiscuous",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "1.5x1.5x1 km, 4 sources at 1 km, 4 surface sinks",
+  "500 bps, range 400 m, 80 B, 200 s",
+  "Gauss-Markov 5 m/s; relays up to 140; 100 runs",
+  "alpha = beta = 0.5; Tx 2 W, Rx 0.5 W",
+  "Baselines: VBF, DBR, FBR, each +modified COPE"
+ ],
+ "key_results": [
+  "Throughput +~10% (COPE), +~20% (ORENC) on average",
+  "VBF+ORENC still +15% throughput",
+  "PDR FBR+ORENC 97.3% vs FBR 65.4% (2 flows)",
+  "PDR DBR+ORENC 86.7% vs DBR 65.7% (2 flows)",
+  "Mean delay FBR 1.31 s vs ORENC 15.3 s",
+  "Energy ORENC > COPE > baseline"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "MAC type and channel model unspecified",
+  "Rejects link-loss estimation as too costly",
+  "Fixed alpha, beta; no learning",
+  "Suppression assumes candidates overhear each other",
+  "Decoding delay inflates latency heavily",
+  "No density sweep beyond 140 relays; 200 s runs"
+ ],
+ "how_we_fill": [
+  "Implicit-ACK link estimation with no extra packets",
+  "Q-learning ranks candidates; per-hop set sizing",
+  "Audibility gating handles hidden candidates",
+  "Explicit ALOHA/CW MAC in ns-3 UAN"
+ ],
+ "expected_gain": [
+  "Not comparable: multi-flow coding throughput, not routing PDR",
+  "Orthogonal to ours; coding could stack on LAQR"
+ ],
+ "similarity": 55,
+ "similarity_reason": "Non-RL UASN OR cross-layer with BER-based link-aware timer",
+ "group": "yellow",
+ "best_finding": "PHY BER of overheard packets gives free link quality for holding timers.",
+ "annotated_pdf": "pdfs/annotated/P21_annotated.pdf"
+}

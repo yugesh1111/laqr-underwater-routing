@@ -1,0 +1,58 @@
+{
+ "id": 44,
+ "title": "Toward a Sustainable Internet of Underwater Things Based on AUVs, SWIPT, and Reinforcement Learning",
+ "authors": "K. G. Omeke, M. Mollel, S. T. Shah, L. Zhang, Q. H. Abbasi, M. A. Imran",
+ "year": 2024,
+ "venue": "IEEE Internet of Things Journal 11(5)",
+ "doi": "10.1109/JIOT.2023.3319250",
+ "pdf_pages": 11,
+ "problem": [
+  "Battery-limited underwater sensor lifetime",
+  "Jointly maximise data throughput and acoustic power transfer",
+  "Choose AUV trajectory under AUV energy limits"
+ ],
+ "method": [
+  "MDP: AUV agent, unit-step moves along x, y, z",
+  "State: channel gains via implicit ARQ, AUV position, residual energies",
+  "Tabular Q-learning and SARSA with epsilon-greedy",
+  "Reward: weighted throughput + harvested power minus motion power",
+  "SWIPT power splitting between decoding and harvesting"
+ ],
+ "data_source": [
+  "Simulator: custom MATLAB 3D RL environment (not released)",
+  "Channel model: Thorp absorption, k=1.5, Wenz-style noise",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "5-25 nodes in 100x100x50 m; 24 kHz; 170 dB SL",
+  "Single AUV; 50-step episodes; Monte Carlo averaging",
+  "baselines: random action selection only"
+ ],
+ "key_results": [
+  "Claims 207% energy-efficiency gain vs random trajectory",
+  "Harvested ~170 W vs ~48 W random, 25 nodes (Fig. 10)",
+  "Energy efficiency ~12 vs ~4 bit/J at 5 nodes (Fig. 9)",
+  "Q-learning and SARSA nearly identical; SARSA slightly better at scale"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Only a random-walk baseline",
+  "Tiny networks (<=25 nodes), single AUV",
+  "Parameter table lists unused relay/reliability values",
+  "No multi-hop routing, MAC or collisions",
+  "207% figure not traceable to a specific plot"
+ ],
+ "how_we_fill": [
+  "Not addressed: we do static-node routing, not AUV collection",
+  "Our implicit-ACK estimates resemble their implicit-ARQ channel state"
+ ],
+ "expected_gain": [
+  "Not comparable: AUV trajectory and power transfer, not routing"
+ ],
+ "similarity": 25,
+ "similarity_reason": "Q-learning in UWSN but for AUV paths and SWIPT, not routing",
+ "group": "yellow",
+ "best_finding": "Uses implicit ARQ to obtain channel-gain state, supporting our overheard-forward link estimation.",
+ "annotated_pdf": "pdfs/annotated/P44_annotated.pdf"
+}

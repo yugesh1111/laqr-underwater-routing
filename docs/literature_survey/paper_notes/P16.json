@@ -1,0 +1,76 @@
+{
+ "id": 16,
+ "title": "An SDN-Enabled Framework for a Load-Balanced and QoS-Aware Internet of Underwater Things",
+ "authors": "Y. Shi, Q. Yang, X. Huang, D. Li, X. Huang",
+ "year": 2023,
+ "venue": "IEEE Internet of Things Journal, 10(9), 7824-7834",
+ "doi": "10.1109/JIOT.2022.3231329",
+ "pdf_pages": 11,
+ "problem": [
+  "IoUT traffic needs load balance and per-flow QoS",
+  "Single SDN controller is a bottleneck; migration causes conflicts",
+  "Distributed IoUT routing cannot meet differentiated QoS"
+ ],
+ "method": [
+  "Three-plane SDN: static node switches, surface-ship controllers",
+  "CASM: switch migration minimising average control-path latency (Eqs. 5-9)",
+  "Master, pri-slave, sec-slave controller roles per subdomain",
+  "SQAR: SARSA on-policy update (Eq. 13), centrally at controller",
+  "Softmax selection; temperature decays linearly to ~0",
+  "Reward Eq. 14: delay, queue, loss, bandwidth terms",
+  "Reward weights tuned per flow class: delay, loss, jitter",
+  "Path pushed to switches as OpenFlow flow tables",
+  "In-band control: control messages share acoustic data links"
+ ],
+ "data_source": [
+  "Simulator: Mininet + ns-3 UWN module via Tap bridges; Ryu",
+  "Channel model: ns-3 UWN default (not described)",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "Up to 200 switches, 4-10 controllers, 500-4000 flows",
+  "Tx 10 W, Rx 1 W, initial energy 10000 J",
+  "gamma 0.9, alpha 0.7 chosen 'based on our experience'",
+  "Static nodes; area, range, MAC, data rate unreported",
+  "LB baselines: SMS, ElastiCon, BalCon, ESMLB",
+  "Routing baselines: QERP, QLFR (GLOBECOM 2019), DSR-SDN"
+ ],
+ "key_results": [
+  "QVR 6% at 3000 flows (text); Fig. 8a shows ~10%",
+  "QVR -62.5/-77.8/-88% vs DSR-SDN/QLFR/QERP",
+  "Residual energy 0.76; +117.4% vs QLFR, +26.7% vs DSR-SDN",
+  "CASM response time -35/-20/-50% vs ElastiCon/BalCon/ESMLB",
+  "Control path latency -16.4% average vs ESMLB",
+  "PDR ~0.9, delay ~1.5 s with CASM+SQAR (Fig. 10)",
+  "Framework QVR <5%, load-balancing rate >90%",
+  "SARSA converges in fewer episodes than Q-learning with QoS"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Centralised controller needs global link state underwater",
+  "Static nodes only; no mobility",
+  "Single path; no anypath or candidate sets",
+  "Loss term assumes known link loss rates",
+  "Control-traffic overhead and collisions never measured",
+  "Key parameters missing (area, range, MAC, traffic)",
+  "Text and Fig. 8a disagree on QVR values",
+  "alpha/gamma figure mirrors P26 Fig. 5 almost verbatim"
+ ],
+ "how_we_fill": [
+  "Fully distributed; no controller or global state",
+  "Link quality learned from overheard data forwards",
+  "Per-hop candidate sets with reliability target",
+  "Mobility 1-5 m/s, 100-500 nodes, real UAN MAC",
+  "All parameters reported; ns-3 code reproducible"
+ ],
+ "expected_gain": [
+  "Not comparable: QoS violation metric, centralised SDN",
+  "Shows QLFR used as baseline in IoTJ; supports our base choice"
+ ],
+ "similarity": 70,
+ "similarity_reason": "RL (SARSA) UASN routing with loss term; centralised, single-path, static",
+ "group": "green",
+ "best_finding": "IoTJ 2023 benchmarks QLFR and finds it weak on QoS and energy.",
+ "annotated_pdf": "pdfs/annotated/P16_annotated.pdf"
+}

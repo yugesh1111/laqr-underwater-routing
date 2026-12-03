@@ -1,0 +1,103 @@
+{
+ "id": 4,
+ "title": "Anypath Routing Protocol Design via Q-Learning for Underwater Sensor Networks",
+ "authors": "Y. Zhou, T. Cao, W. Xiang",
+ "year": 2021,
+ "venue": "IEEE Internet of Things Journal, 8(10), 8173-8190",
+ "doi": "10.1109/JIOT.2020.3042901",
+ "pdf_pages": 16,
+ "pdf_version_note": "Annotated PDF is arXiv:2002.09623v1 (22 Feb 2020), not the IoTJ typeset version",
+ "problem": [
+  "High end-to-end delay in underwater acoustic routing",
+  "Short network lifetime from energy hot spots",
+  "Greedy anypath ignores long-term reward; needs full localisation"
+ ],
+ "method": [
+  "Q-learning; state = current node, action = next forwarder",
+  "Reward Eq. 5: −c_e(s_i) − c_e(s_j) − c_d(s_i,s_j)",
+  "c_e = 1 − e_res/e_ini; c_d = ½(1 − Δdepth/|d|max)",
+  "Q-update Eq. 8 with α (unreported), γ = 0.8",
+  "Priority list: shallower neighbours sorted by descending Q",
+  "Holding time τ(n) = k(n − 1), k = 2R/(h·v0)",
+  "Overhearing a better-ranked forward cancels the held copy",
+  "Global list length shortened/lengthened by sink PDR vs P_th",
+  "Routing state piggybacked on data headers; optional rare Hello",
+  "Analytic PDR/delay/energy/lifetime recursions, Eqs. 16-40"
+ ],
+ "data_source": [
+  "Simulator: custom MATLAB (version not given), no MAC",
+  "Channel model: Urick/Thorp attenuation, Rayleigh-averaged BPSK, independent links",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "100-500 nodes, 500 m cube, R = 150 m, v0 = 1500 m/s",
+  "5 bottom sources, 5 static surface sinks",
+  "Random-walk mobility 1-5 m/s; default 3 m/s",
+  "k = 0.01/0.05/0.1 s; default 0.05 s",
+  "Ψt = 2 W, Ψr = 0.5 W, γ = 0.8",
+  "No MAC, no collisions, no interference modelled",
+  "Unreported: α, M, μ, f, e_ini, P_th, initial list length, traffic",
+  "Baselines: DBR, EEDBR, DVOR, QELAR"
+ ],
+ "key_results": [
+  "Delay ≈ 0.51 s (100) to 0.44 s (500), lowest of four",
+  "PDR ≈ 0.905 (100) to ≈ 0.97 (300-500), read from Fig. 8",
+  "PDR 2-3% below DBR, EEDBR, DVOR",
+  "Lifetime rises with density; others fall (Fig. 7)",
+  "Lifetime 80.5-92% of QELAR; delay ≈ 0.73-0.78× QELAR",
+  "Smaller k: lower delay, higher PDR, much more energy"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Collisions mentioned once, never modelled; no MAC",
+  "Reward has no link-quality term",
+  "One global candidate-list length for every hop",
+  "Eq. 24 assumes independent candidate losses; ignores common-mode loss",
+  "Suppression assumes candidates hear each other; many are hidden",
+  "Holding-time step k ignores packet airtime",
+  "No retransmission; lost hop means lost packet",
+  "Hello/beacon overhead assumed negligible",
+  "Sink-to-source PDR feedback channel unspecified",
+  "Many parameters unreported; no code"
+ ],
+ "how_we_fill": [
+  "ns-3 UAN with ALOHA and CW MAC; collisions real",
+  "Rank-attributed implicit-ACK link estimation from overheard forwards",
+  "Per-hop list: smallest set reaching reliability target ρ",
+  "Theorem 2 common-mode floor; one implicit-ACK retry",
+  "Audibility gating and progress memory cut duplicates",
+  "Thorp plus Rician fading calibrated on measured channels",
+  "Data-header refresh with sparse beacons"
+ ],
+ "expected_gain": [
+  "PDR +13/+9 points over QLFR at 300/500 nodes",
+  "PDR +6/+5 points over QLFR with one retry",
+  "20-24% less energy from duplicate suppression",
+  "Delay can be longer than QLFR as published (retries)",
+  "Not directly comparable to paper's no-MAC 0.97 PDR"
+ ],
+ "similarity": 100,
+ "similarity_reason": "Base paper: Q-learning anypath UASN routing we extend directly",
+ "group": "base",
+ "best_finding": "Q-ranked holding-time anypath is simple and reproducible; delay matched within 0.022 s.",
+ "annotated_pdf": "pdfs/annotated/P04_annotated.pdf",
+ "base_justification": [
+  "Closest problem: Q-learning opportunistic routing for mobile UASNs",
+  "First to combine anypath with Q-learning in UWSNs (claimed)",
+  "IEEE Internet of Things Journal, a high-impact venue",
+  "Fully specified equations; reproducible without code",
+  "Our re-implementation matches its delay within 0.005-0.022 s",
+  "Explicit gaps (no MAC, global list) map to our contributions"
+ ],
+ "how_we_beat": [
+  "PDR 0.96 vs 0.83 at 300 nodes (ns-3, real MAC)",
+  "PDR 0.95 vs 0.86 at 500 nodes",
+  "Beats QLFR + 1 retry: 0.96/0.95 vs 0.90/0.90",
+  "Per-hop list sizing replaces QLFR's single global length",
+  "Implicit-ACK link estimates feel collisions; beacons do not",
+  "~30 forwarders per packet in QLFR; gating cuts energy 20-24%",
+  "Theorem 2: one retry breaks common-mode floor, extra candidates cannot",
+  "Never worse than QLFR in all 64 scenario comparisons"
+ ]
+}

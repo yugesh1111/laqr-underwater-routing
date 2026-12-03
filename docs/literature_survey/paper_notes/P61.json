@@ -1,0 +1,58 @@
+{
+ "id": 61,
+ "title": "AoI-Inspired Collaborative Information Collection for AUV-Assisted Internet of Underwater Things",
+ "authors": "Z. Fang, J. Wang, C. Jiang, Q. Zhang, Y. Ren",
+ "year": 2021,
+ "venue": "IEEE Internet of Things Journal 8(19), 14559-14571",
+ "doi": "10.1109/JIOT.2021.3049239",
+ "pdf_pages": 13,
+ "problem": [
+  "Single AUV collection gives stale data (high AoI)",
+  "AUV energy and mobility limits",
+  "Minimise peak AoI under energy constraint"
+ ],
+ "method": [
+  "H-AUVs collect clusters; V-AUV shuttles to surface",
+  "H-AUV path as shortest Hamiltonian path, solved by GA",
+  "Limited-service M/G/1 vacation queue for H-AUV hand-off",
+  "Peak AoI splits into trajectory and waiting-time terms",
+  "Adaptive search of queue limit M minimises waiting time"
+ ],
+ "data_source": [
+  "Simulator: MATLAB",
+  "Channel model: Thorp + Wenz noise, k=1.5, 3-dB band capacity",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "19 nodes per cluster, ~400 m square; one cluster solved",
+  "25 kHz, 1 kHz BW, 1024-bit packets, Emax 1.8e6 J",
+  "Pt 30 mW; H-AUV 5 knot; V-AUV 1-2 knot",
+  "No MAC, no packet loss",
+  "baselines: single AUV; multi-AUV with fixed M=3,4,5"
+ ],
+ "key_results": [
+  "Fixed M=3/4/5 unstable beyond λ=0.62/0.82/1.03 per min",
+  "Peak AoI ~3900 s vs ~5900 single AUV at h=10 m",
+  "Energy ~1.1e6 J vs ~1.8e6 J single AUV (Fig. 8)"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Multihop dismissed; AUV relay replaces routing",
+  "Error-free links; no collisions or MAC",
+  "Busy-period service time ignored",
+  "Typo: middle node (80, 828) vs (80, 282) in Fig. 4"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath routing with learned link loss",
+  "Collisions simulated in ns-3 UAN"
+ ],
+ "expected_gain": [
+  "Not comparable: AoI queueing for AUVs, no routing"
+ ],
+ "similarity": 22,
+ "similarity_reason": "AUV information collection and AoI queueing; no multihop routing",
+ "group": "yellow",
+ "best_finding": "Queue limits must adapt to load or AoI explodes; parallels adaptive, not global, list sizing.",
+ "annotated_pdf": "pdfs/annotated/P61_annotated.pdf"
+}

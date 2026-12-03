@@ -1,0 +1,62 @@
+{
+ "id": 55,
+ "title": "A Trust Update Mechanism Based on Reinforcement Learning in Underwater Acoustic Sensor Networks",
+ "authors": "Y. He, G. Han, J. Jiang, H. Wang, M. Martinez-Garcia",
+ "year": 2022,
+ "venue": "IEEE Trans. Mobile Computing, 21(3), 811-821",
+ "doi": "10.1109/TMC.2020.3020313",
+ "pdf_pages": 11,
+ "problem": [
+  "Trust models lack flexible update rules",
+  "Environmental fluctuation misclassified as attacks",
+  "Attackers switch modes across cycles"
+ ],
+ "method": [
+  "Environment model Ie = k1*Imw + k2*Iac",
+  "Imw from current-driven distance change; Iac = 1-(1-Pe)^N",
+  "Skip update slot when Ie exceeds threshold",
+  "Evidence: communication Tc=(2s+1)/(2(s+f+1)), energy, data",
+  "Q-learning over 7 weighting states x 8 evidence actions",
+  "Hand-set reward table; Q-proportional state transition",
+  "Key degree: nodes bridging neighbours react faster"
+ ],
+ "data_source": [
+  "Simulator: MATLAB R2017a",
+  "Channel model: Thorp absorption, Wenz noise, Rayleigh Pe=1/(4SNR)",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "500 nodes, 500x500x500 m, r = 100 m",
+  "Tethered nodes; 30% compromised for detection test",
+  "Attacks: selective forwarding, DoS, packet tampering",
+  "Baselines: TMC, ARTMM, BLTM"
+ ],
+ "key_results": [
+  "Detection ~98% vs TMC ~95%, ARTMM ~85% at 300 s",
+  "Worse than all baselines before ~180 s",
+  "False alarm ~7.5% vs ~15-16% at 50 m/s",
+  "Energy efficiency better only above 12% compromised"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Reward table and weights hand-crafted",
+  "Assumes positions known via localisation",
+  "No MAC; collisions not separated from attacks",
+  "Worse at low density (<100 nodes/km^3)",
+  "Numbers read from figures only"
+ ],
+ "how_we_fill": [
+  "Channel and collision loss measured as link quality, not skipped",
+  "Learning from overheard forwards needs no positions",
+  "Real MAC collisions in ns-3 UAN"
+ ],
+ "expected_gain": [
+  "Not comparable: trust detection metrics, not routing PDR"
+ ],
+ "similarity": 25,
+ "similarity_reason": "Q-learning trust update in UASNs; link evidence but no routing",
+ "group": "yellow",
+ "best_finding": "Communication trust from success/failure counts is a link-quality estimate; skipping unstable slots avoids blaming channel loss.",
+ "annotated_pdf": "pdfs/annotated/P55_annotated.pdf"
+}

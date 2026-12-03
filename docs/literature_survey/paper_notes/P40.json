@@ -1,0 +1,60 @@
+{
+ "id": 40,
+ "title": "Underwater Target Tracking Based on Interrupted Software-Defined Multi-AUV Reinforcement Learning: A Multi-AUV Time-Saving MARL Approach",
+ "authors": "S. Zhu, G. Han, C. Lin, Y. Zhang",
+ "year": 2025,
+ "venue": "IEEE Trans. Mobile Computing 24(3), 2124-2136",
+ "doi": "10.1109/TMC.2024.3490545",
+ "pdf_pages": 13,
+ "problem": [
+  "Cooperative multi-AUV target-tracking path planning",
+  "Obstacle-avoidance reward skews reward, slows MARL convergence",
+  "Weak coordination in AUV clusters"
+ ],
+ "method": [
+  "ISD-MARL: USV global, LC-AUV local, C-AUV execution layers",
+  "S-MADDPG: target-direction-biased action noise (Eqs. 6-9)",
+  "Extra supervised actor loss toward local-observation action (Eq. 11)",
+  "Obstacle avoidance handled as interrupt, not in reward",
+  "Reward: tracking + cluster distance + connectivity (λ2 of Laplacian)",
+  "Interrupt: velocity projected onto obstacle tangent plane, broadcast by LC-AUV"
+ ],
+ "data_source": [
+  "Simulator: custom Python (version not given)",
+  "Channel model: none; AUV communication assumed perfect",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "2-10 AUVs, 1 km cube, random spherical obstacles",
+  "15,000 training rounds, lr 3e-3, γ 0.95, 128 neurons",
+  "Single random target point; Sc metric (Eqs. 17-18)",
+  "baselines: MADDPG, MADDPG/S-MADDPG with obstacle reward"
+ ],
+ "key_results": [
+  "S-MADDPG converges fastest for 2-10 AUVs (Figs. 6-9)",
+  "Sc ≈ 93-97 vs ≈ 48-66 (MADDPG) at 3,000 rounds",
+  "At 15,000 rounds MADDPG_I slightly beats S-MADDPG_I",
+  "Obstacle reward in training causes unstable, lower reward"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No acoustic channel, MAC or packet loss modelled",
+  "No routing or multi-hop data delivery",
+  "Gain is training speed; final performance not better",
+  "Only MADDPG variants as baselines",
+  "Many weights (ω, δ) unreported"
+ ],
+ "how_we_fill": [
+  "Not applicable: different problem (AUV path planning)",
+  "We model real acoustic links, MAC and collisions in ns-3"
+ ],
+ "expected_gain": [
+  "Not comparable: tracking path planning, no routing metric"
+ ],
+ "similarity": 8,
+ "similarity_reason": "Multi-AUV tracking path planning with MARL; no routing or link modelling",
+ "group": "yellow",
+ "best_finding": "Removing rare-event penalties from the reward and handling them by rule sped up RL convergence.",
+ "annotated_pdf": "pdfs/annotated/P40_annotated.pdf"
+}

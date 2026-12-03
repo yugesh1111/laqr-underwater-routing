@@ -1,0 +1,73 @@
+{
+ "id": 27,
+ "title": "Pressure Routing for Underwater Sensor Networks",
+ "authors": "U. Lee, P. Wang, Y. Noh, L. F. M. Vieira, M. Gerla, J.-H. Cui",
+ "year": 2010,
+ "venue": "IEEE INFOCOM 2010, pp. 1-9",
+ "doi": "10.1109/INFCOM.2010.5461986",
+ "pdf_pages": 9,
+ "problem": [
+  "Anycast from drifting sensors to any surface sonobuoy",
+  "Depth-only greedy forwarding stalls at voids (local maxima)",
+  "DBR candidate sets cause hidden-terminal duplicate forwards"
+ ],
+ "method": [
+  "Route by pressure (depth) only; no localisation needed",
+  "EPA metric: progress x p_i x prod(1-p_j) over higher ranks",
+  "Max-EPA hidden-terminal-free set = max-clique variant, NP-hard",
+  "Greedy clustering: seed best-NADV node, add nodes within R/2",
+  "Expand cluster only if all members pairwise within R",
+  "Linear holding timer alpha(R - progress); Eq. 7 lower-bounds alpha",
+  "Per-hop delay cap gamma; drop low-NADV nodes if exceeded",
+  "Suppression on overheard data or explicit ACK",
+  "Forwarding set in header via 19 B Bloom filter",
+  "Void recovery: local-maximum recovery routes, 2D void-floor flooding"
+ ],
+ "data_source": [
+  "Simulator: QualNet (version not given)",
+  "Channel model: Thorp absorption, k=1.5, Rayleigh-averaged BPSK",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "100-450 nodes, 1 km cube, range 250 m, 50 kbps",
+  "CSMA MAC, MAC broadcast, 105 dB re uPa",
+  "Routing ARQ: ACK per hop, drop after 5 retries",
+  "MCM mobility, 0.3 m/s jet; 3600 s, 50 runs",
+  "Needs 2-hop topology and ToA pairwise distances",
+  "Baselines: DBR; HydroCast variants EPA-only, SD-A, SD-R"
+ ],
+ "key_results": [
+  "DBR set: >60% redundant tx at 10 nodes, h=100 m",
+  "Clustering EPA near optimal; beats cone-based sets",
+  "PDR ~0.93 (150) to ~1.0 (450) with recovery",
+  "DBR PDR ~0.63 to ~0.99; beats EPA-only at low density",
+  "Tx per packet: DBR ~14-57 vs HydroCast ~5-13",
+  "Latency ~0.25-0.45 s vs DBR 1.0-1.5 s"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Audibility from 2-hop topology plus pairwise distances",
+  "Link probability from analytic channel, not measured traffic",
+  "EPA assumes independent candidate losses",
+  "Suppression without recovery lowers PDR at low density",
+  "Explicit per-hop ACK adds airtime and collisions",
+  "Forwarding set carried explicitly in header"
+ ],
+ "how_we_fill": [
+  "Audibility gating learned from overheard forwards, no 2-hop exchange",
+  "Rank-attributed implicit-ACK link estimates feel real collisions",
+  "Theorem 2 common-mode floor replaces independent-loss EPA",
+  "Smallest set meeting per-hop reliability target",
+  "One implicit-ACK retry instead of explicit ACK"
+ ],
+ "expected_gain": [
+  "Not directly comparable: QualNet, CSMA, no Q-learning",
+  "Same duplicate-suppression goal; ours needs no topology exchange"
+ ],
+ "similarity": 62,
+ "similarity_reason": "Classic UASN OR baseline; candidate set built for mutual audibility",
+ "group": "green",
+ "best_finding": "Pick candidates that hear each other (pairwise < R); hidden terminals cause >60% redundant forwards.",
+ "annotated_pdf": "pdfs/annotated/P27_annotated.pdf"
+}

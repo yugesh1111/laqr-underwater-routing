@@ -1,0 +1,60 @@
+{
+ "id": 46,
+ "title": "AUV-Assisted Node Repair for IoUT Relying on Multiagent Reinforcement Learning",
+ "authors": "Z. Wang, Z. Zhang, J. Wang, C. Jiang, W. Wei, Y. Ren",
+ "year": 2024,
+ "venue": "IEEE Internet of Things Journal 11(3), 4139-4151",
+ "doi": "10.1109/JIOT.2023.3298522",
+ "pdf_pages": 13,
+ "problem": [
+  "Faulty or depleted nodes cause routing voids",
+  "AUVs must find and replace unknown faulty nodes",
+  "Balance coverage, repair rate and task time"
+ ],
+ "method": [
+  "MAPPO with CTDE; per-AUV actor, centralised critic",
+  "Rewards: collision, keep repairing, exploration, cooperation, dispersion",
+  "Area information entropy penalises overlapping AUV footprints",
+  "Sonar equation (Thorp TL, Wenz noise) gives detection radius",
+  "Rough convergence proof under ideal sampling"
+ ],
+ "data_source": [
+  "Simulator: custom PyTorch, 2-D grid",
+  "Channel model: sonar equation, Thorp loss, Wenz noise",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "180×100 m site, 0.5 m cells, Δt 0.5 s",
+  "2-9 AUVs, 3-12 faulty nodes; rd 10 m, rs 4 m",
+  "SL 115 dB, DI 3 dB, DT 20 dB, 25 kHz",
+  "2350 episodes, 14 parallel envs, lr 5e-4",
+  "baselines: incremental-driven and aggregation reward variants"
+ ],
+ "key_results": [
+  "Coverage ≈ 0.88-0.90 vs ≈ 0.66 / 0.61 (Fig. 5)",
+  "Repair rate ≈ 0.94-0.98 vs ≈ 0.89 / 0.84 (Fig. 6)",
+  "Task time ≈ 32 s vs ≈ 37-40 s (Fig. 7)",
+  "Lead holds for 3-9 AUVs, 3-12 faulty nodes"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No routing or packet traffic simulated",
+  "Baselines are own reward ablations",
+  "Episodes 2400 (text) vs 2350 (table)",
+  "Cells 72,000 (text) vs 7200 (table)",
+  "'94% = all repaired' contradicts Fig. 6"
+ ],
+ "how_we_fill": [
+  "We route around lossy links rather than repair nodes",
+  "Packet-level ns-3 evaluation at 100-500 nodes"
+ ],
+ "expected_gain": [
+  "Not comparable: AUV node repair, no routing metric"
+ ],
+ "similarity": 20,
+ "similarity_reason": "MARL AUV maintenance for IoUT; addresses routing voids only indirectly",
+ "group": "yellow",
+ "best_finding": "Entropy penalty on overlapping coverage spreads agents; analogous to suppressing redundant forwarders.",
+ "annotated_pdf": "pdfs/annotated/P46_annotated.pdf"
+}

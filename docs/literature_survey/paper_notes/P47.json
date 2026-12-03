@@ -1,0 +1,63 @@
+{
+ "id": 47,
+ "title": "Energy-Efficient Data Collection Scheme Based on Value of Information in Underwater Acoustic Sensor Networks",
+ "authors": "Z. Liu, Z. Liang, Y. Yuan, K. Y. Chan, X. Guan",
+ "year": 2024,
+ "venue": "IEEE Internet of Things Journal 11(10), 18255-18264",
+ "doi": "10.1109/JIOT.2024.3361850",
+ "pdf_pages": 11,
+ "problem": [
+  "Rare, urgent data must reach sink quickly",
+  "AUV collection slow; multihop drains hot-region nodes",
+  "Surface-layer nodes drift, breaking static routes"
+ ],
+ "method": [
+  "Ekman depth splits network into drifting upper, static lower layer",
+  "VoI = −log2 P(data); exponential decay with delay",
+  "Upper layer: greedy opportunistic routing, single best relay",
+  "Relay score: residual energy + sink progress + hop distance",
+  "Lower layer: k-means clusters; urgent CHs multihop, others via AUV",
+  "AUV tour: genetic-algorithm TSP with fixed endpoints"
+ ],
+ "data_source": [
+  "Simulator: not named",
+  "Channel model: Thorp, spreading 1.5, Wenz noise, Shannon rate",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "300-600 nodes (500 default), 600×600×500 m",
+  "R 165 m (expand to 2R), 20 kHz, 1 kHz BW",
+  "Pt 0.3 W, Pr 0.1 W, 1024-bit packets, 50 J",
+  "40 clusters, AUV 5 m/s, Ekman depth 100 m",
+  "No MAC; 100-run averages",
+  "baselines: HDCS, VHIC (DDDQN for VoI formula)"
+ ],
+ "key_results": [
+  "EE ≈ 7.5-7.8 vs ≈ 1.7-1.9 (HDCS), ≈ 1.5-1.6 (VHIC)",
+  "VoI per round ≈ 800 vs ≈ 150 (HDCS) at 600 nodes",
+  "VoI residual 99.93% upper multihop, 40.71% AUV",
+  "Lifetime peaks near 150 m Ekman depth"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No MAC, collisions or interference (authors admit)",
+  "Single best relay; no candidate set or retries",
+  "Control packets assumed free",
+  "No delivery ratio reported",
+  "Simulator unnamed; heuristic without analysis"
+ ],
+ "how_we_fill": [
+  "Real ALOHA/CW MAC in ns-3 UAN",
+  "Per-hop candidate sets sized for reliability target",
+  "Implicit ACKs: no extra control packets"
+ ],
+ "expected_gain": [
+  "Not directly comparable: VoI/energy metric, no PDR reported"
+ ],
+ "similarity": 38,
+ "similarity_reason": "Data collection with greedy OR in drifting layer; touches routing, no RL",
+ "group": "yellow",
+ "best_finding": "Drifting surface-layer nodes favour opportunistic next-hop selection over static routes.",
+ "annotated_pdf": "pdfs/annotated/P47_annotated.pdf"
+}

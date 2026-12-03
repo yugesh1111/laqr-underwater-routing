@@ -1,0 +1,71 @@
+{
+ "id": 19,
+ "title": "Pareto-Constrained Q-Learning Routing Protocol for Underwater Wireless Sensor Networks",
+ "authors": "X. Chen, Q. Niu, J. Wang, W. Shi, S. Li",
+ "year": 2026,
+ "venue": "IEEE Internet of Things Journal (early access, author version)",
+ "doi": "10.1109/JIOT.2026.3746298",
+ "pdf_pages": 18,
+ "problem": [
+  "Sparse, delayed rewards from long acoustic delay",
+  "Stale Q-values overestimate under non-stationarity",
+  "Multi-candidate timers cause redundant forwards and collisions"
+ ],
+ "method": [
+  "Cumulative-delay gradient from sink HELLO, piggybacked headers",
+  "Candidates must have smaller cumulative delay (loop-free)",
+  "Pareto filter: energy, delay, noise level, queue delay",
+  "Q-max restricted to Pareto set; overestimation bound",
+  "Reward: energy balance, delay progress, queue penalty",
+  "Two forwarders: C1 immediate, C2 backup with timer",
+  "C2 suppresses on overhearing C1"
+ ],
+ "data_source": [
+  "Simulator: Aqua-Sim-FG (ns-3)",
+  "Channel model: Thorp, Urick noise, SINR with interference",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "10-50 nodes (+100 stress), 2000x2000x1000 m",
+  "R = 800 m, 10 kHz, 100 B, 0.01 pkt/s/node",
+  "AquaSimCsma MAC; tethered drift up to 15 m",
+  "alpha 0.1, gamma 0.9, eps 0.1/0.5, W = 5",
+  "5000 s, 20 seeds; one surface sink",
+  "Baselines: DBR, RLOR, QLFR, QLRO; 4 ablations"
+ ],
+ "key_results": [
+  "PDR ~0.65 vs QLFR ~0.53 at 50 nodes (+12 pt)",
+  "PDR peaks ~0.90 at 20 nodes, all protocols drop after",
+  "Per-packet energy -34.1% vs QLFR at 50 nodes",
+  "QLRO PDR 0.88 -> 0.54 with density",
+  "Zero routing voids vs RLOR/QLFR",
+  "Control-to-data packet ratio ~6%"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No per-link delivery estimate; noise level is proxy",
+  "Fixed two forwarders, not sized to reliability",
+  "No analysis of correlated candidate losses",
+  "C2 suppression assumes C2 hears C1",
+  "Small networks, at most 100 nodes",
+  "QLFR re-implementation details not given"
+ ],
+ "how_we_fill": [
+  "Rank-attributed implicit-ACK link estimates",
+  "Per-hop list sized to reliability target",
+  "Theorem 2 explains why one backup/retry helps",
+  "Audibility gating for hidden candidates",
+  "Evaluate 100-500 mobile nodes"
+ ],
+ "expected_gain": [
+  "Not directly comparable: PCQR not in our ns-3",
+  "Corroborates QLFR collapse under real MAC (0.53 PDR)",
+  "Strong candidate for a future baseline"
+ ],
+ "similarity": 87,
+ "similarity_reason": "Q-learning UASN OR in ns-3 with CSMA collisions; QLFR baseline",
+ "group": "green",
+ "best_finding": "Under Aqua-Sim-FG CSMA, QLFR PDR falls to ~0.53 at 50 nodes; backup forwarder matters.",
+ "annotated_pdf": "pdfs/annotated/P19_annotated.pdf"
+}

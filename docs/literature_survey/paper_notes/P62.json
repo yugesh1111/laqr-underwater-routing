@@ -1,0 +1,57 @@
+{
+ "id": 62,
+ "title": "Internet of Underwater Things and Big Marine Data Analytics - A Comprehensive Survey",
+ "authors": "M. Jahanbakht, W. Xiang, L. Hanzo, M. Rahimi Azghadi",
+ "year": 2021,
+ "venue": "IEEE Communications Surveys & Tutorials",
+ "doi": "10.1109/COMST.2021.3053118",
+ "pdf_pages": 54,
+ "problem": [
+  "No survey jointly covers IoUT, big marine data and ML",
+  "IoUT links are unreliable, low-rate and energy limited",
+  "Marine data volume exceeds conventional processing tools"
+ ],
+ "method": [
+  "Survey of IoUT sensors, comms, architecture, channel models",
+  "Reviews link reliability metrics: BER, PRR, RNP, ETX",
+  "Tabulates underwater network simulators (ns, Aqua-Sim, DESERT, ...)",
+  "Surveys marine datasets, ML/DL tools and hardware",
+  "Lists open challenges incl. DRL routing and traffic control"
+ ],
+ "data_source": [
+  "Simulator: none (survey); Table V compares simulators",
+  "Channel model: reviewed ray superposition; absorption α≈F1(f,pH)+F2(f,T,S,z)",
+  "Dataset/sea trial: none; lists open marine observatories and databases"
+ ],
+ "eval_setup": [
+  "No experiments; qualitative and tabular comparisons",
+  "Routing examples: clustered E-CBCCP, cooperative relay selection"
+ ],
+ "key_results": [
+  "ETX defined as 1/PRR; PRR=(1-BER)^(8m)",
+  "States contention MACs inefficient underwater; TDMA preferred",
+  "Cited cross-layer ALOHA design: 66% less energy/bit, single hop",
+  "No IoUT routing or traffic datasets exist for DRL"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Routing coverage shallow; no Q-learning or OR protocols reviewed",
+  "Link metrics ignore collision-induced loss",
+  "ns-3 UAN module not described separately",
+  "DRL routing only sketched, never evaluated"
+ ],
+ "how_we_fill": [
+  "We estimate per-candidate PRR from overheard data forwards",
+  "We size candidate sets from those estimates per hop",
+  "We test under ALOHA/CW contention in ns-3 UAN"
+ ],
+ "expected_gain": [
+  "Not comparable: survey, no protocol or numbers to beat"
+ ],
+ "similarity": 38,
+ "similarity_reason": "Broad IoUT survey; touches link-reliability metrics and routing only briefly",
+ "group": "yellow",
+ "best_finding": "ETX=1/PRR and RNP give standard packet-level link metrics; cite when defining our implicit-ACK estimate.",
+ "annotated_pdf": "pdfs/annotated/P62_annotated.pdf"
+}

@@ -1,0 +1,68 @@
+{
+ "id": 10,
+ "title": "Joint Power Control and Multipath Routing for Internet of Underwater Things in Varying Environments",
+ "authors": "C. Xu, S. Song, J. Liu, M. Pan, G. Xu, J.-H. Cui",
+ "year": 2025,
+ "venue": "IEEE Internet Things J., vol. 12, no. 11, pp. 15197-15210",
+ "doi": "10.1109/JIOT.2025.3527692",
+ "pdf_pages": 14,
+ "problem": [
+  "Point-to-point links unreliable in spatially varying ocean channels",
+  "Prior work tunes power or multipath, never both"
+ ],
+ "method": [
+  "Ant colony optimisation (ACO), not RL; called CAMP",
+  "Pheromone from hop count x historical link delivery rate LQ",
+  "Heuristic: predicted link quality (1-BER)^L, energy, distance",
+  "ETE reliability = 1 - product of per-path failures (Eq. 11)",
+  "Source picks power and forwarder set; relays forward single-path",
+  "Three power levels: 1.5 W/1 km, 2 W/2 km, 3 W/3 km",
+  "Holding time only for source's direct forwarders",
+  "Overheard forward acts as implicit ACK for link quality",
+  "Destination sends reverse ant packet to deposit pheromone"
+ ],
+ "data_source": [
+  "Simulator: Aqua-Sim-tg (ns-3 based)",
+  "Channel model: Bellhop, Munk deep-water profile",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "14-42 nodes, 20 x 5 x 5 km, layered deployment",
+  "ALOHA MAC, 3000 bps, 24 kHz, 100 B, max 3 retransmissions",
+  "Sweeps: channel quality 0.5-0.9, traffic 0.003-0.03 pkt/s",
+  "Packet length 50-250 B, 5700 s per run",
+  "baselines: DBR, CARP, ACOCR"
+ ],
+ "key_results": [
+  "PDR ~0.92 vs DBR ~0.73 at channel quality 0.9",
+  "PDR >0.25 at quality 0.5; others <0.10",
+  "Packet loss ~2% vs DBR ~11%, CARP ~26% at 42 nodes",
+  "At 0.03 pkt/s PDR ~0.97 vs DBR ~0.82, CARP ~0.15",
+  "Lowest latency and highest throughput in all sweeps"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Eq. 11 assumes independent path failures; no common-mode term",
+  "Number of paths not tied to an explicit reliability target",
+  "At most 42 nodes; mobility not evaluated",
+  "Reverse ant packets add per-delivery control traffic",
+  "Table III traffic 0.001 pkt/s contradicts 0.003-0.03 sweep",
+  "'Channel quality' is an abstract success probability knob"
+ ],
+ "how_we_fill": [
+  "Theorem 2 floor shows independence overstates multi-candidate gain",
+  "Smallest candidate set meeting per-hop reliability target",
+  "Learn link quality from overheard forwards, no reverse packets",
+  "Scale to 100-500 mobile nodes in ns-3 UAN"
+ ],
+ "expected_gain": [
+  "Not comparable: different network scale, CAMP not implemented",
+  "Shares our ns-3 + ALOHA collision setting; good realism reference"
+ ],
+ "similarity": 78,
+ "similarity_reason": "Learns link delivery rate from implicit ACKs and sizes path set, but ACO not RL",
+ "group": "green",
+ "best_finding": "Sizes multipath set from history-learned link quality but multiplies path failures as independent.",
+ "annotated_pdf": "pdfs/annotated/P10_annotated.pdf"
+}

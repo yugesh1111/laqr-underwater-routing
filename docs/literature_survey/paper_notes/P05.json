@@ -1,0 +1,64 @@
+{
+ "id": 5,
+ "title": "A Q-Learning-Based Link-Aware Routing Protocol for Underwater Wireless Sensor Networks",
+ "authors": "X. Li, Y. Wu, M. Zhu, J. Ren",
+ "year": 2025,
+ "venue": "J. Mar. Sci. Eng., vol. 13, no. 12, 2374",
+ "doi": "10.3390/jmse13122374",
+ "pdf_pages": 32,
+ "problem": [
+  "Node mobility breaks pre-established routes",
+  "Fixed metric weights cannot track changing conditions"
+ ],
+ "method": [
+  "Single-path Q-learning; sender picks one next hop",
+  "Reward: energy, distance progress, link expiration time (LET)",
+  "Entropy weight method sets metric weights per decision",
+  "EKF predicts neighbour motion for LET",
+  "Hello interval = tau * min LET",
+  "Q init from hop layers; implicit ACK triggers retransmission"
+ ],
+ "data_source": [
+  "Simulator: ns-3 (version not given)",
+  "Channel model: binary range-based model, overlap = collision",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "500 m cube, 20-60 nodes, R=200 m, one surface sink",
+  "Gauss-Markov 1-5 m/s; Poisson traffic 10-50 s; 80 B packets",
+  "alpha 0.9, gamma 0.3, tau 0.3; 30 runs, 95% CI",
+  "baselines: HH-VBF, ALRP, QELAR, QLFR"
+ ],
+ "key_results": [
+  "PDR ~93% vs QLFR ~86% at 60 nodes (Fig. 7)",
+  "Below QLFR PDR under 40 nodes",
+  "PDR +3.88% over QLFR across speeds (40 nodes)",
+  "Average collisions 62.83% below QLFR",
+  "Delay 0.10-0.73 s lower than QLFR"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Links assumed reliable; 'link-aware' means lifetime only",
+  "Implicit ACK used for retransmit, not link estimation",
+  "Binary range channel: no attenuation or fading",
+  "Single-path loses to anypath in sparse nets",
+  "Small scale: 20-60 nodes",
+  "Depends on frequent Hello beacons"
+ ],
+ "how_we_fill": [
+  "Learn delivery probability from implicit ACKs per candidate rank",
+  "Keep anypath diversity, size candidates per hop",
+  "Thorp + calibrated Rician fading channel",
+  "Duplicate suppression keeps anypath energy close to single-path"
+ ],
+ "expected_gain": [
+  "Our ns-3 PDR 0.96/0.95 vs QLAR 0.51/0.38 at 300/500 nodes",
+  "QLAR's beacon load grows with density; paper only tests 60 nodes"
+ ],
+ "similarity": 78,
+ "similarity_reason": "Q-learning single-path UASN routing with mobility-based link awareness",
+ "group": "green",
+ "best_finding": "Single-path Q-routing cuts collisions ~63% versus QLFR, but loses PDR in sparse networks.",
+ "annotated_pdf": "pdfs/annotated/P05_annotated.pdf"
+}

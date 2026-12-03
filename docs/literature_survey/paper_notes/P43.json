@@ -1,0 +1,63 @@
+{
+ "id": 43,
+ "title": "Environment- and Energy-Aware AUV-Assisted Data Collection for the Internet of Underwater Things",
+ "authors": "Z. Zhang, J. Xu, G. Xie, J. Wang, Z. Han, Y. Ren",
+ "year": 2024,
+ "venue": "IEEE Internet of Things Journal 11(15), 26406-26418",
+ "doi": "10.1109/JIOT.2024.3395568",
+ "pdf_pages": 13,
+ "problem": [
+  "Multi-AUV data collection ignoring currents and data urgency",
+  "Data overflow at nodes with high generation rate",
+  "Trade-off: throughput, rate, AUV energy, timeliness"
+ ],
+ "method": [
+  "Urgency q = λ·Q/Qmax; priority subtracts distance penalty a·d",
+  "MAISAC: independent SAC per AUV, DTDE",
+  "Twin critics, auto-tuned entropy (Eqs. 48-55)",
+  "Reward: link rate, energy, data collected, safety, overflow",
+  "Lamb-vortex current; drag-based hover/move energy"
+ ],
+ "data_source": [
+  "Simulator: custom (not named)",
+  "Channel model: Thorp, spreading 1.5, Wenz noise, AWGN Shannon",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "45 devices, 120 m site (60-240 m), 2 AUVs (1-4)",
+  "Rr 4-8 m, 20 kHz, 1 kHz BW, 30 mW",
+  "3 vortices, Γ 8, radius 48 m",
+  "450 epochs, lr 3e-4, γ 0.99",
+  "baselines: DDPG only"
+ ],
+ "key_results": [
+  "Profit 93,200 vs 79,600 (DDPG) at Rr = 8 m",
+  "Profit 70,000 vs 57,200 (DDPG) at Rr = 4 m",
+  "Overflow 19 → 7 times, 1 → 4 AUVs at 120 devices",
+  "4 AUVs: no overflow for site side < 160 m",
+  "Distance penalty a = 0.2 chosen from 40 Monte Carlo runs"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No MAC, collisions or multi-hop routing",
+  "Single DDPG baseline",
+  "Fig. 10 legend contradicts text (TE vs TFE)",
+  "Fig. 11 adaptive-lr curve contradicts text",
+  "Mbit/s rates implausible for 1 kHz bandwidth",
+  "Small scale: 45 devices, 2-4 AUVs"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath routing at 100-500 nodes",
+  "ns-3 UAN MAC so collisions occur",
+  "Rician fading calibrated from measured channels"
+ ],
+ "expected_gain": [
+  "Not comparable: AUV data mule, not multi-hop routing"
+ ],
+ "similarity": 25,
+ "similarity_reason": "RL AUV data collection; uses acoustic link rate but no routing",
+ "group": "yellow",
+ "best_finding": "Urgency = generation rate × buffer fill is a simple, useful priority signal for delivery.",
+ "annotated_pdf": "pdfs/annotated/P43_annotated.pdf"
+}

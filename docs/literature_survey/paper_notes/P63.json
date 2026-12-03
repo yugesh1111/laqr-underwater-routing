@@ -1,0 +1,59 @@
+{
+ "id": 63,
+ "title": "AUV-Aided Energy-Efficient Data Collection in Underwater Acoustic Sensor Networks",
+ "authors": "X. Zhuo, M. Liu, Y. Wei, G. Yu, F. Qu, R. Sun",
+ "year": 2020,
+ "venue": "IEEE Internet of Things Journal 7(10), 10010-10022",
+ "doi": "10.1109/JIOT.2020.2988697",
+ "pdf_pages": 13,
+ "problem": [
+  "Trade off energy and throughput in AUV-aided UWSNs",
+  "Multihop routing: unbalanced energy, unreliable links, long delay",
+  "Limited acoustic modem range"
+ ],
+ "method": [
+  "Cluster heads mutually beyond d0: maximal clique (Bron-Kerbosch)",
+  "Nodes join nearest cluster head; one-hop clusters",
+  "Scheduled MAC: ACTIVE, WAKE, DATA, ACK; distance-ordered slots",
+  "AUV path as TSP solved by ant colony",
+  "Pick clustering maximising throughput/energy utility; AEEDCO-A greedy"
+ ],
+ "data_source": [
+  "Simulator: MATLAB",
+  "Channel model: Thorp, k=2, Wenz noise; fixed BER 1e-5",
+  "Dataset/sea trial: none; Evologics S2CR modem specs"
+ ],
+ "eval_setup": [
+  "10-60 nodes, 20 km x 20 km, 20 trials",
+  "S2CR12/24: 9.2 kbit/s, d0 6 km; S2CR18/34: 13.9 kbit/s, 3.5 km",
+  "λ=0.1 packets/s; AUV 1-10 m/s (default 2)",
+  "baselines: DCRTM, PURETSP (visit every node)"
+ ],
+ "key_results": [
+  "Throughput ~5200 vs ~2050 (DCRTM) bits/s at 60 nodes",
+  "Utility ~0.015 vs ~0.005 (DCRTM) bits/s/J",
+  "Collection delay ~1.7e4 s vs ~5.4e4 s PURETSP",
+  "AEEDCO 30.2 s runtime at 40 nodes; AEEDCO-A 0.021 s"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "One-hop clusters only; multihop routing avoided",
+  "Fixed BER, no fading or link-quality estimation",
+  "Needs global positions; exhaustive search scales badly",
+  "Initial energy 5000 J (text) vs 50000 J (Table III)",
+  "Text selects minimal utility; contradicts maximisation"
+ ],
+ "how_we_fill": [
+  "Multi-hop anypath at 100-500 nodes, no position oracle",
+  "Link quality learned from overheard forwards under fading"
+ ],
+ "expected_gain": [
+  "Not comparable: AUV clustering/collection, no PDR metric"
+ ],
+ "similarity": 35,
+ "similarity_reason": "AUV data collection with collision-avoiding MAC; routing deliberately avoided",
+ "group": "yellow",
+ "best_finding": "Uses real Evologics modem parameters; a credible source for our energy model values.",
+ "annotated_pdf": "pdfs/annotated/P63_annotated.pdf"
+}

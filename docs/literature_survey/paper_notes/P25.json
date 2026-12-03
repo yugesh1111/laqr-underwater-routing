@@ -1,0 +1,61 @@
+{
+ "id": 25,
+ "title": "Energy-Efficient Guiding-Network-Based Routing for Underwater Wireless Sensor Networks",
+ "authors": "Z. Liu, X. Jin, Y. Yang, K. Ma, X. Guan",
+ "year": 2022,
+ "venue": "IEEE Internet of Things Journal, 9(21), 21702-21711",
+ "doi": "10.1109/JIOT.2022.3183128",
+ "pdf_pages": 10,
+ "problem": [
+  "Holding-time OR trades delay against duplicate suppression",
+  "Depth-based routing suffers voids and long detours"
+ ],
+ "method": [
+  "Sinks flood GUIDE packets; nodes keep min hop count",
+  "QUERY/ACK handshake picks one designated next hop",
+  "Priority: min hop count, then (E - xi)/distance",
+  "Concurrent working: next hop queries while data in flight",
+  "Forwarded-ID memory Q blocks re-forwarding",
+  "Void: relax hop rule, flag guide-network update"
+ ],
+ "data_source": [
+  "Simulator: not named",
+  "Channel model: none stated; disk range 100 m",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "200-600 nodes, 500 m cube, sources 450-500 m deep",
+  "R 100 m, 10 kb/s, 50 B data, 4 B control",
+  "Tx 2 W, Rx 0.1 W, 30 J; 100 rounds",
+  "One packet in flight; speeds 0-9 m/s",
+  "Baselines: DBR, DVOR, CELR, LRP (Faheem 2017)"
+ ],
+ "key_results": [
+  "PDR ~0.84 (200) to ~1.0 (400+), like CELR/DVOR",
+  "Delay ~0.95-0.82 s vs DBR ~1.25-0.92 s",
+  "DVOR delay ~2.4-1.85 s; highest energy",
+  "Few node deaths after 100 rounds"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "No channel loss or collision model stated",
+  "Control airtime and queueing delay ignored",
+  "Single relay per hop loses OR diversity",
+  "Three-way handshake per hop under real MAC"
+ ],
+ "how_we_fill": [
+  "Keep anypath diversity; suppress duplicates by audibility gating",
+  "Implicit ACKs, no QUERY/ACK packets",
+  "Real MAC and fading in ns-3 UAN"
+ ],
+ "expected_gain": [
+  "Not comparable: unicast handshake, unnamed simulator",
+  "Expect our delivery robust under collisions"
+ ],
+ "similarity": 55,
+ "similarity_reason": "Non-RL UASN routing replacing holding-time OR; hop-count guidance",
+ "group": "yellow",
+ "best_finding": "Removing holding time via pre-selected relay cuts delay; trades away anypath diversity.",
+ "annotated_pdf": "pdfs/annotated/P25_annotated.pdf"
+}
