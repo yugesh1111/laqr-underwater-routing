@@ -5,5 +5,5 @@ literature_survey/paper_downloads/pdfs/
 literature_survey/paper_downloads/pdfs.zip
 ns3_port/results/*.log
 
-# Copyrighted paper PDFs: never commit
-docs/literature_survey/paper_downloads/pdfs/
+# Paper PDFs are restricted copies, kept only in this PRIVATE repo for our own reference.
+# Do not make this repo public while they are here.

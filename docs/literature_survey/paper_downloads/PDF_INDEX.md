@@ -68,3 +68,5 @@ Files live in `pdfs/` as `P<nn>.pdf` (git-ignored; copyrighted). Annotated copie
 | P62 |  | 2021 | Internet of Underwater Things and Big Marine Data Analytics - A Comprehensive Survey | yes |
 | P63 | AEEDCO | 2020 | AUV-Aided Energy-Efficient Data Collection in Underwater Acoustic Sensor Networks | yes |
 | P64 |  | 2020 | A Software-Defined Opto-Acoustic Network Architecture for Internet of Underwater Things | yes |
+
+> **Restricted copies.** These PDFs were obtained through VIT Chennai library access (myLOFT) and are kept here only for the authors' own reference. The repository must stay private; do not share or redistribute them.
