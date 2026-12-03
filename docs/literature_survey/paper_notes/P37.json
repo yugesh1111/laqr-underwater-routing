@@ -1,0 +1,64 @@
+{
+ "id": 37,
+ "title": "Security and Reliability of Internet of Underwater Things: Architecture, Challenges, and Opportunities",
+ "authors": "B. Jiang, J. Feng, X. Cui, J. Wang, Y. Liu, H. Song",
+ "year": 2024,
+ "venue": "ACM Computing Surveys 57(3), Article 67 (Nov. 2024)",
+ "doi": "10.1145/3700640",
+ "pdf_pages": 37,
+ "problem": [
+  "IoUT exposed to attacks via open acoustic medium",
+  "Harsh environment undermines network reliability",
+  "Prior surveys treat security and reliability separately"
+ ],
+ "method": [
+  "Narrative survey; security and reliability in two halves",
+  "Security: trust, authentication, encryption, PHY, location privacy",
+  "Security also: attack detection/simulation, covert bionic comms",
+  "Reliability: routing, MAC, links, localisation, AUV, data collection",
+  "Reliability also: node deployment, environment prediction",
+  "Table 4: routing taxonomy incl. opportunistic routing pros/cons",
+  "Tables 3 and 5: tick-box evaluation of strategy classes"
+ ],
+ "data_source": [
+  "Simulator: none of its own; cites Aqua-Sim (NS2)",
+  "Channel model: not specified",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "No experiments; qualitative criteria only",
+  "Security criteria: confidentiality, integrity, availability, auth, non-repudiation",
+  "Reliability criteria: stability, energy, adaptability, failure tolerance"
+ ],
+ "key_results": [
+  "No quantitative results",
+  "OR rated flexible but nondeterministic, lossy, compute-heavy",
+  "Calls for better link-state estimation in routing",
+  "Notes asymmetric links complicate relay selection",
+  "Precision vs energy trade-off called an open gap"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (survey; no data)",
+ "gaps": [
+  "Routing coverage brief; few RL routing protocols",
+  "No QLFR or Q-learning OR discussion",
+  "No comparison of routing metrics or simulators",
+  "Collision-routing coupling only mentioned at MAC level",
+  "Link estimation named as need but no method"
+ ],
+ "how_we_fill": [
+  "Implicit-ACK link estimation from overheard data forwards",
+  "Forward-direction estimates handle asymmetric links",
+  "Per-hop candidate sizing balances reliability and energy",
+  "Theorem 2 quantifies limits of extra candidates"
+ ],
+ "expected_gain": [
+  "Not comparable: security/reliability survey, no experiments",
+  "Citable only for motivation (link estimation, asymmetry)"
+ ],
+ "similarity": 28,
+ "similarity_reason": "IoUT security/reliability survey; routing is one short subsection",
+ "group": "yellow",
+ "best_finding": "Survey names better link-state estimation and asymmetric links as open problems for IoUT routing.",
+ "annotated_pdf": "pdfs/annotated/P37_annotated.pdf"
+}

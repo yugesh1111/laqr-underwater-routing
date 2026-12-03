@@ -1,0 +1,70 @@
+{
+ "id": 14,
+ "title": "LQSLR: A link quality and stability based layered routing protocol for underwater acoustic networks",
+ "authors": "X. Du, C. Li, L. Wang, X. Tian",
+ "year": 2026,
+ "venue": "Computer Networks, vol. 289, 112717",
+ "doi": "10.1016/j.comnet.2026.112717",
+ "pdf_pages": 12,
+ "problem": [
+  "Noisy, high-BER acoustic links give poor link quality",
+  "Node and AUV mobility make links unstable",
+  "Holding-time flooding protocols cost delay and energy"
+ ],
+ "method": [
+  "Sink floods hello; nodes get levels, record full paths",
+  "Link quality: SNR blended with EXT = 1/weighted PDR",
+  "Blend weight moves to EXT as packet losses accrue",
+  "Link stability: distance change plus neighbour churn",
+  "Path score: energy-weighted quality, stability, min residual energy",
+  "Single next hop: upper-level node on best path",
+  "Same-level forwarding when no upper neighbour reachable",
+  "Q-value (alpha, gamma) only elects key nodes for path repair"
+ ],
+ "data_source": [
+  "Simulator: ns-3 (version and module not stated)",
+  "Channel model: cited to IATLR [24], not specified",
+  "Dataset/sea trial: none (Qinghai Lake test planned)"
+ ],
+ "eval_setup": [
+  "20-100 nodes, 5x5x3 km, five depth sub-areas",
+  "R = 1500 m, 200 B data, 20-40 B hello",
+  "ALOHA MAC; TX 2 W, RX 0.75 W",
+  "Speed 0-3 m/s; packet interval 10-100 s",
+  "Learning rate 0.1, discount 0.9; seeds not reported",
+  "Baselines: DBR, LEER, IATLR, DDLR"
+ ],
+ "key_results": [
+  "PDR ~0.97 static, ~0.90 at 3 m/s",
+  "PDR ~0.90 vs 0.75-0.80 (DDLR/LEER/IATLR) at 2 m/s",
+  "DBR PDR at most ~0.65 at 2 m/s",
+  "Abstract: PDR +3-35%, EED -0.5-7 s, AEC -1-6 J",
+  "EED near propagation delay; DBR/LEER slower from holding time"
+ ],
+ "code_available": "No",
+ "data_available": "On request",
+ "gaps": [
+  "Single path; no anypath diversity or backup candidates",
+  "EXT needs per-link delivery counts; source unclear",
+  "Needs node positions for stability metric",
+  "Channel model and fading not specified",
+  "Small networks, at most 100 nodes",
+  "Q-learning only for maintenance, not forwarding"
+ ],
+ "how_we_fill": [
+  "Implicit-ACK link estimates attributed by candidate rank",
+  "Per-hop candidate sets sized from those estimates",
+  "Audibility gating cuts duplicates without single-path fragility",
+  "Evaluate 100-500 mobile nodes with calibrated Rician fading"
+ ],
+ "expected_gain": [
+  "Not directly comparable: different area, range, no code",
+  "Supports measured-PDR link quality under ALOHA collisions",
+  "Possible single-path baseline if reimplemented"
+ ],
+ "similarity": 70,
+ "similarity_reason": "ns-3 ALOHA UAN routing with measured link quality; Q-value only for maintenance",
+ "group": "green",
+ "best_finding": "Under ns-3 ALOHA, measured-delivery link quality plus stability gives single-path PDR ~0.90 at 2 m/s.",
+ "annotated_pdf": "pdfs/annotated/P14_annotated.pdf"
+}

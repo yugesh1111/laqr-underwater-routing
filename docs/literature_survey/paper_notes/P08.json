@@ -1,0 +1,68 @@
+{
+ "id": 8,
+ "title": "Survey of AI-driven routing protocols in underwater acoustic networks for enhanced communication efficiency",
+ "authors": "K. Saleem, L. Wang, S. Bharany",
+ "year": 2024,
+ "venue": "Ocean Engineering 314, 119606",
+ "doi": "10.1016/j.oceaneng.2024.119606",
+ "pdf_pages": 28,
+ "problem": [
+  "Traditional UAN routing fails under delay, bandwidth, mobility",
+  "Survey AI/ML/RL/fuzzy routing approaches for UANs",
+  "Identify practical deployment issues: hardware, energy, scale"
+ ],
+ "method": [
+  "Narrative survey, ~60 schemes grouped into eight themes",
+  "Themes: security, localization, cluster, void, scheduling, energy, latency, VoI",
+  "Tables 1-15 list contributions per protocol; no metric columns",
+  "RL-OR listed: QLFR, RLOR, DROR, ROEVA, EDORQ, QBOR, SROA",
+  "Other Q-routing: SAQR, EPO-Q, QL-EEBDG, QTAR, PCAQR, QHUC, DQIR",
+  "Section 12 pools reported values into Figs 13-15",
+  "QLFR misnamed 'localization-free' and filed under localization"
+ ],
+ "data_source": [
+  "Simulator: lists AUVNetSim, NS3, Matlab, AquaSim (no per-study setup)",
+  "Channel model: not specified",
+  "Dataset/sea trial: none (states no data used)"
+ ],
+ "eval_setup": [
+  "No own experiment parameters: nodes, area, MAC unstated",
+  "Claims random-waypoint mobility, varied depths, water types",
+  "Figures compare values taken from different source papers"
+ ],
+ "key_results": [
+  "SAQR PDR 92-98% (pooled, Fig. 14c)",
+  "RL family PDR 89-99% (EESSA, MC-DBR, MLRS-RL)",
+  "DL-HDBT PDR 78-83%; DRL-SL up to ~0.97",
+  "DMARL PDR >90% only with <14 neighbours",
+  "Claims RL 97% vs DL 96% PDR; no statistics",
+  "Unitless 'latency ratios'; acronyms mis-expanded"
+ ],
+ "code_available": "No",
+ "data_available": "No",
+ "gaps": [
+  "No common simulator, MAC or parameters across compared protocols",
+  "No quantitative side-by-side table of RL-OR protocols",
+  "MAC collisions treated separately from routing",
+  "No link-quality learning or candidate-set sizing discussion",
+  "Duplicate forwarding in OR noted only per protocol",
+  "Result section unreliable: wrong acronym expansions, unitless values"
+ ],
+ "how_we_fill": [
+  "Same ns-3 UAN stack, real ALOHA/CW MAC for all baselines",
+  "Rank-attributed implicit-ACK link estimates feel collisions",
+  "Per-hop candidate-set sizing to reliability target",
+  "Audibility gating and progress memory cut duplicates",
+  "Seeded density sweep 100-500 nodes, reproducible"
+ ],
+ "expected_gain": [
+  "Not comparable: survey has no own experiments",
+  "Useful as related-work map of RL-OR protocols",
+  "Supports our claim: no common UAN routing benchmark exists"
+ ],
+ "similarity": 60,
+ "similarity_reason": "AI/RL routing survey for UANs; lists QLFR and RL-OR family, no new method",
+ "group": "green",
+ "best_finding": "Catalogue of RL opportunistic routing (QLFR, RLOR, DROR, ROEVA, EDORQ, QBOR, SROA) for related work; numbers unreliable.",
+ "annotated_pdf": "pdfs/annotated/P08_annotated.pdf"
+}

@@ -1,0 +1,71 @@
+{
+ "id": 3,
+ "title": "An intelligent Q-learning-based tree routing method in underwater acoustic sensor networks",
+ "authors": "P. Khoshvaght, A. Haider, A. M. Rahmani, M. Altulyan, M. M. Zaidi, M. S. Yousefpoor, E. Yousefpoor, M. Hosseinzadeh",
+ "year": 2025,
+ "venue": "Engineering Applications of Artificial Intelligence, vol. 152, 110753",
+ "doi": "10.1016/j.engappai.2025.110753",
+ "pdf_pages": 19,
+ "problem": [
+  "Energy-efficient, stable routing toward a surface sink",
+  "Void areas cause loss and energy imbalance",
+  "Existing void handling is short-sighted, overloads nodes near holes"
+ ],
+ "method": [
+  "Periodic status-control packets build neighbour table with validity timers",
+  "Depth screen: candidate parents no deeper than self",
+  "Tree screen: exclude neighbours listing self (loop-free)",
+  "Q-learning picks one parent with largest V-value",
+  "Reward: residual energy, depth gain, success probability, |CP_j|/n",
+  "Success probability from Thorp+BPSK model, not measured",
+  "Void recovery: drop depth rule, prefer small depth increase",
+  "Hop-by-hop ACK after each data packet"
+ ],
+ "data_source": [
+  "Simulator: NS2 (version and acoustic module not stated)",
+  "Channel model: Thorp attenuation, AWGN SNR, BPSK BER",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "50-600 nodes, 500x500x500 m, R = 100 m",
+  "Random walk, horizontal 0-3 m/s; surface sink",
+  "50 B packets, 0.1 pkt/s, 25 kHz, 1500 s",
+  "MAC listed as IEEE 802.11, omni antenna",
+  "gamma 0.5; alpha, epsilon, seeds not reported",
+  "Baselines: RLOR, MURAO, EE-DBR"
+ ],
+ "key_results": [
+  "PDR ~0.95 vs RLOR ~0.89 at 300 nodes (Fig. 13)",
+  "PDR ~0.98 vs RLOR ~0.97 at 600 nodes",
+  "Average PDR +8.94% vs RLOR, +32.87% vs EE-DBR",
+  "Delay -10.41% vs RLOR; ~2 s at 300 nodes",
+  "Energy tax -9.74% vs RLOR",
+  "Data integrity drops at 600 nodes from collisions"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Single-parent tree; no opportunistic or anypath forwarding",
+  "Link success is analytic, ignores collisions and fading",
+  "MAC given as IEEE 802.11; acoustic MAC unclear",
+  "Candidate-set size used as void proxy, not reliability",
+  "Key RL hyperparameters and seeds unreported",
+  "Only percentage gains; no confidence intervals"
+ ],
+ "how_we_fill": [
+  "Learn link delivery from overheard forwards (feels collisions)",
+  "Size per-hop candidate list to reliability target",
+  "Real ns-3 UAN MAC (ALOHA/CW) with Rician fading",
+  "Common-mode floor explains when retries beat more candidates"
+ ],
+ "expected_gain": [
+  "Not directly comparable: NS2, 802.11 MAC, no code",
+  "Its model-based success probability would overestimate under ALOHA collisions",
+  "Its RLOR baseline PDR ~0.89 at 300 is near our QLFR"
+ ],
+ "similarity": 74,
+ "similarity_reason": "Q-learning UASN routing with success-probability and candidate-set terms; single-path tree",
+ "group": "green",
+ "best_finding": "Candidate-set size in the reward steers away from void parents; success probability is analytic only.",
+ "annotated_pdf": "pdfs/annotated/P03_annotated.pdf"
+}

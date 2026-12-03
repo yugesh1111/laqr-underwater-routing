@@ -1,0 +1,72 @@
+{
+ "id": 31,
+ "title": "DBR: Depth-Based Routing for Underwater Sensor Networks",
+ "authors": "H. Yan, Z. J. Shi, J.-H. Cui",
+ "year": 2008,
+ "venue": "NETWORKING 2008, LNCS 4982, pp. 72-86 (Springer)",
+ "doi": "10.1007/978-3-540-79549-0_7",
+ "pdf_pages": 15,
+ "problem": [
+  "Geographic routing needs full 3-D localization",
+  "Mobile nodes make route maintenance costly",
+  "Exploit multiple surface sinks cheaply"
+ ],
+ "method": [
+  "Only depth needed, from cheap pressure sensor",
+  "Receiver forwards if shallower than previous hop",
+  "Holding time f(d) = 2tau/delta * (R - d)",
+  "Shallowest candidate forwards first; others overhear and cancel",
+  "Q1 priority send queue, Q2 history buffer",
+  "Depth threshold d_th limits forwarding candidates",
+  "Delivery to any surface sink counts"
+ ],
+ "data_source": [
+  "Simulator: ns-2 with Aqua-Sim",
+  "Channel model: not stated; range-based 100 m disk",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "200-800 nodes, 500 m cube, random surface sinks",
+  "Random walk 1-5 m/s; source at bottom",
+  "1 pkt/s, 50 B, 10 kbps, range 100 m",
+  "Power Tx/Rx/idle 2 W/0.1 W/10 mW (UWM1000)",
+  "Broadcast carrier-sense MAC with backoff (VBF's)",
+  "Sweeps: delta, d_th 0/20/40 m, speed, 1-10 sinks",
+  "Baseline: VBF, pipe radius 100 m"
+ ],
+ "key_results": [
+  "PDR >=95% in dense networks",
+  "200 nodes: 5-sink DBR ~0.70 vs VBF ~0.15",
+  "Energy about half of VBF in all cases",
+  "PDR >=88% at 1/5/10 m/s; ~1.0 above 400",
+  "delta=R/4: ~3x delay of delta=R; energy <5%",
+  "1 sink, 200 nodes: PDR ~0.28"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "Greedy only; low PDR in sparse networks",
+  "No link-quality estimate; depth alone ranks",
+  "Suppression assumes candidates hear each other",
+  "Near-equal depths: no alpha guarantees ordering",
+  "Candidate count not sized; d_th is global",
+  "Channel and collision model barely described"
+ ],
+ "how_we_fill": [
+  "Learned link estimates rank candidates",
+  "Per-hop list sizing replaces global d_th",
+  "Audibility gating handles hidden candidates",
+  "Progress memory cuts duplicate forwards",
+  "Real ns-3 MAC exposes collision effects"
+ ],
+ "expected_gain": [
+  "DBR is a standard baseline; not yet in our runs",
+  "Expect large duplicate-forward energy cut vs DBR",
+  "PDR gain likely largest at low density; unmeasured"
+ ],
+ "similarity": 65,
+ "similarity_reason": "Classic non-RL holding-time OR baseline with duplicate suppression",
+ "group": "green",
+ "best_finding": "Holding-time suppression needs candidates to overhear each other; this is the duplicate problem we fix.",
+ "annotated_pdf": "pdfs/annotated/P31_annotated.pdf"
+}

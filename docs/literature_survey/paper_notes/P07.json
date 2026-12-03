@@ -1,0 +1,73 @@
+{
+ "id": 7,
+ "title": "QELAR: A Machine-Learning-Based Adaptive Routing Protocol for Energy-Efficient and Lifetime-Extended Underwater Sensor Networks",
+ "authors": "T. Hu, Y. Fei",
+ "year": 2010,
+ "venue": "IEEE Trans. Mobile Computing 9(6), pp. 796-809",
+ "doi": "10.1109/TMC.2010.28",
+ "pdf_pages": 14,
+ "problem": [
+  "Hot-spot nodes on shortest paths shorten network lifetime",
+  "No GPS underwater; geographic routing impractical",
+  "Mobile topology and lossy links need adaptive routing"
+ ],
+ "method": [
+  "Q-learning routing; state = node holding packet",
+  "Model-based Q update using estimated link success P",
+  "Reward: constant hop cost g plus energy terms",
+  "c(s): residual-energy cost; d(s): group energy balance",
+  "Failure reward differs from success reward (Eq. 13)",
+  "Metadata (V, energy, group avg) piggybacked; periodic beacons",
+  "Implicit ACK: overhear next hop forwarding; else retransmit",
+  "Link success P estimated from forwarding history",
+  "Single unicast next hop with max Q"
+ ],
+ "data_source": [
+  "Simulator: Aqua-Sim (NS-2 extension)",
+  "Channel model: abstract; i.i.d. transmission error rate 0-0.5",
+  "Dataset/sea trial: none"
+ ],
+ "eval_setup": [
+  "Convergence: 125 static nodes, 200 m cube, 75 m range",
+  "1 pkt/s source; Tx/Rx/idle 10 W/3 W/30 mW",
+  "Comparison: 250 nodes, 500 m cube, 100 m range",
+  "Intermediate nodes mobile, max 1 m/s; fixed source/sink",
+  "alpha1=beta1=0.5, alpha2=beta2=0.05, g=1 suggested",
+  "Baselines: VBF with pipe radius 50/100/150 m only"
+ ],
+ "key_results": [
+  "~20% longer lifetime than VBF, both lifetime definitions",
+  "Delivery ~0.96, comparable to VBF100 (Fig. 21)",
+  "~7 nodes per packet vs ~28 (VBF100), ~60 (VBF150)",
+  "Source V converges after ~50 packets",
+  "Delivery >85% claimed up to 0.5 error rate",
+  "Per-hop transmissions rise 1.0 to 2.2 at 0.5 error"
+ ],
+ "code_available": "No",
+ "data_available": "N/A (simulation only)",
+ "gaps": [
+  "MAC not modelled; losses are i.i.d. error rate",
+  "No collisions, so link estimate never sees contention",
+  "Single next hop; no candidate set or anypath",
+  "No correlated-loss analysis",
+  "Only VBF baseline; few seeds/details reported",
+  "Slow cold start: early packets >100 hops"
+ ],
+ "how_we_fill": [
+  "Real ns-3 MAC (ALOHA/CW) with collisions",
+  "Rank-attributed implicit ACK extends QELAR's overheard ACK to anypath",
+  "Per-hop candidate list sized to reliability target",
+  "Theorem 2 models common-mode losses",
+  "Compare against QLFR, QLAR, LQ-T2OR, LQARP"
+ ],
+ "expected_gain": [
+  "Not directly comparable: QELAR not in our ns-3 suite",
+  "Ancestor of QLFR; its implicit-ACK idea supports our estimator",
+  "Expect higher PDR than unicast QELAR under collisions; unmeasured"
+ ],
+ "similarity": 82,
+ "similarity_reason": "Q-learning UASN routing learning link success via implicit ACK; single-path",
+ "group": "green",
+ "best_finding": "Overheard next-hop forward as implicit ACK feeds link success estimate; precedent for our estimator.",
+ "annotated_pdf": "pdfs/annotated/P07_annotated.pdf"
+}

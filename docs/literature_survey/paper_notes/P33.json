@@ -1,0 +1,61 @@
+{
+ "id": 33,
+ "title": "A novel underwater target tracking method in UASNs via collaborative deep reinforcement learning",
+ "authors": "L. Zheng, M. Liu, S. Zhang, S. Dong",
+ "year": 2026,
+ "venue": "Information Fusion 127, 103797 (online Oct 2025)",
+ "doi": "10.1016/j.inffus.2025.103797",
+ "pdf_pages": 15,
+ "problem": [
+  "Sensor scheduling and data fusion optimised separately",
+  "Fusion needs predefined correlation models",
+  "Non-cooperative targets lack ground truth for rewards"
+ ],
+ "method": [
+  "Scheduling agent (PPO) picks N*=3 cluster members",
+  "Fusion agent (PPO) learns CI fusion weights",
+  "MAPPO, CTDE with global critic",
+  "Mock-data deviation reward replaces ground truth",
+  "Reward trades GDOP accuracy against energy",
+  "Proof sketch: converges to local Nash equilibrium"
+ ],
+ "data_source": [
+  "Simulator: custom Gym 0.24 + PyTorch 1.11 numerical sim",
+  "Channel model: none; TDMA MAC, Sozer energy model",
+  "Dataset/sea trial: Qizhen Lake trial, 4 A5M225N modems"
+ ],
+ "eval_setup": [
+  "1 km cube; 21 ordinary + 8 super nodes",
+  "Sensing 400 m, comm 500 m, T=1 s, 30 s",
+  "UKF local filters; bearing measurements",
+  "1500 training episodes; 100 Monte Carlo tests",
+  "Baselines: DP, D3QN, MADDPG, IPPO, D3QN+PPO",
+  "Lake: 2-D, 274x72 m, range-only, 570 s"
+ ],
+ "key_results": [
+  "RMSE 2.83 vs 3.10 (IPPO), 4.12 (DP)",
+  "RMSE -8.7% vs IPPO, -31.3% vs DP",
+  "Energy 2.14 vs 2.61 per s (DP)",
+  "Lake trial: >=15% energy-efficiency gain",
+  "Best kappa/mu ratio ~0.75"
+ ],
+ "code_available": "No",
+ "data_available": "On request",
+ "gaps": [
+  "Not routing; target tracking only",
+  "Assumes stable communication, TDMA, no collisions",
+  "Single target; small networks"
+ ],
+ "how_we_fill": [
+  "Not applicable: different problem",
+  "We model unstable links and collisions explicitly"
+ ],
+ "expected_gain": [
+  "Not comparable: tracking, not routing"
+ ],
+ "similarity": 12,
+ "similarity_reason": "UASN target tracking via MARL; no routing",
+ "group": "yellow",
+ "best_finding": "Authors list unstable communication links as open future work for DRL in UASNs.",
+ "annotated_pdf": "pdfs/annotated/P33_annotated.pdf"
+}
