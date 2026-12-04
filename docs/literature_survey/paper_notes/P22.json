@@ -33,11 +33,11 @@
   "baselines: DBR, DQIR (authors' earlier DQN routing)"
  ],
  "key_results": [
-  "E2E delay ~35% below DBR, close to DQIR",
-  "Info-exchange delay >50% below DQIR (~650 vs ~1500 ms)",
-  "Lifetime ~9,800 vs ~8,800 (DQIR) rounds at 500 nodes (Fig. 12)",
-  "Energy ratio ~0.21 vs 0.25 DQIR, 0.62 DBR at 500 nodes",
-  "IQDER lower BER than QDER at all SNRs",
+  "E2E delay ~35% below DBR, close to DQIR (text, Fig. 10)",
+  "Info-exchange delay >50% below DQIR (~630 vs ~1550 ms, 500 nodes) (Fig. 11)",
+  "Lifetime ~9,900 vs ~8,850 (DQIR), ~3,600 (DBR) rounds at 500 (Fig. 12)",
+  "Energy ratio ~0.21 vs 0.25 DQIR, 0.62 DBR at 500 nodes (Fig. 8b)",
+  "IQDER lower BER than QDER at all SNRs (Fig. 13)",
   "No delivery ratio reported"
  ],
  "code_available": "No",
@@ -64,5 +64,23 @@
  "similarity_reason": "Distributed Q-learning UASN routing with link quality in reward, but unicast, not OR.",
  "group": "green",
  "best_finding": "Recent 2026 Q-routing still uses collision-blind SNR link quality and error-free channels; our gap stands.",
- "annotated_pdf": "pdfs/annotated/P22_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P22_annotated.pdf",
+ "method_name": "QDER (IQDER)",
+ "architecture": [
+  "Distributed; one bottom source, one surface sink, static relays",
+  "Per-node local Q-table; two 180-degree antennas (G1 forward, G2 ACK)",
+  "Sink Hello floods build candidate sets; periodic refresh",
+  "ACK carries Qmax and void flag back to sender"
+ ],
+ "algorithm": [
+  "State = current node; action = next hop from candidate set",
+  "Reward = 0.8 residual energy + 0.2 depth (Eq. 8)",
+  "IQDER adds normalised receive-SNR link term (Eqs. 9-10)",
+  "Pre-train with decaying epsilon-greedy, then greedy online",
+  "Retry; if no ACK, mark next hop void until next Hello"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "Refined Fig. 11 values (~630 vs ~1550 ms) and added DBR lifetime"
+ ]
 }

@@ -32,10 +32,11 @@
   "baselines: DBR, DVOR, CITP, TR-DBR, HRT-TCOR (NoTRGain)"
  ],
  "key_results": [
-  "PER 0.1: PDR ~0.98-1.0 vs TR-DBR ~0.94-0.96",
-  "PER 0.5: PDR ~0.89-0.95 vs TR-DBR ~0.72-0.89",
-  "Delay ~8 s at PER 0.1; CITP faster (~7 s)",
-  "Energy efficiency below TR-DBR and CITP at PER 0.1"
+  "PER 0.1: PDR ~0.98-1.0 vs TR-DBR ~0.94-0.96, 45-70 nodes (Fig. 6)",
+  "PER 0.5: PDR ~0.88-0.95 vs TR-DBR ~0.72-0.89 (Fig. 10)",
+  "Delay ~8.1-8.5 s at PER 0.1; CITP faster ~7.1-7.5 s (Fig. 7)",
+  "Energy efficiency ~0.021-0.031 pkt/J, below TR-DBR at PER 0.1 (Fig. 9)",
+  "PER 0.5: lowest total energy ~3.2-4.4 kJ (Fig. 12)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -61,5 +62,24 @@
  "similarity_reason": "Non-RL cross-layer OR with explicit MAC and CFS construction",
  "group": "green",
  "best_finding": "Shows MAC/handshake design dominates OR delay; co-authors Xie and Shen also wrote LQ-T2OR.",
- "annotated_pdf": "pdfs/annotated/P13_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P13_annotated.pdf",
+ "method_name": "HRT-TCOR",
+ "architecture": [
+  "Distributed cross-layer: TR PHY, reservation TRMAC, OR network layer",
+  "Static sensor nodes, one source, one sink",
+  "Frames: Beacon, P-R (probe request), Probe, DATA",
+  "Beacons carry neighbour counts; nodes flagged void/primary/backup"
+ ],
+ "algorithm": [
+  "Exclude nodes with <=1 neighbour; Member flag by N_th threshold",
+  "Receivers self-join CFS if progress >= delta_min",
+  "Priority from progress, energy, neighbours sets Probe holding time",
+  "First Probe wins; others back off (two-tier suppression)",
+  "Next-hop P-R doubles as ACK (pipelined handshake)"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Added figure sources; refined PDR/delay ranges from Figs. 6, 7, 10",
+  "Added PER 0.5 energy result (Fig. 12)"
+ ]
 }

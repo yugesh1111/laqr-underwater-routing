@@ -31,10 +31,10 @@
   "baselines: incremental-driven and aggregation reward variants"
  ],
  "key_results": [
-  "Coverage ≈ 0.88-0.90 vs ≈ 0.66 / 0.61 (Fig. 5)",
-  "Repair rate ≈ 0.94-0.98 vs ≈ 0.89 / 0.84 (Fig. 6)",
-  "Task time ≈ 32 s vs ≈ 37-40 s (Fig. 7)",
-  "Lead holds for 3-9 AUVs, 3-12 faulty nodes"
+  "Coverage ≈ 0.88-0.90 vs ≈ 0.66 (aggregation) / 0.61 (incremental) (Fig. 5)",
+  "Repair rate ≈ 0.98 vs ≈ 0.89 (aggregation) / 0.84 (incremental) (Fig. 6)",
+  "Task time ≈ 32 s vs ≈ 37-40 s for both baselines (Fig. 7)",
+  "Lead holds for 3-9 AUVs, 3-12 faulty nodes (Figs. 8-10)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -56,5 +56,22 @@
  "similarity_reason": "MARL AUV maintenance for IoUT; addresses routing voids only indirectly",
  "group": "yellow",
  "best_finding": "Entropy penalty on overlapping coverage spreads agents; analogous to suppressing redundant forwarders.",
- "annotated_pdf": "pdfs/annotated/P46_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P46_annotated.pdf",
+ "method_name": "RANR",
+ "architecture": [
+  "Multiple AUVs carry standby nodes to replace faulty IoUT nodes",
+  "CTDE: per-AUV actor, centralised critic during training",
+  "AUVs detect faulty nodes acoustically within sonar-equation detection radius"
+ ],
+ "algorithm": [
+  "MAPPO; residual CNN encodes coverage map, MLP outputs actions",
+  "Rewards: collision, keep repairing, exploration, cooperation, dispersion",
+  "Area information entropy penalises overlapping AUV coverage",
+  "Approximate convergence proof under ideal sampling"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Repair-rate value refined to ≈0.98 from Fig. 6 curve (was 0.94-0.98)",
+  "Named each baseline per bullet; added figure sources"
+ ]
 }

@@ -33,12 +33,12 @@
   "baselines: RLOR, ROEVA, QLFR, QELAR, shortest path"
  ],
  "key_results": [
-  "PDR 99.63% vs 95.97% (QLFR) at 70 nodes",
-  "Energy/bit 8.23% below QLFR at 70 nodes",
-  "Long run PDR ~90%, ~11% above RLOR",
-  "Same link model: gain over RLOR falls to 1.06%",
-  "Same link model: gain over ROEVA only 0.03%",
-  "30 nodes: PDR ~86.3% falling to ~83%"
+  "PDR 99.63% vs 95.97% (QLFR) at 70 nodes (Fig. 10(a))",
+  "Energy/bit 3.34%, 7.07%, 8.23% below RLOR, ROEVA, QLFR at 70 (Fig. 10(c))",
+  "Long run PDR ~90%, ~11% above RLOR at 1600 s (Fig. 11(a))",
+  "Same link model: PDR gain over RLOR falls to 1.06% (Fig. 14)",
+  "Same link model: PDR gain over ROEVA only 0.03% (Fig. 14)",
+  "30 nodes: PDR ~86.3% at 400 s, ~83% at 1600 s (Fig. 12(a))"
  ],
  "code_available": "No",
  "data_available": "No",
@@ -66,5 +66,25 @@
  "similarity_reason": "RL single-path UASN routing with explicit link-quality modelling, not learned online",
  "group": "green",
  "best_finding": "Fig. 14: with equal link models, PDR gain shrinks to ~1%; link-quality source dominates routing gains.",
- "annotated_pdf": "pdfs/annotated/P02_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P02_annotated.pdf",
+ "method_name": "LQARP",
+ "architecture": [
+  "Distributed single-path routing to one sink; local Q-table per node",
+  "Offline Bellhop TL lookup table built before simulation",
+  "Header carries position, residual energy, V-value, neighbour count",
+  "One init broadcast; state then refreshed by overheard data headers"
+ ],
+ "algorithm": [
+  "Candidates: in range, SNR > 8.68 dB, shallower than sender",
+  "Reward = c_ene * c_del * c_nei / c_lin (Eq. 34)",
+  "c_lin = log(1/P_succ) from Bellhop-based SNR and BER",
+  "c_nei = exp(feasible onward neighbours) for void avoidance",
+  "Q-update (Eq. 16); next hop = argmax Q"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "Added figure sources; added RLOR/ROEVA energy numbers from text",
+  "Paper's Fig. 10(a) text inconsistent: lists RLOR 98.50% > ROEVA 97.82%, but gains imply reverse",
+  "alpha 0.9 is the learning rate (Table II); gamma still not given"
+ ]
 }

@@ -40,12 +40,13 @@
   "Baselines: DBR, EEDBR, DVOR, QELAR"
  ],
  "key_results": [
-  "Delay ≈ 0.51 s (100) to 0.44 s (500), lowest of four",
-  "PDR ≈ 0.905 (100) to ≈ 0.97 (300-500), read from Fig. 8",
-  "PDR 2-3% below DBR, EEDBR, DVOR",
-  "Lifetime rises with density; others fall (Fig. 7)",
-  "Lifetime 80.5-92% of QELAR; delay ≈ 0.73-0.78× QELAR",
-  "Smaller k: lower delay, higher PDR, much more energy"
+  "Delay ≈ 0.51 s (100) to 0.44 s (500), lowest of four (Fig. 6)",
+  "PDR ≈ 0.905 (100), 0.97-0.975 (150-500) (Fig. 8)",
+  "PDR 2-3% below DBR, EEDBR, DVOR (text, Fig. 8)",
+  "Lifetime ~1800 (100) rising to ~4270 (500); others fall (Fig. 7)",
+  "Lifetime >85% of QELAR usually, 80.5% worst (text, Fig. 9)",
+  "Normalised delay ≈ 0.73-0.79x QELAR, 200-300 nodes, 1 m/s (Fig. 9)",
+  "Smaller k: lower delay, higher PDR, much more energy (Figs. 10-12)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -99,5 +100,28 @@
   "~30 forwarders per packet in QLFR; gating cuts energy 20-24%",
   "Theorem 2: one retry breaks common-mode floor, extra candidates cannot",
   "Never worse than QLFR in all 64 scenario comparisons"
+ ],
+ "method_name": "QLFR",
+ "architecture": [
+  "Distributed, localization-free; depth-only; 5 bottom sources, 5 surface sinks",
+  "Sender embeds Q-ranked priority list and list length in header",
+  "Header piggybacks routing state; optional long-period Hello",
+  "Sink feeds back PDR to adjust global list length"
+ ],
+ "algorithm": [
+  "Reward r = -c_e(s_i) - c_e(s_j) - c_d(s_i,s_j) (Eqs. 5-7)",
+  "Q-update Eq. 8, gamma 0.8; state = holder, action = next forwarder",
+  "Priority list: shallower neighbours sorted by descending Q",
+  "Holding time tau(n) = k(n-1), k = 2R/(h v0) (Eq. 15)",
+  "Overhearing higher-priority forward cancels held copy (multipath suppression)"
+ ],
+ "cluster": "RL/Q-learning opportunistic (anypath) routing",
+ "verification_notes": [
+  "Checked against arXiv v1 PDF; Table II, Eqs. 5-8, 15-21 confirmed",
+  "Fig. 9 ratios recomputed: delay 0.73-0.79x (was 0.73-0.78x)",
+  "Removed unsupported 92% lifetime upper bound; text gives >85%, worst 80.5%",
+  "Added lifetime numbers and figure sources to every result",
+  "QELAR comparison uses 200-300 nodes at 1 m/s, normalised metrics",
+  "base_justification, how_we_beat, pdf_version_note checked; 'first' claim is in contributions list"
  ]
 }

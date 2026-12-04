@@ -18,6 +18,25 @@
   "AUV path as TSP solved by ant colony",
   "Pick clustering maximising throughput/energy utility; AEEDCO-A greedy"
  ],
+ "method_name": "AEEDCO / AEEDCO-A",
+ "architecture": [
+  "Static sensors in one-hop clusters; cluster heads pairwise beyond d0",
+  "Single AUV tours cluster heads and collects data",
+  "Scheduled MAC: ACTIVE, WAKE, DATA, ACK packets, distance-ordered slots",
+  "Centralised planning of clustering and AUV path"
+ ],
+ "algorithm": [
+  "Enumerate cluster-head sets as maximal cliques (improved Bron-Kerbosch)",
+  "Nodes join nearest cluster head",
+  "AUV tour over heads as TSP solved by ant colony",
+  "Pick clustering maximising throughput/energy utility",
+  "AEEDCO-A: greedy low-complexity approximation"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Added figure/table sources, PURETSP throughput and energy trade-off (Fig. 4c)",
+  "Paper text says 5000 J initial energy, Table III says 50000 J"
+ ],
  "data_source": [
   "Simulator: MATLAB",
   "Channel model: Thorp, k=2, Wenz noise; fixed BER 1e-5",
@@ -30,10 +49,11 @@
   "baselines: DCRTM, PURETSP (visit every node)"
  ],
  "key_results": [
-  "Throughput ~5200 vs ~2050 (DCRTM) bits/s at 60 nodes",
-  "Utility ~0.015 vs ~0.005 (DCRTM) bits/s/J",
-  "Collection delay ~1.7e4 s vs ~5.4e4 s PURETSP",
-  "AEEDCO 30.2 s runtime at 40 nodes; AEEDCO-A 0.021 s"
+  "Throughput ~5200 vs ~2050 DCRTM, ~750 PURETSP bits/s at 60 nodes (Fig. 4b)",
+  "Utility ~0.015 vs ~0.005 DCRTM bits/s/J at 60 nodes (Fig. 4d)",
+  "Collection delay ~1.65e4 s vs ~5.45e4 s PURETSP at 60 nodes (Fig. 4a)",
+  "AEEDCO uses most energy per second (~20.5 vs ~18.5 J/s DCRTM) (Fig. 4c)",
+  "Runtime at 40 nodes: AEEDCO 30.158 s, AEEDCO-A 0.021 s (Table IV)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

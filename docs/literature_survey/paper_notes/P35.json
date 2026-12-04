@@ -31,12 +31,13 @@
   "baselines: PC-MAC, PC-MAC-R, DCMD (MADDPG), TGNSO"
  ],
  "key_results": [
-  "DT link success 0.79 vs real 0.74 under interference",
-  "PC-MAC-DT readjusts power in 0.1 s vs 8 s (PC-MAC-R)",
-  "PC-MAC-DT BER <=0.004 vs 0.73 for PC-MAC at 8 W",
-  "DCMD-DT trains in 3.1-3.8 h vs 1.1-1.8e5 h",
-  "Collection rate unchanged: e.g. 73.76% vs 73.24% (4 AUVs)",
-  "One TGNSO costs 121.9-304.8 s and 8.9-18.7 kJ"
+  "DT link success 0.79 vs real 0.74 under interference (Fig. 9c)",
+  "PC-MAC-DT readjusts power in 0.1 s vs 8 s for PC-MAC-R (Table III)",
+  "At 8 W interference: BER 0 (PC-MAC-DT) vs 0.73 (PC-MAC) (Table III)",
+  "Adjustment energy 14.5-32.7 J (PC-MAC-DT) vs 43.1-54 J (PC-MAC-R) (Table III)",
+  "DCMD-DT trains in 3.11-3.78 h vs 1.1-1.8e5 h for DCMD (Table IV)",
+  "Collection rate kept: 73.76% vs 73.24% (DCMD), 4 AUVs (Table IV)",
+  "One TGNSO costs 182.88-304.8 s and 8.9-18.7 kJ (Table VI)"
  ],
  "code_available": "No",
  "data_available": "No",
@@ -59,5 +60,25 @@
  "similarity_reason": "Cross-layer UASN architecture with MAC power control; no routing or OR.",
  "group": "yellow",
  "best_finding": "Piggybacking state on data packets avoids costly control traffic; supports our no-extra-packet link estimator.",
- "annotated_pdf": "pdfs/annotated/P35_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P35_annotated.pdf",
+ "method_name": "DTNA",
+ "architecture": [
+  "Three layers: real UASN, local DT per node, global DT at central node",
+  "Local DT runs on each node; global DT aggregates local DT data",
+  "Sensor nodes piggyback local DT data on normal data packets",
+  "Large-scale case: central sink, buoy cluster heads, SNs, AUVs"
+ ],
+ "algorithm": [
+  "RAPD: LSTM predicts metrics; deviation triggers local re-allocation",
+  "RAPD iteratively evaluates allocation schemes in local DT simulator",
+  "CMFD: hybrid real+DT transitions; QMIX-style mixing or MADDPG critics",
+  "TNSD: decompose task demands, slice network from global DT status"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "TGNSO time range fixed: 121.92 s is upload only; total 182.88-304.8 s",
+  "BER result reworded: PC-MAC-DT BER is 0 at 8 W (Table III)",
+  "Added PC-MAC-R energy comparison and table/figure sources to all results",
+  "DOI not printed in PDF (preprint template); left unchanged"
+ ]
 }

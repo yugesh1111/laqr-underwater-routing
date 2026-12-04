@@ -19,6 +19,25 @@
   "Ray-path stratification compensation with known SVP",
   "Iterate: location refines delay, delay refines location"
  ],
+ "method_name": "EAL",
+ "architecture": [
+  "Multiple AUVs of differing capability serve large static sensor field",
+  "Centralised planning: task assignment and waypoints computed before travel",
+  "AUVs broadcast reference messages; sensors self-localise distributedly",
+  "Messages carry Hello/Req/Rep time stamps for asynchronous ranging"
+ ],
+ "algorithm": [
+  "MTA: task assignment as minimum-cost flow, augmenting paths via SPFA",
+  "LPR: equilateral-triangle waypoints per node, rotated by BFGS optimisation",
+  "IAL: least-squares clock skew/offset from M message rounds",
+  "Compensate stratification with ray tracing over known SVP",
+  "Iterate: location refines delay, delay refines location"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Key results checked against Table III and Figs. 11-15; sources added",
+  "Named baselines in key results"
+ ],
  "data_source": [
   "Simulator: not named (custom)",
   "Channel model: SVP from Berger et al.; ranging noise 1%",
@@ -31,10 +50,10 @@
   "Baselines path: MTA, Opt, Gre, Gre-LPR; accuracy: JSL, AAL, LoMoB"
  ],
  "key_results": [
-  "Error 1.06 vs JSL 3.29 (scenario A, 6 iterations)",
-  "Error 1.50 vs 1.72 (B); 1.88 vs 1.98 (C)",
-  "EAL lowest error at every range 200-400 m (Fig. 15)",
-  "LPR shortens total AUV distance vs MTA and Gre"
+  "Avg localisation error 1.06 vs JSL 3.29 (scenario A, iter 6) (Table III)",
+  "Error 1.50 vs JSL 1.72 (B); 1.88 vs 1.98 (C) at iter 6 (Table III)",
+  "EAL lowest error vs JSL, AAL, LoMoB at every range 200-400 m (Fig. 15)",
+  "MTA-LPR shortens total AUV distance vs MTA and Gre (Figs. 11-13)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

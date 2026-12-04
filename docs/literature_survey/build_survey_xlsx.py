@@ -2,6 +2,7 @@
 
 Inputs:  paper_notes/P??.json (one record per paper we read in full)
          paper_notes/papers_index.json (the 64-paper list; used only for papers whose PDF we don't have yet)
+         paper_notes/novelty_and_gaps.json (novelty decision and survey gaps)
 Output:  literature_survey_v3.xlsx
 
 Run:  python build_survey_xlsx.py   (needs openpyxl)
@@ -25,6 +26,36 @@ FILL = {
     "yellow": PatternFill("solid", fgColor="FFF2CC"),  # further away, reference only
 }
 HEAD_FILL = PatternFill("solid", fgColor="D9D9D9")
+CLUSTER_FILL = PatternFill("solid", fgColor="44546A")
+
+# Cluster order and one-line summaries (what the cluster does, what it typically misses)
+CLUSTERS = [
+    ("RL/Q-learning opportunistic (anypath) routing",
+     "Learning ranks a candidate set; holding timers pick the forwarder. Our family (QLFR, RLOR, LQ-T2OR ...).",
+     "Link quality modelled or ignored; independent losses; global or fixed list length; no MAC."),
+    ("RL/Q-learning single-path or multipath routing",
+     "Learning picks one next hop or explicit relays/paths (QELAR, CARMA, QLAR, IR2P ...).",
+     "No anypath diversity; implicit ACK only for one designated next hop; small static networks."),
+    ("Non-learning opportunistic and depth/pressure routing",
+     "Depth, pressure, geometry, game theory or coding choose candidates (DBR, VAPR, HydroCast, BGOR ...).",
+     "Link probability from formulas; hidden-candidate duplicates; independent-loss reliability."),
+    ("Other routing (link-quality, layered, SDN, void-avoidance, cross-medium)",
+     "Routing designs outside the two OR families: layered, SDN, guiding networks, opto-acoustic.",
+     "Mostly single-path; link quality from tables or SNR; collisions rarely modelled."),
+    ("MAC, scheduling and cross-layer",
+     "Medium access, link scheduling and power allocation for acoustic networks.",
+     "Not routing; useful for the collision and MAC model we run under."),
+    ("AUV-assisted data collection and localisation",
+     "AUVs collect data or localise nodes; trajectory and resource optimisation.",
+     "Different problem (no multi-hop forwarding); reference only."),
+    ("Surveys, architectures and simulators",
+     "Surveys of routing/IoUT, network architectures, simulators (Aqua-Sim FG).",
+     "Map of the field; few numbers; some acronyms and titles wrong (P08)."),
+    ("Other UASN applications (tracking, trust, security, signal processing)",
+     "Target tracking, trust models, modulation recognition, pollution tracking.",
+     "Little to do with routing; reference only."),
+]
+CLUSTER_ORDER = {c[0]: i for i, c in enumerate(CLUSTERS)}
 THIN = Side(style="thin", color="A6A6A6")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 WRAP = Alignment(wrap_text=True, vertical="top")
@@ -40,6 +71,9 @@ def bullets(items):
 
 def bare_doi(d):
     return re.sub(r"^https?://(dx\.)?doi\.org/", "", d or "").strip()
+
+
+PENDING_CLUSTER = {36: "MAC, scheduling and cross-layer", 51: "Other UASN applications (tracking, trust, security, signal processing)"}
 
 
 def load():
@@ -64,16 +98,19 @@ def load():
             "how_we_fill": [], "expected_gain": [],
             "code_available": "Not checked", "data_available": "Not checked",
             "best_finding": "", "annotated_pdf": "", "_pending": True,
+            "method_name": "", "architecture": [], "algorithm": [],
+            "cluster": PENDING_CLUSTER.get(i, CLUSTERS[4][0]),
         })
     return recs, pending
 
 
 def survey_sheet(ws, recs, pending):
     cols = [
-        ("#", 5), ("Year", 7), ("Similarity\n(0-100)", 11), ("Group", 9),
-        ("Authors", 24), ("Title", 38), ("Venue", 22), ("DOI", 24),
-        ("Problem", 34), ("Method", 40), ("Data source & set-up", 40),
-        ("Key results", 40), ("Their gap", 42), ("How we fill it", 42),
+        ("#", 5), ("Year", 7), ("Similarity\n(0-100)", 11), ("Group", 10),
+        ("Cluster", 24), ("Method name", 16), ("Authors", 24), ("Title", 38),
+        ("Venue", 22), ("DOI", 24), ("Problem", 34), ("Architecture", 36),
+        ("Algorithm", 40), ("Method details", 40), ("Data source & set-up", 40),
+        ("Key results (real outputs)", 42), ("Their gap", 42), ("How we fill it", 42),
         ("How much better", 36), ("Code available", 18), ("Data available", 18),
         ("Best finding for us", 36), ("Annotated PDF", 18),
     ]
@@ -84,12 +121,13 @@ def survey_sheet(ws, recs, pending):
         cell.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
         cell.border = BORDER
         ws.column_dimensions[get_column_letter(c)].width = w
-    ws.freeze_panes = "F2"
+    ws.freeze_panes = "I2"
 
     rows = list(recs.values()) + pending
     base = [r for r in rows if r.get("group") == "base"]
     rest = [r for r in rows if r.get("group") != "base"]
-    rest.sort(key=lambda r: (-int(r["year"]), -int(r["similarity"]), r["id"]))
+    # base first, then green (close), then yellow (reference); newest first, then most similar
+    rest.sort(key=lambda r: (r["group"] != "green", -int(r["year"]), -int(r["similarity"]), r["id"]))
 
     for n, r in enumerate(base + rest, 2):
         group = r.get("group", "yellow")
@@ -98,8 +136,10 @@ def survey_sheet(ws, recs, pending):
             f"P{r['id']:02d}", r["year"],
             f"{sim} (est.)" if r.get("_pending") else sim,
             {"base": "BASE", "green": "Close", "yellow": "Reference"}[group],
+            r.get("cluster", ""), r.get("method_name", ""),
             r["authors"], r["title"], r["venue"], bare_doi(r["doi"]),
-            bullets(r["problem"]), bullets(r["method"]),
+            bullets(r["problem"]), bullets(r.get("architecture", [])),
+            bullets(r.get("algorithm", [])), bullets(r["method"]),
             bullets(list(r["data_source"]) + list(r.get("eval_setup", []))),
             bullets(r["key_results"]), bullets(r["gaps"]),
             bullets(r["how_we_fill"]), bullets(r["expected_gain"]),
@@ -113,6 +153,8 @@ def survey_sheet(ws, recs, pending):
             cell.fill = FILL[group]
             if group == "base":
                 cell.font = Font(bold=(c <= 8))
+            elif c == 6:
+                cell.font = Font(bold=True)
     ws.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{len(rows) + 1}"
     return base + rest
 
@@ -151,53 +193,7 @@ def base_sheet(ws, recs):
             cell.border = BORDER
 
 
-def novelty_sheet(ws):
-    """Closest prior work to each of our four contributions, from the full readings."""
-    head = ["Our contribution", "Closest prior work", "What they already do", "What they miss (our claim)"]
-    widths = [32, 30, 50, 55]
-    rows = [
-        ("1. Rank-attributed implicit-ACK link estimation (collision-aware)",
-         "P09 CARMA (JSAC 2019)",
-         ["Counts overheard real traffic: estimates feel collisions",
-          "Implicit ACK confirms delivery"],
-         ["No attribution to the forwarder's rank in the list",
-          "Carries all link estimates in header (up to 30 B)",
-          "Static networks of <= 40 nodes only"]),
-        ("1. (cont.)", "P12 IR2P (IoTJ 2026); P10 CAMP (IoTJ 2025)",
-         ["Learn per-link success from overheard next-hop forward"],
-         ["Single path (P12) or ant colony multipath (P10), not anypath",
-          "P12 has no MAC; P10 only 14-42 nodes"]),
-        ("1. (cont.)", "P27 HydroCast (INFOCOM 2010)",
-         ["Explicit ACKs; footnote says passive overhearing is unreliable"],
-         ["Reviewer may raise this: we must report implicit-ACK accuracy"]),
-        ("2. Per-hop candidate-set sizing to a reliability target",
-         "P15 BGOR (TCOMM 2025)",
-         ["Adds relays cheapest first until 1 - prod(1 - p) >= 0.9 per hop"],
-         ["p from an SNR formula, not learned; blind to collisions",
-          "Assumes independent candidate losses",
-          "No retransmission; ignores duplicates from mutually deaf relays"]),
-        ("2. (cont.)", "P17 ORDT (IoTJ 2023); P10 CAMP",
-         ["Choose number of forwarders / paths for a reliability target"],
-         ["Both multiply failures as if independent",
-          "ORDT needs locations, directional transducers, an AUV"]),
-        ("3. Common-mode loss floor (Theorem 2)",
-         "P04 QLFR, P09 CARMA, P15 BGOR, P17 ORDT, P29 SectOR, P11 ETTOR",
-         ["All compute hop success as 1 - prod(1 - p_i)"],
-         ["None models losses shared by all candidates",
-          "None shows one retry beats more candidates",
-          "P19 PCQR notes collided packets are lost without backup: supports us"]),
-        ("4. Duplicate suppression (audibility gating + progress memory)",
-         "P27 HydroCast, P30 VAPR",
-         ["Pick only mutually-audible candidates (greedy max-clique)",
-          "Measured DBR: >60% chance of redundant transmission"],
-         ["Need 2-hop maps and pairwise distances; we learn audibility from overheard forwards",
-          "VAPR carries the forwarding set in a 19-byte Bloom filter"]),
-        ("4. (cont.)", "P19 PCQR (IoTJ 2026); P01 LQ-T2OR (TGCN 2026)",
-         ["PCQR: fixed main + backup forwarder, backup drops on overhearing",
-          "LQ-T2OR: FIB beacon before data to coordinate"],
-         ["Fixed two forwarders, not sized; no link-quality estimate",
-          "LQ-T2OR: 221 tx/packet and 9.9 s delay at 500 nodes in our ns-3 run"]),
-    ]
+def _table(ws, head, widths, rows, fills=None):
     for c, (h, w) in enumerate(zip(head, widths), 1):
         cell = ws.cell(row=1, column=c, value=h)
         cell.font = Font(bold=True)
@@ -205,11 +201,96 @@ def novelty_sheet(ws):
         cell.border = BORDER
         cell.alignment = WRAP
         ws.column_dimensions[get_column_letter(c)].width = w
-    for n, (a, b, c, d) in enumerate(rows, 2):
-        for col, v in enumerate([a, b, bullets(c), bullets(d)], 1):
+    for n, row in enumerate(rows, 2):
+        for col, v in enumerate(row, 1):
             cell = ws.cell(row=n, column=col, value=v)
             cell.alignment = WRAP
             cell.border = BORDER
+            if fills and fills[n - 2]:
+                cell.fill = fills[n - 2]
+    ws.freeze_panes = "B2"
+
+
+def novelty_sheet(ws, ng):
+    """Novelty decision after reading every paper: what we claim, what we do not."""
+    keep = PatternFill("solid", fgColor="C6EFCE")
+    drop = PatternFill("solid", fgColor="F8CBAD")
+    rows, fills = [], []
+    for c in ng["contributions"]:
+        rows.append((f"{c['id']}. {c['name']}", c["verdict"], bullets(c["claim"]),
+                     bullets([f"{a}: {b}" for a, b in c["prior"]]),
+                     bullets(c["why_new"]), c["not_claimed"]))
+        fills.append(keep)
+    for d in ng["dropped"]:
+        rows.append((d["name"], d["verdict"], "", bullets(d["why"]), "", d["kept_as"]))
+        fills.append(drop)
+    _table(ws, ["Contribution", "Verdict", "What we claim", "Closest prior work (from the PDFs)",
+                "Why it is still new", "Not claimed / kept as"],
+           [34, 18, 55, 70, 50, 45], rows, fills)
+
+
+def gaps_sheet(ws, ng, recs):
+    def names(ids):
+        out = []
+        for p in ids:
+            r = recs.get(int(p[1:]))
+            out.append(f"{p} {r.get('method_name') or ''}".strip() if r else p)
+        return bullets(out)
+    rows = [(g["id"], g["gap"], names(g["papers"]), g["evidence"], g["ours"], g["how_much"])
+            for g in ng["gaps"]]
+    _table(ws, ["#", "Gap found in the survey", "Papers with this gap", "Evidence",
+                "How LAQR-E fills it", "How much better (our ns-3 results)"],
+           [5, 40, 28, 50, 50, 45], rows)
+
+
+def cluster_sheet(ws, ordered):
+    """Every paper grouped by cluster; within a cluster most similar first."""
+    head = ["#", "Year", "Similarity", "Group", "Method name", "Title", "Algorithm", "Key results", "Their gap"]
+    widths = [6, 7, 10, 10, 18, 50, 45, 45, 45]
+    for c, (h, w) in enumerate(zip(head, widths), 1):
+        cell = ws.cell(row=1, column=c, value=h)
+        cell.font = Font(bold=True)
+        cell.fill = HEAD_FILL
+        cell.border = BORDER
+        cell.alignment = WRAP
+        ws.column_dimensions[get_column_letter(c)].width = w
+    n = 2
+    for name, what, miss in CLUSTERS:
+        members = [r for r in ordered if r.get("cluster") == name]
+        members.sort(key=lambda r: (r["group"] != "base", -int(r["similarity"]), -int(r["year"])))
+        ws.merge_cells(start_row=n, start_column=1, end_row=n, end_column=len(head))
+        cell = ws.cell(row=n, column=1, value=f"{name}  ({len(members)} papers): {what}  Typical gap: {miss}")
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = CLUSTER_FILL
+        cell.alignment = WRAP
+        ws.row_dimensions[n].height = 32
+        n += 1
+        for r in members:
+            g = r.get("group", "yellow")
+            vals = [f"P{r['id']:02d}", r["year"], r["similarity"],
+                    {"base": "BASE", "green": "Close", "yellow": "Reference"}[g],
+                    r.get("method_name", ""), r["title"], bullets(r.get("algorithm", [])),
+                    bullets(r["key_results"]), bullets(r["gaps"])]
+            for c, v in enumerate(vals, 1):
+                cell = ws.cell(row=n, column=c, value=v)
+                cell.alignment = WRAP
+                cell.border = BORDER
+                cell.fill = FILL[g]
+            n += 1
+    ws.freeze_panes = "A2"
+
+
+def cluster_summary_sheet(ws, ordered):
+    rows = []
+    for name, what, miss in CLUSTERS:
+        m = [r for r in ordered if r.get("cluster") == name]
+        close = sum(1 for r in m if r.get("group") in ("base", "green"))
+        rows.append((name, len(m), close, what, miss,
+                     ", ".join(f"P{r['id']:02d} {r.get('method_name') or ''}".strip()
+                               for r in sorted(m, key=lambda r: -int(r["similarity"])))))
+    rows.append(("Total", sum(r[1] for r in rows), sum(r[2] for r in rows), "", "", ""))
+    _table(ws, ["Cluster", "Papers", "Close to us", "What the cluster does", "What it typically misses", "Papers (most similar first)"],
+           [40, 8, 10, 55, 55, 80], rows)
 
 
 def notes_sheet(ws, ordered, pending):
@@ -220,7 +301,10 @@ def notes_sheet(ws, ordered, pending):
             if str(r["code_available"]).startswith("Yes")]
     rows = [
         ("What this is", f"{len(ordered)} papers; {n_read} read in full and annotated, {len(pending)} PDFs pending"),
-        ("Sort order", "Base paper first; then newest year first; within a year, highest similarity first"),
+        ("Sort order", "Literature survey sheet: base paper first, then Close (green), then Reference (yellow); "
+                       "within each, newest year first, then highest similarity first. "
+                       "Clusters sheet: grouped by cluster, most similar first."),
+        ("Clusters", "\n".join(f"{i + 1}. {c[0]}" for i, c in enumerate(CLUSTERS))),
         ("Colours", "Blue = base paper (QLFR)\nGreen = close to our work (similarity >= 60)\nYellow = further away, kept for reference"),
         ("Similarity score", bullets([
             "90-100: Q-learning/RL anypath OR for UASNs that learns links or sizes candidates",
@@ -229,7 +313,7 @@ def notes_sheet(ws, ordered, pending):
             "30-49: MAC, cross-layer, energy, data collection touching routing",
             "<30: underwater work with little to do with routing",
         ])),
-        ("Annotated PDFs", "paper_downloads/pdfs/annotated/ (git-ignored: copyrighted)\n"
+        ("Annotated PDFs", "paper_downloads/pdfs/annotated/ (restricted library copies; keep the repo private)\n"
                            "Yellow = method, Green = data source, Blue = results, Orange = gaps we exploit"),
         ("Public code found", "\n".join(code) or "none"),
         ("PDFs still pending", "\n".join(f"P{r['id']:02d}: {r['title']} ({bare_doi(r['doi'])})" for r in pending)),
@@ -249,8 +333,12 @@ def main():
     ws = wb.active
     ws.title = "Literature survey"
     ordered = survey_sheet(ws, recs, pending)
+    ng = json.load(open(os.path.join(NOTES, "novelty_and_gaps.json")))
+    cluster_summary_sheet(wb.create_sheet("Cluster summary"), ordered)
+    cluster_sheet(wb.create_sheet("By cluster"), ordered)
+    gaps_sheet(wb.create_sheet("Gaps we target"), ng, recs)
+    novelty_sheet(wb.create_sheet("Novelty check"), ng)
     base_sheet(wb.create_sheet("Base paper (QLFR)"), recs)
-    novelty_sheet(wb.create_sheet("Novelty check"))
     notes_sheet(wb.create_sheet("Notes"), ordered, pending)
     wb.save(OUT)
     print(f"wrote {OUT}: {len(ordered)} rows ({len(recs)} read, {len(pending)} pending)")

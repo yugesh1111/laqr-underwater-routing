@@ -31,11 +31,12 @@
   "baselines: CARP, QELAR, EFlood"
  ],
  "key_results": [
-  "PDR 100% at low/medium traffic, 88% at high (40 nodes)",
-  "High traffic: ~20% above CARP, 2x QELAR and EFlood",
-  "Sea trial PDR 98%/89% vs CARP 72%/63%",
-  "Sea trial latency 5.92 s vs CARP 89.27 s",
-  "Converged in <20 packets on stable channel"
+  "PDR 100% at low/medium traffic, 88% at high (Fig. 3)",
+  "High traffic: ~20% above CARP, 2x QELAR and EFlood (Fig. 3)",
+  "Sea trial PDR 98%/89% vs CARP 72%/63%, EFlood 48%/44% (Table III)",
+  "Sea trial Exp. 1 latency 5.92 s vs CARP 89.27 s (Table III)",
+  "Energy/bit 0.033 vs CARP 0.044 J/b, Exp. 1 (Table III)",
+  "Node 2 converged in <20 packets on stable channel (Sec. IV-E)"
  ],
  "code_available": "No",
  "data_available": "No",
@@ -62,5 +63,25 @@
  "similarity_reason": "RL UASN routing that learns link quality from traffic and adapts relay-set size",
  "group": "green",
  "best_finding": "Grow relay set only on retries, with P_ij from overheard traffic; must cite as closest prior work.",
- "annotated_pdf": "pdfs/annotated/P09_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P09_annotated.pdf",
+ "method_name": "CARMA",
+ "architecture": [
+  "Distributed multi-path routing to one sink; CSMA MAC below",
+  "Header carries value function, chosen relay list, incoming P_ij estimates",
+  "Each node counts packets heard per neighbour; sliding window",
+  "Sender overhears any relay's forward as implicit ACK"
+ ],
+ "algorithm": [
+  "State = retransmission attempt; action = subset of neighbours as relays",
+  "Cost: tx energy + sum V_j P_ij + drop penalty L",
+  "Model-based value iteration with gamma = 1",
+  "P_ij = packets heard from i / packets i sent",
+  "Max attempts K from ALOHA throughput, clipped to [3, 8]"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "Clarified 5.92 vs 89.27 s latency is Experiment 1 only (Exp. 2: 11.8 vs 81 s)",
+  "Added EFlood and energy-per-bit values from Table III",
+  "Added figure/table sources"
+ ]
 }

@@ -35,12 +35,12 @@
   "baselines: EMARL, MARL, double Q-learning, AODV"
  ],
  "key_results": [
-  "PDR 0.985 vs EMARL 0.97, MARL 0.89",
-  "PDR vs double-Q 0.545, AODV 0.785",
-  "Longest lifetime; double-Q network dies at ~220 s",
+  "PDR 0.985 vs EMARL 0.97, MARL 0.89 (Table II)",
+  "PDR vs double Q-learning 0.545, AODV 0.785 (Table II)",
+  "Longest lifetime; double Q-learning network dies at ~220 s (Fig. 9)",
   "Most even per-node route load (Fig. 11)",
-  "Learning energy exceeds 0.4 J/packet beyond 40 nodes",
-  "Recommends mean node degree below 14"
+  "Learning energy exceeds 0.4 J/packet beyond 40 nodes (Fig. 12)",
+  "Recommends mean node degree below ~14 (Table III, text)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -67,5 +67,23 @@
  "similarity_reason": "Multi-agent Q-learning routing with link-quality reward; optical, single path",
  "group": "green",
  "best_finding": "Learning overhead itself can dominate energy past ~40 nodes; must report computation cost.",
- "annotated_pdf": "pdfs/annotated/P26_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P26_annotated.pdf",
+ "method_name": "DMARL",
+ "architecture": [
+  "Distributed multi-agent system: every optical sensor node is an agent",
+  "Hello messages exchange V-values, energy, neighbour sets",
+  "Single next-hop unicast with ACK; underwater optical (not acoustic) links",
+  "No MAC modelled"
+ ],
+ "algorithm": [
+  "Q-learning with distributed value function adding neighbours' V-values",
+  "Reward: global progress term plus local 0.6 energy + 0.4 link quality",
+  "Link quality = link stability (neighbour overlap) x RSS ratio",
+  "Q initialised from position; learning rate 0.8/0.5 by neighbour change",
+  "Epsilon-greedy next-hop choice; K_non-ACK penalty on missing ACK"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "All numbers confirmed in Table II, Figs. 9/11/12; added sources only"
+ ]
 }

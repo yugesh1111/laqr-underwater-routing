@@ -33,12 +33,12 @@
   "Baselines: DBR, HydroCast (with recovery), HBR"
  ],
  "key_results": [
-  "1 sonobuoy, 550 nodes: PDR ~0.72 vs HydroCast ~0.33",
-  "1 sonobuoy: HBR ~0.37, DBR ~0.27",
-  "Latency ~5 s vs HydroCast ~19 s, DBR ~55 s",
-  "64 sonobuoys: VAPR ~ HydroCast ~0.99; DBR ~0.32",
-  "~40% nodes trapped with one sonobuoy",
-  "150 s beacon interval best PDR/energy tradeoff"
+  "1 sonobuoy, 550 nodes: PDR ~0.72 vs HydroCast ~0.33 (Fig. 8)",
+  "1 sonobuoy: HBR ~0.37, DBR ~0.27 (Fig. 8)",
+  "Latency ~5 s vs HBR ~12, HydroCast ~19, DBR ~55 s (Fig. 10)",
+  "64 sonobuoys: VAPR ~ HydroCast ~0.99; HBR ~0.73; DBR ~0.32 (Fig. 11)",
+  "~40% nodes trapped with one sonobuoy (Fig. 7, text); 3% with 32/64 (Fig. 13)",
+  "150 s beacon interval best PDR/energy tradeoff (Figs. 14-15)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -63,5 +63,23 @@
  "similarity_reason": "Non-RL UASN opportunistic pressure routing baseline; reuses HydroCast candidate sets",
  "group": "yellow",
  "best_finding": "DBR's unsuppressed duplicates cost ~6x energy; mutually audible candidate sets fix it.",
- "annotated_pdf": "pdfs/annotated/P30_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P30_annotated.pdf",
+ "method_name": "VAPR",
+ "architecture": [
+  "Surface sonobuoys broadcast periodic beacons (seq, hop count, depth)",
+  "Nodes store soft-state up/down direction; no localisation beyond depth",
+  "Data header carries Bloom-filter forwarding set",
+  "CSMA MAC with per-hop routing ARQ"
+ ],
+ "algorithm": [
+  "Beacon propagation sets data-forwarding direction DF_dir from sender depth",
+  "Packets follow directional trail to nearest sonobuoy, avoiding voids",
+  "NDF_dir filter removes candidates leading into trap areas",
+  "HydroCast-style forwarding set, holding timer and suppression",
+  "Seq/hop numbered distance condition guarantees loop freedom"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Numbers confirmed against Figs. 7-13; added HBR latency, 3% trapped result and sources"
+ ]
 }

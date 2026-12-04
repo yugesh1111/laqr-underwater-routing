@@ -26,17 +26,19 @@
  ],
  "eval_setup": [
   "1000x1000x1000 m, 100-350 nodes, 1 source, 1 sink, static",
-  "R=300 m, 5 kbps, 1024-bit packets, Poisson 30 s",
+  "R=300 m, 5 kbps, 1024-bit packets, 24-bit beacons, Poisson 30 s",
+  "7.5-12.5 kHz, Tx/Rx 3 W/0.8 W, initial energy 500 J",
   "No MAC or collision model described",
   "alpha=0.1, gamma=0.9, epsilon=0.05; six reward-weight combinations",
   "baselines: QELAR, DROR, QLFR"
  ],
  "key_results": [
-  "PDR ~0.99 vs QLFR ~0.97 at 350 nodes (Fig. 7)",
-  "PDR ~0.83 vs QLFR ~0.82 at 100 nodes",
+  "PDR ~0.99 vs QLFR ~0.97, DROR ~0.94 at 350 nodes (Fig. 7)",
+  "PDR ~0.83 vs QLFR ~0.82, QELAR ~0.75 at 100 nodes (Fig. 7)",
   "Delay ~5.3 s vs QLFR ~4.8 s at 100 nodes (Fig. 8)",
-  "Delay ~4.3 s vs QLFR ~4.4 s at 350 nodes",
-  "Energy and EBI similar to QLFR"
+  "Delay ~4.3 s vs QLFR ~4.4 s at 350 nodes (Fig. 8)",
+  "Energy ~7.7 kJ vs QLFR ~7.4 kJ at 350 nodes (Fig. 9)",
+  "EBI ~0.986 vs QLFR ~0.985 at 350; QELAR slightly higher (Fig. 10)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -66,5 +68,25 @@
  "similarity_reason": "Q-learning holding-time OR for UASNs with overhearing-based learned forwarding labels",
  "group": "green",
  "best_finding": "FIB-overhearing weak labels give feedback without ACKs; closest prior to our implicit-ACK estimator, but label void risk.",
- "annotated_pdf": "pdfs/annotated/P01_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P01_annotated.pdf",
+ "method_name": "LQ-T2OR",
+ "architecture": [
+  "Distributed: one source, one surface sink, static sensor relays",
+  "Each node keeps neighbour table, local Q-values, LNB-2 bin counts",
+  "Two-phase forwarding: DATA broadcast, then winner sends short FIB",
+  "Beacons maintain neighbours; weak labels from passive overhearing, no ACK"
+ ],
+ "algorithm": [
+  "Candidates: closer to sink, energy >= E_min, not flagged void",
+  "Fast LNB-2: naive Bayes on two-hop evidence gives RVR-risk prior",
+  "Labels Y_ij: overheard FIB/DATA from j within T_obs",
+  "Slow Q-learning: negative-cost reward with risk barrier phi(p)",
+  "Exponential holding timer, rate = sigmoid of V_j; first FIB wins"
+ ],
+ "cluster": "RL/Q-learning opportunistic (anypath) routing",
+ "verification_notes": [
+  "All numbers checked against Figs. 7-10; sources added to each bullet",
+  "Replaced vague 'Energy and EBI similar' with figure readings",
+  "Added Table I values: 7.5-12.5 kHz, 3 W/0.8 W, 500 J, 24-bit beacon"
+ ]
 }

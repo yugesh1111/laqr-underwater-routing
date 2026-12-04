@@ -31,10 +31,10 @@
  ],
  "key_results": [
   "PDR ~93% vs QLFR ~86% at 60 nodes (Fig. 7)",
-  "Below QLFR PDR under 40 nodes",
-  "PDR +3.88% over QLFR across speeds (40 nodes)",
-  "Average collisions 62.83% below QLFR",
-  "Delay 0.10-0.73 s lower than QLFR"
+  "Below QLFR PDR under 40 nodes, e.g. ~58% vs ~67% at 20 (Fig. 7)",
+  "PDR +3.88% over QLFR across speeds, 40 nodes (Fig. 8)",
+  "Average collisions 62.83% below QLFR (Fig. 16)",
+  "Delay 0.10-0.73 s lower than QLFR vs density (Fig. 10)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -60,5 +60,24 @@
  "similarity_reason": "Q-learning single-path UASN routing with mobility-based link awareness",
  "group": "green",
  "best_finding": "Single-path Q-routing cuts collisions ~63% versus QLFR, but loses PDR in sparse networks.",
- "annotated_pdf": "pdfs/annotated/P05_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P05_annotated.pdf",
+ "method_name": "QLAR",
+ "architecture": [
+  "Distributed single-path routing to one surface sink",
+  "Hello packets carry state; interval = tau x min predicted LET",
+  "Each node runs EKF neighbour-motion predictor and local Q-table",
+  "Data forwarded hop-by-hop with implicit ACK and retransmission timer"
+ ],
+ "algorithm": [
+  "Metrics: residual energy, distance progress, link expiration time (LET)",
+  "Entropy weight method sets metric weights per decision",
+  "Q-values initialised from hop-layer topology, not zero",
+  "Sender picks next hop with max Q; reward per Eq. 12",
+  "No overheard forward before timeout -> retransmit"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "All numbers confirmed (Figs. 7, 8, 10, 16); sources added",
+  "Data Availability: 'included in the article'; no data link, so No"
+ ]
 }

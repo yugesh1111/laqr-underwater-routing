@@ -37,13 +37,13 @@
  ],
  "key_results": [
   "QVR 6% at 3000 flows (text); Fig. 8a shows ~10%",
-  "QVR -62.5/-77.8/-88% vs DSR-SDN/QLFR/QERP",
-  "Residual energy 0.76; +117.4% vs QLFR, +26.7% vs DSR-SDN",
-  "CASM response time -35/-20/-50% vs ElastiCon/BalCon/ESMLB",
-  "Control path latency -16.4% average vs ESMLB",
+  "QVR -62.5/-77.8/-88% vs DSR-SDN/QLFR/QERP at 3000 flows (text)",
+  "Residual energy 0.76; +26.7/117.4/153.3% vs DSR-SDN/QLFR/QERP (text)",
+  "CASM response time -35/-20/-50% vs ElastiCon/BalCon/ESMLB (Fig. 5)",
+  "Control path latency -16.4% average vs ESMLB (Fig. 6)",
   "PDR ~0.9, delay ~1.5 s with CASM+SQAR (Fig. 10)",
-  "Framework QVR <5%, load-balancing rate >90%",
-  "SARSA converges in fewer episodes than Q-learning with QoS"
+  "Framework QVR <5%, load-balancing rate >90% (Fig. 11)",
+  "SARSA converges in fewer episodes than Q-learning with QoS (Fig. 9)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -66,11 +66,31 @@
  ],
  "expected_gain": [
   "Not comparable: QoS violation metric, centralised SDN",
-  "Shows QLFR used as baseline in IoTJ; supports our base choice"
+  "Shows QLFR (GLOBECOM 2019 version) used as a baseline in IoTJ"
  ],
  "similarity": 70,
  "similarity_reason": "RL (SARSA) UASN routing with loss term; centralised, single-path, static",
  "group": "green",
- "best_finding": "IoTJ 2023 benchmarks QLFR and finds it weak on QoS and energy.",
- "annotated_pdf": "pdfs/annotated/P16_annotated.pdf"
+ "best_finding": "IoTJ 2023 benchmarks QLFR (GLOBECOM 2019 version) and finds it weak on QoS and energy.",
+ "annotated_pdf": "pdfs/annotated/P16_annotated.pdf",
+ "method_name": "SQAR (with CASM)",
+ "architecture": [
+  "Centralised SDN: data, control, application planes",
+  "Static underwater nodes as switches; controllers on surface ships",
+  "Master, pri-slave, sec-slave controllers per subdomain",
+  "In-band control over acoustic links; OpenFlow flow tables"
+ ],
+ "algorithm": [
+  "CASM migrates switches to minimise control-path latency",
+  "SARSA on-policy update (Eq. 13) at controller",
+  "Reward (Eq. 14): delay, queue, loss, bandwidth, per-flow weights",
+  "Softmax next-hop choice; temperature decays linearly",
+  "Chosen path pushed to switches as flow tables"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "Baseline QLFR is the GLOBECOM 2019 localisation-free QLFR, not IoTJ 2021",
+  "Corrected best_finding and expected_gain to say so",
+  "Added figure sources; added QERP +153.3% energy figure"
+ ]
 }

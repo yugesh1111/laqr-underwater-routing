@@ -31,10 +31,10 @@
   "baselines: MADDPG, MADDPG/S-MADDPG with obstacle reward"
  ],
  "key_results": [
-  "S-MADDPG converges fastest for 2-10 AUVs (Figs. 6-9)",
-  "Sc ≈ 93-97 vs ≈ 48-66 (MADDPG) at 3,000 rounds",
-  "At 15,000 rounds MADDPG_I slightly beats S-MADDPG_I",
-  "Obstacle reward in training causes unstable, lower reward"
+  "S-MADDPG converges fastest for 2-10 AUVs vs MADDPG and _Ob variants (Figs. 6-9)",
+  "Sc ≈ 93-97 (S-MADDPG_I) vs ≈ 48-66 (MADDPG) at 3,000 rounds (Fig. 11)",
+  "At 15,000 rounds MADDPG_I slightly beats S-MADDPG_I (Fig. 12)",
+  "Obstacle reward in training causes unstable, lower reward (Figs. 6-9)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -56,5 +56,22 @@
  "similarity_reason": "Multi-AUV tracking path planning with MARL; no routing or link modelling",
  "group": "yellow",
  "best_finding": "Removing rare-event penalties from the reward and handling them by rule sped up RL convergence.",
- "annotated_pdf": "pdfs/annotated/P40_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P40_annotated.pdf",
+ "method_name": "ISD-MARL / S-MADDPG (ITPPS)",
+ "architecture": [
+  "SDN-style layers: USV global controller, LC-AUV local, C-AUV execution",
+  "LC-AUV broadcasts obstacle-avoidance interrupt to its C-AUV cluster",
+  "Centralised training, decentralised execution (MADDPG-based)"
+ ],
+ "algorithm": [
+  "S-MADDPG: action noise biased toward target direction (Eqs. 6-9)",
+  "Extra actor loss toward local-observation action (Eqs. 10-11)",
+  "Reward: tracking distance, cluster spacing, connectivity (λ2 of Laplacian)",
+  "Obstacle event interrupts policy; velocity projected onto obstacle tangent"
+ ],
+ "cluster": "Other UASN applications (tracking, trust, security, signal processing)",
+ "verification_notes": [
+  "Fig. 11/12 Sc values checked against bar charts; added figure sources",
+  "Actor loss equations cited as Eqs. 10-11 (paper text)"
+ ]
 }

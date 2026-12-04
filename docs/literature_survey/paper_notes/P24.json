@@ -32,10 +32,10 @@
   "Baselines: VBF, EEGNBR, GEDAR, Multi-Shortest"
  ],
  "key_results": [
-  "ETE reliability 0.9-0.98 across all grid sizes",
-  "Multi-Shortest ~0.9; others fall to ~0.45-0.7 at 7x7",
-  "Highest median lifetime, ~20-25 Du-epochs",
-  "Delay similar to others; MAC delay excluded"
+  "LRP ETE reliability 0.9-0.98 across 3x3 to 7x7 grids (text, Fig. 11)",
+  "Multi-Shortest ~0.9; GEDAR ~0.45, VBF/EEGNBR ~0.67 at 7x7 (Fig. 11e)",
+  "Highest median lifetime; ~20,000-25,000 packets (20-25 Du epochs) (Fig. 10)",
+  "ETE delay similar to GEDAR/EEGNBR/Multi-Shortest; VBF highest; MAC delay excluded (Fig. 12)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -60,5 +60,24 @@
  "similarity_reason": "Non-RL UASN multipath; sizes per-hop link sets to reliability target",
  "group": "yellow",
  "best_finding": "Per-hop target Th^(1/hops) to size link sets; close to our per-hop sizing.",
- "annotated_pdf": "pdfs/annotated/P24_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P24_annotated.pdf",
+ "method_name": "LRP",
+ "architecture": [
+  "Source routing on hop-count graph built from hello/topology discovery",
+  "Source selects activated node/link set per hop each epoch",
+  "Activated sets and links carried in data-packet header",
+  "TDMA slot schedule plus Zigzag decoding; collisions assumed avoided"
+ ],
+ "algorithm": [
+  "Max-min residual energy over candidate link subsets (Eq. 7)",
+  "Per-hop reliability >= Th^(1/hops), Markov-chain ETE estimate",
+  "At least two activated links per hop (percolation multipath)",
+  "Power control and up to 3 retries for link success 0.9",
+  "Energy flag bans low-energy nodes; recursive void recovery"
+ ],
+ "cluster": "Other routing (link-quality, layered, SDN, void-avoidance, cross-medium)",
+ "verification_notes": [
+  "Refined key_results with per-baseline values read from Fig. 11e and sources",
+  "Lifetime number tied to text: 20,000-25,000 packets"
+ ]
 }

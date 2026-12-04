@@ -1,0 +1,127 @@
+{
+ "_about": "Novelty decision and survey gaps for Review 0. Written after reading all 62 available papers in full and re-checking the closest ones against their PDFs (Dec 2026). Used by build_survey_xlsx.py and the Review 0 report.",
+ "contributions": [
+  {
+   "id": "N1",
+   "name": "Rank-attributed, censored implicit-ACK link estimator",
+   "verdict": "KEPT (narrowed)",
+   "claim": [
+    "Sender learns each candidate's reception probability from the order of overheard data forwards",
+    "First forwarder overheard = received; better-ranked candidates = not received; worse-ranked = censored",
+    "Proof: unbiased under perfect overhearing, never biased upwards otherwise (Theorem 1)",
+    "Zero extra packets or header bytes; feels data-time MAC collisions",
+    "Validated against 7.3 million per-packet ns-3 ground-truth samples"
+   ],
+   "prior": [
+    ["P09 CARMA (JSAC 2019)", "Receiver counts all overheard packets from each neighbour (data included) over a sliding window; estimates shipped back in a header of up to 30 B. No rank attribution, no censoring analysis."],
+    ["P07 QELAR (TMC 2010)", "Overheard next-hop forward = implicit ACK; link success estimated from that history. Single designated next hop, no MAC."],
+    ["P12 IR2P (IoTJ 2026)", "Success ratio per link from overheard next-hop forwards. Single next hop, no MAC model."],
+    ["P10 CAMP (IoTJ 2025)", "Overheard forward acts as implicit ACK for ant-colony link quality. Source-chosen paths, 42 nodes."],
+    ["P01 LQ-T2OR (TGCN 2026)", "Labels from overheard FIB/DATA, but they train a void-risk classifier; link probability is an oracle physical model."]
+   ],
+   "why_new": [
+    "No surveyed paper infers several candidates' outcomes from one holding-time forward order",
+    "No surveyed paper treats lower-ranked candidates as censored or proves the estimator's bias",
+    "Full-text search of all 62 PDFs: no 'censor', no rank-attributed implicit ACK"
+   ],
+   "not_claimed": "Learning link quality from overheard data traffic in general (CARMA, QELAR, IR2P, CAMP already do)."
+  },
+  {
+   "id": "N2",
+   "name": "Common-mode loss floor: measured candidate-loss correlation and Theorem 2",
+   "verdict": "KEPT (replaces 'adaptive forwarder count')",
+   "claim": [
+    "First measurement of candidate-loss correlation in underwater anypath routing",
+    "Under load a whole hop fails up to 2.4x more often than independent losses predict",
+    "Up to 13% of copies lost to interference shared by every candidate: more candidates cannot remove it",
+    "Theorem 2 (persistence model, fitted 0.43-0.50): one retry is a partly independent second draw",
+    "Predicts held-out retry failure twice as accurately as independent or fully persistent models",
+    "Explains why every hop-local sizing rule saturates at the best fixed list length"
+   ],
+   "prior": [
+    ["P15 BGOR (TCOMM 2025)", "Adds relays until 1 - prod(1 - p) >= 0.9: assumes independent candidate losses."],
+    ["P04 QLFR, P09 CARMA, P10 CAMP, P17 ORDT, P27 HydroCast, P29 SectOR, P11 ETTOR", "All compute hop success as a product of independent candidate failures."]
+   ],
+   "why_new": [
+    "Full-text search of all 62 PDFs: no correlated, common-mode or joint candidate loss",
+    "Correlated losses are known only in terrestrial OR (Basalamah 2012), not in UASNs"
+   ],
+   "not_claimed": "Per-hop candidate-set sizing itself."
+  }
+ ],
+ "dropped": [
+  {
+   "name": "Adaptive (per-hop) forwarder count to a reliability target",
+   "verdict": "NOT CLAIMED as new",
+   "why": [
+    "P15 BGOR (2025) sizes each hop's relay set to 1 - prod(1 - p) >= 0.9",
+    "P09 CARMA (2019) learns relay-set size per retransmission attempt",
+    "P10 CAMP (2025) and P17 ORDT (2023) size paths/forwarders to a reliability target",
+    "Outside the survey: Li et al. 2018 (vehicular), Naderi et al. 2026 (Q-learning set size)"
+   ],
+   "kept_as": "A mechanism of LAQR-E, driven by N1's estimates; our measurement shows no hop-local rule beats the best fixed length, which N2 explains."
+  },
+  {
+   "name": "Duplicate suppression (audibility gating, progress memory)",
+   "verdict": "NOT CLAIMED as new",
+   "why": [
+    "P31 DBR (2008): holding time plus overhearing cancels duplicates",
+    "P27 HydroCast / P30 VAPR: choose only mutually audible candidates (pairwise < R)",
+    "P17 ORDT: Reuleaux-triangle region so candidates monitor each other",
+    "P13 TROR: probe handshake avoids hidden-terminal duplicates",
+    "P01 LQ-T2OR: distributed holding-time coordination suppresses redundant forwarding"
+   ],
+   "kept_as": "Engineering components of LAQR-E, plus a measured observation (about 33 forwarders per packet in holding-time anypath)."
+  }
+ ],
+ "gaps": [
+  {
+   "id": "G1",
+   "gap": "Link quality is modelled, beaconed or ignored, so it is blind to data-time MAC collisions",
+   "papers": ["P01", "P02", "P04", "P06", "P15", "P22", "P27"],
+   "evidence": "P02: with equal link models, its PDR gain over RLOR shrinks to about 1%; P19: under CSMA collisions QLFR falls to about 0.53 delivery",
+   "ours": "N1: estimator learns from overheard data forwards, so collisions are counted",
+   "how_much": "Beacon-based reliability-targeted router loses 23-45 points to QLFR in ns-3; the estimator closes this gap"
+  },
+  {
+   "id": "G2",
+   "gap": "No MAC or collision model in the evaluation",
+   "papers": ["P01", "P04", "P06", "P07", "P12", "P22", "P05"],
+   "evidence": "Most RL routing papers use custom simulators with i.i.d. error rates or binary range",
+   "ours": "ns-3.44 UAN with ALOHA and UanMacCw, Thorp loss, ambient noise, fading calibrated on measured sea-trial channels",
+   "how_much": "Setup passes 54/54 first-principles checks; regression test reproduces results exactly"
+  },
+  {
+   "id": "G3",
+   "gap": "Candidate losses assumed independent when sizing or scoring candidate sets",
+   "papers": ["P04", "P09", "P10", "P11", "P15", "P17", "P27", "P29"],
+   "evidence": "Every reliability formula in the survey is 1 - prod(1 - p_i)",
+   "ours": "N2: measured correlation and Theorem 2; LAQR-E adds one implicit-ACK retry instead of more candidates",
+   "how_much": "Retry halves hop failure under load; LAQR-E never worse than QLFR in 64 comparisons"
+  },
+  {
+   "id": "G4",
+   "gap": "One global or fixed candidate count",
+   "papers": ["P04", "P06", "P19", "P31"],
+   "evidence": "QLFR: one list length set by sink PDR feedback; PCQR: always two forwarders; DBR: global depth threshold",
+   "ours": "Per-hop lists sized to a target rho (prior art in BGOR/CARMA), but on N1's measured estimates",
+   "how_much": "Reaches the best fixed length at light and heavy load; QLFR's own adaptation falls 3.1 points short"
+  },
+  {
+   "id": "G5",
+   "gap": "Hidden candidates create duplicate forwards; fixes need 2-hop maps, extra packets or special hardware",
+   "papers": ["P01", "P06", "P13", "P15", "P19", "P27", "P30", "P31"],
+   "evidence": "HydroCast (Fig. 7): with DBR-style candidate sets, the chance of hidden-terminal (redundant) forwarding exceeds 60%",
+   "ours": "Audibility gating and progress memory: candidate-side, zero bytes, any holding-time protocol (engineering, not claimed as new)",
+   "how_much": "Energy 0.76-0.80x with gating; progress memory + 2nd retry: +3.9 to +4.4 points delivery at 0.97x energy"
+  },
+  {
+   "id": "G6",
+   "gap": "Weak, non-reproducible evaluation: small static networks, old baselines, no code",
+   "papers": ["P05", "P09", "P10", "P12", "P19", "P22"],
+   "evidence": "Only 2 of 62 papers release code (P23 Aqua-Sim FG, P54 DR-DLMA); many test at 40-100 static nodes",
+   "ours": "100-500 mobile nodes; QLFR, QLFR+R, QLFR-SR, QLAR, LQ-T2OR, LQARP, DBR; held-out seeds, paired 95% CIs; all code released",
+   "how_much": "Density sweep, 500 nodes: LAQR-E 0.95, QLFR 0.86, LQ-T2OR 0.68, QLAR 0.38, LQARP 0.36"
+  }
+ ]
+}

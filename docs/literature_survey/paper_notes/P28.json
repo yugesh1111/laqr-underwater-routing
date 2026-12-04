@@ -35,10 +35,11 @@
   "baselines: DBR, DVOR"
  ],
  "key_results": [
-  "Heuristics near BB optimum with far less computation",
-  "Lowest PLR across packet size, speed, AUV count",
-  "Energy 84.95%/82.33% below DBR/DVOR with P regulation",
-  "Average VoI 1.50 vs 4.10 (no P reg), 13.12 DBR"
+  "Heuristics near BB optimum VoI with far less computation (Fig. 6)",
+  "Lowest PLR across packet size, speed, AUV count vs DBR/DVOR (Fig. 9)",
+  "Energy 84.95%/82.33% below DBR/DVOR with P regulation (Fig. 10)",
+  "Without P regulation: 67.49%/61.82% below DBR/DVOR (Fig. 10)",
+  "Average VoI 1.50 vs 4.10 (no P reg), 11.13 DVOR, 13.12 DBR (Fig. 11g)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -65,5 +66,24 @@
  "similarity_reason": "Non-RL UASN routing with link-reliability under mobility; centralised single path",
  "group": "yellow",
  "best_finding": "Predicting link breaks from mobility before forwarding cuts packet loss sharply.",
- "annotated_pdf": "pdfs/annotated/P28_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P28_annotated.pdf",
+ "method_name": "AFA-ACO-BB",
+ "architecture": [
+  "Centralised: base station collects AUV positions/velocities via info packets",
+  "AUVs in 4 depth layers at 20-23 kHz; one surface sink",
+  "Route computed centrally; per-hop return packet confirms reception",
+  "Undelivered data cached in AUV until surfacing"
+ ],
+ "algorithm": [
+  "Curved-ray delay model under constant sound-speed gradient",
+  "Per-route cumulative BER (BPSK, same-layer interference) and AoI",
+  "Minimise VoI = (1-zeta) BER + zeta AoI",
+  "Branch-and-bound optimum; fish-swarm/ant-colony hybrid heuristic with phi(R)",
+  "Power regulation for links predicted to exceed range"
+ ],
+ "cluster": "Other routing (link-quality, layered, SDN, void-avoidance, cross-medium)",
+ "verification_notes": [
+  "Confirmed 84.95/82.33% and VoI values from Fig. 10/11g annotations; added 67.49/61.82% and DVOR VoI",
+  "Added figure sources"
+ ]
 }

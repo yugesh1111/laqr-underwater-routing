@@ -18,6 +18,24 @@
   "Peak AoI splits into trajectory and waiting-time terms",
   "Adaptive search of queue limit M minimises waiting time"
  ],
+ "method_name": "Multi-AUV AoI-aware collection with adaptive queue limit (unnamed)",
+ "architecture": [
+  "Clustered IoUT nodes; one H-AUV per cluster at fixed hover height",
+  "Single V-AUV shuttles data from H-AUVs to surface",
+  "H-AUVs queue at V-AUV: limited-service vacation queue",
+  "Trajectories planned offline by each H-AUV"
+ ],
+ "algorithm": [
+  "H-AUV path as shortest Hamiltonian path, solved by GA",
+  "Model hand-off as limited-service M/G/1 vacation queue",
+  "Peak AoI = trajectory time + queue waiting time",
+  "Algorithm 1: iteratively adjust queue limit M to minimise waiting time"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Added figure sources, M=5 AoI value, packet-length result (Figs. 9-10)",
+  "Energy value refined 1.1e6 -> ~1.15e6 J (Fig. 8)"
+ ],
  "data_source": [
   "Simulator: MATLAB",
   "Channel model: Thorp + Wenz noise, k=1.5, 3-dB band capacity",
@@ -31,9 +49,10 @@
   "baselines: single AUV; multi-AUV with fixed M=3,4,5"
  ],
  "key_results": [
-  "Fixed M=3/4/5 unstable beyond λ=0.62/0.82/1.03 per min",
-  "Peak AoI ~3900 s vs ~5900 single AUV at h=10 m",
-  "Energy ~1.1e6 J vs ~1.8e6 J single AUV (Fig. 8)"
+  "Fixed M=3/4/5 unstable beyond λ=0.62/0.82/1.03 per min (Fig. 6)",
+  "Peak AoI ~3900 s vs ~5900 single AUV, ~7600 M=5 at h=10 m (Fig. 11)",
+  "Energy ~1.15e6 J vs ~1.8e6 J single AUV at low λn (Fig. 8)",
+  "Lower peak AoI and energy for all packet lengths 128-1536 bit (Figs. 9-10)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

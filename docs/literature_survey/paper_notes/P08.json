@@ -18,7 +18,7 @@
   "RL-OR listed: QLFR, RLOR, DROR, ROEVA, EDORQ, QBOR, SROA",
   "Other Q-routing: SAQR, EPO-Q, QL-EEBDG, QTAR, PCAQR, QHUC, DQIR",
   "Section 12 pools reported values into Figs 13-15",
-  "QLFR misnamed 'localization-free' and filed under localization"
+  "QLFR filed under localization theme (it is localization-free)"
  ],
  "data_source": [
   "Simulator: lists AUVNetSim, NS3, Matlab, AquaSim (no per-study setup)",
@@ -31,12 +31,12 @@
   "Figures compare values taken from different source papers"
  ],
  "key_results": [
-  "SAQR PDR 92-98% (pooled, Fig. 14c)",
-  "RL family PDR 89-99% (EESSA, MC-DBR, MLRS-RL)",
-  "DL-HDBT PDR 78-83%; DRL-SL up to ~0.97",
-  "DMARL PDR >90% only with <14 neighbours",
-  "Claims RL 97% vs DL 96% PDR; no statistics",
-  "Unitless 'latency ratios'; acronyms mis-expanded"
+  "SAQR PDR 92-98% (pooled, Sec. 12.7, Fig. 14c)",
+  "RL family PDR 89-99% (EESSA, MC-DBR, MLRS-RL) (Fig. 14d)",
+  "DL-HDBT PDR 78-83% (Fig. 14b); DL-MAC/DRL-SL 0.78-0.97 (Fig. 14a)",
+  "DMARL PDR >90% only with <14 neighbours (Sec. 10.22)",
+  "Claims RL 97% vs DL 96% PDR; no statistics (Sec. 16)",
+  "Unitless 'latency ratios'; acronyms mis-expanded (Sec. 12)"
  ],
  "code_available": "No",
  "data_available": "No",
@@ -64,5 +64,23 @@
  "similarity_reason": "AI/RL routing survey for UANs; lists QLFR and RL-OR family, no new method",
  "group": "green",
  "best_finding": "Catalogue of RL opportunistic routing (QLFR, RLOR, DROR, ROEVA, EDORQ, QBOR, SROA) for related work; numbers unreliable.",
- "annotated_pdf": "pdfs/annotated/P08_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P08_annotated.pdf",
+ "method_name": "Survey",
+ "architecture": [
+  "Literature survey; no system architecture of its own",
+  "Organises ~60 schemes into eight themes with per-protocol tables",
+  "Section 12 pools values from source papers into Figs. 13-15"
+ ],
+ "algorithm": [
+  "Taxonomy: AI, ML, RL, Q-learning, DL, DRL, fuzzy routing",
+  "Per protocol: contribution, strengths, limits (Tables 1-15)",
+  "No new algorithm or experiment"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Removed 'QLFR misnamed localization-free': QLFR's own abstract uses that name",
+  "DRL-SL figure 'up to ~0.97' is the DL-MAC/DRL-SL range 0.78-0.97; reworded",
+  "Data availability statement confirmed: 'No data was used'",
+  "Added section/figure sources"
+ ]
 }

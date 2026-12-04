@@ -32,11 +32,12 @@
   "Baselines: GEDAR, HAMA"
  ],
  "key_results": [
-  "PDR ~0.86 (100) to ~0.98 (600) (Fig. 10)",
-  "GEDAR PDR 0.62-0.92; HAMA 0.75-0.95",
-  "4 candidates give PDR ~0.95; little gain beyond (Fig. 7)",
-  "Delay ~500-650 s, AUV-dominated (Fig. 11)",
-  "Energy ~90-130 J vs GEDAR up to ~250 J"
+  "PDR ~0.86 (100) to ~0.98 (600 nodes) (Fig. 10)",
+  "GEDAR PDR 0.62-0.92; HAMA 0.75-0.95 (Fig. 10)",
+  "4 candidates give PDR ~0.95; little gain beyond (Fig. 7, text)",
+  "Delay ~505-655 s vs GEDAR ~640-770 s, HAMA ~890 s (Fig. 11)",
+  "Energy ~90-130 J vs GEDAR up to ~250 J (Fig. 12)",
+  "Jain fairness ~0.91-0.98, highest of three (Fig. 13)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -62,5 +63,24 @@
  "similarity_reason": "UASN OR with link-PDR modelling and optimised forwarder count",
  "group": "green",
  "best_finding": "Forwarder count chosen to minimise delay subject to P_F >= P_re; saturates near 4.",
- "annotated_pdf": "pdfs/annotated/P17_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P17_annotated.pdf",
+ "method_name": "ORDT",
+ "architecture": [
+  "Tethered nodes at fixed depths; gateway nodes collect data",
+  "AUV on spiral trajectory collects from gateways",
+  "Directional multi-beam transducers; beams ranked toward gateway",
+  "Periodic beacons give neighbour position, energy, PDR"
+ ],
+ "algorithm": [
+  "Primary/auxiliary forwarding regions from beam priority",
+  "Fuzzy utility: distance, angle, link PDR, residual energy",
+  "n* minimises expected time s.t. P_F >= P_re (Eq. 8)",
+  "n* solved heuristically by particle swarm optimisation",
+  "Holding timer by priority; ACK to sender suppresses others"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Refined delay range and added baseline delays (Fig. 11)",
+  "Added fairness result and figure sources"
+ ]
 }

@@ -19,6 +19,25 @@
   "ALM for node rates; closed form for AUV CPU frequency",
   "M/G/1 vacation queue for V-AUV waiting time"
  ],
+ "method_name": "Lyapunov/PSO joint power, computing and trajectory scheme (unnamed)",
+ "architecture": [
+  "Clustered IoUT nodes; one horizontal H-AUV collects per cluster",
+  "Vertical V-AUV ferries H-AUV data to surface",
+  "H-AUV computes (compresses) data; FDMA acoustic uplinks from nodes",
+  "Centralised per-slot optimisation of power, CPU frequency, trajectory"
+ ],
+ "algorithm": [
+  "Model currents as Lamb vortices from simplified Navier-Stokes",
+  "PSO trajectory with vortex-distance penalty (Algorithm 1)",
+  "Lyapunov drift-plus-penalty decouples per-slot problem",
+  "Augmented Lagrange multiplier for node rates; closed-form AUV CPU frequency",
+  "Limited-service M/G/1 vacation queue models V-AUV waiting time"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "EE baseline clarified: 4.3e4 is unoptimised MEN, not Greedy (Fig. 6)",
+  "Added figure sources to all key results"
+ ],
  "data_source": [
   "Simulator: unnamed numerical simulation (not stated)",
   "Channel model: LOS, Thorp + Wenz noise, Shannon capacity, FDMA",
@@ -32,10 +51,10 @@
   "baselines: Greedy shortest path; MEN/MEA/MTES weightings"
  ],
  "key_results": [
-  "Optimised MEN EE ~6.6e4 vs 4.3e4 bit/J at 19.5 kbps",
-  "Risk index 0.079 (MEN/MEA) vs 0.61 Greedy at α0=2500",
-  "Larger V: higher EE but longer queues and AoI",
-  "Greedy gives lowest AoI; MEN highest"
+  "Optimised MEN EE ~6.6e4 vs ~4.3e4 bit/J unoptimised MEN at ~19.5 kbps (Fig. 6)",
+  "Risk index 0.079 (MEN/MEA) vs 0.61 Greedy at α0=2500 (Fig. 5)",
+  "Larger V: higher EE but longer queues and AoI (Figs. 7, 9, 11)",
+  "Greedy gives lowest AoI; MEN longest path, larger AoI (Fig. 11, text)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

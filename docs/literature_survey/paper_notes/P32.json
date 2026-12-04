@@ -30,11 +30,12 @@
   "baselines: AB-MAC, AST-TDMA, TDMA, slotted ALOHA"
  ],
  "key_results": [
-  "ROR 1.28-1.47 vs 1.55-1.62 TDMA family",
-  "Slotted ALOHA ROR ~6 from contention collisions",
-  "Uplink utilisation >40% vs <10% baselines",
-  "PADF 0.8-1.0 vs 0.06-0.36 baselines",
-  "Delay similar to AB-MAC (~310 s at 32 AUVs)"
+  "ROR 1.28 (8 AUVs) to 1.47 (32) vs 1.55-1.62 AB-MAC/AST-TDMA/TDMA (Fig. 7c)",
+  "Slotted ALOHA ROR ~6 from contention collisions (Fig. 7c)",
+  "Uplink utilisation >40% at 32 AUVs vs <10% baselines (Fig. 7b)",
+  "PADF 0.8-1.0 vs 0.25 to <0.06 TDMA family, 0.13-0.36 ALOHA (Fig. 7d)",
+  "Delay <320 s, similar to AB-MAC (~310 s); AST-TDMA ~80% higher (Fig. 7a)",
+  "Delivered packets 2311 vs <=1832 baselines at 1.5 km (Fig. 9a)"
  ],
  "collision_notes": [
   "Contention-free scheduling avoids collisions and hidden/exposed nodes",
@@ -65,5 +66,24 @@
  "similarity_reason": "Underwater MAC scheduling; single hop, no routing",
  "group": "yellow",
  "best_finding": "Under contention, slotted ALOHA needs ~6 transmissions per delivery; collisions dominate cost.",
- "annotated_pdf": "pdfs/annotated/P32_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P32_annotated.pdf",
+ "method_name": "Propagation-aware scheduling MAC (unnamed)",
+ "architecture": [
+  "Centralised: mothership/BS schedules swarmed AUVs, single hop",
+  "Frame: beacon, uplink status, downlink ACK, data subframes",
+  "Uplink split into areas, one per AUV group (4 groups)",
+  "Beacon also synchronises AUVs; no routing"
+ ],
+ "algorithm": [
+  "Sort group members by propagation delay to BS",
+  "Assign transmission offsets in sorted order (Eqs. 5-8)",
+  "Guard time separates consecutive receptions",
+  "Failed transmission restarts from next beacon",
+  "M/G/1 analysis of delay and uplink utilisation"
+ ],
+ "cluster": "MAC, scheduling and cross-layer",
+ "verification_notes": [
+  "Abstract's 'delay reduced by over 80%' is vs AST-TDMA only; delay roughly equals AB-MAC (Fig. 7a)",
+  "Expanded PADF baseline ranges per text; added delivered-packet result and sources"
+ ]
 }

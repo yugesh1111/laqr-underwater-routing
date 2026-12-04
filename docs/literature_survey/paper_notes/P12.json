@@ -33,10 +33,11 @@
   "baselines: VBF, HH-VBF"
  ],
  "key_results": [
-  "Packet loss ~8% vs VBF ~30%, HH-VBF ~40% at 600",
-  "Delay ~14 s, 76% below VBF at 600 nodes",
-  "Energy per packet ~5 J vs ~36-44 J",
-  "Hop count ~7 vs 19-24"
+  "Packet loss ~8% vs VBF ~30%, HH-VBF ~40% at 600 nodes (Fig. 5)",
+  "Delay ~14 s; 76%/69% below VBF/HH-VBF at 600 nodes (Fig. 7)",
+  "Energy per packet ~5 J vs ~36 J (HH-VBF), ~44 J (VBF) (Fig. 8)",
+  "Hop count ~7 vs ~19 (HH-VBF), ~24 (VBF) at 600 nodes (Fig. 6)",
+  "Throughput ~12 packets per unit time, highest of three (Fig. 9)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -62,5 +63,24 @@
  "similarity_reason": "Q-learning UASN routing learning link success via implicit ACK; single path, not OR",
  "group": "green",
  "best_finding": "Learns per-link success ratio from overheard forwards (implicit ACK) - closest prior to our estimator.",
- "annotated_pdf": "pdfs/annotated/P12_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P12_annotated.pdf",
+ "method_name": "IR2P",
+ "architecture": [
+  "Distributed; one surface sink with radio link to satellite",
+  "Anchored seabed sources plus relays at layered depths",
+  "Header carries V-value, residual energy, cluster energy, link quality, sender ID",
+  "Nodes know own 3-D position and sink position"
+ ],
+ "algorithm": [
+  "State = node holding packet; action = forward to neighbour",
+  "Reward: -cost - energy - distance-to-sink - link-quality terms (Eq. 28)",
+  "Success probability = latest link success ratio R(si,sj) (Eq. 42)",
+  "Next hop = argmax Q; implicit ACK by overhearing forward",
+  "Three retries, then reselect; convex multi-band power allocation"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "Added figure sources to key results",
+  "Added HH-VBF 69% delay figure and throughput result from text"
+ ]
 }

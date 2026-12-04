@@ -32,12 +32,12 @@
   "Baselines: VBF, DBR, FBR, each +modified COPE"
  ],
  "key_results": [
-  "Throughput +~10% (COPE), +~20% (ORENC) on average",
-  "VBF+ORENC still +15% throughput",
-  "PDR FBR+ORENC 97.3% vs FBR 65.4% (2 flows)",
-  "PDR DBR+ORENC 86.7% vs DBR 65.7% (2 flows)",
-  "Mean delay FBR 1.31 s vs ORENC 15.3 s",
-  "Energy ORENC > COPE > baseline"
+  "Throughput +~10% (modified COPE), +~20% (ORENC) on average (abstract)",
+  "VBF+ORENC still +15% throughput over VBF (text, Fig. 12)",
+  "PDR FBR+ORENC 97.3% vs FBR 65.4% (2 flows) (Fig. 13c)",
+  "PDR DBR+ORENC 86.7% vs DBR 65.7% (2 flows) (Fig. 13b)",
+  "Mean delay FBR 1.31 s vs FBR+ORENC 15.3 s (Fig. 16)",
+  "Energy ORENC > COPE > baseline (Fig. 17)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -63,5 +63,23 @@
  "similarity_reason": "Non-RL UASN OR cross-layer with BER-based link-aware timer",
  "group": "yellow",
  "best_finding": "PHY BER of overheard packets gives free link quality for holding timers.",
- "annotated_pdf": "pdfs/annotated/P21_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P21_annotated.pdf",
+ "method_name": "ORENC",
+ "architecture": [
+  "Distributed cross-layer coding layer over VBF, DBR or FBR",
+  "4 sources at 1 km depth, 4 surface sinks, mobile relays",
+  "Broadcast-only MAC; promiscuous overhearing, no control exchange",
+  "Relays keep queues O (original), E (encoded), F (forwarded)"
+ ],
+ "algorithm": [
+  "Code XOR pairs when O differs from F; no reception reports",
+  "ORENC pairs packets with near-orthogonal destination vectors",
+  "Timer mu = alpha*avg BER + beta*distance ratio",
+  "BER read from PHY of cached same-destination packets",
+  "Lower-priority nodes cancel on overheard forward"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Added figure sources; no factual errors found"
+ ]
 }

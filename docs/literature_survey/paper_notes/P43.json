@@ -31,11 +31,11 @@
   "baselines: DDPG only"
  ],
  "key_results": [
-  "Profit 93,200 vs 79,600 (DDPG) at Rr = 8 m",
-  "Profit 70,000 vs 57,200 (DDPG) at Rr = 4 m",
-  "Overflow 19 → 7 times, 1 → 4 AUVs at 120 devices",
-  "4 AUVs: no overflow for site side < 160 m",
-  "Distance penalty a = 0.2 chosen from 40 Monte Carlo runs"
+  "Profit 93,200 (MAISAC) vs 79,600 (DDPG) at Rr = 8 m (Fig. 10)",
+  "Profit 70,000 (MAISAC) vs 57,200 (DDPG) at Rr = 4 m (Fig. 10)",
+  "Overflow ~19 → 7 times, 1 → 4 AUVs at 120 devices (Fig. 8)",
+  "4 AUVs: no overflow for site side < 160 m (Fig. 7)",
+  "Distance penalty a = 0.2 chosen from 40 Monte Carlo runs (Fig. 4)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -59,5 +59,22 @@
  "similarity_reason": "RL AUV data collection; uses acoustic link rate but no routing",
  "group": "yellow",
  "best_finding": "Urgency = generation rate × buffer fill is a simple, useful priority signal for delivery.",
- "annotated_pdf": "pdfs/annotated/P43_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P43_annotated.pdf",
+ "method_name": "MAISAC",
+ "architecture": [
+  "Multiple AUVs collect data from static IoUT devices; no relaying",
+  "Distributed training, decentralised execution: one SAC agent per AUV",
+  "AUV hovers near target device and collects via acoustic link"
+ ],
+ "algorithm": [
+  "Urgency q = λ·Q/Qmax; target priority subtracts distance penalty a·d",
+  "Independent SAC per AUV with twin critics and auto-tuned entropy",
+  "Reward: link rate, energy, data collected, safety, overflow",
+  "Lamb-vortex currents drive drag-based hover and move energy"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Fig. 10 values confirmed; baseline named on each bullet",
+  "Added figure sources to all key_results"
+ ]
 }

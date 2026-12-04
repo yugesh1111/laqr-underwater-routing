@@ -21,6 +21,23 @@
   "DS-evidence and Beta-trust relay selection reviewed",
   "Open issues: overhead, cross-layer, sea trials, bootstrapping"
  ],
+ "method_name": "Survey",
+ "architecture": [
+  "Survey of trust management for UWSNs; no system proposed",
+  "Covers centralised (base station/fusion) and distributed node-level trust",
+  "Trust used in routing, clustering, localisation and data aggregation"
+ ],
+ "algorithm": [
+  "Collect direct and indirect evidence: data, link, node behaviour",
+  "Evaluate trust: weighted sum, logic, probability/statistics, cloud, ML/RL",
+  "Propagate, update and redeem trust over time",
+  "Select relays or cluster heads by trust value"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Key results reworded to paper's own verdicts; added section sources",
+  "Sea-trial claim tied to the two cited field-tested works"
+ ],
  "data_source": [
   "Simulator: none (survey)",
   "Channel model: qualitative only (1500 m/s, 10 Hz-100 kHz)",
@@ -31,10 +48,10 @@
   "Table V lists ~35 trust models by method and update rule"
  ],
  "key_results": [
-  "RL trust adapts online but trains slowly (verdict)",
-  "Weighted-sum simple but inaccurate under uncertainty",
-  "Few trust schemes sea-tested; most simulation only",
-  "Trust evidence flooding adds overhead; rarely quantified"
+  "RL/Q-learning trust adapts online but needs long training (Sec. VI-7)",
+  "Weighted-sum simple but weak under complexity and uncertainty (Sec. VI-7)",
+  "Only a few trust proposals ([103], [51]) tested at sea (Sec. VII-8)",
+  "Flooding trust evidence adds overhead; not adequately addressed (Sec. VII-6)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

@@ -3,7 +3,7 @@
  "title": "Towards the Underwater Internet of Things for Subsea Oil and Gas Monitoring",
  "authors": "C. Stewart, B. Ayaz, N. Fough, R. Prabhu",
  "year": 2025,
- "venue": "Internet of Things (Elsevier)",
+ "venue": "Internet of Things (Elsevier) 30, Article 101510",
  "doi": "10.1016/j.iot.2025.101510",
  "pdf_pages": 31,
  "problem": [
@@ -19,7 +19,7 @@
  ],
  "data_source": [
   "Simulator: cites authors' earlier DBR/HH-VBF study [96]",
-  "Channel model: Thorp absorption, Urick SNR, BPSK Rayleigh BER",
+  "Channel model: Thorp absorption, sonar-equation SNR, BPSK Rayleigh BER",
   "Dataset/sea trial: none"
  ],
  "eval_setup": [
@@ -27,9 +27,9 @@
   "baselines: DBR vs HH-VBF end-to-end time only"
  ],
  "key_results": [
-  "DBR end-to-end 0.091-1.817 s vs HH-VBF 0.825-3.756 s",
-  "All four site topologies reached end-to-end connectivity",
-  "Modern acoustic modems top out near 60 kbit/s"
+  "DBR end-to-end 0.091-1.817 s vs HH-VBF 0.825-3.756 s, cited study (Table 3)",
+  "All four site topologies reached end-to-end connectivity (Table 3)",
+  "Modern acoustic modems top out near 60 kbit/s (Sec. V)"
  ],
  "code_available": "No",
  "data_available": "N/A (survey)",
@@ -52,5 +52,23 @@
  "similarity_reason": "Broad UIoT survey with routing and simulator sections; no RL or OR.",
  "group": "yellow",
  "best_finding": "States ns-3 UAN lacks DBR/VBF/QELAR modules and sims ignore fading; motivates our ns-3 testbed.",
- "annotated_pdf": "pdfs/annotated/P38_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P38_annotated.pdf",
+ "method_name": "Survey",
+ "architecture": [
+  "UIoT for O&G: subsea sensors, relays, surface sink, onshore control",
+  "Covers acoustic, optical, MI and EM physical channels",
+  "Protocol stack view: physical, data-link, network layers"
+ ],
+ "algorithm": [
+  "Per-channel link models: path loss, noise, SNR, BER",
+  "Routing classified by delivery, delay, energy, mobility goals",
+  "Compares simulators: ns-2/Aqua-Sim, ns-3 UAN, DESERT, Bellhop",
+  "Aggregates routing header fields from literature (Table 4)"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Venue completed with volume and article number (30, 101510)",
+  "Channel model: 'Urick SNR' changed to sonar-equation SNR; Urick not named",
+  "Added table/section sources to key_results"
+ ]
 }

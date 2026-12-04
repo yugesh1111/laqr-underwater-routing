@@ -19,6 +19,25 @@
   "Distributed maximal-independent-set colouring per topology",
   "AUV feedback on failed or idle slots; recolour at threshold"
  ],
+ "method_name": "PGGC-MAC",
+ "architecture": [
+  "AUV-aided collection: static sensors send single-hop to moving AUV",
+  "AUV broadcasts planned SCAN path packets before collection",
+  "Distributed slot assignment at nodes; AUV sends feedback packets",
+  "Odd slots for nodes above AUV path, even slots below"
+ ],
+ "algorithm": [
+  "Zadoff-Chu preambles count neighbours; transmit probability 1/N (PD-CSMA/CA)",
+  "Build interference graph: transmission jamming and half-duplex transceiver interference",
+  "Delay-aware slot sharing when propagation gaps separate arrivals (Eq. 11)",
+  "Distributed maximal-independent-set colouring by degree, path distance, x-coordinate",
+  "AUV feedback on failed/idle slots; recolour when conflicts exceed threshold"
+ ],
+ "cluster": "MAC, scheduling and cross-layer",
+ "verification_notes": [
+  "Added figure sources to all key results",
+  "PDR 0.99 refined to ~0.985 read from Fig. 19"
+ ],
  "data_source": [
   "Simulator: not named",
   "Channel model: Thorp attenuation, k=1.5; no fading or noise",
@@ -31,11 +50,11 @@
   "baselines: CLMD, DACAP"
  ],
  "key_results": [
-  "PDR ~0.99 at 64 nodes vs 0.89 CLMD, 0.80 DACAP",
-  "Throughput ~1150 vs ~530/~400 b/s at 64 nodes",
-  "Preamble update 4x faster than CSMA/CA at 32 nodes",
-  "Lifetime below CLMD; above DACAP",
-  "Lowest average energy per packet"
+  "PDR ~0.985 at 64 nodes vs ~0.89 CLMD, ~0.80 DACAP (Fig. 19)",
+  "Throughput ~1160 vs ~530 CLMD, ~400 DACAP bit/s at 64 nodes (Fig. 14)",
+  "PD-CSMA/CA location update takes a quarter of CSMA/CA time at 32 nodes (Fig. 5)",
+  "Network lifetime below CLMD, above DACAP (Fig. 21)",
+  "Lowest average sensor energy per packet of the three (Fig. 16)"
  ],
  "collision_notes": [
   "Random access makes collisions inevitable as density rises",

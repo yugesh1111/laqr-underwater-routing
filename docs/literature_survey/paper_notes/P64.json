@@ -17,6 +17,24 @@
   "Acoustic slice carries control; optical slices carry data",
   "Multifaceted optical nodes replace pointing-and-tracking hardware"
  ],
+ "method_name": "SDUN + NFV opto-acoustic architecture (UOAN)",
+ "architecture": [
+  "Hybrid network: acoustic (UAN) and optical (UON) IoUT nodes, surface stations",
+  "Software-defined controller separates control plane from data plane",
+  "NFV MANO builds application-specific cross-layer protocol suites and slices",
+  "Acoustic links carry control traffic; optical links carry data"
+ ],
+ "algorithm": [
+  "Multifaceted optical transceivers replace pointing-and-tracking hardware",
+  "Widest-path routing maximises E2E capacity under Beer-Lambert optical channel",
+  "RSS-based localisation with eight anchors in illustration",
+  "Qualitative layer-by-layer design; no new protocol algorithm"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Fig. 3a plots divergence angle and water type, not face count; reworded",
+  "Added approximate values read from Fig. 3"
+ ],
  "data_source": [
   "Simulator: unnamed numerical illustration",
   "Channel model: Beer-Lambert optical; water types pure to harbor",
@@ -28,9 +46,10 @@
   "RSS localization with 8 anchors; baselines optical, acoustic, hybrid"
  ],
  "key_results": [
-  "Narrower beams and more faces raise E2E rate (Fig. 3a)",
-  "Connectivity at 0.1 Mbps E2E rises with narrower beams (Fig. 3b)",
-  "Hybrid opto-acoustic gives lowest localization RMSE (Fig. 3c)"
+  "Narrower beams raise E2E rate to ~1e8 bps (pure water, π/20) (Fig. 3a)",
+  "Turbid water (coastal, harbor) cuts E2E rate by orders of magnitude (Fig. 3a)",
+  "Connectivity at ≥0.1 Mbps E2E rises with narrower beams, near 1 in pure water (Fig. 3b)",
+  "Hybrid opto-acoustic gives lower localisation RMSE than optical or acoustic alone (Fig. 3c)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

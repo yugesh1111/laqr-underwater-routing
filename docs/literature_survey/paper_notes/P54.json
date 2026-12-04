@@ -20,6 +20,25 @@
   "State = last M = 30 action-observation pairs",
   "Nimble training: retrain when reward shifts >5%"
  ],
+ "method_name": "DR-DLMA",
+ "architecture": [
+  "Single-hop star: N nodes send to one access point (AP)",
+  "Each DR-DLMA node runs its own DQN agent, fully distributed",
+  "Coexists with TDMA/ALOHA nodes without coordination",
+  "AP returns ACKs; nodes overhear channel outcomes after 2D slots"
+ ],
+ "algorithm": [
+  "Actions Transmit/Wait; observations Successful/Collided/Vacant",
+  "State = last M = 30 action-observation pairs",
+  "DR-DQN: experience pairs (s_t, a_t) with reward r_{t+2D+1}",
+  "Reward 1 when AP receives any packet (sum throughput)",
+  "Nimble training stops DNN training until reward shifts >5%"
+ ],
+ "cluster": "MAC, scheduling and cross-layer",
+ "verification_notes": [
+  "Added figure/section sources to key results",
+  "Named protocol DR-DLMA (DR-DQN is its learning algorithm)"
+ ],
  "data_source": [
   "Simulator: Python, Keras DNN (8 layers, ResNet blocks)",
   "Channel model: none; slotted, delay in whole slots",
@@ -32,10 +51,10 @@
   "Baselines: slotted FAMA, DOTS, model-aware optimum"
  ],
  "key_results": [
-  "Throughput ~1.0 vs DOTS ~0.35, S-FAMA ~0.17",
-  "Gains +190% (DOTS) and +470% (slotted FAMA)",
-  "Near-optimal in all coexistence scenarios",
-  "Nimble training: >74% less energy, >57% less run-time"
+  "Throughput ~1.0 vs DOTS ~0.35, slotted FAMA ~0.17; 4 nodes, 1 AP (Fig. 7)",
+  "Gains +190% over DOTS and +470% over slotted FAMA (Sec. 6.1.3, Fig. 7)",
+  "Reaches model-aware optimum when coexisting with TDMA/ALOHA (Figs. 5, 6, 8)",
+  "Nimble training: >74% less energy, >57% less run-time vs traditional (Sec. 6.2, Fig. 10)"
  ],
  "code_available": "Yes: https://github.com/xwYe/DR-DLMA (partial simulation code, per paper)",
  "data_available": "N/A (simulation only)",

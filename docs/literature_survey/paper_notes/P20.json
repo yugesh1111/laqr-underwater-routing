@@ -32,10 +32,11 @@
   "Baselines: DBR, EEGNBR, QELAR, PPRP"
  ],
  "key_results": [
-  "Residual-energy variance -35.9% on average",
-  "Delay ~10.9% lower; ~2.4-2.7 s",
-  "Lifetime ~405 rounds at 30 nodes, best",
-  "PDR 0.92-0.98; below EEGNBR at 10 nodes"
+  "Residual-energy variance -35.9% on average (abstract)",
+  "Delay ~10.9% lower on average; ~2.4-2.7 s (abstract, Fig. 7)",
+  "Lifetime ~405 rounds at 30 nodes, best of five (Fig. 13)",
+  "PDR 0.92-0.98; EEGNBR 0.937 higher at 10 nodes (Fig. 14)",
+  "DBR PDR 0.45-0.87, lowest (Fig. 14)"
  ],
  "code_available": "No",
  "data_available": "No",
@@ -58,5 +59,22 @@
  "similarity_reason": "Non-RL hop-count/energy UASN routing; effectively single-relay",
  "group": "yellow",
  "best_finding": "Hop-count field mixed with energy/depth; second-best fallback on missing ACK.",
- "annotated_pdf": "pdfs/annotated/P20_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P20_annotated.pdf",
+ "method_name": "DVHVOR",
+ "architecture": [
+  "Distributed; one sink at surface centre",
+  "Sink floods HEAT packets building virtual heat field",
+  "Per-hop QUERY/ACK handshake gathers neighbour heat values",
+  "DATA Status bit triggers field refresh at sink"
+ ],
+ "algorithm": [
+  "HV = T0 lambda^HC theta tanh(depth, energy terms) (Eq. 9)",
+  "Relay = neighbour with highest HV above own",
+  "Next-hop discovery runs concurrently with DATA forwarding",
+  "No ACK in t_episode: resend to second-best HV neighbour"
+ ],
+ "cluster": "Other routing (link-quality, layered, SDN, void-avoidance, cross-medium)",
+ "verification_notes": [
+  "Added DBR PDR and figure sources; no factual errors found"
+ ]
 }

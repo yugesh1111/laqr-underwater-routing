@@ -19,6 +19,24 @@
   "Artificial potential field + speed matching + navigation feedback",
   "Inverse distance weighting fuses concentration samples"
  ],
+ "method_name": "SDN-AUVNS",
+ "architecture": [
+  "AUV flock as SDN network: network, control, application layers",
+  "MEC-C controller hosted on AUV at flock's geographic centre; role switches",
+  "Global MEC-G synchronises multiple MEC-Cs across domains",
+  "AUVs exchange position, speed and concentration samples with MEC-C"
+ ],
+ "algorithm": [
+  "Estimate concentration-field gradient from own and neighbour samples",
+  "Fuse samples by inverse distance weighting",
+  "Speed update: potential-field gradient + speed matching + navigation feedback",
+  "Linearizability step filters control; flock cruises along target equipotential line"
+ ],
+ "cluster": "Other UASN applications (tracking, trust, security, signal processing)",
+ "verification_notes": [
+  "Added figure sources; quantified control-delay variance from Fig. 9",
+  "Renamed baseline: paper calls averaging approach ASA"
+ ],
  "data_source": [
   "Simulator: MATLAB R2014b",
   "Channel model: none; acoustic speed 1500 m/s only",
@@ -30,10 +48,10 @@
   "Baselines: ASA averaging; static MEC-C from [17]"
  ],
  "key_results": [
-  "Detection error stabilises after ~1200 slots",
-  "More AUVs (3-12) stabilise error sooner",
-  "IDW error lower than plain averaging (Fig. 8c)",
-  "Dynamic MEC-C: lowest control-delay variance (Fig. 9)"
+  "Detection error stabilises after ~1200 time slots (Fig. 8a, text)",
+  "Larger flocks (3-12 AUVs) stabilise error sooner (Fig. 8a)",
+  "IDW error better than average-sample ASA approach (Fig. 8c)",
+  "Delay variance ~1e-3 vs up to ~4.4e-3 for static MEC-C [17] (Fig. 9)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

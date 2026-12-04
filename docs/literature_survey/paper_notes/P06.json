@@ -33,12 +33,12 @@
   "baselines: EE-DBR, VAPR, MURAO, RDBF, Flooding"
  ],
  "key_results": [
-  "PDR ~0.90 vs VAPR ~0.85, MURAO ~0.84 at 300 nodes (Fig. 11)",
-  "PDR ~0.98 at 600 nodes; VAPR ~0.96",
-  "Energy tax ~16 J vs Flooding ~27.5 J at 600",
-  "Delay ~1.6 s at 600; MURAO lower (~1.4 s)",
-  "Data integrity falls after 450 nodes from 'data conflict'",
-  "(gamma, beta) = (0.5, 2) gives best PDR"
+  "PDR ~0.90 vs VAPR, MURAO ~0.84 at 300 nodes (Fig. 11)",
+  "PDR ~0.98 at 600 nodes; VAPR ~0.96 (Fig. 11)",
+  "Energy tax ~16 J vs Flooding ~27.5 J at 600 (Fig. 14)",
+  "Delay ~1.55 s at 600; MURAO lower (~1.4 s) (Fig. 13)",
+  "Data integrity peaks ~94% at 450, then falls from 'data conflict' (Fig. 12)",
+  "(gamma, beta) = (0.5, 2) gives highest PDR (Fig. 16)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -64,5 +64,25 @@
  "similarity_reason": "Q-learning OR for UASNs, but model-based link quality and filter-based candidate set",
  "group": "green",
  "best_finding": "Widely cited RL-OR baseline; its reward uses modelled p(d,l), so collision losses are invisible.",
- "annotated_pdf": "pdfs/annotated/P06_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P06_annotated.pdf",
+ "method_name": "RLOR",
+ "architecture": [
+  "Distributed OR; sink fixed at surface centre; bottom sources",
+  "Nodes know depth (barometer) and one-hop neighbours via RSSI",
+  "Sender requests Q-values from candidates before forwarding (Fig. 7)",
+  "Candidates hold copies with timers; overheard forward suppresses"
+ ],
+ "algorithm": [
+  "Candidates: shallower, above-average neighbours, energy >= half average",
+  "Reward from depth gain, p(d,l), neighbours above, energy (Eq. 15)",
+  "Transition probability = reward share among candidates (Eq. 16)",
+  "Wait T = beta(1-P)T_D + (T_D - T_ij)/Q_ij (Eq. 30)",
+  "Recovery: forward to deeper, energy-rich neighbour when no candidate"
+ ],
+ "cluster": "RL/Q-learning opportunistic (anypath) routing",
+ "verification_notes": [
+  "VAPR at 300 nodes is ~0.84, not ~0.85 (Fig. 11)",
+  "Delay at 600 refined to ~1.55 s; integrity peak added (Figs. 12-13)",
+  "Simulator still not named anywhere in paper"
+ ]
 }

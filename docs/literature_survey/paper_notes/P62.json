@@ -18,6 +18,24 @@
   "Surveys marine datasets, ML/DL tools and hardware",
   "Lists open challenges incl. DRL routing and traffic control"
  ],
+ "method_name": "Survey",
+ "architecture": [
+  "Survey; no system proposed",
+  "Layered IoUT architecture: perception, network, application layers",
+  "Covers sensors, acoustic/optical/RF links, topologies, simulators, datasets",
+  "Big marine data analytics with ML/DL pipelines"
+ ],
+ "algorithm": [
+  "Review link-reliability metrics: BER, BRR, PRR, RNP, ETX",
+  "Compare simulators (Aqua-Sim, SUNSET, WOSS, DESERT) in Table V",
+  "Survey ML/DL methods and hardware for marine data",
+  "Propose DRL routing using path-as-action, traffic-load reward datasets"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Added equation/section sources to key results",
+  "PDF is accepted version; no volume/pages printed, venue kept"
+ ],
  "data_source": [
   "Simulator: none (survey); Table V compares simulators",
   "Channel model: reviewed ray superposition; absorption α≈F1(f,pH)+F2(f,T,S,z)",
@@ -28,10 +46,10 @@
   "Routing examples: clustered E-CBCCP, cooperative relay selection"
  ],
  "key_results": [
-  "ETX defined as 1/PRR; PRR=(1-BER)^(8m)",
-  "States contention MACs inefficient underwater; TDMA preferred",
-  "Cited cross-layer ALOHA design: 66% less energy/bit, single hop",
-  "No IoUT routing or traffic datasets exist for DRL"
+  "ETX = 1/PRR; PRR = (1-BER)^(8m) for m-byte packets (Eqs. 8, 10)",
+  "Contention MACs called inefficient underwater; TDMA mainstream (Sec. on data link layer)",
+  "Cited cross-layer ALOHA design: 66% less energy/bit, single hop only (Sec. III, [66])",
+  "IoUT routing/traffic datasets for DRL do not exist (Sec. on open challenges)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

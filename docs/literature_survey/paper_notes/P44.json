@@ -29,10 +29,11 @@
   "baselines: random action selection only"
  ],
  "key_results": [
-  "Claims 207% energy-efficiency gain vs random trajectory",
+  "Up to 207% energy-efficiency gain vs random action selection (abstract)",
   "Harvested ~170 W vs ~48 W random, 25 nodes (Fig. 10)",
-  "Energy efficiency ~12 vs ~4 bit/J at 5 nodes (Fig. 9)",
-  "Q-learning and SARSA nearly identical; SARSA slightly better at scale"
+  "Energy efficiency ~12 vs ~4 bit/J (random) at 5 nodes (Fig. 9)",
+  "Q-learning and SARSA need ~30-35 vs ~48-50 actions (random) at 25 nodes (Figs. 8, 11)",
+  "Q-learning and SARSA nearly identical; SARSA slightly better at scale (Sec. IV)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -54,5 +55,23 @@
  "similarity_reason": "Q-learning in UWSN but for AUV paths and SWIPT, not routing",
  "group": "yellow",
  "best_finding": "Uses implicit ARQ to obtain channel-gain state, supporting our overheard-forward link estimation.",
- "annotated_pdf": "pdfs/annotated/P44_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P44_annotated.pdf",
+ "method_name": "SWIPT AUV Q-learning/SARSA (unnamed)",
+ "architecture": [
+  "Single AUV visits static sensor nodes; no multi-hop relaying",
+  "AUV transmits SWIPT power; nodes split power for decoding and harvesting",
+  "Agent runs on AUV; channel gains learned via implicit ARQ"
+ ],
+ "algorithm": [
+  "MDP: state = channel gains, AUV position, node residual energies",
+  "Actions: unit-step AUV moves along x, y, z",
+  "Tabular Q-learning and SARSA with epsilon-greedy exploration",
+  "Reward: weighted throughput + harvested power minus motion power"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "207% now sourced to abstract ('up to'); Figs. 9-10 values confirmed",
+  "Added actions-to-target result from Figs. 8 and 11",
+  "DOI not printed in PDF (preprint); left unchanged"
+ ]
 }

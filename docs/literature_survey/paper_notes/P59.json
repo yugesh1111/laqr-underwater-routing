@@ -19,6 +19,24 @@
   "Random scheduling: AP picks N of K buoys (G=N/K)",
   "Convergence bound on rounds Tz vs local epochs T0"
  ],
+ "method_name": "FML-enhanced ARC framework with C-DNN receiver",
+ "architecture": [
+  "Surface buoys (OoT) receive acoustic chirps from underwater nodes",
+  "Buoys train local DNN receivers; share parameters over radio",
+  "Access point aggregates models; randomly schedules N of K buoys",
+  "Physical layer only; no networking or routing"
+ ],
+ "algorithm": [
+  "C-DNN: 4-layer fully connected chirp demodulator on received samples",
+  "Train with augmented STO and Doppler data",
+  "MAML-style local adaptation, then weighted federated aggregation",
+  "Convergence bound links rounds Tz to local epochs T0, N, G"
+ ],
+ "cluster": "Other UASN applications (tracking, trust, security, signal processing)",
+ "verification_notes": [
+  "Fixed complexity comparison: DNN (λ=6) vs MF at λ=6, not λ=1",
+  "Added BER numbers from Fig. 7; PDF title adds 'Underwater Acoustic Communications'"
+ ],
  "data_source": [
   "Simulator: PyTorch and Matlab link-level simulation; no network simulator",
   "Channel model: Rayleigh tapped-delay line, 12 ms excess delay; BELLHOP CIRs",
@@ -31,11 +49,12 @@
   "Baselines: matched filter receiver; plain federated learning"
  ],
  "key_results": [
-  "C-DNN BER below matched filter under STO and Doppler",
-  "DNN 43,022 ops vs MF 1,844,159 at lambda=1",
-  "C-DNN generalises to measured channels; fails in unseen emergency conditions",
+  "C-DNN BER ~5e-4 vs MF ~6e-2 at 0 dB, STO 0.1 (Fig. 7)",
+  "C-DNN BER below MF at 3-10 m/s relative speed (Fig. 6)",
+  "DNN 43,022 ops vs MF 51,359 at λ=6 (1,844,159 at λ=1) (Table III)",
+  "C-DNN generalises to NCS, NOF, CWR; degrades under emergency conditions (Fig. 8)",
   "FML test accuracy above FL across 50 rounds (Fig. 9)",
-  "T=5T0 converges over 10 rounds faster than T=T0"
+  "T=5T0 converges >10 rounds faster than T=T0 (Fig. 10, text)"
  ],
  "code_available": "No",
  "data_available": "No",

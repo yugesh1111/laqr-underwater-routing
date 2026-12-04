@@ -31,10 +31,11 @@
   "Baselines: DBR, DVOR, CELR, LRP (Faheem 2017)"
  ],
  "key_results": [
-  "PDR ~0.84 (200) to ~1.0 (400+), like CELR/DVOR",
-  "Delay ~0.95-0.82 s vs DBR ~1.25-0.92 s",
-  "DVOR delay ~2.4-1.85 s; highest energy",
-  "Few node deaths after 100 rounds"
+  "PDR ~0.85 (200 nodes) to ~1.0 (400+), similar to CELR/DVOR (Fig. 10a)",
+  "DBR PDR ~0.62 and LRP ~0.62 at 200 nodes; LRP max ~0.80 (Fig. 10a)",
+  "Delay ~0.97 to 0.82 s vs DBR ~1.23 to 0.95 s (Fig. 10b)",
+  "DVOR delay ~2.4 to 1.84 s; DVOR highest energy (Figs. 10b-c)",
+  "Few node deaths after 100 rounds; DVOR drops after 13 rounds (Fig. 10d)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -57,5 +58,24 @@
  "similarity_reason": "Non-RL UASN routing replacing holding-time OR; hop-count guidance",
  "group": "yellow",
  "best_finding": "Removing holding time via pre-selected relay cuts delay; trades away anypath diversity.",
- "annotated_pdf": "pdfs/annotated/P25_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P25_annotated.pdf",
+ "method_name": "EEGNBR",
+ "architecture": [
+  "Localization-free; surface sinks flood GUIDE packets building hop-count guiding network",
+  "Distributed per-node next-hop choice via QUERY/ACK handshake",
+  "Sinks re-flood when update-flag US set in data/CHECK packet",
+  "Single designated next hop per packet (unicast)"
+ ],
+ "algorithm": [
+  "Candidates must have lower hop count than sender",
+  "Priority: min hop count, then C = [E - xi]+ / distance (Eq. 6)",
+  "Concurrent working: next hop queries while data in flight",
+  "Forwarded-ID queue Q blocks duplicates; Tx range boosted by 2vT",
+  "Void: relax hop rule stepwise, flag guiding-network update"
+ ],
+ "cluster": "Other routing (link-quality, layered, SDN, void-avoidance, cross-medium)",
+ "verification_notes": [
+  "Corrected delay numbers from Fig. 10b: EEGNBR ~0.97-0.82 s, DBR ~1.23-0.95 s",
+  "PDR at 200 nodes corrected 0.84 to ~0.85; added baseline PDR values and sources"
+ ]
 }

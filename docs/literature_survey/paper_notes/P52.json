@@ -18,6 +18,25 @@
   "MDP solved with A3C actor-critic",
   "NP-hardness via reduction to multiple TSP"
  ],
+ "method_name": "MTUC framework with A3C optimisation",
+ "architecture": [
+  "Three tiers: surface station, AUVs, IoUT device groups",
+  "AUVs relay device data/tasks to surface station; can cache",
+  "Centralised agent jointly decides trajectory and resource allocation",
+  "Acoustic links: Thorp absorption, Wenz noise, multipath SNR bound"
+ ],
+ "algorithm": [
+  "Profit = device time/energy savings minus AUV and station costs",
+  "Lamb-vortex current model sets AUV propulsion energy",
+  "Problem NP-hard via reduction to multiple TSP (Appendix A)",
+  "MDP state: AUV positions plus previous offloading/caching/allocation/trajectory",
+  "A3C actor-critic with RMSProp; reward = profit objective"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Added figure sources; added offloading result read from Fig. 7",
+  "PDF is accepted preprint; venue pages not printed, kept as is"
+ ],
  "data_source": [
   "Simulator: not named (custom numerical simulation)",
   "Channel model: Thorp absorption, Wenz noise, multipath SNR bound",
@@ -29,9 +48,10 @@
   "baselines: GA, PSO, AC, DDPG; fixed offloading/caching schemes"
  ],
  "key_results": [
-  "Profit ~7.6e5 vs ~5.3e5 env-agnostic with 4 AUVs (Fig. 5)",
-  "Optimal fleet size exists, e.g. 5 AUVs for 300 devices",
-  "A3C converges higher than AC, DDPG, GA, PSO"
+  "Profit ~7.6e5 env-aware vs ~5.3e5 env-agnostic with 4 AUVs (Fig. 5)",
+  "Optimal AUV count exists: 5 AUVs best for 300 devices (Fig. 6)",
+  "Proposed offloading ~3.2e4 vs ~1.8e4 partial offloading at 120 devices (Fig. 7)",
+  "A3C converges higher than AC, DDPG, GA, PSO (Fig. 10)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

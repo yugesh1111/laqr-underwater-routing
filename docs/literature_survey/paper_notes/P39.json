@@ -27,10 +27,10 @@
   "baselines: MADDPG, MAAC, MADDPG-SAC, MATD3, MAPPO, MASAC"
  ],
  "key_results": [
-  "Tracking accuracy 94.23% vs MAPPO 88.40% (no current)",
-  "Tracking accuracy 99.90% vs MAPPO 41.97% (with current)",
-  "All-alike formation strategy 51.52% vs <=37.58% baselines",
-  "Fastest convergence in all four Fig. 4 scenarios"
+  "Tracking accuracy 94.23% vs MAPPO 88.40%, no current, 12 AUVs (Table V)",
+  "Tracking accuracy 99.90% vs MAPPO 41.97%, with current (Table V)",
+  "All-alike formation strategy 51.52% vs <=37.58% baselines (Table IV)",
+  "Fastest convergence in all four scenarios (Fig. 4)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -49,5 +49,22 @@
  "similarity_reason": "AUV target tracking with MARL; no networking or routing.",
  "group": "yellow",
  "best_finding": "Prioritising high-reward experiences speeds MARL convergence; marginal relevance to our Q-learning routing.",
- "annotated_pdf": "pdfs/annotated/P39_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P39_annotated.pdf",
+ "method_name": "DSBM (on HSARL architecture)",
+ "architecture": [
+  "SDN-style hierarchy: USV global controller, LC-AUVs, ET-AUVs",
+  "LC-AUVs run centralised local training; ET-AUVs execute policies",
+  "Beacon request/reply carries key state up the hierarchy"
+ ],
+ "algorithm": [
+  "ASMA: fuzzy scoring plus expert rules assign ET-AUVs to targets",
+  "Actor-critic MARL with Dynamic-Switching Attention on best-reward agents",
+  "Dynamic-Switching Resampling: second critic update on top-50% reward samples",
+  "Reward reshaping toward target heading speeds early learning"
+ ],
+ "cluster": "Other UASN applications (tracking, trust, security, signal processing)",
+ "verification_notes": [
+  "Added table/figure sources to key_results; numbers all confirmed",
+  "DOI not printed in PDF (preprint template); left unchanged"
+ ]
 }

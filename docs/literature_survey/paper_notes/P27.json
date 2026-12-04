@@ -37,12 +37,13 @@
   "Baselines: DBR; HydroCast variants EPA-only, SD-A, SD-R"
  ],
  "key_results": [
-  "DBR set: >60% redundant tx at 10 nodes, h=100 m",
-  "Clustering EPA near optimal; beats cone-based sets",
-  "PDR ~0.93 (150) to ~1.0 (450) with recovery",
-  "DBR PDR ~0.63 to ~0.99; beats EPA-only at low density",
-  "Tx per packet: DBR ~14-57 vs HydroCast ~5-13",
-  "Latency ~0.25-0.45 s vs DBR 1.0-1.5 s"
+  "Hidden-terminal redundant tx >60% at 10 nodes, 100 m depth gap (Fig. 7)",
+  "Clustering EPA near optimal; beats cone-based sets (Fig. 8)",
+  "Void-floor detection >95% with k=20 random vectors (Fig. 10)",
+  "PDR ~0.93 (150) to ~1.0 (450) with recovery SD-R (Fig. 11)",
+  "DBR PDR ~0.63 to ~0.99; beats EPA-only at low density (Fig. 11)",
+  "Tx per packet: DBR ~13-57 vs HydroCast variants ~4-13 (Fig. 12)",
+  "Latency ~0.25-0.45 s vs DBR ~1.0-1.6 s (Fig. 13)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -69,5 +70,24 @@
  "similarity_reason": "Classic UASN OR baseline; candidate set built for mutual audibility",
  "group": "green",
  "best_finding": "Pick candidates that hear each other (pairwise < R); hidden terminals cause >60% redundant forwards.",
- "annotated_pdf": "pdfs/annotated/P27_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P27_annotated.pdf",
+ "method_name": "HydroCast",
+ "architecture": [
+  "Pressure (depth) only; anycast to any surface sonobuoy",
+  "Nodes need 2-hop topology and pairwise ToA distances",
+  "Forwarding set encoded in data header with 19 B Bloom filter",
+  "CSMA MAC; per-hop ACK-based routing ARQ"
+ ],
+ "algorithm": [
+  "EPA metric: progress x p_i x prod(1-p_j) over higher-ranked nodes",
+  "Greedy clustering picks hidden-terminal-free forwarding set (members within R)",
+  "Holding timer linear in remaining distance; alpha lower bound Eq. 7",
+  "Lower-priority nodes suppress on overhearing data/ACK",
+  "Void: local-maximum recovery via 2D void-floor surface flooding"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Reworded >60% redundancy result: it is hidden-terminal probability (Fig. 7), not 'DBR set'",
+  "Adjusted Tx and latency ranges to Fig. 12/13 readings; added Fig. 10 detection result"
+ ]
 }

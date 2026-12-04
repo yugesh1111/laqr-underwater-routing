@@ -35,10 +35,10 @@
   "Baselines: DBR, DUOR"
  ],
  "key_results": [
-  "PDR ~0.36 (100), ~0.97 (200), ~1.0 (300-500)",
-  "DUOR ~0.91, DBR ~0.53 PDR at 500 nodes",
-  "Hops ~5.4 (100) to ~4.6 (500), fewest of three",
-  "Delay ~1.1 s (100) to ~0.62 s (500)",
+  "PDR ~0.36 (100), ~0.97 (200), ~1.0 (300-500 nodes) (Fig. 7)",
+  "DUOR ~0.91, DBR ~0.53 PDR at 500 nodes (Fig. 7)",
+  "Hops ~5.4 (100) to ~4.6 (500), fewest of three (Fig. 8)",
+  "Delay ~1.1 s (100) to ~0.62 s (500) vs DBR ~1.7, DUOR ~1.47 s (Fig. 9)",
   "No energy results despite energy claim in abstract"
  ],
  "code_available": "No",
@@ -71,5 +71,24 @@
  "similarity_reason": "Non-RL UASN anypath baseline we compare against",
  "group": "green",
  "best_finding": "Exact Eq. 1 timer and Alg. 2 cancel rule; lets us make our DVOR faithful.",
- "annotated_pdf": "pdfs/annotated/P18_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P18_annotated.pdf",
+ "method_name": "DVOR",
+ "architecture": [
+  "Distributed; three surface sinks broadcast query packets",
+  "Each node stores min hop count (distance vector) to any sink",
+  "Data header carries previous forwarder's hop count n_p",
+  "NS2 built-in UWA MAC; no candidate list in header"
+ ],
+ "algorithm": [
+  "Query flood every 20 s sets minimum hop counts",
+  "Receiver waits per Eq. 1: hop difference plus random backoff",
+  "Nodes >=2 hops closer than sender wait zero",
+  "Cancel on overhearing copy with hop count <= own",
+  "Q1/Q2 buffers discard already-seen packets"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Added baseline delays (Fig. 9) and figure sources",
+  "Paper text says DUOR has lowest PDR; Fig. 7 shows DBR lowest"
+ ]
 }

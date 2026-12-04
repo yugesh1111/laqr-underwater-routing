@@ -36,12 +36,12 @@
   "Baselines: VBF with pipe radius 50/100/150 m only"
  ],
  "key_results": [
-  "~20% longer lifetime than VBF, both lifetime definitions",
-  "Delivery ~0.96, comparable to VBF100 (Fig. 21)",
-  "~7 nodes per packet vs ~28 (VBF100), ~60 (VBF150)",
-  "Source V converges after ~50 packets",
-  "Delivery >85% claimed up to 0.5 error rate",
-  "Per-hop transmissions rise 1.0 to 2.2 at 0.5 error"
+  "~20% longer lifetime than VBF, both lifetime definitions (Sec. 4.3, Fig. 22)",
+  "Normalised delivery ~0.96, comparable to VBF100 (Fig. 21)",
+  "~7 nodes per packet vs ~8 (VBF50), ~28 (VBF100), ~60 (VBF150) (Fig. 20)",
+  "Source V converges after ~50 packets (Fig. 13)",
+  "Delivery >85% claimed up to 0.5 error rate (Fig. 17, text)",
+  "Per-hop transmissions rise 1.0 to 2.2 at 0.5 error (Fig. 18)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -69,5 +69,24 @@
  "similarity_reason": "Q-learning UASN routing learning link success via implicit ACK; single-path",
  "group": "green",
  "best_finding": "Overheard next-hop forward as implicit ACK feeds link success estimate; precedent for our estimator.",
- "annotated_pdf": "pdfs/annotated/P07_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P07_annotated.pdf",
+ "method_name": "QELAR",
+ "architecture": [
+  "Distributed; each node runs own Q-learning agent; no GPS needed",
+  "Unicast forwarding over generic MAC; header names chosen next hop",
+  "Header piggybacks V-value, residual energy, group average energy",
+  "Periodic one-hop broadcasts keep neighbour metadata fresh"
+ ],
+ "algorithm": [
+  "State = node holding packet; action = forward to one neighbour",
+  "Reward: -g minus residual-energy cost c(s) and group-balance cost d(s)",
+  "Failure reward separate (Eq. 13); model-based Q with estimated P",
+  "Link success P estimated from forwarding history",
+  "Implicit ACK: overhear next hop's forward, else retransmit"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "Fig. 21 delivery is normalised to [0,1]; labelled as such",
+  "Added VBF50 node count and figure sources to all bullets"
+ ]
 }

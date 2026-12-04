@@ -14,7 +14,7 @@
  "method": [
   "Sink floods hello; nodes get levels, record full paths",
   "Link quality: SNR blended with EXT = 1/weighted PDR",
-  "Blend weight moves to EXT as packet losses accrue",
+  "Blend weight shifts to EXT as more packets observed",
   "Link stability: distance change plus neighbour churn",
   "Path score: energy-weighted quality, stability, min residual energy",
   "Single next hop: upper-level node on best path",
@@ -35,11 +35,11 @@
   "Baselines: DBR, LEER, IATLR, DDLR"
  ],
  "key_results": [
-  "PDR ~0.97 static, ~0.90 at 3 m/s",
-  "PDR ~0.90 vs 0.75-0.80 (DDLR/LEER/IATLR) at 2 m/s",
-  "DBR PDR at most ~0.65 at 2 m/s",
-  "Abstract: PDR +3-35%, EED -0.5-7 s, AEC -1-6 J",
-  "EED near propagation delay; DBR/LEER slower from holding time"
+  "PDR ~0.97 static, ~0.92 at 2 m/s, ~0.90 at 3 m/s (Fig. 8)",
+  "PDR ~0.90 vs 0.75-0.80 (DDLR/LEER/IATLR) at 2 m/s (Fig. 11b)",
+  "DBR PDR at most ~0.65 at 2 m/s (Fig. 11b)",
+  "PDR +3-35%, EED -0.5-7 s, AEC -1-6 J vs baselines (abstract)",
+  "EED near propagation delay; DBR/LEER slower from holding time (Fig. 13)"
  ],
  "code_available": "No",
  "data_available": "On request",
@@ -66,5 +66,24 @@
  "similarity_reason": "ns-3 ALOHA UAN routing with measured link quality; Q-value only for maintenance",
  "group": "green",
  "best_finding": "Under ns-3 ALOHA, measured-delivery link quality plus stability gives single-path PDR ~0.90 at 2 m/s.",
- "annotated_pdf": "pdfs/annotated/P14_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P14_annotated.pdf",
+ "method_name": "LQSLR",
+ "architecture": [
+  "Distributed layered network; sink fixed on surface",
+  "Sink-flooded hello assigns levels; nodes store neighbour paths",
+  "Hello carries ID, level, position; PUM/hello-M/hello-R for repair",
+  "ALOHA MAC in ns-3"
+ ],
+ "algorithm": [
+  "Link quality: SNR blended with EXT from weighted PDR (Eqs. 1-4)",
+  "Link stability: position change plus neighbour churn",
+  "Path score from quality, stability, min residual energy; best path",
+  "Next hop = upper-level node on best path; same-level fallback",
+  "Q-value (Eq. 13) only elects key nodes for path repair"
+ ],
+ "cluster": "Other routing (link-quality, layered, SDN, void-avoidance, cross-medium)",
+ "verification_notes": [
+  "Method: EXT weight grows with observed packets, not losses (Eq. 1)",
+  "Added 0.92 at 2 m/s and figure sources"
+ ]
 }

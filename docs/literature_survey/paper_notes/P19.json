@@ -34,12 +34,13 @@
   "Baselines: DBR, RLOR, QLFR, QLRO; 4 ablations"
  ],
  "key_results": [
-  "PDR ~0.65 vs QLFR ~0.53 at 50 nodes (+12 pt)",
-  "PDR peaks ~0.90 at 20 nodes, all protocols drop after",
-  "Per-packet energy -34.1% vs QLFR at 50 nodes",
-  "QLRO PDR 0.88 -> 0.54 with density",
-  "Zero routing voids vs RLOR/QLFR",
-  "Control-to-data packet ratio ~6%"
+  "PDR ~0.65 vs QLFR ~0.53 at 50 nodes (+12 pt) (Fig. 6, text)",
+  "PDR peaks ~0.90 at 20 nodes; all protocols drop after (Fig. 6)",
+  "Per-packet energy -34.1% vs QLFR, -60.8% QLRO, -72.4% DBR at 50 (text)",
+  "Delay -61.2%/-67.4% vs DBR/QLRO at 50 nodes (text)",
+  "QLRO PDR 0.88 -> 0.54 with density (text)",
+  "Zero routing voids vs RLOR/QLFR up to ~1700 (Fig. 12)",
+  "Control-to-data packet ratio ~6% (text)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -67,5 +68,23 @@
  "similarity_reason": "Q-learning UASN OR in ns-3 with CSMA collisions; QLFR baseline",
  "group": "green",
  "best_finding": "Under Aqua-Sim-FG CSMA, QLFR PDR falls to ~0.53 at 50 nodes; backup forwarder matters.",
- "annotated_pdf": "pdfs/annotated/P19_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P19_annotated.pdf",
+ "method_name": "PCQR",
+ "architecture": [
+  "Distributed; one surface sink; tethered buoy nodes",
+  "Sink HELLO builds cumulative-delay gradient; piggybacked data headers",
+  "Header embeds C1 and C2 relay IDs; 19-byte routing header",
+  "Aqua-Sim-FG (ns-3) with AquaSimCsma MAC"
+ ],
+ "algorithm": [
+  "Candidates must have smaller cumulative delay (loop-free)",
+  "Pareto filter on energy, delay, noise level, queue delay",
+  "Q-max restricted to Pareto set; hybrid reward",
+  "C1 and C2 chosen by epsilon-greedy over Q-values",
+  "C1 forwards at once; C2 backs off, cancels on overhearing C1"
+ ],
+ "cluster": "RL/Q-learning opportunistic (anypath) routing",
+ "verification_notes": [
+  "Added delay and energy-vs-baseline figures from text; added sources"
+ ]
 }

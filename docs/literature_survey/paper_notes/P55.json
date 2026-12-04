@@ -20,6 +20,24 @@
   "Hand-set reward table; Q-proportional state transition",
   "Key degree: nodes bridging neighbours react faster"
  ],
+ "method_name": "TUMRL",
+ "architecture": [
+  "Distributed: each evaluating node scores its one-hop neighbours",
+  "Direct and indirect (recommended) trust evidence from neighbours",
+  "Environment model gates trust updates per time-slot",
+  "Key nodes (above-average key degree) get faster trust reactions"
+ ],
+ "algorithm": [
+  "Environment index Ie = k1*Imw + k2*Iac; skip slot above threshold",
+  "Evidence: communication, energy, data trust; Tc=(2s+1)/(2(s+f+1))",
+  "Q-learning: 7 weighting states x 8 evidence-threshold actions, set reward table",
+  "Initial transition by key degree; then Q-proportional probabilistic transition (Eq. 15)"
+ ],
+ "cluster": "Other UASN applications (tracking, trust, security, signal processing)",
+ "verification_notes": [
+  "TMC detection at 300 s corrected ~95% -> ~96% (Fig. 8)",
+  "Added BLTM value, environment-model result (Fig. 7) and sources"
+ ],
  "data_source": [
   "Simulator: MATLAB R2017a",
   "Channel model: Thorp absorption, Wenz noise, Rayleigh Pe=1/(4SNR)",
@@ -32,10 +50,11 @@
   "Baselines: TMC, ARTMM, BLTM"
  ],
  "key_results": [
-  "Detection ~98% vs TMC ~95%, ARTMM ~85% at 300 s",
-  "Worse than all baselines before ~180 s",
-  "False alarm ~7.5% vs ~15-16% at 50 m/s",
-  "Energy efficiency better only above 12% compromised"
+  "Detection ~98% vs TMC ~96%, ARTMM ~85%, BLTM ~75% at 300 s (Fig. 8)",
+  "Worse than all baselines before ~180 s (Fig. 8, text)",
+  "False alarm ~7.5% vs TMC ~15.5%, ARTMM ~16% at 50 m/s (Fig. 10)",
+  "Energy efficiency better only when >12% nodes compromised (Fig. 12, text)",
+  "Environment model raises detection ~85% vs ~65% without, 32% compromised (Fig. 7)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

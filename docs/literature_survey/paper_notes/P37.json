@@ -31,11 +31,10 @@
   "Reliability criteria: stability, energy, adaptability, failure tolerance"
  ],
  "key_results": [
-  "No quantitative results",
-  "OR rated flexible but nondeterministic, lossy, compute-heavy",
-  "Calls for better link-state estimation in routing",
-  "Notes asymmetric links complicate relay selection",
-  "Precision vs energy trade-off called an open gap"
+  "No quantitative results (survey)",
+  "OR rated flexible, low load; but nondeterministic, lossy, compute-heavy (Table 4)",
+  "Calls for improved link state estimation in routing (Sec. 4.1.3)",
+  "Precision vs energy trade-off called an open gap (Sec. 4.9)"
  ],
  "code_available": "No",
  "data_available": "N/A (survey; no data)",
@@ -59,6 +58,24 @@
  "similarity": 28,
  "similarity_reason": "IoUT security/reliability survey; routing is one short subsection",
  "group": "yellow",
- "best_finding": "Survey names better link-state estimation and asymmetric links as open problems for IoUT routing.",
- "annotated_pdf": "pdfs/annotated/P37_annotated.pdf"
+ "best_finding": "Survey names improved link-state estimation as a future direction for IoUT routing (Sec. 4.1.3).",
+ "annotated_pdf": "pdfs/annotated/P37_annotated.pdf",
+ "method_name": "Survey",
+ "architecture": [
+  "IoUT layers: device, communication, data processing, application",
+  "Security half: trust, authentication, encryption, PHY security, privacy, attacks",
+  "Reliability half: routing, MAC, links, localisation, AUV, collection, deployment"
+ ],
+ "algorithm": [
+  "Narrative review per topic: concepts, typical research, challenges",
+  "Table 3 rates security strategy classes on CIA-style criteria",
+  "Table 4 classifies routing classes with pros and cons",
+  "Table 5 summarises typical reliability research"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Removed 'asymmetric links complicate relay selection': not stated in paper",
+  "best_finding reworded: asymmetric-link claim not in paper",
+  "Added section/table sources to key_results"
+ ]
 }

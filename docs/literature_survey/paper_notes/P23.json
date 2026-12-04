@@ -32,10 +32,10 @@
   "baselines: real field results, pure-Python sim, Aqua-Sim TG"
  ],
  "key_results": [
-  "Simulated throughput/delay close to sea-trial values (Figs 7–8)",
-  "DRL in FG converges earlier, lower reward than pure Python",
-  "Adaptive header: ACK header 0.14 s vs 1.47 s in TG (GOAL)",
-  "140-node semi-physical network: 20 real + 120 virtual nodes"
+  "Simulated throughput/delay close to Daya Bay sea-trial values (Figs. 7-8)",
+  "DCMD DRL in FG converges earlier, lower reward than pure Python (Fig. 10b)",
+  "GOAL ACK header delay 0.14 s vs 1.47 s in Aqua-Sim TG (Table I)",
+  "Semi-physical network: 20 real + 120 virtual nodes, 140 total (Fig. 12)"
  ],
  "code_available": "Yes: https://github.com/JLU-smartocean/aqua-sim-fg",
  "data_available": "No",
@@ -58,5 +58,23 @@
  "similarity_reason": "UASN simulator (ns-3 based) supporting RL; no routing contribution.",
  "group": "yellow",
  "best_finding": "ns-3 UAN simulator with Python RL bindings and Bellhop; credible alternative/validation platform for our ns-3 work.",
- "annotated_pdf": "pdfs/annotated/P23_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P23_annotated.pdf",
+ "method_name": "Aqua-Sim FG",
+ "architecture": [
+  "ns-3.38 discrete-event simulator extending Aqua-Sim TG",
+  "MATLAB functions compiled to C++ libraries via MATLAB Runtime",
+  "C++ UAN wrapped as Python package 'ns' via cppyy for AI",
+  "Adaptive public/private headers; tailer carries cross-layer parameters"
+ ],
+ "algorithm": [
+  "Not a protocol: simulation framework",
+  "RL agent picks action; ns-3 node executes it, returns reward/state",
+  "Range, Thorp, Bellhop, Bellhop3D models give TL for SNR/BER",
+  "AUV, underwater glider and wave-glider mobility models"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Added figure/table sources to key_results; no factual errors found",
+  "Venue volume/pages not in preprint PDF; left as journal name only"
+ ]
 }

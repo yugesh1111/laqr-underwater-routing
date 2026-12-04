@@ -18,6 +18,24 @@
   "Two FC layers (120, 84), softmax output",
   "Cross-entropy loss, Adam, lr 1e-4, 50 epochs"
  ],
+ "method_name": "R&CNN",
+ "architecture": [
+  "Single receiver-side classifier; no network or protocol component",
+  "Raw time-domain signal in; modulation class out",
+  "Two GRU layers (640, 320) feed Inception-style 1-D conv branches",
+  "Two FC layers (120, 84) and softmax"
+ ],
+ "algorithm": [
+  "GRU layers keep all time-step outputs as feature map",
+  "Parallel 1-D convolutions with 8, 16, 32-wide kernels, no pooling",
+  "Train with cross-entropy, Adam, lr 1e-4, 50 epochs",
+  "Evaluate on sea-trial datasets: Qingdao Trestle and South China Sea"
+ ],
+ "cluster": "Other UASN applications (tracking, trust, security, signal processing)",
+ "verification_notes": [
+  "Added SCS AlexNet8 value and table sources",
+  "Paper claims lowest complexity, but LeNet5 is faster (3.58 ms, Table VI)"
+ ],
  "data_source": [
   "Simulator: none; TensorFlow 2.1 model training",
   "Channel model: real channel (sea trials)",
@@ -31,10 +49,10 @@
   "baselines: LeNet5, AlexNet8, LSTM, CNN-LSTM, R&CNN-2D"
  ],
  "key_results": [
-  "Val. acc 98.21% (Trestle) vs 94.29% R&CNN-2D, 93.57% LSTM",
-  "Val. acc 99.38% (SCS) vs 99.54% R&CNN-2D",
-  "7.164 ms per signal vs 653.321 ms R&CNN-2D",
-  "Train-val accuracy gap <=0.9%"
+  "Val. acc 98.21% (Trestle) vs 94.29% R&CNN-2D, 93.57% LSTM (Table IV)",
+  "Val. acc 99.38% (SCS) vs 99.54% R&CNN-2D, 98.12% AlexNet8 (Table V)",
+  "7.164 ms per signal vs 653.321 ms R&CNN-2D; LeNet5 faster at 3.58 ms (Table VI)",
+  "Train-val accuracy gap <=0.9% vs 3.05% LSTM, 9.22% AlexNet8 (Sec. IV-B)"
  ],
  "code_available": "No",
  "data_available": "No",

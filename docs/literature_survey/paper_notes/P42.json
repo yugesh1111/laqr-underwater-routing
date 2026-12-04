@@ -29,10 +29,11 @@
   "baselines: EPA, OLPA, RPA, SOLPA, Q-JSA, UDARMF, C-JSA"
  ],
  "key_results": [
-  "Utility 1.42 vs 1.16 (SOLPA), 0.99 (UDARMF) at eps=0.6",
-  "Utility 1.30 vs 1.15 (SOLPA) at eps=0.2",
-  "Delivery 0.991 vs 0.998 for centralized at eps=0",
-  "Spatial reuse 3.20, +8.75% to +99.31% over training variants"
+  "Utility 1.42 vs 1.16 (SOLPA), 0.99 (UDARMF) at eps=0.6 (Fig. 5c)",
+  "Utility 1.30 vs 1.15 (SOLPA) at eps=0.2 (Fig. 5a)",
+  "Delivery 0.991 vs 0.998 for centralized, perfect UWSN unicast (Sec. 5.2.1)",
+  "Utility 1.351 vs 1.352 (centralized); fairness 0.982 both (Sec. 5.2.1)",
+  "Spatial reuse 3.20, +8.75% to +99.31% over training variants (Fig. 7)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -55,5 +56,23 @@
  "similarity_reason": "RL MAC/power scheduling for UWSNs; touches reliability, not routing",
  "group": "yellow",
  "best_finding": "Penalising failed transmissions in the reward raised delivery sharply; omitting it collapsed delivery ratio.",
- "annotated_pdf": "pdfs/annotated/P42_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P42_annotated.pdf",
+ "method_name": "ICRL-JSA",
+ "architecture": [
+  "Distributed: each transmitter is a DRQN agent using local observations",
+  "Centralised training, decentralised execution; VDN mixing in training",
+  "Tx at cylinder bottom, Rx at top; one interfering mobile node"
+ ],
+ "algorithm": [
+  "Per slot, agent picks power level; zero power means not scheduled",
+  "DRQN (FC-GRU-FC) Q-values summed by VDN for team value",
+  "Team reward: spatial reuse + Jain fairness - failed-transmission penalty",
+  "Curriculum raises malfunction rate when utility exceeds threshold"
+ ],
+ "cluster": "MAC, scheduling and cross-layer",
+ "verification_notes": [
+  "Clarified 0.991 vs 0.998 is perfect-UWSN unicast case, not eps notation",
+  "Added utility 1.351 vs 1.352 and figure/section sources",
+  "Fig. 5 utility values confirmed from bar labels"
+ ]
 }

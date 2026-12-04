@@ -27,20 +27,20 @@
   "Dataset/sea trial: none"
  ],
  "eval_setup": [
-  "50-600 nodes, 500x500x500 m, R = 100 m",
+  "50-600 nodes, 500x500x500 m, R = 100 m, 1000 J initial",
   "Random walk, horizontal 0-3 m/s; surface sink",
-  "50 B packets, 0.1 pkt/s, 25 kHz, 1500 s",
+  "50 B packets, 0.1 pkt/s, 25 kHz, 1500 s, 100 rounds",
   "MAC listed as IEEE 802.11, omni antenna",
   "gamma 0.5; alpha, epsilon, seeds not reported",
   "Baselines: RLOR, MURAO, EE-DBR"
  ],
  "key_results": [
   "PDR ~0.95 vs RLOR ~0.89 at 300 nodes (Fig. 13)",
-  "PDR ~0.98 vs RLOR ~0.97 at 600 nodes",
-  "Average PDR +8.94% vs RLOR, +32.87% vs EE-DBR",
-  "Delay -10.41% vs RLOR; ~2 s at 300 nodes",
-  "Energy tax -9.74% vs RLOR",
-  "Data integrity drops at 600 nodes from collisions"
+  "PDR ~0.98 vs RLOR ~0.97 at 600 nodes (Fig. 13)",
+  "Average PDR +8.94% vs RLOR, +32.87% vs EE-DBR (Sec. 5.3.1)",
+  "Delay -10.41% vs RLOR; ~2 s at 300 nodes (Fig. 14)",
+  "Energy tax -9.74% vs RLOR (Fig. 16)",
+  "Data integrity drops at 600 nodes from collisions (Fig. 15)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -67,5 +67,25 @@
  "similarity_reason": "Q-learning UASN routing with success-probability and candidate-set terms; single-path tree",
  "group": "green",
  "best_finding": "Candidate-set size in the reward steers away from void parents; success probability is analytic only.",
- "annotated_pdf": "pdfs/annotated/P03_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P03_annotated.pdf",
+ "method_name": "QTRU",
+ "architecture": [
+  "Distributed tree rooted at one surface sink; depth from pressure gauge",
+  "Status-control packets build neighbour table with validity timers",
+  "Three packet types: status control, data, hop-by-hop ACK",
+  "Each node keeps Q-table and candidate-parent list"
+ ],
+ "algorithm": [
+  "Screen 1: candidate parents no deeper than self",
+  "Screen 2: drop neighbours that list self as parent (no loops)",
+  "Reward: depth, residual energy, success probability, candidate-set size",
+  "Pick parent with largest V-value; epsilon-greedy exploration",
+  "Void recovery: relax depth rule, prefer smallest depth increase"
+ ],
+ "cluster": "RL/Q-learning single-path or multipath routing",
+ "verification_notes": [
+  "Added figure/section sources; numbers confirmed in Figs. 13-16",
+  "Abstract's 7.31% delay gain is vs MURAO, not RLOR (RLOR 10.41%)",
+  "Added 1000 J initial energy and 100 rounds from Table 5"
+ ]
 }

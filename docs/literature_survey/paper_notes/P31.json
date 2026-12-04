@@ -35,12 +35,12 @@
   "Baseline: VBF, pipe radius 100 m"
  ],
  "key_results": [
-  "PDR >=95% in dense networks",
-  "200 nodes: 5-sink DBR ~0.70 vs VBF ~0.15",
-  "Energy about half of VBF in all cases",
-  "PDR >=88% at 1/5/10 m/s; ~1.0 above 400",
-  "delta=R/4: ~3x delay of delta=R; energy <5%",
-  "1 sink, 200 nodes: PDR ~0.28"
+  "PDR >=95% in dense networks (abstract)",
+  "200 nodes: 5-sink DBR ~70% vs VBF 15% (text, Fig. 9a)",
+  "Energy about half of VBF in all cases (text, Fig. 9b)",
+  "PDR >=88% at 1/5/10 m/s; ~1.0 above 400 nodes (Fig. 7a)",
+  "delta=R/4: ~3x delay of delta=R; energy rise <5% (Fig. 5)",
+  "1 sink, 200 nodes: PDR ~0.28 (Fig. 8a)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -68,5 +68,22 @@
  "similarity_reason": "Classic non-RL holding-time OR baseline with duplicate suppression",
  "group": "green",
  "best_finding": "Holding-time suppression needs candidates to overhear each other; this is the duplicate problem we fix.",
- "annotated_pdf": "pdfs/annotated/P31_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P31_annotated.pdf",
+ "method_name": "DBR",
+ "architecture": [
+  "Fully distributed, stateless; only local depth from pressure sensor",
+  "Sender depth written in packet header",
+  "Multiple surface sinks; delivery to any sink counts",
+  "Broadcast carrier-sense MAC (VBF's) underneath"
+ ],
+ "algorithm": [
+  "Receiver is candidate if shallower than sender by > d_th",
+  "Holding time f(d) = (2 tau / delta)(R - d)",
+  "Shallowest candidate forwards first; others overhear and cancel",
+  "Q1 priority send queue, Q2 history buffer suppress duplicates"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "All numbers confirmed in text and Figs. 5/7/8/9; added sources only"
+ ]
 }

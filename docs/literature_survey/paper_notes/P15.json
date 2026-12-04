@@ -19,7 +19,7 @@
   "Add relays until 1 - prod(1 - p) >= threshold 0.9",
   "Link success p from Thorp/Urick SNR, BPSK formula",
   "Sink beacons every 60 s give hop counts",
-  "Recovery mode forwards to shallowest deeper neighbour",
+  "Recovery mode: deeper neighbours, smaller depth difference priced cheaper",
   "Holding time from priority, price and link probability"
  ],
  "data_source": [
@@ -36,10 +36,10 @@
  ],
  "key_results": [
   "PDR ~0.90 at 350 nodes, ~0.93 at 450 (Fig. 6)",
-  "At 350 nodes PDR +23.0/10.4/36.5/30.4/33.5% vs baselines",
-  "Dead nodes near 0% at 450 nodes; RLOR/ETTOR >70%",
-  "Delay ~0.75-0.9 s; only GTRP lower",
-  "Residual energy ~60-85 J, rising with density"
+  "At 350 nodes PDR +23.0/10.4/36.5/30.4/33.5% vs GEDAR/EnOR/RLOR/ETTOR/GTRP (text)",
+  "Dead nodes near 0% at 450 nodes; RLOR/ETTOR >70% (Fig. 7d)",
+  "Delay ~0.73-0.9 s; only GTRP lower (~0.55-0.7 s) (Fig. 8)",
+  "Residual energy ~61-85 J, rising with density (Fig. 9)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -68,5 +68,24 @@
  "similarity_reason": "Non-RL UASN OR sizing candidate set to reliability threshold",
  "group": "green",
  "best_finding": "Candidate set = cheapest relays until 1-prod(1-p) >= 0.9; prior art for our per-hop sizing.",
- "annotated_pdf": "pdfs/annotated/P15_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P15_annotated.pdf",
+ "method_name": "BGOR",
+ "architecture": [
+  "Distributed; 16 surface sonobuoys as sinks",
+  "Sonobuoy beacons every 60 s give hop counts",
+  "Sender broadcasts sorted relay IDs in packet header",
+  "CSMA MAC; MCM mobility"
+ ],
+ "algorithm": [
+  "Rubinstein-Stahl bargaining: sender buyer, neighbours sellers",
+  "Prices from hop count, social similarity, depth, residual energy",
+  "Relays sorted by price; add until 1-prod(1-p) >= 0.9",
+  "Holding time from priority, price and link probability",
+  "Void node switches to recovery mode toward deeper neighbours"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Recovery mode prices deeper neighbours, not only shallowest deeper one",
+  "Added figure sources and baseline names"
+ ]
 }

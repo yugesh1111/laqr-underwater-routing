@@ -19,6 +19,25 @@
   "Greedy next-hop CH: energy, progress to sink, hop distance",
   "Other CHs visited by one AUV per layer; TSP via GA"
  ],
+ "method_name": "HDCS",
+ "architecture": [
+  "3D area split into cubes; one cluster head per cube, layered by depth",
+  "Hybrid: urgent CHs forward multihop to surface sink",
+  "Remaining CHs visited by one AUV per layer",
+  "Static sensors; AUVs offload data to surface sink"
+ ],
+ "algorithm": [
+  "Elect CH nearest residual-energy-weighted centroid with fairness factor δ",
+  "VoI from data abnormality; decays faster for important data",
+  "CH goes multihop if expected VoI gain exceeds threshold",
+  "Greedy next-hop CH by energy, progress to sink, hop distance",
+  "AUV tour per layer solved as TSP by genetic algorithm"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Added figure sources and all baseline values from Fig. 10",
+  "Cumulative VoI refined ~1400 -> ~1430 per Fig. 10"
+ ],
  "data_source": [
   "Simulator: unnamed numerical simulation (likely MATLAB, not stated)",
   "Channel model: Thorp absorption, k=1.5, Shannon rate; no fading",
@@ -32,10 +51,10 @@
   "baselines: SDCS, DGS-DGA, MAWH (HDCS without multihop)"
  ],
  "key_results": [
-  "Multihop CHs keep >90% of initial VoI (Fig. 6)",
-  "Cumulative VoI ~1400 vs ~880 (DGS-DGA) after 100 rounds",
-  "Energy within a few J of baselines (Fig. 12)",
-  "Lowest E/VoI at all node counts and AUV speeds"
+  "Multihop CHs keep >90% of initial VoI at sink (Fig. 6, text)",
+  "Cumulative VoI ~1430 vs ~880 DGS-DGA, ~650 MAWH, ~480 SDCS at 100 rounds (Fig. 10)",
+  "Energy within a few J of baselines; MAWH slightly lower (Fig. 12)",
+  "Lowest E/VoI at all node counts and AUV speeds (Figs. 13-14)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

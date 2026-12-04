@@ -31,10 +31,10 @@
   "baselines: Dijkstra shortest-path unicast (TUR), LOR-DP"
  ],
  "key_results": [
-  "E2E PDR ~0.75 (GOR-ExNT) vs ~0.25 (TUR) at SL 250 m",
-  "LOR-EDP far above distance-only LOR-DP on PDR",
-  "Path discovery of local OR drops to ~61–66% at SL 250 m",
-  "LOR-ExNT finds longest paths for lowest ExNT"
+  "E2E PDR at SL 250 m: ~0.75 LOR-ExNT, ~0.72 GOR-ExNT vs ~0.25 TUR (Fig. 7)",
+  "LOR-EDP (~0.66) far above distance-only LOR-DP (~0.27) at SL 250 m (Fig. 7)",
+  "Path discovery of local OR drops to ~61-66% at SL 250 m (Fig. 6)",
+  "LOR-ExNT travels longest paths for lowest ExNT (Fig. 9)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -59,5 +59,23 @@
  "similarity_reason": "Non-RL OR with link-quality metrics and candidate-set sizing, but optical.",
  "group": "green",
  "best_finding": "Broadcast ExNT 1/(1-prod PER) assumes independent losses; our common-mode floor shows where it overestimates.",
- "annotated_pdf": "pdfs/annotated/P29_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P29_annotated.pdf",
+ "method_name": "SectOR",
+ "architecture": [
+  "Hybrid opto-acoustic network: optical data, acoustic control/coordination",
+  "Each forwarder broadcasts to sector-shaped candidate set",
+  "Header carries destination and candidate priority set",
+  "Local (LOR) uses neighbour info; global (GOR) needs full topology"
+ ],
+ "algorithm": [
+  "Link PDR from Beer-Lambert plus geometric loss, OOK BER",
+  "Sweep pointing and divergence angles to filter candidate sets",
+  "Score sets by DP, EDP, ExNT, energy or delay metrics",
+  "Prioritise candidates; acoustic ACK coordination avoids duplicate relays"
+ ],
+ "cluster": "Non-learning opportunistic and depth/pressure routing",
+ "verification_notes": [
+  "Fixed PDR attribution: ~0.75 is LOR-ExNT, GOR-ExNT ~0.72 (Fig. 7)",
+  "Venue volume/pages not in preprint PDF; kept existing"
+ ]
 }

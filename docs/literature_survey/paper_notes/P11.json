@@ -28,14 +28,15 @@
  "eval_setup": [
   "50-100 nodes, 2 km cube, 500 m range, 500 bps",
   "20 B packets, 1 pkt/s; anchored nodes, 50-150 m drift",
+  "1000 J nodes, Tx 1 W, Rx 0.25 W, learning rate 0.9",
   "MAC not described; no attacker scenario simulated",
   "baselines: RCAR, RLOR, PCAQR"
  ],
  "key_results": [
-  "PDR ~0.88 vs PCAQR ~0.85, RLOR ~0.82 at 100 nodes",
-  "At 50 nodes PDR ~0.62, below RLOR ~0.68",
-  "Delay ~8.5 s vs RCAR ~11 s at 100 nodes",
-  "Residual energy ~80% vs PCAQR ~73% at slot 100"
+  "PDR ~0.88 vs PCAQR ~0.85, RLOR ~0.82 at 100 nodes (Fig. 7)",
+  "At 50 nodes PDR ~0.62, below RLOR ~0.68 (Fig. 7)",
+  "Delay ~8.6 s vs RCAR ~11 s, PCAQR ~8.9 s at 100 nodes (Fig. 5)",
+  "Residual energy 80.4% vs PCAQR ~73%, RLOR ~79.7% at slot 100 (Fig. 9)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -61,5 +62,25 @@
  "similarity_reason": "RL opportunistic routing for UASNs; analytic link quality, no candidate-set sizing",
  "group": "green",
  "best_finding": "Names forwarder-count bloat as a problem but offers no sizing rule; our per-hop sizing fills it.",
- "annotated_pdf": "pdfs/annotated/P11_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P11_annotated.pdf",
+ "method_name": "ETTOR",
+ "architecture": [
+  "Distributed OR; bottom sources, one sink at surface centre",
+  "Anchored nodes drifting on hemisphere; each keeps Q-table",
+  "Priority vector over relay set; lower priority forwards if higher fails"
+ ],
+ "algorithm": [
+  "State = {C_cl link, C_nd dependability, C_la location}",
+  "C_cl = 1 - P_loss from Thorp, Wenz noise, erfc",
+  "Action = priority vector p_1..p_n over neighbours",
+  "Reward = (R_loc + R_rem)/2; R_rem = sum p_i K_i success",
+  "Q-update with eta learning rate, epsilon-greedy (Alg. 1)"
+ ],
+ "cluster": "RL/Q-learning opportunistic (anypath) routing",
+ "verification_notes": [
+  "Delay refined to ~8.6 s; added PCAQR ~8.9 s, nearly tied (Fig. 5)",
+  "Added RLOR residual energy 79.7%, nearly tied with ETTOR (Fig. 9)",
+  "Reward is average of local and remote terms (Alg. 1, line 27)",
+  "Confirmed text gamma 0.9 vs Table II 0.5; drift 50-150 vs 50-100 m"
+ ]
 }

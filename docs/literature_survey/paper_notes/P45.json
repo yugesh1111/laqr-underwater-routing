@@ -32,10 +32,10 @@
   "baselines: WEIGHT, ARTMM, TUMRL"
  ],
  "key_results": [
-  "Prediction error ≈ 0.17 vs 0.22 (TUMRL) at slot 100",
-  "ARTMM ≈ 0.29, WEIGHT ≈ 0.42 at 10% malicious",
-  "Worse than TUMRL for first 15 slots and at 0% malicious",
-  "Residual energy 98.35% vs 97.85% (TUMRL), 0% malicious"
+  "Prediction error ≈ 0.17 vs 0.22 (TUMRL) at slot 100, 10% malicious (Fig. 9)",
+  "ARTMM ≈ 0.29, WEIGHT ≈ 0.42 at slot 100, 10% malicious (Fig. 9)",
+  "Worse than TUMRL for first 15 slots (Fig. 9) and at 0% malicious (Fig. 10)",
+  "Residual energy ≈98.35% vs ≈97.85% (TUMRL), 0% malicious (Fig. 12)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -57,5 +57,22 @@
  "similarity_reason": "Trust model for UASNs; link success evidence only loosely related",
  "group": "yellow",
  "best_finding": "Beta(k,k) prior on success counts avoids overconfident estimates from sparse link observations.",
- "annotated_pdf": "pdfs/annotated/P45_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P45_annotated.pdf",
+ "method_name": "FedTM",
+ "architecture": [
+  "UASN split into sub-networks, each under a local controller",
+  "Local controllers quantify evidence and run DRL trust models",
+  "Global controller aggregates local model parameters by federated learning"
+ ],
+ "algorithm": [
+  "Evidence: communication (Beta prior), energy (trend cosine), data (outlier filter)",
+  "DDPG agent: state = (C, E, D) evidence, action = trust value",
+  "Reward: negative weighted squared deviation from evidence",
+  "Pre-train in virtual environment; periodic FL soft averaging (Eq. 12)"
+ ],
+ "cluster": "Other UASN applications (tracking, trust, security, signal processing)",
+ "verification_notes": [
+  "All values checked against Figs. 9, 10, 12; added figure sources",
+  "Residual-energy numbers come from Fig. 12, not Fig. 11"
+ ]
 }

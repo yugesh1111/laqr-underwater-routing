@@ -3,7 +3,7 @@
  "title": "Coverage Enhancement of Underwater Internet of Things Using Multilevel Acoustic Communication Networks",
  "authors": "J. Xu, M. A. Kishk, M.-S. Alouini",
  "year": 2022,
- "venue": "IEEE Internet of Things Journal 9(24)",
+ "venue": "IEEE Internet of Things Journal 9(24), 25373-25385",
  "doi": "10.1109/JIOT.2022.3196180",
  "pdf_pages": 13,
  "problem": [
@@ -18,6 +18,24 @@
   "Lambert-W inversion gives path-loss and SINR distributions",
   "Optimise tether lengths under total-density constraint"
  ],
+ "method_name": "Multi-tier UACN coverage analysis (unnamed)",
+ "architecture": [
+  "K tiers of surface stations with tethered transceivers at tier depths",
+  "Stations and UIoT devices modelled as Poisson point processes",
+  "Device associates with nearest station; others are interference",
+  "Downlink acoustic links; no routing or MAC"
+ ],
+ "algorithm": [
+  "Sonar-equation path loss: spreading factor plus Thorp absorption",
+  "Invert path loss with Lambert W for distance distributions",
+  "Derive SINR coverage probability via stochastic geometry",
+  "Search tether lengths and densities maximising CP range and peak"
+ ],
+ "cluster": "Surveys, architectures and simulators",
+ "verification_notes": [
+  "Added page range 25373-25385 to venue",
+  "Added figure sources; added analysis-vs-simulation result"
+ ],
  "data_source": [
   "Simulator: MATLAB 2020a Monte Carlo",
   "Channel model: sonar equation, spreading 1.5, Thorp, no fading",
@@ -29,9 +47,10 @@
   "baselines: single-tier vs two-tier; analysis vs simulation"
  ],
  "key_results": [
-  "CP range 1.62/1.14/0.82 km for tau 0.1/0.15/0.2",
-  "Two-tier peak CP ~0.82 vs ~0.62 single-tier, U[2,3] km",
-  "Best two-tier CP 0.7032 at tethers 2.8 and 4.2 km"
+  "Single-tier CP range 1.62/1.14/0.82 km for τ 0.1/0.15/0.2 (Fig. 2)",
+  "Two-tier peak CP ~0.82 vs ~0.62 single-tier, depth U[2,3] km (Figs. 5, 8)",
+  "Best two-tier CP 0.7032 at tethers 2.8 and 4.2 km (Fig. 9, text)",
+  "Analysis matches Monte Carlo simulation with small gaps (Fig. 6)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",

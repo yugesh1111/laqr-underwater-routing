@@ -33,10 +33,11 @@
   "baselines: HDCS, VHIC (DDDQN for VoI formula)"
  ],
  "key_results": [
-  "EE ≈ 7.5-7.8 vs ≈ 1.7-1.9 (HDCS), ≈ 1.5-1.6 (VHIC)",
-  "VoI per round ≈ 800 vs ≈ 150 (HDCS) at 600 nodes",
-  "VoI residual 99.93% upper multihop, 40.71% AUV",
-  "Lifetime peaks near 150 m Ekman depth"
+  "EE ≈ 7.5-7.8 vs ≈ 1.7-1.9 (HDCS), ≈ 1.5-1.6 (VHIC), 300-600 nodes (Fig. 9)",
+  "VoI per round ≈ 800 vs ≈ 150 (HDCS), ≈ 125 (VHIC) at 600 nodes (Fig. 8)",
+  "VoI residual 99.93% upper multihop, 99.09% lower multihop, 40.71% AUV (Table III)",
+  "Energy 0.252 / 1.208 / 0.295 J per packet: upper, lower multihop, AUV (Table III)",
+  "Lifetime peaks near 150 m Ekman depth for 300-400 nodes (Fig. 5)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -59,5 +60,24 @@
  "similarity_reason": "Data collection with greedy OR in drifting layer; touches routing, no RL",
  "group": "yellow",
  "best_finding": "Drifting surface-layer nodes favour opportunistic next-hop selection over static routes.",
- "annotated_pdf": "pdfs/annotated/P47_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P47_annotated.pdf",
+ "method_name": "EEMS",
+ "architecture": [
+  "Two layers split at Ekman depth: drifting upper nodes, static lower nodes",
+  "Upper nodes multihop to surface sink via opportunistic next-hop choice",
+  "Lower layer k-means clusters; CHs send urgent data multihop, rest via AUV",
+  "Candidates reply to source with location and energy packets"
+ ],
+ "algorithm": [
+  "VoI = −log2 P(data), decaying exponentially with delay",
+  "Candidates: neighbours above the source-sink line",
+  "Pick candidate maximising residual energy + sink progress + hop distance (Eq. 21)",
+  "AUV tour over CHs solved as TSP by genetic algorithm"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Lifetime peak at 150 m holds for 300-400 nodes only (Fig. 5); qualified",
+  "Added lower-layer 99.09% and per-packet energy from Table III",
+  "Added VHIC values and figure/table sources"
+ ]
 }

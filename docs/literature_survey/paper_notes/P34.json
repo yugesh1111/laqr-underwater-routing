@@ -29,10 +29,10 @@
   "baselines: SAC+CTDE (3 reward settings), GAIL+PPO, MAIDAC, CQL"
  ],
  "key_results": [
-  "Danger time 0 s vs 8.4–16.6 s for SAC+CTDE (Scenario 4)",
-  "Min target distance 13.0 m (FISHER) vs 14.2–16.4 m SAC+CTDE",
-  "SAC+CTDE fails to track for N=3,4; FISHER stable",
-  "Generalizes to unseen G1/G2 near expert level"
+  "Danger time 0 s vs 8.44-16.64 s for SAC+CTDE (Table II, Scenario 4)",
+  "Min target distance 13.02 m (FISHER, N=2) vs 14.16-16.38 m SAC+CTDE (Table II)",
+  "SAC+CTDE fails to track for N=3,4; FISHER stable (text, Fig. 12)",
+  "Generalises to unseen G1/G2 near expert level (Fig. 13, text)"
  ],
  "code_available": "No",
  "data_available": "N/A (simulation only)",
@@ -52,5 +52,23 @@
  "similarity_reason": "AUV tracking with MARL; no routing or link-layer content.",
  "group": "yellow",
  "best_finding": "Little for us; only shows reward-design difficulty motivates demonstration-based RL in underwater tasks.",
- "annotated_pdf": "pdfs/annotated/P34_annotated.pdf"
+ "annotated_pdf": "pdfs/annotated/P34_annotated.pdf",
+ "method_name": "FISHER",
+ "architecture": [
+  "Multi-AUV team (2-4) tracking one target in 2-D simulation",
+  "Decentralised execution; each AUV runs its own policy",
+  "Inter-AUV communication graph from SNR; consistency via algebraic connectivity",
+  "Expert demonstrations from APF controller in ideal simulator"
+ ],
+ "algorithm": [
+  "Stage 1: MADAC imitation learning with centralised discriminator-actor-critic",
+  "MADAC rollouts form offline dataset",
+  "Stage 2: MAIGDT reward-free offline decision transformer per agent",
+  "Sim2sim transfer of demonstrations via RL tracker"
+ ],
+ "cluster": "AUV-assisted data collection and localisation",
+ "verification_notes": [
+  "Tightened numbers to Table II exact values (13.02 m, 8.44-16.64 s)",
+  "Venue volume/pages not in preprint PDF; kept existing"
+ ]
 }
