@@ -51,6 +51,10 @@ NAMES = {
     "laqr_pm3": "LAQR + 3 retries + progress memory",
     "laqr_pm2": "LAQR + 2 retries + progress memory",
     "q97_pm3": "QLFR-97 + 3 retries + progress memory",
+    "lqt2or": "LQ-T2OR (2026)",
+    "lqt2or_r": "LQ-T2OR + 1 retry",
+    "lqarp": "LQARP (2026)",
+    "lqarp_r": "LQARP + 1 retry",
 }
 METRICS = ["pdr", "delay", "energy_used", "lifetime", "jpp", "fwdpp"]
 # Per report: protocol families (for the frontier), (ours, baseline) pairs with paired CIs, outputs.
@@ -80,6 +84,21 @@ REPORTS = {
         title="Progress memory (and audibility gating)",
         md="ns3_summary_pm.md",
         png="ns3_pm_frontier.png",
+        files=["ns3_eval_pm.csv"],
+    ),
+    "y2026": dict(
+        laqr=["laqr_e", "laqr_st", "laqr_pm2", "laqr_pm3"],
+        qlfr=["qlfr", "qlfr_sr", "lqt2or", "lqt2or_r", "lqarp", "lqarp_r"],
+        fam_labels=("LAQR family", "Baselines (QLFR, 2026 protocols)"),
+        # our recommended configuration and plain LAQR-E against both 2026 protocols, with and without a retry
+        pairs=[("laqr_pm2", "lqt2or_r"), ("laqr_pm2", "lqt2or"), ("laqr_pm2", "lqarp_r"), ("laqr_pm2", "lqarp"),
+               ("laqr_e", "lqt2or_r"), ("laqr_e", "lqt2or"), ("laqr_e", "lqarp_r"), ("laqr_e", "lqarp")],
+        filled=("laqr_pm2", "laqr_pm3", "laqr_st"),
+        bars=["lqt2or_r", "lqarp_r", "laqr_pm3", "laqr_pm2", "laqr_st"],
+        title="2026 baselines (LQ-T2OR, LQARP)",
+        md="ns3_summary_2026.md",
+        png="ns3_2026_frontier.png",
+        files=["ns3_eval_pm.csv", "ns3_eval_2026_heldout.csv"],
     ),
 }
 CFG = REPORTS["st"]
@@ -88,12 +107,15 @@ ORDER = LAQR + QLFR + ["qlar"]
 PAIRS = CFG["pairs"]
 
 
-def load(with_pm=False):
+def load(with_pm=False, extra=()):
+    """Held-out rows of ns3_eval_st.csv plus any extra 24-column result files (with_pm adds ns3_eval_pm.csv)."""
     st = pd.read_csv(R / "ns3_eval_st.csv")
     st = st[st.columns[:24]]
-    if with_pm:
-        pm = pd.read_csv(R / "ns3_eval_pm.csv")
-        st = pd.concat([st, pm[pm.columns[:24]]], ignore_index=True)
+    files = list(extra) + (["ns3_eval_pm.csv"] if with_pm and "ns3_eval_pm.csv" not in extra else [])
+    for f in files:
+        if (R / f).exists():
+            x = pd.read_csv(R / f)
+            st = pd.concat([st, x[x.columns[:24]]], ignore_index=True)
     v2 = pd.read_csv(R / "ns3_eval_v2.csv")
     er = pd.read_csv(R / "ns3_eval_er.csv")
     me = pd.read_csv(R / "ns3_eval_measured.csv")
@@ -236,7 +258,8 @@ def figure(d):
     style = {v: ("#1f4e9e", "o") for v in LAQR} | {v: ("#888888", "s") for v in QLFR} | {"qlar": ("#2a9d8f", "x")}
     for a, (ss, title) in zip(ax, SETS, strict=True):
         dd = d[d.seedset == ss]
-        for fam, col, lab in [(LAQR, "#1f4e9e", "LAQR family"), (QLFR, "#888888", "QLFR family")]:
+        fl = CFG.get("fam_labels", ("LAQR family", "QLFR family"))
+        for fam, col, lab in [(LAQR, "#1f4e9e", fl[0]), (QLFR, "#888888", fl[1])]:
             pts = sorted(
                 (dd[dd.variant == v].energy_used.mean(), dd[dd.variant == v].pdr.mean(), v)
                 for v in fam
@@ -281,7 +304,7 @@ def main():
     CFG = REPORTS[which]
     LAQR, QLFR, PAIRS = CFG["laqr"], CFG["qlfr"], CFG["pairs"]
     ORDER = LAQR + QLFR + ["qlar"]
-    d = load(with_pm=which == "pm")
+    d = load(extra=CFG.get("files", []))
     out = [
         f"# {CFG['title']}: held-out evaluation",
         "",

@@ -10,12 +10,14 @@
 #     heard from a node shallower than the copy's sender) -> results/ns3_eval_pm.csv
 #       laqr_pm3, q97_pm3 (3 retries, suppression, progress memory; controls laqr_r3s, q97_r3s in SET=st)
 #       and laqr_pm2 (2 retries).
+#   SET=y2026: the two 2026 baselines, LQ-T2OR (IEEE TGCN) and LQARP (IEEE IoTJ), with and without one
+#     retransmission -> results/ns3_eval_2026_heldout.csv
 # Both protocol families get the same mechanisms. Earlier rows reused by the reports: laqr_e,
 # qlfr_sr, qlfr, qlar (ns3_eval_v2.csv, ns3_eval_er.csv, ns3_eval_measured.csv), same seeds and scenarios.
 # Seed sets: kmeas9_eval (Rician K = 9, the lowest fading measured at sea, seeds 0-9) and eval (no
 # fading, seeds 0-9); SEEDSETS="kmeas9_eval 9 0" runs one. RESUME=1 runs only the missing jobs.
 # Writes the 16 standard columns, then diagnostic counters.
-# Usage: [SET=st|pm] [RESUME=1] ./run_eval_st.sh [ns3_dir] [jobs]
+# Usage: [SET=st|pm|y2026] [RESUME=1] ./run_eval_st.sh [ns3_dir] [jobs]
 set -euo pipefail
 NS3=${1:-/home/user/ns-3}
 JOBS=${2:-4}
@@ -39,6 +41,13 @@ pm)
   # frozen on development seeds 101-103 (results/ns3_pm_dev.csv): 3 retries for both families, whose
   # controls without progress memory (laqr_r3s, q97_r3s) are in SET=st; 2 retries as the balanced point
   VARIANTS=("laqr_pm3 $E --retx=3 $PM" "q97_pm3 $Q97 --retx=3 $PM" "laqr_pm2 $E --retx=2 $PM")
+  ;;
+y2026)
+  OUT=$R/ns3_eval_2026_heldout.csv
+  # the two 2026 baselines, as in run_eval_2026.sh (first 3-seed run), now on the full held-out grid;
+  # "_r" adds one retransmission (LQARP: implicit-ACK timeout; LQ-T2OR: its own FIB observation window)
+  VARIANTS=("lqt2or --protocol=lqt2or" "lqt2or_r --protocol=lqt2or --retx=1"
+    "lqarp --protocol=lqarp" "lqarp_r --protocol=lqarp --retx=1 --ackWait=0.5")
   ;;
 *)
   echo "unknown SET=$SET" >&2
