@@ -58,7 +58,7 @@
  ],
  "expected_gain": [
   "Not comparable: RLOR not implemented in our ns-3",
-  "Its 0.90 PDR at 300 nodes is collision-free; ours 0.96 with MAC"
+  "Its 0.90 PDR at 300 nodes is collision-free; ours 0.95 with MAC"
  ],
  "similarity": 86,
  "similarity_reason": "Q-learning OR for UASNs, but model-based link quality and filter-based candidate set",

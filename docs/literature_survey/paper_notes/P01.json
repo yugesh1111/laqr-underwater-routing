@@ -61,7 +61,7 @@
  ],
  "expected_gain": [
   "Our ns-3 PDR 0.96/0.95 vs LQ-T2OR 0.70/0.68 at 300/500 nodes",
-  "Paper gains 1-2 points over QLFR; ours gains 9-13 points",
+  "Paper gains 1-2 points over QLFR; ours gains 9-11 points",
   "Its numbers come from MATLAB without MAC; not directly comparable"
  ],
  "similarity": 90,

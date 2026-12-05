@@ -53,7 +53,7 @@
   "Duplicate suppression keeps anypath energy close to single-path"
  ],
  "expected_gain": [
-  "Our ns-3 PDR 0.96/0.95 vs QLAR 0.51/0.38 at 300/500 nodes",
+  "Our ns-3 PDR 0.95/0.95 vs QLAR 0.54/0.44 at 300/500 nodes (10 unseen seeds)",
   "QLAR's beacon load grows with density; paper only tests 60 nodes"
  ],
  "similarity": 78,

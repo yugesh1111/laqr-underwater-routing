@@ -72,8 +72,8 @@
   "Data-header refresh with sparse beacons"
  ],
  "expected_gain": [
-  "PDR +13/+9 points over QLFR at 300/500 nodes",
-  "PDR +6/+5 points over QLFR with one retry",
+  "PDR +11/+9 points over QLFR at 300/500 nodes (ns-3, 10 unseen seeds)",
+  "PDR +5/+5 points over QLFR with one retry",
   "20-24% less energy from duplicate suppression",
   "Delay can be longer than QLFR as published (retries)",
   "Not directly comparable to paper's no-MAC 0.97 PDR"
@@ -92,7 +92,7 @@
   "Explicit gaps (no MAC, global list) map to our contributions"
  ],
  "how_we_beat": [
-  "PDR 0.95 vs 0.83 at 300 nodes (ns-3, real MAC)",
+  "PDR 0.95 vs 0.84 at 300 nodes (ns-3, real MAC, 10 unseen seeds)",
   "PDR 0.95 vs 0.86 at 500 nodes",
   "Beats QLFR + 1 retry: 0.95/0.95 vs 0.90/0.90",
   "Per-hop list sizing replaces QLFR's single global length",

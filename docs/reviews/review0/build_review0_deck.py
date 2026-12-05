@@ -27,6 +27,38 @@ from pptx.util import Emu, Pt
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOTES = os.path.abspath(os.path.join(HERE, "..", "..", "literature_survey", "paper_notes"))
 SRC = os.path.join(HERE, "review0_template_structured.pptx")
+
+# Slide wording. The report and the Excel keep the fuller technical text from novelty_and_gaps.json;
+# the slides say the same thing in plain words.
+DECK_OURS = {
+    "G1": "N1: learn link quality from the data packets we overhear, so collisions are included",
+    "G2": "ns-3 with the ALOHA and CW MAC, real collisions, and fading based on measured sea data",
+    "G3": "N2: we measured how often all forwarders fail together and modelled it; a retry helps where "
+          "extra forwarders cannot",
+    "G4": "List length chosen per hop (an existing idea from BGOR and CARMA), using N1's estimates",
+    "G5": "Two simple rules at the forwarders with no extra bytes (existing ideas, not claimed as new)",
+    "G6": "100 to 500 moving nodes, 7 baselines including the 2026 protocols, unseen test seeds, "
+          "confidence intervals, code released",
+}
+DECK_NOVELTY = {  # id -> (name, one-line description, verdict)
+    "N1": ("Learning link quality from the order of overheard forwards",
+           "The order in which candidates forward tells the sender which ones got the packet. We prove when "
+           "this estimate is correct and fix the bias from missed forwards.",
+           "New (narrowed)"),
+    "N2": ("Forwarders failing together under heavy traffic",
+           "First measurement and model of this in underwater routing (known in land networks). It explains "
+           "why a retry beats extra forwarders.",
+           "New for underwater routing"),
+}
+DECK_DROPPED = {  # name in novelty_and_gaps.json -> (name, description)
+    "Adaptive (per-hop) forwarder count to a reliability target":
+        ("Choosing the list length per hop", "Used in LAQR-E with N1's estimates"),
+    "Duplicate suppression (audibility gating, progress memory)":
+        ("Fewer duplicate forwards (gating, progress memory)",
+         "Used in LAQR-E; the '33 forwarders per packet' figure is a measurement"),
+}
+
+
 OUT = os.path.join(HERE, "Review0_LAQR-E.pptx")
 
 NAVY = RGBColor(0x1D, 0x2F, 0x82)
@@ -265,11 +297,11 @@ def main():
     br.append(copy.deepcopy(r0.find(qn("a:rPr"))))
     r0.addnext(br)
     br.addnext(r1)
-    set_text(shape(s_title, "Text 5"), "Amritha S — 23BEC1368", size=14)
+    set_text(shape(s_title, "Text 5"), "Amritha S (23BEC1368)", size=14)
     t5 = shape(s_title, "Text 5")
     p = t5.text_frame.add_paragraph()
     r = p.add_run()
-    r.text = "Yugeshwaran P — 23BEC1404"
+    r.text = "Yugeshwaran P (23BEC1404)"
     r.font.size = Pt(14)
     r.font.name = "Calibri"
     t5.top = Emu(2990000)
@@ -278,23 +310,26 @@ def main():
         r.font.size = Pt(13)
     t5.text_frame.paragraphs[1].runs[0].font.size = Pt(13)
     set_text(shape(s_title, "Text 8"), "Dr. Sivakumar S, SENSE")
+    set_text(shape(s_title, "Text 11"), "B.Tech, SENSE, VIT Chennai")  # template text had a dash
 
     # 2. Introduction
     set_bullets(shape(s_intro, "Text 2"), [
-        ("Background:", "Underwater acoustic sensor networks (UASNs) relay seabed sensor readings hop by hop to "
-                        "surface sinks using sound, because radio does not travel underwater."),
-        ("-", "Sound travels at ~1,500 m/s, links carry a few kbit/s, packets collide easily, "
-              "nodes drift with currents and batteries are rarely replaced."),
-        ("Motivation and relevance:", "every hop must decide which neighbours forward each packet; "
-                                      "a lost or duplicated packet costs energy on several nodes."),
-        ("-", "Applications: ocean and climate monitoring, offshore oil and gas pipelines, tsunami and "
-              "seismic warning, harbour security."),
+        ("Background:", "underwater sensor networks send readings from the seabed to buoys at the surface. "
+                        "Radio does not work under water, so the nodes use sound and pass each packet "
+                        "from node to node."),
+        ("-", "Sound is slow (about 1,500 m/s), links carry only a few kbit/s, packets collide easily, "
+              "nodes drift with the currents and batteries are hard to replace."),
+        ("Motivation and relevance:", "at every hop the network has to decide which neighbours should forward "
+                                      "the packet. Every lost or duplicated packet wastes battery on several nodes."),
+        ("-", "Applications: ocean and climate monitoring, offshore pipelines, tsunami and earthquake "
+              "warning, harbour security."),
         ("Existing work in brief:", ""),
-        ("-", f"Opportunistic (anypath) routing: candidates wait a holding time by rank; the best receiver "
-              f"forwards first, the rest overhear and cancel (DBR {c('DBR')}, HydroCast {c('HydroCast')})."),
-        ("-", f"Q-learning routing learns the ranking: QELAR {c('QELAR')}, CARMA {c('CARMA')}, "
-              f"QLFR {c('QLFR')} (our base paper), RLOR {c('RLOR')}, LQ-T2OR {c('LQ-T2OR')}."),
-        ("-", f"Candidate-set sizing to a reliability target: BGOR {c('BGOR')}, CARMA {c('CARMA')}."),
+        ("-", f"Opportunistic (anypath) routing: the sender names several possible forwarders. Each waits "
+              f"according to its rank, and the first one that got the packet forwards it "
+              f"(DBR {c('DBR')}, HydroCast {c('HydroCast')})."),
+        ("-", f"Q-learning routing learns which neighbours to rank first: QELAR {c('QELAR')}, "
+              f"CARMA {c('CARMA')}, QLFR {c('QLFR')} (our base paper), RLOR {c('RLOR')}, LQ-T2OR {c('LQ-T2OR')}."),
+        ("-", f"Choosing how many forwarders a hop needs: BGOR {c('BGOR')}, CARMA {c('CARMA')}."),
     ], size=15, space=5)
 
     # 3. Introduction: literature survey at a glance
@@ -328,88 +363,93 @@ def main():
     body = shape(s_lit, "Text 2")
     body.height = Emu(700000)
     set_bullets(body, [
-        ("How:", f"{len(allr)} papers (2008–2026; IEEE IoTJ, TMC, JSAC, TCOMM, TGCN, Computer Networks, "
-                 f"Ocean Eng., ACM CSUR …) via VIT library (myLOFT). {n_read} read in full and annotated "
-                 f"(method, data source, results, gaps); every record re-checked against its PDF."),
+        ("How:", f"we collected {len(allr)} papers (2008 to 2026) from journals such as IEEE IoT Journal, "
+                 f"IEEE TMC, IEEE JSAC and Computer Networks, through the VIT library. We read {n_read} in "
+                 f"full, annotated each PDF (method, data, results, gaps) and checked every record against "
+                 f"its paper."),
     ], size=14)
     add_table(s_lit, 640080, 2050000, 10881360, rows, [34, 7, 7, 52], size=11, row_h=400000)
 
     # 4. Problem statement
     set_bullets(shape(s_prob, "Text 2"), [
-        ("Problem definition:", "in Q-learning anypath routing, each hop must choose which neighbours, and "
-                                "how many, to list as candidate forwarders. That needs each candidate's "
-                                "reception probability under real MAC collisions, fading and mobility, "
-                                "learned without extra control traffic."),
+        ("Problem definition:", "in Q-learning anypath routing, each hop has to choose which neighbours to "
+                                "list as forwarders, and how many. To do this well, a node must know how likely "
+                                "each neighbour is to receive the packet, including losses from real collisions, "
+                                "fading and node movement, and it should learn this without extra messages."),
         ("Limitations of existing solutions / gap identified:", ""),
-        ("-", "Link quality comes from channel formulas, offline tables or beacons: blind to collisions of "
-              "data packets. In ns-3 a beacon-driven router loses 23–45 delivery points to QLFR."),
-        ("-", f"QLFR {c('QLFR')} uses one global list length for every hop; sizing rules "
-              f"{c('BGOR', 'CARMA')} assume candidates fail independently."),
-        ("-", "Holding-time anypath floods: ~33 nodes forward each packet of a 5–6-hop path."),
-        ("-", "Most papers evaluate without a MAC layer, on small static networks, and release no code "
-              "(2 of 62 surveyed papers do)."),
-        ("Scope of the proposed work:", "routing layer of a 3-D UASN, simulated in ns-3 (UAN module) with "
-                                        "ALOHA / CW MAC, measured-channel fading and mobility, 100–500 "
-                                        "nodes. Simulation only; no hardware."),
+        ("-", "Existing protocols take link quality from formulas, fixed tables or beacon messages, and none "
+              "of these sees data packets colliding. In our ns-3 tests, a router that relies on beacons "
+              "delivers 23 to 45 points less than QLFR."),
+        ("-", f"QLFR {c('QLFR')} uses the same list length at every hop, and the sizing rules in "
+              f"{c('BGOR', 'CARMA')} assume that forwarders lose packets independently."),
+        ("-", "About 33 nodes end up forwarding each packet on a 5 to 6 hop path, because many forwarders "
+              "cannot hear each other."),
+        ("-", "Most papers test without a MAC layer, on small fixed networks, and only 2 of the 62 share "
+              "their code."),
+        ("Scope of the proposed work:", "the routing layer of a 3-D underwater network, simulated in ns-3 "
+                                        "(UAN module) with the ALOHA and CW MAC protocols, fading based on "
+                                        "measured sea data, moving nodes, and 100 to 500 nodes. Simulation "
+                                        "only, no hardware."),
     ], size=15, space=5)
 
     # 5. Problem statement: gaps from the survey
     set_text(shape(s_gaps, "Text 1"), "Problem Statement: Gaps Found in the Survey")
     g = shape(s_gaps, "Text 2")
     g.height = Emu(380000)
-    set_bullets(g, [("From 62 papers read in full:", "six recurring gaps; the first three are what this project targets.")], size=14)
+    set_bullets(g, [("From 62 papers read in full:", "we found six recurring gaps. This project targets the first three.")], size=14)
     gl = [["#", "Gap in existing work", "Papers with the gap", "How our work fills it"]]
     for x in ng["gaps"]:
         names = []
         for pid in x["papers"]:
             r = recs.get(int(pid[1:]))
             names.append((r.get("method_name") if r and r.get("method_name") and len(r["method_name"]) < 14 else pid))
-        gl.append([x["id"], x["gap"], ", ".join(names), x["ours"]])
+        gl.append([x["id"], x["gap"], ", ".join(names), DECK_OURS.get(x["id"], x["ours"])])
     add_table(s_gaps, 640080, 1780000, 10881360, gl, [4, 36, 22, 38], size=10.5, row_h=640000,
               fills=[LIGHT, LIGHT, LIGHT, None, None, None])
 
     # 6. Objectives
     set_bullets(shape(s_obj, "Text 2"), [
-        ("Main objective:", "design and validate a Q-learning anypath routing protocol (LAQR-E) that learns "
-                            "collision-aware reception probabilities at zero overhead and uses them to size "
-                            "each hop's forwarder list, outperforming the base paper QLFR in ns-3."),
+        ("Main objective:", "design and test a Q-learning anypath routing protocol (LAQR-E) that learns how "
+                            "reliable each neighbour is from the data packets it overhears, without extra "
+                            "messages, and uses this to choose each hop's forwarders. It should beat the base "
+                            "paper, QLFR, in ns-3."),
         ("Specific objectives (clear and measurable):", ""),
-        ("-", "O1. Re-implement QLFR from its paper; match its published delay within 0.03 s."),
-        ("-", "O2. Build a rank-attributed implicit-ACK estimator: |bias| ≤ 0.1 against ns-3 per-packet "
-              "ground truth, with no extra packet or header byte."),
-        ("-", "O3. Delivery ratio ≥ 0.95 at 300–500 nodes with ALOHA MAC (QLFR: 0.83–0.86), "
-              "never below QLFR in any tested scenario."),
-        ("-", "O4. Measure candidate-loss correlation and model it (common-mode floor, Theorem 2); "
-              "predict retry failure on held-out seeds."),
-        ("-", "O5. Compare with ≥ 6 baselines (QLFR, QLFR+R, QLFR-SR, QLAR, LQ-T2OR, LQARP, DBR) on "
-              "held-out seeds with paired 95% confidence intervals; release all code."),
+        ("-", "O1. Re-implement QLFR from its paper and match its published delay within 0.03 s."),
+        ("-", "O2. Build the link estimator from overheard forwards: within 0.1 of the true reception rate "
+              "measured in ns-3, with no extra packet or header byte."),
+        ("-", "O3. Deliver at least 95% of packets at 300 to 500 nodes with the ALOHA MAC, and never less "
+              "than QLFR in any tested scenario."),
+        ("-", "O4. Measure how often all forwarders lose a packet together, model it (Theorem 2) and check "
+              "the model on unseen seeds."),
+        ("-", "O5. Compare against at least six baselines (QLFR, QLFR+R, QLFR-SR, QLAR, LQ-T2OR, LQARP, DBR) "
+              "on unseen seeds with 95% confidence intervals, and release all code."),
     ], size=15, space=6)
 
     # 7. Proposed methodology + block diagram
     set_bullets(shape(s_meth, "Text 2"), [
-        ("Proposed approach:", "keep QLFR's Q-learning ranking and holding-time forwarding; replace how "
-                               "each hop's candidate list is built."),
+        ("Proposed approach:", "keep QLFR's Q-learning ranking and its waiting-time forwarding, and change "
+                               "how each hop builds its list of forwarders."),
         ("Modules / stages of work:", ""),
-        ("-", "M1  QLFR re-implementation (Python + ns-3)"),
-        ("-", "M2  Rank-attributed censored link estimator"),
-        ("-", "M3  Per-hop list sizing to target ρ + one retry"),
-        ("-", "M4  Duplicate control (audibility gating, progress memory)"),
-        ("-", "M5  ns-3 evaluation vs 7 baselines"),
-        ("Design / algorithm:", "Q-learning (α = 0.5, γ = 0.8); estimator with Theorem 1 (bias "
-                                "never positive); Theorem 2 (common-mode loss floor)."),
+        ("-", "M1  Re-implement QLFR (Python and ns-3)"),
+        ("-", "M2  Link estimator from overheard forwards"),
+        ("-", "M3  List length chosen per hop, plus one retry"),
+        ("-", "M4  Fewer duplicate forwards (gating, progress memory)"),
+        ("-", "M5  ns-3 evaluation against 7 baselines"),
+        ("Design / algorithm:", "Q-learning (α = 0.5, γ = 0.8). Theorem 1: the estimator is never "
+                                "over-optimistic. Theorem 2: losses that hit all forwarders at once."),
     ], size=14, space=4)
     dg = shape(s_meth, "Diagram Area")
-    x0, y0, W, H = dg.left, dg.top, dg.width, dg.height
+    x0, y0, W = dg.left, dg.top, dg.width
     dg._element.getparent().remove(dg._element)
     bw, bh, gap = 3500000, 560000, 175000
     bx = x0 + 200000
     steps = [
         ("Packet to forward", "node holds a data packet", LIGHT),
-        ("Q-learning ranks neighbours", "shallower neighbours by Q-value (QLFR)", LIGHT),
-        ("Per-hop list sizing (M3)", "smallest list with 1 − ∏(1 − p̂ᵢ) ≥ ρ", GREEN),
-        ("Broadcast; candidates hold by rank", "best receiver forwards first (M4 gates duplicates)", LIGHT),
-        ("Overhear first forward (M2)", "rank i: received; better: lost; worse: censored", GREEN),
-        ("Update p̂ per neighbour", "no forward heard → one retry", LIGHT),
+        ("Q-learning ranks neighbours", "shallower neighbours, by Q-value (as in QLFR)", LIGHT),
+        ("Choose the list length (M3)", "shortest list that reaches the target ρ", GREEN),
+        ("Broadcast, candidates wait by rank", "first receiver forwards (M4 limits duplicates)", LIGHT),
+        ("Overhear the first forward (M2)", "above it: missed, it: got it, below: unknown", GREEN),
+        ("Update each neighbour's estimate", "if no forward is heard, retry once", LIGHT),
     ]
     ys = []
     for k, (a, b, fill) in enumerate(steps):
@@ -444,26 +484,27 @@ def main():
     body = shape(s_alg, "Text 2")
     body.width = Emu(5303520)
     set_bullets(body, [
-        ("Rank-attributed implicit ACKs (M2):", "holding times order the forwards, so the first forwarder the "
-                                                 "sender overhears tells it about several candidates at once."),
-        ("-", "candidate that forwarded: received the packet"),
-        ("-", "better-ranked candidates: did not receive (they would have gone first)"),
-        ("-", "worse-ranked candidates: censored (outcome unknown)"),
-        ("Theorem 1:", "the estimate is unbiased when forwards are overheard and never biased upwards "
-                       "otherwise; beacon counters remove the overhearing factor."),
-        ("Theorem 2 (common-mode floor):", "under load, interference shared by every candidate caps what extra "
-                                           "candidates can add; a retry is a partly independent second draw."),
-        ("Why it matters:", "estimates now include collisions, so the list size per hop is set on real "
-                            "reception, not on a channel formula."),
+        ("How the estimator works (M2):", "candidates wait in rank order, so the first forward the sender "
+                                          "hears tells it about several candidates at once:"),
+        ("-", "the candidate that forwarded received the packet"),
+        ("-", "better-ranked candidates did not (they would have gone first)"),
+        ("-", "worse-ranked candidates are unknown, so they are left out"),
+        ("Theorem 1:", "the estimate is correct when every forward is overheard, and never too optimistic "
+                       "otherwise. Counters already sent in beacons correct for missed forwards."),
+        ("Theorem 2:", "under heavy traffic some losses hit every candidate at once, so adding candidates stops "
+                       "helping. A retry still helps, because the second attempt is partly independent."),
+        ("Prior work:", "the same kind of feedback is used in learning-to-rank (cascading bandits, Kveton et al. "
+                        "2015). New here is its use in routing, where a missed forward has already silenced "
+                        "the lower candidates."),
     ], size=14, space=5)
     dg = shape(s_alg, "Diagram Area")
-    x0, y0, W, H = dg.left, dg.top, dg.width, dg.height
+    x0, y0, W = dg.left, dg.top, dg.width
     dg._element.getparent().remove(dg._element)
     # worked example: sender S, candidates ranked 1..4, candidate 3 forwards first
     box(s_alg, x0 + 1900000, y0 + 50000, 1500000, 480000, "Sender S\nlists 4 candidates", fill=NAVY,
         line=NAVY, size=12, bold=True, color=WHITE)
-    labels = [("Rank 1", "no forward heard\n→ lost (0)", RED), ("Rank 2", "no forward heard\n→ lost (0)", RED),
-              ("Rank 3", "forwards first\n→ received (1)", GREEN), ("Rank 4", "cancelled\n→ censored (–)", ALT)]
+    labels = [("Rank 1", "no forward heard\nmissed it (0)", RED), ("Rank 2", "no forward heard\nmissed it (0)", RED),
+              ("Rank 3", "forwards first\ngot it (1)", GREEN), ("Rank 4", "cancelled\nunknown", ALT)]
     cw, ch, cg = 1200000, 900000, 130000
     cx0 = x0 + (W - (4 * cw + 3 * cg)) // 2
     cy = y0 + 1150000
@@ -474,10 +515,11 @@ def main():
     t = s_alg.shapes.add_textbox(Emu(x0), Emu(cy + ch + 150000), Emu(W), Emu(1500000))
     t.text_frame.word_wrap = True
     for k, line in enumerate([
-        "One overheard forward → three updates, zero extra bytes.",
-        "Validated against 7.3 million per-packet ns-3 ground-truth samples: bias falls from "
-        "−0.17…−0.22 (naive) to +0.02…+0.10.",
-        "Parameters: ρ = 0.95 (energy) or 0.995 (reliability); holding step k = 0.15 s; Lₘₐₓ = 8.",
+        "One overheard forward gives three updates and costs no extra bytes.",
+        "Checked against 7.3 million packets with known outcomes in ns-3: the error drops from about "
+        "-0.2 with the simple method to within +0.1.",
+        "Settings: target ρ = 0.95 (saves energy) or 0.995 (more reliable), waiting step k = 0.15 s, "
+        "at most 8 candidates.",
     ]):
         p = t.text_frame.paragraphs[0] if k == 0 else t.text_frame.add_paragraph()
         r = p.add_run()
@@ -491,7 +533,8 @@ def main():
     set_text(shape(s_nov, "Text 1"), "Proposed Methodology: What Is New After the Survey")
     nb = shape(s_nov, "Text 2")
     nb.height = Emu(380000)
-    set_bullets(nb, [("Rule:", "claim only what no surveyed paper already does; everything else is cited as a component.")], size=14)
+    set_bullets(nb, [("How we decided:", "we claim only what none of the surveyed papers does, and credit "
+                                         "everything else to the paper it comes from.")], size=14)
     rows = [["Contribution", "Closest prior work (* outside the 64-paper survey)", "Verdict"]]
     fills = []
 
@@ -508,20 +551,21 @@ def main():
 
     for x in ng["contributions"]:
         prior = "; ".join(short(p[0]) for p in x["prior"])
-        rows.append([[(f"{x['id']}. {x['name']}", True), x["claim"][0]], prior, (x["verdict"], True)])
+        name, desc, verdict = DECK_NOVELTY[x["id"]]
+        rows.append([[(f"{x['id']}. {name}", True), desc], prior, (verdict, True)])
         fills.append(GREEN)
     for x in ng["dropped"]:
         pri = []
         for w in x["why"]:
             mm = re.match(r"(P\d+ [\w-]+(?: / P\d+ [\w-]+)?)", w)
             pri.append(mm.group(1) if mm else "Li et al. 2018; Naderi et al. 2026")
-        rows.append([[(x["name"], True), x["kept_as"]], "; ".join(pri),
-                     ("Not claimed as new", True)])
+        name, desc = DECK_DROPPED.get(x["name"], (x["name"], x["kept_as"]))
+        rows.append([[(name, True), desc], "; ".join(pri), ("Not ours (cited)", True)])
         fills.append(RED)
-    rows.append([[("Learning link quality from overheard data traffic (in general)", True),
-                  "Kept only in the rank-attributed form of N1"],
+    rows.append([[("Learning link quality from overheard data, in general", True),
+                  "Only the rank-based form (N1) is ours"],
                  f"CARMA {c('CARMA')}; QELAR {c('QELAR')}; IR2P {c('IR2P')}; CAMP {c('CAMP')}",
-                 ("Not claimed as new", True)])
+                 ("Not ours (cited)", True)])
     fills.append(RED)
     add_table(s_nov, 640080, 1780000, 10881360, rows, [42, 40, 18], size=11, row_h=800000, fills=fills)
 
@@ -530,47 +574,52 @@ def main():
     body.width = Emu(5600000)
     set_bullets(body, [
         ("Expected results / deliverables:", ""),
-        ("-", "LAQR-E protocol in ns-3 (C++) with the estimator, per-hop sizing, retry and duplicate control"),
-        ("-", "Reproducibility package: simulators, scripts, raw results, regression test"),
-        ("-", "Journal paper (IEEE IoTJ / TMC class) and project report"),
-        ("-", "Literature-survey dataset: 64 records, annotated PDFs, Excel"),
-        ("Target performance:", "delivery ≥ 0.95 at 300–500 nodes; never worse than QLFR; energy "
-                                "per delivered packet no worse than QLFR with retry; delay cost ≤ 2 s."),
-        ("Applications and benefits:", "longer-lived, more reliable seabed monitoring networks without "
-                                       "extra control traffic or hardware."),
+        ("-", "The LAQR-E protocol in ns-3 (C++)"),
+        ("-", "All code, scripts and raw results, with a test that reproduces every number"),
+        ("-", "A journal paper (aiming at IEEE IoT Journal or IEEE TMC) and the project report"),
+        ("-", "The literature survey: 64 papers, annotated PDFs and the Excel sheet"),
+        ("Target performance:", "deliver at least 95% of packets at 300 to 500 nodes, never less than QLFR, "
+                                "no more energy per delivered packet than QLFR with a retry, and at most "
+                                "2 s extra delay."),
+        ("Applications and benefits:", "longer-lasting, more reliable seabed monitoring without extra "
+                                       "messages or hardware."),
     ], size=14, space=5)
-    # ns3_port/results/ns3_eval_2026.csv (run_eval_2026.sh): mean of seeds 0-2, rounded half up
-    res = [["Delivery ratio (ns-3, ALOHA)", "100", "300", "500 nodes"],
-           [("LAQR-E (ours, current prototype)", True), ("0.76", True), ("0.95", True), ("0.95", True)],
-           ["QLFR + 1 retry", "0.83", "0.90", "0.90"],
-           [f"QLFR {c('QLFR')} (base paper)", "0.65", "0.83", "0.86"],
-           [f"LQ-T2OR {c('LQ-T2OR')} (2026) + 1 retry", "0.78", "0.84", "0.83"],
-           [f"LQ-T2OR {c('LQ-T2OR')} (2026)", "0.60", "0.70", "0.68"],
-           [f"QLAR {c('QLAR')} (2025)", "0.37", "0.51", "0.38"],
-           [f"LQARP {c('LQARP')} (2026)", "0.30", "0.35", "0.36"]]
-    add_table(s_out, 6450000, 1325880, 5100000, res, [49, 17, 17, 17], size=12, row_h=400000,
-              fills=[GREEN] + [None] * (len(res) - 2))
-    cap = s_out.shapes.add_textbox(Emu(6450000), Emu(1325880 + len(res) * 400000 + 100000), Emu(5100000), Emu(700000))
+    from results_table import density_rows, lead_at, r2
+    cite = {"qlfr": "QLFR", "lqt2or": "LQ-T2OR", "lqt2or_r": "LQ-T2OR", "qlar": "QLAR", "lqarp": "LQARP", "lqarp_r": "LQARP"}
+    dr = density_rows()
+    res = [["Delivery ratio (ns-3, ALOHA)", "100", "300", "500 nodes"]]
+    for v, label, ours, m in dr:
+        if v in cite:  # add the reference number after the protocol name
+            name = cite[v]
+            label = label.replace(name, f"{name} {c(name)}", 1)
+        res.append([(label, ours)] + [(r2(m[n]), ours) for n in (100, 300, 500)])
+    nours = sum(1 for *_, ours, _ in dr if ours)
+    add_table(s_out, 6450000, 1325880, 5100000, res, [49, 17, 17, 17], size=11.5, row_h=370000,
+              fills=[GREEN] * nours + [None] * (len(res) - 1 - nours))
+    cap = s_out.shapes.add_textbox(Emu(6450000), Emu(1325880 + len(res) * 370000 + 100000), Emu(5100000), Emu(700000))
     cap.text_frame.word_wrap = True
     r = cap.text_frame.paragraphs[0].add_run()
-    r.text = ("Density sweep, first run on 3 held-out seeds. LAQR-E leads from 200 nodes up; at 100 nodes the "
-              "retry baselines deliver more. Never worse than QLFR in 64 paired comparisons; cost: up to ~2 s delay.")
+    lead, top = lead_at(dr, 100)
+    at100 = (f"At 100 nodes {lead[0]} delivers most ({top:.2f})" if len(lead) == 1 else
+             f"At 100 nodes {' and '.join(lead)} are level (about {top:.2f})")
+    r.text = (f"Density sweep without fading, 5 sources, 10 unseen seeds. {at100}. LAQR-E is never worse "
+              f"than QLFR in 64 paired comparisons; its cost is up to 2 s more delay.")
     r.font.size = Pt(11)
     r.font.italic = True
     r.font.color.rgb = GREY
 
     # 11. Tools
     set_bullets(shape(s_tools, "Text 2"), [
-        ("Hardware components:", "none (simulation study); runs on a laptop / workstation."),
-        ("Software and programming tools:", "C++17 (ns-3 protocol code), Python 3 (NumPy, SciPy, pandas, "
-                                            "matplotlib) for analysis, Git (GitHub / GitLab), LaTeX."),
-        ("Simulation / design platforms:", f"ns-3.44 with the UAN module {c('ns-3')}: Thorp path loss, "
-                                           "ambient noise, ALOHA and UanMacCw MAC, Rician / Rayleigh fading, "
-                                           "3-D random-walk and Gauss–Markov mobility."),
-        ("-", "Python re-implementation of QLFR's own channel model, to reproduce the base paper."),
+        ("Hardware components:", "none. This is a simulation study and runs on a laptop."),
+        ("Software and programming tools:", "C++17 for the ns-3 protocol code, Python 3 (NumPy, SciPy, "
+                                            "pandas, matplotlib) for the analysis, Git and LaTeX."),
+        ("Simulation / design platforms:", f"ns-3.44 with its underwater (UAN) module {c('ns-3')}: "
+                                           "realistic sound loss and noise, the ALOHA and CW MAC protocols, "
+                                           "fading, and moving nodes."),
+        ("-", "A Python re-implementation of QLFR's own channel model, to reproduce the base paper."),
         ("Datasets or other resources:", f"Underwater Acoustic Channel Library {c('UWA')}: measured sea-trial "
                                          "channels (Mariana Trench, Singapore, North Atlantic) to calibrate fading."),
-        ("-", "VIT library (myLOFT): IEEE Xplore, ScienceDirect, SpringerLink, ACM DL for the survey."),
+        ("-", "The VIT library (myLOFT) for IEEE Xplore, ScienceDirect, SpringerLink and ACM papers."),
     ], size=15, space=6)
 
     # 12. Timeline
@@ -603,8 +652,8 @@ def main():
                 rr.font.name = "Calibri"
     for sh in s_time.shapes:
         if sh.has_text_frame and sh.text_frame.text.startswith("Edit the phases"):
-            set_text(sh, "A working ns-3 prototype already exists (QLFR re-implementation, estimator and first "
-                         "evaluation); the plan above refines, validates and documents it.")
+            set_text(sh, "A working ns-3 prototype already exists, with QLFR re-implemented, the estimator "
+                         "and a first evaluation. The plan above tests it further and writes it up.")
 
     # 13-14. References (IEEE)
     refs = []

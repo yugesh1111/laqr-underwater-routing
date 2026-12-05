@@ -76,6 +76,40 @@ def load():
     return recs, ng
 
 
+def density_tex():
+    """The density-sweep table and its caption paragraph, computed from the Linux held-out runs."""
+    from results_table import NODES, density_rows, lead_at, r2
+    dr = density_rows()
+    lines = [r"\begin{center}\small", r"\begin{tabular}{@{}l" + "c" * len(NODES) + r"@{}}\toprule",
+             r"Delivery ratio (density sweep, ns-3; nodes) & " + " & ".join(map(str, NODES)) + r" \\\midrule"]
+    for _, label, ours, m in dr:
+        cells = [tex(label)] + [r2(m[n]) for n in NODES]
+        if ours:
+            cells = [r"\textbf{" + x + "}" for x in cells]
+        lines.append(" & ".join(cells) + r" \\")
+    lines[-1] += r"\bottomrule"
+    lines += [r"\end{tabular}\end{center}"]
+    def above():
+        # from which network size do both of our configurations beat every baseline?
+        ours = [m for _, _, o, m in dr if o]
+        base = [m for _, _, o, m in dr if not o]
+        ok = [n for n in NODES if min(x[n] for x in ours) > max(x[n] for x in base)]
+        tail = [n for n in NODES if all(k in ok for k in NODES if k >= n)]
+        return (f"From {tail[0]} nodes up both of our configurations deliver more than every baseline."
+                if tail else "No single protocol leads at every size.")
+
+    lead, top = lead_at(dr, 100)
+    small = (f"{lead[0]} delivers most ({top:.2f})" if len(lead) == 1 else
+             f"{' and '.join(lead)} are level (about {top:.2f})")
+    have2026 = any(v.startswith(("lqt2or", "lqarp")) for v, *_ in dr)
+    note = ("The two 2026 protocols are shown with and without the same implicit-ACK retransmission LAQR-E uses. "
+            if have2026 else "The two 2026 protocols are still being evaluated on these seeds. ")
+    lines.append(tex("Linux ns-3 runs without fading, evaluation seeds 0-9, 5 sources, 3 m/s "
+                     "(ns3_eval_v2.csv, ns3_eval_er.csv, ns3_eval_pm.csv, ns3_eval_2026_heldout.csv). ") + tex(note) +
+                 tex(f"{above()} At 100 nodes, where each hop has few candidates, {small}."))
+    return "\n".join(lines)
+
+
 def cluster_table(members):
     rows = []
     for r in members:
@@ -242,19 +276,7 @@ Our re-implementation matches its published delay within 0.005--0.022\,s. Indepe
 \end{enumerate}
 \textbf{Evaluation.} ns-3.44 UAN module: Thorp loss, ambient noise, ALOHA and UanMacCw MAC with real collisions, Rician/Rayleigh fading calibrated on measured sea-trial channels (Underwater Acoustic Channel Library), 3-D random-walk mobility, 100--500 nodes, 5 sinks. Baselines: QLFR, QLFR+R, QLFR-SR, QLAR (2025), LQ-T2OR (2026), LQARP (2026), DBR. Settings fixed on development seeds; results on held-out seeds with paired 95\% confidence intervals.
 
-\begin{center}\small
-\begin{tabular}{@{}lccccc@{}}\toprule
-Delivery ratio (density sweep, ns-3; nodes) & 100 & 200 & 300 & 400 & 500 \\\midrule
-\textbf{LAQR-E (ours)} & \textbf{0.76} & \textbf{0.93} & \textbf{0.95} & \textbf{0.95} & \textbf{0.95} \\
-QLFR + 1 retry & 0.83 & 0.90 & 0.90 & 0.90 & 0.90 \\
-QLFR (base paper) & 0.65 & 0.79 & 0.83 & 0.88 & 0.86 \\
-LQ-T2OR (2026) + 1 retry & 0.78 & 0.88 & 0.84 & 0.83 & 0.83 \\
-LQ-T2OR (2026) & 0.60 & 0.66 & 0.70 & 0.68 & 0.68 \\
-QLAR (2025) & 0.37 & 0.53 & 0.51 & 0.49 & 0.38 \\
-LQARP (2026) + 1 retry & 0.48 & 0.53 & 0.59 & 0.67 & 0.60 \\
-LQARP (2026) & 0.30 & 0.36 & 0.35 & 0.41 & 0.36 \\\bottomrule
-\end{tabular}\end{center}
-First run with the two 2026 baselines (3 held-out seeds, 5 sources, 3\,m/s; \texttt{ns3\_eval\_2026.csv}); ``+ 1 retry'' gives a baseline the same implicit-ACK retransmission LAQR-E uses. LAQR-E leads from 200 nodes up. At 100 nodes, where each hop has few candidates, QLFR and LQ-T2OR with the retry deliver more (0.83 and 0.78 against 0.76).
+""" + density_tex() + r"""
 Across the final evaluation LAQR-E is never worse than QLFR in 64 paired comparisons, delivers 15--51 points more than QLAR, and at the fading measured on real channels is never worse than any baseline. Its costs: up to about 2\,s more delay and a shorter first-node lifetime under heavy load.
 
 \subsection{Novelty: what we claim and what we do not}

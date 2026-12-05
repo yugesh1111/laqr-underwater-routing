@@ -17,7 +17,7 @@
 # Seed sets: kmeas9_eval (Rician K = 9, the lowest fading measured at sea, seeds 0-9) and eval (no
 # fading, seeds 0-9); SEEDSETS="kmeas9_eval 9 0" runs one. RESUME=1 runs only the missing jobs.
 # Writes the 16 standard columns, then diagnostic counters.
-# Usage: [SET=st|pm|y2026] [RESUME=1] ./run_eval_st.sh [ns3_dir] [jobs]
+# Usage: [SET=st|pm|y2026] [RESUME=1] [SEEDSETS=...] [ONLY="experiment scenario"] ./run_eval_st.sh [ns3_dir] [jobs]
 set -euo pipefail
 NS3=${1:-/home/user/ns-3}
 JOBS=${2:-4}
@@ -86,6 +86,14 @@ skip_done() {
       {if (!(($1","$3","$4","$5","$7","$6","$9","$8) in d)) print}'
   fi
 }
+# ONLY="density desync" runs just that experiment and scenario first (same file; RESUME fills the rest)
+only() {
+  if [ -z "${ONLY:-}" ]; then
+    cat
+  else
+    awk -v only="$ONLY" '$3 " " $4 == only'
+  fi
+}
 IFS=';' read -ra CFGS <<<"$SEEDSETS"
 {
   for cfg in "${CFGS[@]}"; do
@@ -103,5 +111,5 @@ IFS=';' read -ra CFGS <<<"$SEEDSETS"
       done
     done
   done
-} | skip_done | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >>"$OUT"
+} | skip_done | only | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >>"$OUT"
 echo "wrote $OUT"

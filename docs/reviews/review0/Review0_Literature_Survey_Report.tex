@@ -202,7 +202,7 @@ P60 & \textbf{R\&CNN}\newline 2022\newline Ref., 8 & $\bullet$\,GRU layers keep 
 \textbf{Its gaps}
 \begin{itemize}\item Collisions mentioned once, never modelled; no MAC\item Reward has no link-\allowbreak{}quality term\item One global candidate-\allowbreak{}list length for every hop\item Eq. 24 assumes independent candidate losses; ignores common-\allowbreak{}mode loss\item Suppression assumes candidates hear each other; many are hidden\item Holding-\allowbreak{}time step k ignores packet airtime\item No retransmission; lost hop means lost packet\item Hello/\allowbreak{}beacon overhead assumed negligible\item Sink-\allowbreak{}to-\allowbreak{}source PDR feedback channel unspecified\item Many parameters unreported; no code\end{itemize}
 \textbf{How we beat it (ns-3, real MAC)}
-\begin{itemize}\item PDR 0.95 vs 0.83 at 300 nodes (ns-\allowbreak{}3, real MAC)\item PDR 0.95 vs 0.86 at 500 nodes\item Beats QLFR + 1 retry: 0.95/\allowbreak{}0.95 vs 0.90/\allowbreak{}0.90\item Per-\allowbreak{}hop list sizing replaces QLFR's single global length\item Implicit-\allowbreak{}ACK link estimates feel collisions; beacons do not\item \textasciitilde{}30 forwarders per packet in QLFR; gating cuts energy 20-\allowbreak{}24\%\item Theorem 2: one retry breaks common-\allowbreak{}mode floor, extra candidates cannot\item Never worse than QLFR in all 64 scenario comparisons\end{itemize}
+\begin{itemize}\item PDR 0.95 vs 0.84 at 300 nodes (ns-\allowbreak{}3, real MAC, 10 unseen seeds)\item PDR 0.95 vs 0.86 at 500 nodes\item Beats QLFR + 1 retry: 0.95/\allowbreak{}0.95 vs 0.90/\allowbreak{}0.90\item Per-\allowbreak{}hop list sizing replaces QLFR's single global length\item Implicit-\allowbreak{}ACK link estimates feel collisions; beacons do not\item \textasciitilde{}30 forwarders per packet in QLFR; gating cuts energy 20-\allowbreak{}24\%\item Theorem 2: one retry breaks common-\allowbreak{}mode floor, extra candidates cannot\item Never worse than QLFR in all 64 scenario comparisons\end{itemize}
 Our re-implementation matches its published delay within 0.005--0.022\,s. Independent support: PCQR (P19, IEEE IoTJ 2026) re-implements QLFR in ns-3 with CSMA collisions and also finds its delivery falls (about 0.53 at 50 nodes).
 
 \section{What we learned from the survey}
@@ -243,16 +243,13 @@ G6 & Weak, non-\allowbreak{}reproducible evaluation: small static networks, old 
 \begin{center}\small
 \begin{tabular}{@{}lccccc@{}}\toprule
 Delivery ratio (density sweep, ns-3; nodes) & 100 & 200 & 300 & 400 & 500 \\\midrule
-\textbf{LAQR-E (ours)} & \textbf{0.76} & \textbf{0.93} & \textbf{0.95} & \textbf{0.95} & \textbf{0.95} \\
-QLFR + 1 retry & 0.83 & 0.90 & 0.90 & 0.90 & 0.90 \\
-QLFR (base paper) & 0.65 & 0.79 & 0.83 & 0.88 & 0.86 \\
-LQ-T2OR (2026) + 1 retry & 0.78 & 0.88 & 0.84 & 0.83 & 0.83 \\
-LQ-T2OR (2026) & 0.60 & 0.66 & 0.70 & 0.68 & 0.68 \\
-QLAR (2025) & 0.37 & 0.53 & 0.51 & 0.49 & 0.38 \\
-LQARP (2026) + 1 retry & 0.48 & 0.53 & 0.59 & 0.67 & 0.60 \\
-LQARP (2026) & 0.30 & 0.36 & 0.35 & 0.41 & 0.36 \\\bottomrule
+\textbf{LAQR-\allowbreak{}E + progress memory, 2 retries} & \textbf{0.81} & \textbf{0.97} & \textbf{0.99} & \textbf{0.99} & \textbf{0.98} \\
+\textbf{LAQR-\allowbreak{}E (ours)} & \textbf{0.79} & \textbf{0.94} & \textbf{0.95} & \textbf{0.95} & \textbf{0.95} \\
+QLFR + 1 retry & 0.81 & 0.90 & 0.90 & 0.90 & 0.90 \\
+QLFR (base paper) & 0.64 & 0.80 & 0.84 & 0.86 & 0.86 \\
+QLAR (2025) & 0.36 & 0.53 & 0.54 & 0.48 & 0.44 \\\bottomrule
 \end{tabular}\end{center}
-First run with the two 2026 baselines (3 held-out seeds, 5 sources, 3\,m/s; \texttt{ns3\_eval\_2026.csv}); ``+ 1 retry'' gives a baseline the same implicit-ACK retransmission LAQR-E uses. LAQR-E leads from 200 nodes up. At 100 nodes, where each hop has few candidates, QLFR and LQ-T2OR with the retry deliver more (0.83 and 0.78 against 0.76).
+Linux ns-\allowbreak{}3 runs without fading, evaluation seeds 0-\allowbreak{}9, 5 sources, 3 m/\allowbreak{}s (ns3\_eval\_v2.csv, ns3\_eval\_er.csv, ns3\_eval\_pm.csv, ns3\_eval\_2026\_heldout.csv). The two 2026 protocols are still being evaluated on these seeds. From 200 nodes up both of our configurations deliver more than every baseline. At 100 nodes, where each hop has few candidates, QLFR + 1 retry and LAQR-\allowbreak{}E + progress memory, 2 retries are level (about 0.81).
 Across the final evaluation LAQR-E is never worse than QLFR in 64 paired comparisons, delivers 15--51 points more than QLAR, and at the fading measured on real channels is never worse than any baseline. Its costs: up to about 2\,s more delay and a shorter first-node lifetime under heavy load.
 
 \subsection{Novelty: what we claim and what we do not}
