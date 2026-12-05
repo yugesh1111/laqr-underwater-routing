@@ -1,0 +1,2 @@
+seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails,gen,fwdNodes,retxTx,retrySuppressed,gatedOut,gateReleased,gateCleared,delayP90
+kmeas9_eval,load,desync,lqt2or,1,lqt2or,300,0,3,1,1.895,3899.92,53160.3,110.46,15250,0,50,5523,0,0,0,0,0,2.4305
