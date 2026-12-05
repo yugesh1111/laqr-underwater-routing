@@ -226,7 +226,7 @@ G2 & No MAC or collision model in the evaluation & P01, P04, P06, P07, P12, P22,
 G3 & Candidate losses assumed independent when sizing or scoring candidate sets & P04, P09, P10, P11, P15, P17, P27, P29 & N2: measured correlation and Theorem 2; LAQR-\allowbreak{}E adds one implicit-\allowbreak{}ACK retry instead of more candidates & Retry halves hop failure under load; LAQR-\allowbreak{}E never worse than QLFR in 64 comparisons \\ \midrule
 G4 & One global or fixed candidate count & P04, P06, P19, P31 & Per-\allowbreak{}hop lists sized to a target rho (prior art in BGOR/\allowbreak{}CARMA), but on N1's measured estimates & Reaches the best fixed length at light and heavy load; QLFR's own adaptation falls 3.1 points short \\ \midrule
 G5 & Hidden candidates create duplicate forwards; fixes need 2-\allowbreak{}hop maps, extra packets or special hardware & P01, P06, P13, P15, P19, P27, P30, P31 & Audibility gating and progress memory: candidate-\allowbreak{}side, zero bytes, any holding-\allowbreak{}time protocol (engineering, not claimed as new) & Energy 0.76-\allowbreak{}0.80x with gating; progress memory + 2nd retry: +3.9 to +4.4 points delivery at 0.97x energy \\ \midrule
-G6 & Weak, non-\allowbreak{}reproducible evaluation: small static networks, old baselines, no code & P05, P09, P10, P12, P19, P22 & 100-\allowbreak{}500 mobile nodes; QLFR, QLFR+R, QLFR-\allowbreak{}SR, QLAR, LQ-\allowbreak{}T2OR, LQARP, DBR; held-\allowbreak{}out seeds, paired 95\% CIs; all code released & Density sweep, 500 nodes: LAQR-\allowbreak{}E 0.95, QLFR 0.86, LQ-\allowbreak{}T2OR 0.68, QLAR 0.38, LQARP 0.36 \\ \midrule
+G6 & Weak, non-\allowbreak{}reproducible evaluation: small static networks, old baselines, no code & P05, P09, P10, P12, P19, P22 & 100-\allowbreak{}500 mobile nodes; QLFR, QLFR+R, QLFR-\allowbreak{}SR, QLAR, LQ-\allowbreak{}T2OR, LQARP, DBR; held-\allowbreak{}out seeds, paired 95\% CIs; all code released & Density sweep, 500 nodes, 10 unseen seeds: LAQR-\allowbreak{}E 0.95, QLFR + retry 0.90, QLFR 0.86, LQ-\allowbreak{}T2OR + retry 0.82, QLAR 0.44, LQARP 0.38; at 100 nodes LQ-\allowbreak{}T2OR + retry leads (0.83 vs 0.79) \\ \midrule
 \end{longtable}}
 \section{Our work: LAQR-E}
 \textbf{Title.} Learning How Many Forwarders Each Hop Needs: Collision-\allowbreak{}Aware Candidate Sets for Q-\allowbreak{}Learning Anypath Routing in Underwater Acoustic Sensor Networks
@@ -247,9 +247,13 @@ Delivery ratio (density sweep, ns-3; nodes) & 100 & 200 & 300 & 400 & 500 \\\mid
 \textbf{LAQR-\allowbreak{}E (ours)} & \textbf{0.79} & \textbf{0.94} & \textbf{0.95} & \textbf{0.95} & \textbf{0.95} \\
 QLFR + 1 retry & 0.81 & 0.90 & 0.90 & 0.90 & 0.90 \\
 QLFR (base paper) & 0.64 & 0.80 & 0.84 & 0.86 & 0.86 \\
-QLAR (2025) & 0.36 & 0.53 & 0.54 & 0.48 & 0.44 \\\bottomrule
+LQ-\allowbreak{}T2OR (2026) + 1 retry & 0.83 & 0.85 & 0.87 & 0.85 & 0.82 \\
+LQ-\allowbreak{}T2OR (2026) & 0.56 & 0.66 & 0.70 & 0.68 & 0.67 \\
+QLAR (2025) & 0.36 & 0.53 & 0.54 & 0.48 & 0.44 \\
+LQARP (2026) + 1 retry & 0.44 & 0.59 & 0.64 & 0.65 & 0.58 \\
+LQARP (2026) & 0.28 & 0.37 & 0.38 & 0.40 & 0.38 \\\bottomrule
 \end{tabular}\end{center}
-Linux ns-\allowbreak{}3 runs without fading, evaluation seeds 0-\allowbreak{}9, 5 sources, 3 m/\allowbreak{}s (ns3\_eval\_v2.csv, ns3\_eval\_er.csv, ns3\_eval\_pm.csv, ns3\_eval\_2026\_heldout.csv). The two 2026 protocols are still being evaluated on these seeds. From 200 nodes up both of our configurations deliver more than every baseline. At 100 nodes, where each hop has few candidates, QLFR + 1 retry and LAQR-\allowbreak{}E + progress memory, 2 retries are level (about 0.81).
+Linux ns-\allowbreak{}3 runs without fading, evaluation seeds 0-\allowbreak{}9, 5 sources, 3 m/\allowbreak{}s (ns3\_eval\_v2.csv, ns3\_eval\_er.csv, ns3\_eval\_pm.csv, ns3\_eval\_2026\_heldout.csv). The two 2026 protocols are shown with and without the same implicit-\allowbreak{}ACK retransmission LAQR-\allowbreak{}E uses. From 200 nodes up both of our configurations deliver more than every baseline. At 100 nodes, where each hop has few candidates, LQ-\allowbreak{}T2OR (2026) + 1 retry delivers most (0.83).
 Across the final evaluation LAQR-E is never worse than QLFR in 64 paired comparisons, delivers 15--51 points more than QLAR, and at the fading measured on real channels is never worse than any baseline. Its costs: up to about 2\,s more delay and a shorter first-node lifetime under heavy load.
 
 \subsection{Novelty: what we claim and what we do not}

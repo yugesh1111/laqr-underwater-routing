@@ -63,4 +63,4 @@
 1. Read TSOR (and d-AdaptOR) in full.
 2. The evidence is simulation-only. There are no sea trials, although the fading is calibrated on measured channels.
 3. N2 is modest as theory: Theorem 2 is a two-state mixture model. Its value is the measurement and the explanation it gives.
-4. With the two 2026 baselines given a retry, LAQR-E trails at 100 nodes (first 3-seed run).
+4. At 100 nodes, LQ-T2OR given the same retry delivers more than LAQR-E (0.83 against 0.79; density sweep without fading, 10 unseen seeds).

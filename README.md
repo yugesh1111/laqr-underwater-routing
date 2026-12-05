@@ -21,7 +21,7 @@ Sensors on the seabed must send their readings to buoys at the surface. Underwat
   - **QLAR** (*J. Mar. Sci. Eng.*, Dec 2025), re-implemented from its paper;
   - DBR, plus Python baselines (EEDBR, DVOR, QELAR).
 
-  - **LQ-T2OR** (IEEE TGCN 2026) and **LQARP** (IEEE IoTJ 2026), re-implemented from their full texts ([notes](docs/baselines/lqarp_lqt2or_notes.md)). So far only a first 3-seed density comparison exists ([results](ns3_port/results/ns3_eval_2026.csv)): LAQR-E leads from 200 nodes up, but at 100 nodes LQ-T2OR and QLFR with the same retry deliver more.
+  - **LQ-T2OR** (IEEE TGCN 2026) and **LQARP** (IEEE IoTJ 2026), re-implemented from their full texts ([notes](docs/baselines/lqarp_lqt2or_notes.md)). On the density sweep without fading (10 unseen seeds, [results](ns3_port/results/ns3_eval_2026_heldout.csv)) LAQR-E delivers 0.95 at 300 and 500 nodes against 0.87 and 0.82 for LQ-T2OR with the same retry. At 100 nodes LQ-T2OR with the retry delivers most (0.83 against 0.79). The rest of their held-out evaluation is running.
 - **Simulation:** ns-3.44 UAN module with Thorp path loss, ambient noise, ALOHA / UanMacCw collisions, Rician/Rayleigh fading (validated 54/54 against Monte-Carlo) and mobility (random walk or Gauss–Markov). Networks have 100–500 nodes. Every result uses held-out seeds 0–9 and fresh seeds 200–209, with paired 95% confidence intervals.
 - **Real-channel calibration:** measured sea-trial channels from the **Underwater Acoustic Channel Library**. See the dataset section below.
 

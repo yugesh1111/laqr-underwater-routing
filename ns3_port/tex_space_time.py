@@ -41,9 +41,19 @@ LABEL = {
 }
 
 
+FULL = 160  # runs per protocol and seed set: 16 configurations x 10 seeds
+
+
+def complete(d, v, seedset):
+    """Only complete held-out sets are tabulated; a run still in progress never shows partial means."""
+    return len(d[(d.seedset == seedset) & (d.variant == v)]) >= FULL
+
+
 def cells(d, v):
     k9 = d[(d.seedset == "kmeas9_eval") & (d.variant == v)]
     nf = d[(d.seedset == "eval") & (d.variant == v)]
+    if not complete(d, v, "eval"):
+        nf = nf.iloc[0:0]
     fwd = f"{k9.fwdpp.mean():.1f}" if k9.fwdpp.notna().any() else "--"
     return [
         f"{k9.pdr.mean():.3f}",
@@ -75,7 +85,7 @@ def main():
         r"Protocol & PDR & J/pkt & Life & Fwd & Delay & PDR & J/pkt \\",
     ]
     for title, vs in GROUPS:
-        vs = [v for v in vs if (d.variant == v).any()]  # variants without results yet are left out
+        vs = [v for v in vs if complete(d, v, "kmeas9_eval")]  # incomplete or missing results are left out
         if not vs:
             continue
         lines += [r"\midrule", rf"\multicolumn{{8}}{{@{{}}l}}{{\emph{{{title}}}}} \\"]

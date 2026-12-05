@@ -130,7 +130,7 @@
    "papers": ["P05", "P09", "P10", "P12", "P19", "P22"],
    "evidence": "Only 2 of 62 papers release code (P23 Aqua-Sim FG, P54 DR-DLMA); many test at 40-100 static nodes",
    "ours": "100-500 mobile nodes; QLFR, QLFR+R, QLFR-SR, QLAR, LQ-T2OR, LQARP, DBR; held-out seeds, paired 95% CIs; all code released",
-   "how_much": "Density sweep, 500 nodes: LAQR-E 0.95, QLFR 0.86, LQ-T2OR 0.68, QLAR 0.38, LQARP 0.36"
+   "how_much": "Density sweep, 500 nodes, 10 unseen seeds: LAQR-E 0.95, QLFR + retry 0.90, QLFR 0.86, LQ-T2OR + retry 0.82, QLAR 0.44, LQARP 0.38; at 100 nodes LQ-T2OR + retry leads (0.83 vs 0.79)"
   }
  ]
 }

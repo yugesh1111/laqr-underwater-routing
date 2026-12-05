@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1796486873.98517 "main.aux" "main.bbl" "main" 1796486874.83278 0
+["bibtex main"] 1796486873.98517 "main.aux" "main.bbl" "main" 1796492454.82334 0
   "./refs.bib" 1796486838.17723 26237 b41b0da945861e14de19da021be23c96 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/ieeetran/IEEEtran.bst" 1440712899 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
-  "main.aux" 1796486874.71744 29077 2921a374a31e8970ebf8ae019bb33358 "pdflatex"
+  "main.aux" 1796492454.6718 29077 2921a374a31e8970ebf8ae019bb33358 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796486874.0035 "main.tex" "main.pdf" "main" 1796486874.83299 0
+["pdflatex"] 1796492453.87004 "main.tex" "main.pdf" "main" 1796492454.82355 0
   "/etc/texmf/web2c/texmf.cnf" 1796482871.43121 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/courier/pcrr8r.tfm" 1136768653 1292 bd42be2f344128bff6d35d98474adfe3 ""
@@ -222,13 +222,13 @@
   "figures/python_fading.pdf" 1796142974.8924 18752 f14b733d923b8fadcdfa0656fbeadfbe ""
   "figures/reproduction_delay.png" 1796142974.8924 131495 ceefc2d3e84e0b1f5992e46a3f5c9c0f ""
   "figures/space_time_frontier.pdf" 1796142974.90348 24082 812f36412636d7984df42213712847b3 ""
-  "main.aux" 1796486874.71744 29077 2921a374a31e8970ebf8ae019bb33358 "pdflatex"
+  "main.aux" 1796492454.6718 29077 2921a374a31e8970ebf8ae019bb33358 "pdflatex"
   "main.bbl" 1796486873.99344 22446 6d78321c5852dd152e213543e4ce2529 "bibtex main"
-  "main.out" 1796486874.71744 9994 8c85433db52c5b4ee88583c1441d3e84 "pdflatex"
+  "main.out" 1796492454.6718 9994 8c85433db52c5b4ee88583c1441d3e84 "pdflatex"
   "main.tex" 1796142974.90537 1900 8ae48ce147506ef3af2bccd24b338e7c ""
   "sections/abstract.tex" 1796486859.20416 1703 06925e8a5b4b0287775c81742bd3b432 ""
   "sections/correlation_result.tex" 1796142974.91152 2030 1ee73ea79ab5c3a2c2c7b10e7b42a27a ""
-  "sections/discussion.tex" 1796483125.54093 8379 64cd966cf85947f56131f035c3312ca9 ""
+  "sections/discussion.tex" 1796492444.48707 8466 0d1a1a6a5df6e6579b1c68382528ade0 ""
   "sections/final_eval.tex" 1796142974.91152 9045 bc50ce948fc62546671702dc5d1f8177 ""
   "sections/frontier_result.tex" 1796142974.91152 3133 af99cace409c258eefb52816cd192afc ""
   "sections/introduction.tex" 1796486859.20816 9420 a372b8ec700b630d0fe529d8ac0a5773 ""
@@ -242,7 +242,7 @@
   "sections/robustness.tex" 1796142974.91152 7732 c5038c599efa70199ad6b0f3965b1cb1 ""
   "sections/setup.tex" 1796142974.91152 4308 780fdc0b08fff5a802b9a54caf8470b8 ""
   "sections/space_time.tex" 1796483115.62771 13922 79f5a77fb8b0c97d7868b266305ba065 ""
-  "sections/space_time_table.tex" 1796485274.99652 2059 43287f907a58420c940949a5236f6901 ""
+  "sections/space_time_table.tex" 1796492422.04758 2059 43287f907a58420c940949a5236f6901 ""
   (generated)
   "main.aux"
   "main.log"

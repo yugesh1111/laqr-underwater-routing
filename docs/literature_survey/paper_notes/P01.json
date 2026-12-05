@@ -60,7 +60,7 @@
   "Evaluate with mobility at 100-500 nodes"
  ],
  "expected_gain": [
-  "Our ns-3 PDR 0.96/0.95 vs LQ-T2OR 0.70/0.68 at 300/500 nodes",
+  "Our ns-3 PDR 0.95/0.95 vs LQ-T2OR 0.70/0.67 at 300/500 nodes (0.87/0.82 with our retry; 10 unseen seeds)",
   "Paper gains 1-2 points over QLFR; ours gains 9-11 points",
   "Its numbers come from MATLAB without MAC; not directly comparable"
  ],

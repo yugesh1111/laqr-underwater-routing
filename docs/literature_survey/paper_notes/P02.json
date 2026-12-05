@@ -58,7 +58,7 @@
   "Evaluate at 100-500 nodes with mobility"
  ],
  "expected_gain": [
-  "Our ns-3 PDR 0.96/0.95 vs LQARP 0.35/0.36 at 300/500 nodes",
+  "Our ns-3 PDR 0.95/0.95 vs LQARP 0.38/0.38 at 300/500 nodes (0.64/0.58 with our retry; 10 unseen seeds)",
   "Our LQARP gets oracle mean SNR, still collapses under real MAC",
   "Paper's 70-node Aqua-Sim numbers not comparable to our scale"
  ],
