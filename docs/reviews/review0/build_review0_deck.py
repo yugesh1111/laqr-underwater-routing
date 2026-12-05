@@ -255,12 +255,21 @@ def main():
         set_text(shape(s, "Text 0"), str(n))
 
     # 1. Title slide (to be signed by the guide and scanned)
-    set_text(shape(s_title, "Text 3"), TITLE, size=24)
-    set_text(shape(s_title, "Text 5"), "Amritha S — Reg. No. __________", size=14)
+    head, tail = TITLE.split(": ", 1)
+    t3 = shape(s_title, "Text 3")
+    set_text(t3, head + ":", size=20)
+    r0 = t3.text_frame.paragraphs[0].runs[0]._r
+    r1 = copy.deepcopy(r0)
+    r1.find(qn("a:t")).text = tail
+    br = r0.makeelement(qn("a:br"), {})
+    br.append(copy.deepcopy(r0.find(qn("a:rPr"))))
+    r0.addnext(br)
+    br.addnext(r1)
+    set_text(shape(s_title, "Text 5"), "Amritha S — 23BEC1368", size=14)
     t5 = shape(s_title, "Text 5")
     p = t5.text_frame.add_paragraph()
     r = p.add_run()
-    r.text = "Yugeshwaran P — Reg. No. __________"
+    r.text = "Yugeshwaran P — 23BEC1404"
     r.font.size = Pt(14)
     r.font.name = "Calibri"
     t5.top = Emu(2990000)
@@ -268,7 +277,7 @@ def main():
     for r in t5.text_frame.paragraphs[0].runs:
         r.font.size = Pt(13)
     t5.text_frame.paragraphs[1].runs[0].font.size = Pt(13)
-    set_text(shape(s_title, "Text 8"), "Dr. S. Sivakumar, SENSE")
+    set_text(shape(s_title, "Text 8"), "Dr. Sivakumar S, SENSE")
 
     # 2. Introduction
     set_bullets(shape(s_intro, "Text 2"), [

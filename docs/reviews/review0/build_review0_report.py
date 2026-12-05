@@ -120,9 +120,9 @@ def main():
 \vspace{1cm}
 {\LARGE\bfseries """ + tex(TITLE) + r"""\par}
 \vspace{1.5cm}
-{\large Amritha S \quad and \quad Yugeshwaran P\par}
+{\large Amritha S (23BEC1368) \quad and \quad Yugeshwaran P (23BEC1404)\par}
 \vspace{0.4cm}
-{\large Guide: Dr.\ S.\ Sivakumar\par}
+{\large Guide: Dr.\ Sivakumar S\par}
 \vspace{1.5cm}
 \begin{tabular}{ll}
 Papers in the survey & """ + str(len(allr)) + r""" \\
