@@ -492,10 +492,22 @@ def main():
     nb = shape(s_nov, "Text 2")
     nb.height = Emu(380000)
     set_bullets(nb, [("Rule:", "claim only what no surveyed paper already does; everything else is cited as a component.")], size=14)
-    rows = [["Contribution", "Closest prior work (read in full)", "Verdict"]]
+    rows = [["Contribution", "Closest prior work (* outside the 64-paper survey)", "Verdict"]]
     fills = []
+
+    def short(name):
+        # outside-survey entries carry long labels in the JSON; show "Name year*" on the slide
+        if "outside survey" not in name:
+            return name
+        if name.startswith("kappa"):
+            return "κ / β factors 2008–10*"
+        if name.startswith("Link-correlation"):
+            return "Link-correlation-aware OR 2012–14*"
+        year = re.search(r"(19|20)\d\d", name).group(0)
+        return f"{name.split(' (')[0]} {year}*"
+
     for x in ng["contributions"]:
-        prior = "; ".join(p[0] for p in x["prior"])
+        prior = "; ".join(short(p[0]) for p in x["prior"])
         rows.append([[(f"{x['id']}. {x['name']}", True), x["claim"][0]], prior, (x["verdict"], True)])
         fills.append(GREEN)
     for x in ng["dropped"]:
@@ -527,20 +539,22 @@ def main():
         ("Applications and benefits:", "longer-lived, more reliable seabed monitoring networks without "
                                        "extra control traffic or hardware."),
     ], size=14, space=5)
-    res = [["Delivery ratio (ns-3, ALOHA)", "300 nodes", "500 nodes"],
-           [("LAQR-E (ours, current prototype)", True), ("0.96", True), ("0.95", True)],
-           ["QLFR + 1 retry", "0.90", "0.90"],
-           [f"QLFR {c('QLFR')} (base paper)", "0.83", "0.86"],
-           [f"LQ-T2OR {c('LQ-T2OR')} (2026)", "0.70", "0.68"],
-           [f"QLAR {c('QLAR')} (2025)", "0.51", "0.38"],
-           [f"LQARP {c('LQARP')} (2026)", "0.35", "0.36"]]
-    add_table(s_out, 6450000, 1325880, 5100000, res, [52, 24, 24], size=12, row_h=420000,
-              fills=[GREEN, None, None, None, None, None])
-    cap = s_out.shapes.add_textbox(Emu(6450000), Emu(1325880 + 7 * 420000 + 100000), Emu(5100000), Emu(700000))
+    # ns3_port/results/ns3_eval_2026.csv (run_eval_2026.sh): mean of seeds 0-2, rounded half up
+    res = [["Delivery ratio (ns-3, ALOHA)", "100", "300", "500 nodes"],
+           [("LAQR-E (ours, current prototype)", True), ("0.76", True), ("0.95", True), ("0.95", True)],
+           ["QLFR + 1 retry", "0.83", "0.90", "0.90"],
+           [f"QLFR {c('QLFR')} (base paper)", "0.65", "0.83", "0.86"],
+           [f"LQ-T2OR {c('LQ-T2OR')} (2026) + 1 retry", "0.78", "0.84", "0.83"],
+           [f"LQ-T2OR {c('LQ-T2OR')} (2026)", "0.60", "0.70", "0.68"],
+           [f"QLAR {c('QLAR')} (2025)", "0.37", "0.51", "0.38"],
+           [f"LQARP {c('LQARP')} (2026)", "0.30", "0.35", "0.36"]]
+    add_table(s_out, 6450000, 1325880, 5100000, res, [49, 17, 17, 17], size=12, row_h=400000,
+              fills=[GREEN] + [None] * (len(res) - 2))
+    cap = s_out.shapes.add_textbox(Emu(6450000), Emu(1325880 + len(res) * 400000 + 100000), Emu(5100000), Emu(700000))
     cap.text_frame.word_wrap = True
     r = cap.text_frame.paragraphs[0].add_run()
-    r.text = ("Density sweep, held-out seeds. LAQR-E is never worse than QLFR in 64 paired comparisons; "
-              "its cost is up to ~2 s more delay.")
+    r.text = ("Density sweep, first run on 3 held-out seeds. LAQR-E leads from 200 nodes up; at 100 nodes the "
+              "retry baselines deliver more. Never worse than QLFR in 64 paired comparisons; cost: up to ~2 s delay.")
     r.font.size = Pt(11)
     r.font.italic = True
     r.font.color.rgb = GREY

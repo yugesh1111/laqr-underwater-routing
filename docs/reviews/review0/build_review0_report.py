@@ -1,7 +1,7 @@
 """Build the Review 0 report (PDF) from the literature-survey records.
 
 Inputs:  docs/literature_survey/paper_notes/P??.json, papers_index.json, novelty_and_gaps.json
-Output:  docs/reviews/review0/Review0_Literature_Survey_Report.pdf  (via tectonic)
+Output:  docs/reviews/review0/Review0_Literature_Survey_Report.pdf  (via tectonic, or latexmk -xelatex)
 
 Run:  python docs/reviews/review0/build_review0_report.py
 """
@@ -9,6 +9,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -242,15 +243,18 @@ Our re-implementation matches its published delay within 0.005--0.022\,s. Indepe
 \textbf{Evaluation.} ns-3.44 UAN module: Thorp loss, ambient noise, ALOHA and UanMacCw MAC with real collisions, Rician/Rayleigh fading calibrated on measured sea-trial channels (Underwater Acoustic Channel Library), 3-D random-walk mobility, 100--500 nodes, 5 sinks. Baselines: QLFR, QLFR+R, QLFR-SR, QLAR (2025), LQ-T2OR (2026), LQARP (2026), DBR. Settings fixed on development seeds; results on held-out seeds with paired 95\% confidence intervals.
 
 \begin{center}\small
-\begin{tabular}{@{}lcc@{}}\toprule
-Delivery ratio (density sweep, ns-3) & 300 nodes & 500 nodes \\\midrule
-\textbf{LAQR-E (ours)} & \textbf{0.96} & \textbf{0.95} \\
-QLFR + 1 retry & 0.90 & 0.90 \\
-QLFR (base paper) & 0.83 & 0.86 \\
-LQ-T2OR (2026) & 0.70 & 0.68 \\
-QLAR (2025) & 0.51 & 0.38 \\
-LQARP (2026) & 0.35 & 0.36 \\\bottomrule
+\begin{tabular}{@{}lccccc@{}}\toprule
+Delivery ratio (density sweep, ns-3; nodes) & 100 & 200 & 300 & 400 & 500 \\\midrule
+\textbf{LAQR-E (ours)} & \textbf{0.76} & \textbf{0.93} & \textbf{0.95} & \textbf{0.95} & \textbf{0.95} \\
+QLFR + 1 retry & 0.83 & 0.90 & 0.90 & 0.90 & 0.90 \\
+QLFR (base paper) & 0.65 & 0.79 & 0.83 & 0.88 & 0.86 \\
+LQ-T2OR (2026) + 1 retry & 0.78 & 0.88 & 0.84 & 0.83 & 0.83 \\
+LQ-T2OR (2026) & 0.60 & 0.66 & 0.70 & 0.68 & 0.68 \\
+QLAR (2025) & 0.37 & 0.53 & 0.51 & 0.49 & 0.38 \\
+LQARP (2026) + 1 retry & 0.48 & 0.53 & 0.59 & 0.67 & 0.60 \\
+LQARP (2026) & 0.30 & 0.36 & 0.35 & 0.41 & 0.36 \\\bottomrule
 \end{tabular}\end{center}
+First run with the two 2026 baselines (3 held-out seeds, 5 sources, 3\,m/s; \texttt{ns3\_eval\_2026.csv}); ``+ 1 retry'' gives a baseline the same implicit-ACK retransmission LAQR-E uses. LAQR-E leads from 200 nodes up. At 100 nodes, where each hop has few candidates, QLFR and LQ-T2OR with the retry deliver more (0.83 and 0.78 against 0.76).
 Across the final evaluation LAQR-E is never worse than QLFR in 64 paired comparisons, delivers 15--51 points more than QLAR, and at the fading measured on real channels is never worse than any baseline. Its costs: up to about 2\,s more delay and a shorter first-node lifetime under heavy load.
 
 \subsection{Novelty: what we claim and what we do not}
@@ -295,7 +299,12 @@ After reading every paper we keep only the contributions that no surveyed paper 
 
     texf = os.path.join(HERE, "Review0_Literature_Survey_Report.tex")
     open(texf, "w").write("\n".join(L))
-    subprocess.run(["tectonic", "--keep-logs", texf], cwd=HERE, check=True)
+    if shutil.which("tectonic"):
+        subprocess.run(["tectonic", "--keep-logs", texf], cwd=HERE, check=True)
+    else:  # same output with a TeX Live install (fontspec needs XeLaTeX)
+        subprocess.run(["latexmk", "-xelatex", "-interaction=nonstopmode", "-halt-on-error", texf],
+                       cwd=HERE, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["latexmk", "-c", texf], cwd=HERE, check=True, stdout=subprocess.DEVNULL)
     print("wrote", texf.replace(".tex", ".pdf"))
 
 

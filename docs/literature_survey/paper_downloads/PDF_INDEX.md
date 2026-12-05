@@ -1,6 +1,6 @@
 # Which PDF is which
 
-Files live in `pdfs/` as `P<nn>.pdf` (git-ignored; copyrighted). Annotated copies: `pdfs/annotated/P<nn>_annotated.pdf`.
+Files live in `pdfs/` as `P<nn>.pdf` (copyrighted; committed only to this private repository, never to a public one). Annotated copies: `pdfs/annotated/P<nn>_annotated.pdf`.
 
 | File | Short name | Year | Title | PDF |
 |---|---|---|---|---|

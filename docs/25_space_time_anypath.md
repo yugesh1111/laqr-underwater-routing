@@ -1,5 +1,7 @@
 # Holding-time anypath is an accidental flood: audibility gating and progress memory (27 Nov 2026)
 
+> **Novelty status (Dec 2026, after Review 0 and [doc 26](26_novelty_verification.md)):** audibility gating and progress memory are adaptations of known duplicate suppression (DBR, HydroCast, VAPR, ORDT, LQ-T2OR). They are components of LAQR-E, not new contributions. The ~33-forwarders measurement is an observation. The paper's claimed novelty is N1 (rank-attributed censored estimator) and N2 (correlated candidate losses in underwater anypath).
+
 Code: `ns3_port/scratch/laqr-sim/laqr-sim.cc`.
 
 - **Options:** `--gate`, `--gateRelease`, `--gateAttempts` and `--progressMemory`.

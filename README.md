@@ -1,6 +1,8 @@
 # LAQR-E: Link-Aware Q-Learning Anypath Routing for Underwater Acoustic Sensor Networks
 
-**Author:** Amritha S ([@Amritha902](https://github.com/Amritha902)). Final-year capstone project, being prepared for journal submission.
+**Authors:** Amritha S ([@Amritha902](https://github.com/Amritha902), 23BEC1368) and Yugeshwaran P (23BEC1404). Guide: Dr. Sivakumar S, SENSE, VIT Chennai. Final-year capstone project (Project-II, 2026–27), being prepared for journal submission.
+
+**Title:** Learning How Many Forwarders Each Hop Needs: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks
 
 ## What this project is
 
@@ -19,9 +21,21 @@ Sensors on the seabed must send their readings to buoys at the surface. Underwat
   - **QLAR** (*J. Mar. Sci. Eng.*, Dec 2025), re-implemented from its paper;
   - DBR, plus Python baselines (EEDBR, DVOR, QELAR).
 
-  **LQ-T2OR** (IEEE TGCN 2026) and **LQARP** (IEEE IoTJ 2026) come next ([survey](docs/literature_survey/competitors_2026.md)).
+  - **LQ-T2OR** (IEEE TGCN 2026) and **LQARP** (IEEE IoTJ 2026), re-implemented from their full texts ([notes](docs/baselines/lqarp_lqt2or_notes.md)). So far only a first 3-seed density comparison exists ([results](ns3_port/results/ns3_eval_2026.csv)): LAQR-E leads from 200 nodes up, but at 100 nodes LQ-T2OR and QLFR with the same retry deliver more.
 - **Simulation:** ns-3.44 UAN module with Thorp path loss, ambient noise, ALOHA / UanMacCw collisions, Rician/Rayleigh fading (validated 54/54 against Monte-Carlo) and mobility (random walk or Gauss–Markov). Networks have 100–500 nodes. Every result uses held-out seeds 0–9 and fresh seeds 200–209, with paired 95% confidence intervals.
 - **Real-channel calibration:** measured sea-trial channels from the **Underwater Acoustic Channel Library**. See the dataset section below.
+
+## What is new, and what is not
+
+This was checked against the 64-paper survey (62 read in full; [Review 0 report](docs/reviews/review0/Review0_Literature_Survey_Report.pdf)) and against terrestrial opportunistic-routing and link-estimation work outside it ([doc 26](docs/26_novelty_verification.md)).
+
+| Contribution | Status |
+|---|---|
+| **N1. Rank-attributed, censored implicit-ACK link estimator** (Theorem 1) | **New: main contribution** |
+| **N2. Correlated candidate losses measured in underwater anypath, with Theorem 2** | **New for underwater anypath** (the effect is known in terrestrial networks: κ/β factors, link-correlation-aware OR) |
+| Per-hop forwarder count, implicit-ACK retry, sparse beacons | Components; prior art BGOR, CARMA, CAMP, QELAR |
+| Duplicate suppression (retry suppression, audibility gating, progress memory) | Components adapted from DBR, HydroCast, VAPR, ORDT, LQ-T2OR |
+| Open check | Read TSOR (IEEE TWC 2021) in full to confirm it does not infer receptions from forward order |
 
 ## Dataset: Underwater Acoustic Channel Library (measured channels)
 
@@ -56,11 +70,11 @@ Delivery without fading:
 | QLFR | 0.62–0.95 |
 | QLAR | 0.36–0.82 |
 
-## Newest result: holding-time anypath is an accidental flood ([doc 25](docs/25_space_time_anypath.md))
+## Duplicate forwarding: measured, and two filters as components ([doc 25](docs/25_space_time_anypath.md))
 
 **The finding.** Every packet of a 5–6-hop path is forwarded by about 33 distinct nodes, in QLFR, QLFR-SR and LAQR-E alike.
 - **Why:** 38% of a candidate's better-ranked peers cannot hear each other, as geometry predicts (0.38 for candidates shallower than the sender). A candidate that cannot hear the forward it should yield to forwards a duplicate, and the copies fork again downstream.
-- **The fix:** two candidate-side rules. They add no byte and work in any holding-time protocol, QLFR included.
+- **The fix:** two candidate-side rules, adapted from known duplicate suppression (DBR, HydroCast, VAPR, ORDT, LQ-T2OR) and **not claimed as new**. They add no byte and work in any holding-time protocol, QLFR included.
 
 | Rule | What it does |
 |---|---|

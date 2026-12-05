@@ -1,6 +1,6 @@
 # LQARP and LQ-T2OR: reading notes for the ns-3 baselines
 
-Notes from the full texts that Dr. Sivakumar sent on 2 Dec 2026. The PDFs are in `docs/literature_survey/paper_downloads/pdfs/`, which git ignores; don't commit them. Equation numbers below refer to each paper.
+Notes from the full texts that Dr. Sivakumar sent on 2 Dec 2026. The PDFs are in `docs/literature_survey/paper_downloads/pdfs/`, which are committed only to this private repository; never push them to a public one. Equation numbers below refer to each paper.
 
 ---
 

@@ -92,9 +92,9 @@
   "Explicit gaps (no MAC, global list) map to our contributions"
  ],
  "how_we_beat": [
-  "PDR 0.96 vs 0.83 at 300 nodes (ns-3, real MAC)",
+  "PDR 0.95 vs 0.83 at 300 nodes (ns-3, real MAC)",
   "PDR 0.95 vs 0.86 at 500 nodes",
-  "Beats QLFR + 1 retry: 0.96/0.95 vs 0.90/0.90",
+  "Beats QLFR + 1 retry: 0.95/0.95 vs 0.90/0.90",
   "Per-hop list sizing replaces QLFR's single global length",
   "Implicit-ACK link estimates feel collisions; beacons do not",
   "~30 forwarders per packet in QLFR; gating cuts energy 20-24%",

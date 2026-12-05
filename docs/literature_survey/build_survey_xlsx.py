@@ -224,7 +224,7 @@ def novelty_sheet(ws, ng):
     for d in ng["dropped"]:
         rows.append((d["name"], d["verdict"], "", bullets(d["why"]), "", d["kept_as"]))
         fills.append(drop)
-    _table(ws, ["Contribution", "Verdict", "What we claim", "Closest prior work (from the PDFs)",
+    _table(ws, ["Contribution", "Verdict", "What we claim", "Closest prior work (PDFs read in full; outside-survey entries marked)",
                 "Why it is still new", "Not claimed / kept as"],
            [34, 18, 55, 70, 50, 45], rows, fills)
 

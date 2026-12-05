@@ -17,12 +17,16 @@
     ["P07 QELAR (TMC 2010)", "Overheard next-hop forward = implicit ACK; link success estimated from that history. Single designated next hop, no MAC."],
     ["P12 IR2P (IoTJ 2026)", "Success ratio per link from overheard next-hop forwards. Single next hop, no MAC model."],
     ["P10 CAMP (IoTJ 2025)", "Overheard forward acts as implicit ACK for ant-colony link quality. Source-chosen paths, 42 nodes."],
-    ["P01 LQ-T2OR (TGCN 2026)", "Labels from overheard FIB/DATA, but they train a void-risk classifier; link probability is an oracle physical model."]
+    ["P01 LQ-T2OR (TGCN 2026)", "Labels from overheard FIB/DATA, but they train a void-risk classifier; link probability is an oracle physical model."],
+    ["TSOR (IEEE TWC 2021; outside survey, abstract only)", "Thompson-sampling opportunistic routing learns link metrics while routing, with regret bounds. Its feedback model could not be checked from the abstract: confirm from the full text."],
+    ["DSEE anypath (ICMLCN 2024; outside survey, full text)", "Bandit estimation of link delivery probabilities for anypath routing. Assumes the sender observes which neighbours received each packet; independent links; no MAC; no censoring."],
+    ["d-AdaptOR (IEEE/ACM ToN 2012; outside survey, abstract only)", "Adaptive opportunistic routing that learns while routing; terrestrial, no holding-time inference."]
    ],
    "why_new": [
     "No surveyed paper infers several candidates' outcomes from one holding-time forward order",
     "No surveyed paper treats lower-ranked candidates as censored or proves the estimator's bias",
-    "Full-text search of all 62 PDFs: no 'censor', no rank-attributed implicit ACK"
+    "Full-text search of all 62 PDFs: no 'censor', no rank-attributed implicit ACK",
+    "Outside the survey (Dec 2026 search): learning-based opportunistic routing (d-AdaptOR, TSOR, DSEE) learns delivery probabilities from observed receptions; none found infers them from the forward order"
    ],
    "not_claimed": "Learning link quality from overheard data traffic in general (CARMA, QELAR, IR2P, CAMP already do)."
   },
@@ -31,7 +35,7 @@
    "name": "Common-mode loss floor: measured candidate-loss correlation and Theorem 2",
    "verdict": "KEPT (replaces 'adaptive forwarder count')",
    "claim": [
-    "First measurement of candidate-loss correlation in underwater anypath routing",
+    "First measurement of candidate-loss correlation in underwater anypath routing (the effect itself is known in terrestrial networks)",
     "Under load a whole hop fails up to 2.4x more often than independent losses predict",
     "Up to 13% of copies lost to interference shared by every candidate: more candidates cannot remove it",
     "Theorem 2 (persistence model, fitted 0.43-0.50): one retry is a partly independent second draw",
@@ -40,11 +44,13 @@
    ],
    "prior": [
     ["P15 BGOR (TCOMM 2025)", "Adds relays until 1 - prod(1 - p) >= 0.9: assumes independent candidate losses."],
-    ["P04 QLFR, P09 CARMA, P10 CAMP, P17 ORDT, P27 HydroCast, P29 SectOR, P11 ETTOR", "All compute hop success as a product of independent candidate failures."]
+    ["P04 QLFR, P09 CARMA, P10 CAMP, P17 ORDT, P27 HydroCast, P29 SectOR, P11 ETTOR", "All compute hop success as a product of independent candidate failures."],
+    ["Link-correlation-aware OR (Basalamah et al., INFOCOM 2012; Wang et al., IEEE TWC 2014; outside survey)", "Terrestrial: correlated receptions reduce opportunistic-routing gain; forwarders chosen to avoid correlated links. Not underwater, no retry model."],
+    ["kappa factor (MobiCom 2010) and beta factor (SenSys 2008; outside survey)", "Terrestrial metrics for reception correlation between links and for burstiness over time; motivate waiting before a retransmission."]
    ],
    "why_new": [
-    "Full-text search of all 62 PDFs: no correlated, common-mode or joint candidate loss",
-    "Correlated losses are known only in terrestrial OR (Basalamah 2012), not in UASNs"
+    "Full-text search of all 62 PDFs: no correlated, common-mode or joint candidate loss in any underwater paper",
+    "Correlated and bursty losses are known in terrestrial networks (kappa and beta factors, link-correlation-aware OR); what is new is measuring them in underwater anypath under real MAC collisions, the persistence model for the retry, and using it to explain why hop-local list sizing saturates"
    ],
    "not_claimed": "Per-hop candidate-set sizing itself."
   }

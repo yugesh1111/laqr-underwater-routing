@@ -1,24 +1,26 @@
-**Subject:** Project topic (draft): Q-learning anypath routing for underwater sensor networks, NS-3
+**Subject:** Final-year project – literature survey and draft topic for your input
 
-Dear Sir,
+Dear Dr. Sivakumar,
 
-Before the semester starts, we wanted to share where we are. We have done a literature survey on routing for underwater acoustic sensor networks (UASNs), mainly Q-learning and opportunistic (anypath) routing evaluated in NS-3. The survey Excel is attached.
+Before the semester starts, we wanted to share the research we have done for our final-year project.
 
-**Draft topic:** *Collision-aware candidate sets for Q-learning anypath routing in underwater acoustic sensor networks*
+We have completed a literature survey of 64 papers on routing in underwater acoustic sensor networks (2008–2026, mainly high-impact IEEE journals), 62 of them read in full; the Excel sheet is attached. We have also built an ns-3 simulation and re-implemented our base paper, QLFR (IEEE IoT Journal, 2021).
 
-**Novelty points we think we can develop:**
+**Draft topic:** Learning How Many Forwarders Each Hop Needs: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks
 
-1. **Link-quality estimation from data traffic.** Current protocols (QLFR, QLAR and the 2026 IEEE papers) learn link quality from beacons, which miss the collisions data packets face. We use the order in which neighbours forward a packet as a free implicit acknowledgement. This needs no extra overhead and comes with a proof that it is unbiased.
-2. **How many forwarders each hop needs.** The candidate list length is set per hop from the learned link qualities instead of one global value. The aim is higher delivery ratio at lower energy.
-3. **Why adding candidates stops helping.** Losses shared by all candidates create a floor that more candidates cannot lower, while one retransmission can. We have a simple model with a theorem for this.
-4. **Cutting duplicate forwarding.** In holding-time anypath, about 30 nodes end up forwarding every packet, because candidates often cannot hear each other. Two simple rules, *audibility gating* and *progress memory*, cut energy by about 20% and extend network lifetime.
-5. **Realistic evaluation.** NS-3 with real acoustic MAC protocols, fading calibrated from sea-trial data, node mobility and node failures, compared against the base paper (QLFR) and a 2025 protocol (QLAR).
+**Novelty points we can develop:**
 
-We have early NS-3 results for these, and we can walk you through them whenever it suits you.
+1. **Collision-aware link estimation** – nodes learn how reliable each neighbour is from the order in which they overhear data packets being forwarded, with no extra control packets. Existing methods use formulas or beacons, which miss real packet collisions.
+2. **Correlated losses under heavy traffic** – we found that under load a whole hop fails together far more often than current models assume. This explains why adding more forwarders stops helping while a retransmission still helps.
 
-This is still a draft, and we would really value your input on the topic and on which of these points to focus on.
+**Supporting parts** (from existing work, not claimed as new): per-hop forwarder selection, one retransmission, and suppression of duplicate forwards.
 
-Thank you,
-Amritha S and Yugeshwaran P
+**Evaluation:** ns-3 with real packet collisions and fading based on measured sea-trial data, compared with QLFR and three recent protocols (QLAR 2025, LQ-T2OR 2026, LQARP 2026).
 
-**Attachment:** `literature_survey_IF5plus.xlsx`
+This topic is still a draft, and we would value your input on it and on which direction to focus. We would be happy to meet and show you our work.
+
+Regards,
+Amritha S (23BEC1368)
+Yugeshwaran P (23BEC1404)
+
+**Attachment:** `docs/literature_survey/literature_survey_v3.xlsx`

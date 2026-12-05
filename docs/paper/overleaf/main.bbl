@@ -117,6 +117,91 @@ D.~S.~J. De~Couto, D.~Aguayo, J.~Bicket, and R.~Morris, ``A high-throughput
   [Online]. Available: \url{http://dx.doi.org/10.1145/938985.939000}
 \BIBentrySTDinterwordspacing
 
+\bibitem{srinivasan2010kappa}
+\BIBentryALTinterwordspacing
+K.~Srinivasan, M.~Jain, J.~I. Choi, T.~Azim, E.~S. Kim, P.~Levis, and
+  B.~Krishnamachari, ``The {$\kappa$} factor: inferring protocol performance
+  using inter-link reception correlation,'' in \emph{Proceedings of the
+  sixteenth annual international conference on Mobile computing and
+  networking}, ser. MobiCom/MobiHoc ’10.\hskip 1em plus 0.5em minus
+  0.4em\relax ACM, 2010, p. 317–328. [Online]. Available:
+  \url{http://dx.doi.org/10.1145/1859995.1860032}
+\BIBentrySTDinterwordspacing
+
+\bibitem{srinivasan2008beta}
+\BIBentryALTinterwordspacing
+K.~Srinivasan, M.~A. Kazandjieva, S.~Agarwal, and P.~Levis, ``The
+  {$\beta$}-factor: measuring wireless link burstiness,'' in \emph{Proceedings
+  of the 6th ACM conference on Embedded network sensor systems}, ser.
+  SenSys08.\hskip 1em plus 0.5em minus 0.4em\relax ACM, Nov. 2008, p. 29–42.
+  [Online]. Available: \url{http://dx.doi.org/10.1145/1460412.1460416}
+\BIBentrySTDinterwordspacing
+
+\bibitem{wang2014linkcorrelation}
+\BIBentryALTinterwordspacing
+S.~Wang, A.~Basalamah, S.~M. Kim, S.~Guo, Y.~Tobe, and T.~He,
+  ``Link-correlation-aware opportunistic routing in wireless networks,''
+  \emph{IEEE Transactions on Wireless Communications}, vol.~14, no.~1, p.
+  47–56, Jan. 2015. [Online]. Available:
+  \url{http://dx.doi.org/10.1109/TWC.2014.2329568}
+\BIBentrySTDinterwordspacing
+
+\bibitem{wang2025bargaining}
+\BIBentryALTinterwordspacing
+Y.~Wang, N.~Xia, Y.~Yin, and S.~Wei, ``Bargaining game-based opportunistic
+  routing protocol for underwater sensor networks,'' \emph{IEEE Transactions on
+  Communications}, vol.~73, no.~11, p. 10290–10304, Nov. 2025. [Online].
+  Available: \url{http://dx.doi.org/10.1109/tcomm.2025.3571905}
+\BIBentrySTDinterwordspacing
+
+\bibitem{divalerio2019carma}
+\BIBentryALTinterwordspacing
+V.~Di~Valerio, F.~Lo~Presti, C.~Petrioli, L.~Picari, D.~Spaccini, and
+  S.~Basagni, ``Carma: Channel-aware reinforcement learning-based multi-path
+  adaptive routing for underwater wireless sensor networks,'' \emph{IEEE
+  Journal on Selected Areas in Communications}, vol.~37, no.~11, p.
+  2634–2647, Nov. 2019. [Online]. Available:
+  \url{http://dx.doi.org/10.1109/JSAC.2019.2933968}
+\BIBentrySTDinterwordspacing
+
+\bibitem{yan2008dbr}
+\BIBentryALTinterwordspacing
+H.~Yan, Z.~J. Shi, and J.-H. Cui, \emph{DBR: Depth-Based Routing for Underwater
+  Sensor Networks}.\hskip 1em plus 0.5em minus 0.4em\relax Springer Berlin
+  Heidelberg, 2008, p. 72–86. [Online]. Available:
+  \url{http://dx.doi.org/10.1007/978-3-540-79549-0_7}
+\BIBentrySTDinterwordspacing
+
+\bibitem{lee2010hydrocast}
+\BIBentryALTinterwordspacing
+U.~Lee, P.~Wang, Y.~Noh, L.~F.~M. Vieira, M.~Gerla, and J.-H. Cui, ``Pressure
+  routing for underwater sensor networks,'' in \emph{2010 Proceedings IEEE
+  INFOCOM}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, Mar. 2010, pp. 1--9.
+  [Online]. Available: \url{http://dx.doi.org/10.1109/INFCOM.2010.5461986}
+\BIBentrySTDinterwordspacing
+
+\bibitem{noh2013vapr}
+\BIBentryALTinterwordspacing
+Y.~Noh, U.~Lee, P.~Wang, B.~S.~C. Choi, and M.~Gerla, ``Vapr: Void-aware
+  pressure routing for underwater sensor networks,'' \emph{IEEE Transactions on
+  Mobile Computing}, vol.~12, no.~5, p. 895–908, May 2013. [Online].
+  Available: \url{http://dx.doi.org/10.1109/TMC.2012.53}
+\BIBentrySTDinterwordspacing
+
+\bibitem{ordt2023directional}
+\BIBentryALTinterwordspacing
+J.~Jiang, Q.~Yan, G.~Han, and H.~Wang, ``An opportunistic routing based on
+  directional transmission in the internet of underwater things,'' \emph{IEEE
+  Internet of Things Journal}, vol.~10, no.~18, p. 16392–16403, 2023.
+  [Online]. Available: \url{http://dx.doi.org/10.1109/JIOT.2023.3267880}
+\BIBentrySTDinterwordspacing
+
+\bibitem{xie2026lqt2or}
+W.~Xie, X.~Shen, J.~Wang, L.~Sun, Y.~Yan, and H.~Wang, ``Efficient
+  opportunistic routing in {UASNs} using dual-time-scale learning: Fast {LNB-2}
+  and slow {Q}-learning,'' \emph{IEEE Trans. Green Commun. Netw.}, vol.~10, pp.
+  3527--3540, 2026.
+
 \bibitem{li2026uwachannels}
 Z.~Li, M.~Chitre, D.~A. Cuji, J.~Preisig, A.~C. Singer, M.~Stojanovic, and
   P.~van Walree, ``Underwater acoustic channel library,'' 2026,
@@ -139,6 +224,28 @@ M.~Naderi, M.~Ghanbari, and A.~Arghavani, ``Adaptively tuning candidates
   [Online]. Available: \url{http://dx.doi.org/10.1016/j.comnet.2026.112123}
 \BIBentrySTDinterwordspacing
 
+\bibitem{yang2026ir2p}
+J.~Yang, Y.~Huang, J.~Wang, J.~Chen, T.~Zhang, and G.~Han, ``Intelligent
+  reinforcement-learning routing protocol with integrated power control for
+  underwater acoustic sensor networks,'' \emph{IEEE Internet Things J.},
+  vol.~13, no.~8, pp. 17\,194--17\,208, 2026.
+
+\bibitem{bhorkar2012adaptor}
+\BIBentryALTinterwordspacing
+A.~A. Bhorkar, M.~Naghshvar, T.~Javidi, and B.~D. Rao, ``Adaptive opportunistic
+  routing for wireless ad hoc networks,'' \emph{IEEE/ACM Transactions on
+  Networking}, vol.~20, no.~1, p. 243–256, Feb. 2012. [Online]. Available:
+  \url{http://dx.doi.org/10.1109/TNET.2011.2159844}
+\BIBentrySTDinterwordspacing
+
+\bibitem{huang2021tsor}
+\BIBentryALTinterwordspacing
+Z.~Huang, Y.~Xu, and J.~Pan, ``Tsor: Thompson sampling-based opportunistic
+  routing,'' \emph{IEEE Transactions on Wireless Communications}, vol.~20,
+  no.~11, p. 7272–7285, Nov. 2021. [Online]. Available:
+  \url{http://dx.doi.org/10.1109/TWC.2021.3082080}
+\BIBentrySTDinterwordspacing
+
 \bibitem{nourzad2024dsee}
 \BIBentryALTinterwordspacing
 N.~Nourzad and B.~Krishnamachari, ``Smart routing with precise link estimation:
@@ -157,33 +264,11 @@ A.~Basalamah, S.~M. Kim, S.~Guo, T.~He, and Y.~Tobe, ``Link correlation aware
   Available: \url{http://dx.doi.org/10.1109/infcom.2012.6195754}
 \BIBentrySTDinterwordspacing
 
-\bibitem{xie2026lqt2or}
-W.~Xie, X.~Shen, J.~Wang, L.~Sun, Y.~Yan, and H.~Wang, ``Efficient
-  opportunistic routing in {UASNs} using dual-time-scale learning: Fast {LNB-2}
-  and slow {Q}-learning,'' \emph{IEEE Trans. Green Commun. Netw.}, vol.~10, pp.
-  3527--3540, 2026.
-
 \bibitem{liu2026lqarp}
 X.~Liu, F.~Zhou, X.~Ji, X.~Qu, and G.~Qiao, ``Link quality-aware routing
   protocol for underwater wireless sensor networks: A reinforcement learning
   approach,'' \emph{IEEE Internet Things J.}, vol.~13, no.~17, pp.
   39\,561--39\,576, 2026.
-
-\bibitem{yan2008dbr}
-\BIBentryALTinterwordspacing
-H.~Yan, Z.~J. Shi, and J.-H. Cui, \emph{DBR: Depth-Based Routing for Underwater
-  Sensor Networks}.\hskip 1em plus 0.5em minus 0.4em\relax Springer Berlin
-  Heidelberg, 2008, p. 72–86. [Online]. Available:
-  \url{http://dx.doi.org/10.1007/978-3-540-79549-0_7}
-\BIBentrySTDinterwordspacing
-
-\bibitem{wang2025bargaining}
-\BIBentryALTinterwordspacing
-Y.~Wang, N.~Xia, Y.~Yin, and S.~Wei, ``Bargaining game-based opportunistic
-  routing protocol for underwater sensor networks,'' \emph{IEEE Transactions on
-  Communications}, vol.~73, no.~11, p. 10290–10304, Nov. 2025. [Online].
-  Available: \url{http://dx.doi.org/10.1109/tcomm.2025.3571905}
-\BIBentrySTDinterwordspacing
 
 \bibitem{zhu2024reliablecluster}
 \BIBentryALTinterwordspacing
@@ -223,12 +308,6 @@ H.~Fazli and P.~Ji, ``Eco-friendly reinforcement learning-based dynamic range
 X.~Geng, Q.~Li, X.~Pan, and F.~Cao, ``A {Q}-learning-based distributed
   energy-efficient routing protocol in {UASNs},'' \emph{Entropy}, vol.~28,
   no.~3, p. 346, 2026.
-
-\bibitem{yang2026ir2p}
-J.~Yang, Y.~Huang, J.~Wang, J.~Chen, T.~Zhang, and G.~Han, ``Intelligent
-  reinforcement-learning routing protocol with integrated power control for
-  underwater acoustic sensor networks,'' \emph{IEEE Internet Things J.},
-  vol.~13, no.~8, pp. 17\,194--17\,208, 2026.
 
 \bibitem{chen2026pareto}
 X.~Chen, Q.~Niu, J.~Wang, W.~Shi, and S.~Li, ``Pareto-constrained {Q}-learning
@@ -372,14 +451,6 @@ A.~Caruso, F.~Paparella, L.~F.~M. Vieira, M.~Erol, and M.~Gerla, ``The
   Communications}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2008, pp.
   221--225. [Online]. Available:
   \url{http://dx.doi.org/10.1109/INFOCOM.2008.53}
-\BIBentrySTDinterwordspacing
-
-\bibitem{lee2010hydrocast}
-\BIBentryALTinterwordspacing
-U.~Lee, P.~Wang, Y.~Noh, L.~F.~M. Vieira, M.~Gerla, and J.-H. Cui, ``Pressure
-  routing for underwater sensor networks,'' in \emph{2010 Proceedings IEEE
-  INFOCOM}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, Mar. 2010, pp. 1--9.
-  [Online]. Available: \url{http://dx.doi.org/10.1109/INFCOM.2010.5461986}
 \BIBentrySTDinterwordspacing
 
 \bibitem{vanhasselt2010double}

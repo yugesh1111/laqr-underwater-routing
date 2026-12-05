@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.10)  27 NOV 2026 17:56
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.5)  5 DEC 2026 15:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -834,19 +834,18 @@ File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
 put line 56.
  [4]) (./sections/setup.tex) (./sections/results.tex
-<figures/reproduction_delay.png, id=364, 722.7pt x 274.626pt>
+[5]
+<figures/reproduction_delay.png, id=393, 722.7pt x 274.626pt>
 File: figures/reproduction_delay.png Graphic file (type png)
 <use figures/reproduction_delay.png>
 Package pdftex.def Info: figures/reproduction_delay.png  used on input line 9.
 (pdftex.def)             Requested size: 252.0pt x 95.76015pt.
-
-[5]
-<figures/python_fading.pdf, id=375, 425.24652pt x 157.31746pt>
+<figures/python_fading.pdf, id=396, 425.24652pt x 157.31746pt>
 File: figures/python_fading.pdf Graphic file (type pdf)
 <use figures/python_fading.pdf>
 Package pdftex.def Info: figures/python_fading.pdf  used on input line 19.
 (pdftex.def)             Requested size: 252.0pt x 93.22696pt.
-<figures/delivery_energy.pdf, id=379, 420.93353pt x 162.81168pt>
+<figures/delivery_energy.pdf, id=400, 420.93353pt x 162.81168pt>
 File: figures/delivery_energy.pdf Graphic file (type pdf)
 <use figures/delivery_energy.pdf>
 Package pdftex.def Info: figures/delivery_energy.pdf  used on input line 72.
@@ -856,7 +855,7 @@ Underfull \hbox (badness 1400) in paragraph at lines 78--79
 \T1/ptm/m/n/10 whether that can-di-date re-ally de-coded the packet. Over
  []
 
-<figures/estimator_accuracy.pdf, id=382, 420.93353pt x 157.24689pt>
+<figures/estimator_accuracy.pdf, id=403, 420.93353pt x 157.24689pt>
 File: figures/estimator_accuracy.pdf Graphic file (type pdf)
 <use figures/estimator_accuracy.pdf>
 Package pdftex.def Info: figures/estimator_accuracy.pdf  used on input line 84.
@@ -864,32 +863,39 @@ Package pdftex.def Info: figures/estimator_accuracy.pdf  used on input line 84.
 (pdftex.def)             Requested size: 252.0pt x 94.1401pt.
 (./sections/correlation_result.tex [6 <./figures/reproduction_delay.png> <./fig
 ures/python_fading.pdf> <./figures/delivery_energy.pdf>])
-<figures/load.pdf, id=437, 420.93353pt x 157.24689pt>
+<figures/load.pdf, id=458, 420.93353pt x 157.24689pt>
 File: figures/load.pdf Graphic file (type pdf)
 <use figures/load.pdf>
 Package pdftex.def Info: figures/load.pdf  used on input line 97.
 (pdftex.def)             Requested size: 252.0pt x 94.1401pt.
 
 (./sections/frontier_result.tex [7 <./figures/estimator_accuracy.pdf>]
-<figures/frontier.pdf, id=470, 498.69626pt x 137.313pt>
+<figures/frontier.pdf, id=492, 498.69626pt x 137.313pt>
 File: figures/frontier.pdf Graphic file (type pdf)
 <use figures/frontier.pdf>
 Package pdftex.def Info: figures/frontier.pdf  used on input line 10.
 (pdftex.def)             Requested size: 516.0pt x 142.07928pt.
 )
-(./sections/laqre_result.tex [8 <./figures/load.pdf>] [9 <./figures/frontier.pd
-f>] (./sections/laqre_cw_stress.tex)
-<figures/eval_er.pdf, id=550, 498.71445pt x 258.91733pt>
+(./sections/laqre_result.tex
+Underfull \vbox (badness 2753) has occurred while \output is active []
+
+ [8 <./figures/load.pdf>] [9 <./figures/frontier.pdf>] (./sections/laqre_cw_str
+ess.tex)
+<figures/eval_er.pdf, id=571, 498.71445pt x 258.91733pt>
 File: figures/eval_er.pdf Graphic file (type pdf)
 <use figures/eval_er.pdf>
 Package pdftex.def Info: figures/eval_er.pdf  used on input line 59.
 (pdftex.def)             Requested size: 516.0pt x 267.90465pt.
-) (./sections/final_eval.tex
-<figures/final_pdr.pdf, id=552, 1084.05pt x 231.26399pt>
+)
+(./sections/final_eval.tex
+<figures/final_pdr.pdf, id=573, 1084.05pt x 231.26399pt>
 File: figures/final_pdr.pdf Graphic file (type pdf)
 <use figures/final_pdr.pdf>
 Package pdftex.def Info: figures/final_pdr.pdf  used on input line 33.
 (pdftex.def)             Requested size: 516.0pt x 110.08443pt.
+
+Underfull \vbox (badness 1024) has occurred while \output is active []
+
  [10]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
@@ -902,47 +908,41 @@ Underfull \hbox (badness 10000) in paragraph at lines 25--26
  []
 
 (./sections/space_time_table.tex)
-<figures/space_time_frontier.pdf, id=755, 517.45322pt x 180.675pt>
+<figures/space_time_frontier.pdf, id=781, 517.45322pt x 180.675pt>
 File: figures/space_time_frontier.pdf Graphic file (type pdf)
 <use figures/space_time_frontier.pdf>
 Package pdftex.def Info: figures/space_time_frontier.pdf  used on input line 45
 .
 (pdftex.def)             Requested size: 516.0pt x 180.17003pt.
- [16])
-<figures/mobility.pdf, id=767, 227.70163pt x 149.01012pt>
+ [16]) [17 <./figures/space_time_frontier.pdf>]
+<figures/mobility.pdf, id=866, 227.70163pt x 149.01012pt>
 File: figures/mobility.pdf Graphic file (type pdf)
 <use figures/mobility.pdf>
 Package pdftex.def Info: figures/mobility.pdf  used on input line 114.
 (pdftex.def)             Requested size: 252.0pt x 164.91887pt.
- [17 <./figures/space_time_frontier.pdf>]) (./sections/discussion.tex [18 <./fi
-gures/mobility.pdf>]) (./main.bbl
-[19]
-Underfull \vbox (badness 1137) has occurred while \output is active []
-
-
-Underfull \hbox (badness 5345) in paragraph at lines 362--366
+) (./sections/discussion.tex [18 <./figures/mobility.pdf>]) (./main.bbl
+[19] [20]
+Underfull \hbox (badness 5345) in paragraph at lines 441--445
 \T1/ptm/m/n/8 EvoLogics _ S2CM-[]HS-[]Product _ Information . pdf$[], 2016, ac-
 cessed 23
  []
 
-[20]) [21
-
-] (./main.aux)
+) [21] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 0FADCCB5BFD2A3E8E1EEAE7B48A7440F;10051.
+(rerunfilecheck)             Checksum: 8C85433DB52C5B4EE88583C1441D3E84;9994.
  ) 
 Here is how much of TeX's memory you used:
- 23259 strings out of 476106
- 430776 string characters out of 5793932
+ 23275 strings out of 476106
+ 431110 string characters out of 5793933
  1963975 words of memory out of 5000000
- 44653 multiletter control sequences out of 15000+600000
+ 44661 multiletter control sequences out of 15000+600000
  682720 words of font info for 169 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 84i,11n,93p,2558b,830s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,11n,93p,2795b,830s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texli
@@ -967,10 +967,10 @@ ymbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a
 e/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/ty
 pe1/urw/times/utmri8a.pfb>
-Output written on main.pdf (21 pages, 688775 bytes).
+Output written on main.pdf (21 pages, 692928 bytes).
 PDF statistics:
- 1087 PDF objects out of 1200 (max. 8388607)
- 759 compressed objects within 8 object streams
- 163 named destinations out of 1000 (max. 500000)
+ 1126 PDF objects out of 1200 (max. 8388607)
+ 798 compressed objects within 8 object streams
+ 171 named destinations out of 1000 (max. 500000)
  439 words of extra memory for PDF output out of 10000 (max. 10000000)
 
