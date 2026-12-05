@@ -75,7 +75,8 @@ def main():
         r"\caption{Duplicate filters on held-out seeds 0--9, pooled over all runs of the 8 scenarios (160 per "
         r"entry: 16 configurations, 10 seeds). J/pkt: energy per delivered packet; Life: first-node lifetime (ks); "
         r"Fwd: distinct forwarders per packet (recorded only in the new runs). QLFR-97: QLFR with target 0.97 "
-        r"and sparse beacons. Retries use the randomised timeout; 2--3 retries also use retry suppression.}"
+        r"and sparse beacons. Retries use the randomised timeout; 2--3 retries also use retry suppression. "
+        r"LQ-T2OR and LQARP: our re-implementations; their retry is ours, not part of the published protocols.}"
         r"\label{tab:st}",
         r"\footnotesize\setlength{\tabcolsep}{2.2pt}",
         r"\begin{tabular}{@{}lccccc@{\hskip 6pt}cc@{}}",
