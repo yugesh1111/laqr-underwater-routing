@@ -21,7 +21,15 @@ Also called the rank-attributed, censored implicit-acknowledgement estimator.
 - Against 7.3 million ns-3 ground-truth samples, the bias falls from about −0.2 to within +0.1.
 - It closes the 23–45 point delivery gap that beacon-based estimates cause.
 
-**Why it is new.** None of the 62 papers read in full does it. Neither do the closest outside works (CARMA, QELAR, d-AdaptOR, TSOR, DSEE). All of them observe receptions directly or count packets; none infers several candidates' outcomes from one forward order, or handles the censoring.
+**Prior art to cite (found Dec 2026, [doc 28](28_cascading_bandit_direction.md)).** The rank attribution itself is the *cascade model* of learning to rank: cascading bandits (Kveton et al., ICML 2015). There a user scans a ranked list and clicks the first good item.
+
+**What is ours:**
+- recognising that holding-time anypath produces this feedback for free;
+- the bias analysis (Theorem 1) when the sender misses a forward that has *already* suppressed the lower candidates;
+- its correction from beacon counters;
+- validation under real MAC collisions.
+
+None of the 62 survey papers, the closest routing works (CARMA, QELAR, d-AdaptOR, TSOR, DSEE), or the cascading-bandit papers does this.
 
 ### 2. Correlated losses in underwater anypath routing, measured and modelled
 
@@ -34,6 +42,18 @@ Also called the common-mode loss floor (Theorem 2).
 **The model (Theorem 2).** It explains why adding candidates stops helping while one retransmission still halves hop failure. Its persistence parameter is fitted at 0.43–0.50, and it predicts retry failure on held-out seeds twice as accurately as an independent or a fully persistent retry model.
 
 **Why it is new.** Every reliability formula in the underwater literature assumes candidates fail independently. Correlated losses are known in terrestrial networks (κ and β factors, link-correlation-aware opportunistic routing). So the claim is **the first measurement and model in underwater anypath routing**.
+
+## Candidate third contribution (in progress)
+
+**A common-shock, suppression-observed cascading bandit for anypath routing ([doc 28](28_cascading_bandit_direction.md)).**
+
+Searches of the web, arXiv and OpenAlex found none of the following:
+- anypath routing formulated as a cascading bandit;
+- cascading bandits with a common shock that makes every item fail together;
+- cascading bandits where a missed observation comes after suppression;
+- retries with temporal persistence.
+
+Our measurements (N2) supply exactly those features. This would give LAQR a learning algorithm with a regret guarantee, faster warm-up, and principled list stopping and retry decisions.
 
 ## Supporting work (shown, not claimed as novel)
 
@@ -52,7 +72,7 @@ collision-aware link estimation, implicit acknowledgement, censored feedback, ho
 
 ## One-line version
 
-> We estimate each candidate's link quality from the order of overheard forwards, at zero overhead and with an unbiasedness proof, and give the first measurement and model of correlated candidate losses in underwater anypath routing.
+> We show that holding-time anypath gives each sender cascade feedback for free, estimate every candidate's link quality from it with a bias analysis and correction for missed forwards, and give the first measurement and model of correlated candidate losses in underwater anypath routing.
 
 ## Still open
 

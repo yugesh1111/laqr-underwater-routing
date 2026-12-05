@@ -31,10 +31,11 @@ This was checked against the 64-paper survey (62 read in full; [Review 0 report]
 
 | Contribution | Status |
 |---|---|
-| **N1. Rank-attributed, censored implicit-ACK link estimator** (Theorem 1) | **New: main contribution** |
+| **N1. Rank-attributed, censored implicit-ACK link estimator** (Theorem 1) | **New in its anypath form: main contribution.** The rank attribution is the cascade model of learning-to-rank bandits (Kveton et al. 2015, cited). Ours: holding-time anypath gives this feedback for free, plus the bias analysis and correction when a forward is missed after it has suppressed the lower candidates. |
 | **N2. Correlated candidate losses measured in underwater anypath, with Theorem 2** | **New for underwater anypath** (the effect is known in terrestrial networks: κ/β factors, link-correlation-aware OR) |
 | Per-hop forwarder count, implicit-ACK retry, sparse beacons | Components; prior art BGOR, CARMA, CAMP, QELAR |
 | Duplicate suppression (retry suppression, audibility gating, progress memory) | Components adapted from DBR, HydroCast, VAPR, ORDT, LQ-T2OR |
+| Candidate N3 (in progress) | Anypath routing as a cascading bandit with a common shock, suppression-coupled missed observations and correlated retries. Not found anywhere ([doc 28](docs/28_cascading_bandit_direction.md)). |
 | Open check | Read TSOR (IEEE TWC 2021) in full to confirm it does not infer receptions from forward order |
 
 ## Dataset: Underwater Acoustic Channel Library (measured channels)

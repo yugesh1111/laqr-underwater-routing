@@ -24,50 +24,52 @@ Warning--string name "sept" is undefined
 --line 126 of file refs.bib
 Warning--string name "sept" is undefined
 --line 129 of file refs.bib
+Warning--string name "july" is undefined
+--line 132 of file refs.bib
 -- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
 -- http://www.michaelshell.org/tex/ieeetran/bibtex/
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 56 entries,
+You've used 60 entries,
             4087 wiz_defined-function locations,
-            1175 strings with 21194 characters,
-and the built_in function-call counts, 46892 in all, are:
-= -- 4274
-> -- 1082
-< -- 223
-+ -- 564
-- -- 254
-* -- 2216
-:= -- 7006
-add.period$ -- 126
-call.type$ -- 56
-change.case$ -- 57
-chr.to.int$ -- 330
-cite$ -- 56
-duplicate$ -- 3677
-empty$ -- 3511
-format.name$ -- 282
-if$ -- 11123
+            1198 strings with 22101 characters,
+and the built_in function-call counts, 50260 in all, are:
+= -- 4552
+> -- 1160
+< -- 245
++ -- 606
+- -- 268
+* -- 2368
+:= -- 7473
+add.period$ -- 135
+call.type$ -- 60
+change.case$ -- 61
+chr.to.int$ -- 384
+cite$ -- 60
+duplicate$ -- 3924
+empty$ -- 3801
+format.name$ -- 300
+if$ -- 11933
 int.to.chr$ -- 0
-int.to.str$ -- 56
-missing$ -- 634
-newline$ -- 275
-num.names$ -- 56
-pop$ -- 1402
+int.to.str$ -- 60
+missing$ -- 679
+newline$ -- 289
+num.names$ -- 60
+pop$ -- 1514
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 3951
+skip$ -- 4232
 stack$ -- 0
-substring$ -- 1546
-swap$ -- 3046
-text.length$ -- 113
+substring$ -- 1698
+swap$ -- 3243
+text.length$ -- 117
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 56
+type$ -- 60
 warning$ -- 0
-while$ -- 140
-width$ -- 58
-write$ -- 714
-(There were 8 warnings)
+while$ -- 153
+width$ -- 62
+write$ -- 755
+(There were 9 warnings)

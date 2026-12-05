@@ -30,6 +30,7 @@ DOIS = {
     "srinivasan2010kappa": "10.1145/1859995.1860032",
     "srinivasan2008beta": "10.1145/1460412.1460416",
     "wang2014linkcorrelation": "10.1109/TWC.2014.2329568",
+    "zhou2018costaware": "10.24963/ijcai.2018/448",
     "decouto2003etx": "10.1145/938985.939000",
     "li2018pro": "10.1109/TNET.2018.2852220",
     "naderi2026candidates": "10.1016/j.comnet.2026.112123",
@@ -72,6 +73,31 @@ MANUAL = r"""
   title        = {{UAN} Framework, ns-3 Model Library (ns-3.44)},
   howpublished = {\url{https://www.nsnam.org/docs/models/html/uan.html}},
   year         = {2025}
+}
+
+@inproceedings{kveton2015cascading,
+  author    = {Kveton, Branislav and Szepesv{\'a}ri, Csaba and Wen, Zheng and Ashkan, Azin},
+  title     = {Cascading Bandits: Learning to Rank in the Cascade Model},
+  booktitle = {Proceedings of the 32nd International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {37},
+  pages     = {767--776},
+  year      = {2015}
+}
+
+@inproceedings{kveton2015combcascade,
+  author    = {Kveton, Branislav and Wen, Zheng and Ashkan, Azin and Szepesv{\'a}ri, Csaba},
+  title     = {Combinatorial Cascading Bandits},
+  booktitle = {Advances in Neural Information Processing Systems 28 (NIPS)},
+  pages     = {1450--1458},
+  year      = {2015}
+}
+
+@misc{kaluguri2026noisy,
+  author       = {Kaluguri, Yashaswini and Karamchandani, Nikhil},
+  title        = {Cascading Bandits with Noisy Observations: Algorithms and Regret Bounds},
+  howpublished = {arXiv:2610.29381},
+  year         = {2026}
 }
 """
 

@@ -6,9 +6,9 @@
    "name": "Rank-attributed, censored implicit-ACK link estimator",
    "verdict": "KEPT (narrowed)",
    "claim": [
-    "Sender learns each candidate's reception probability from the order of overheard data forwards",
+    "Holding-time anypath gives the sender cascade feedback for free: it learns each candidate's reception probability from the order of overheard data forwards",
     "First forwarder overheard = received; better-ranked candidates = not received; worse-ranked = censored",
-    "Proof: unbiased under perfect overhearing, never biased upwards otherwise (Theorem 1)",
+    "Proof: unbiased under perfect overhearing, never biased upwards otherwise (Theorem 1); the overhearing loss is corrected with beacon counters",
     "Zero extra packets or header bytes; feels data-time MAC collisions",
     "Validated against 7.3 million per-packet ns-3 ground-truth samples"
    ],
@@ -20,15 +20,18 @@
     ["P01 LQ-T2OR (TGCN 2026)", "Labels from overheard FIB/DATA, but they train a void-risk classifier; link probability is an oracle physical model."],
     ["TSOR (IEEE TWC 2021; outside survey, abstract only)", "Thompson-sampling opportunistic routing learns link metrics while routing, with regret bounds. Its feedback model could not be checked from the abstract: confirm from the full text."],
     ["DSEE anypath (ICMLCN 2024; outside survey, full text)", "Bandit estimation of link delivery probabilities for anypath routing. Assumes the sender observes which neighbours received each packet; independent links; no MAC; no censoring."],
-    ["d-AdaptOR (IEEE/ACM ToN 2012; outside survey, abstract only)", "Adaptive opportunistic routing that learns while routing; terrestrial, no holding-time inference."]
+    ["d-AdaptOR (IEEE/ACM ToN 2012; outside survey, abstract only)", "Adaptive opportunistic routing that learns while routing; terrestrial, no holding-time inference."],
+    ["Cascading bandits (Kveton et al., ICML 2015; NeurIPS 2015; outside survey, machine learning)", "Same observation structure in learning to rank: items scanned in order, first click observed, earlier items negative, later items unobserved; independent items; perfect observation of the click. Applied to single routing paths (conjunctive), never to anypath candidate lists."],
+    ["Noisy cascading bandits (Kaluguri and Karamchandani, arXiv 2026; outside survey)", "Per-item noisy readings (false negatives and positives), independent items; LLM and recommendation applications. A missed reading lets the scan continue, unlike a missed forward, which has already suppressed the lower candidates."]
    ],
    "why_new": [
     "No surveyed paper infers several candidates' outcomes from one holding-time forward order",
     "No surveyed paper treats lower-ranked candidates as censored or proves the estimator's bias",
     "Full-text search of all 62 PDFs: no 'censor', no rank-attributed implicit ACK",
-    "Outside the survey (Dec 2026 search): learning-based opportunistic routing (d-AdaptOR, TSOR, DSEE) learns delivery probabilities from observed receptions; none found infers them from the forward order"
+    "Outside the survey (Dec 2026 search): learning-based opportunistic routing (d-AdaptOR, TSOR, DSEE) learns delivery probabilities from observed receptions; none found infers them from the forward order",
+    "The rank attribution itself is the cascade model of learning to rank (Kveton et al. 2015), which must be cited. New are: recognising that holding-time anypath produces cascade feedback, the bias analysis when the forward itself can be missed after it has already suppressed lower candidates, and its correction from beacon counters, under real MAC collisions"
    ],
-   "not_claimed": "Learning link quality from overheard data traffic in general (CARMA, QELAR, IR2P, CAMP already do)."
+   "not_claimed": "Learning link quality from overheard data traffic in general (CARMA, QELAR, IR2P, CAMP already do), and the cascade observation model itself (cascading bandits, Kveton et al. 2015)."
   },
   {
    "id": "N2",

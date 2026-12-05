@@ -117,6 +117,12 @@ D.~S.~J. De~Couto, D.~Aguayo, J.~Bicket, and R.~Morris, ``A high-throughput
   [Online]. Available: \url{http://dx.doi.org/10.1145/938985.939000}
 \BIBentrySTDinterwordspacing
 
+\bibitem{kveton2015cascading}
+B.~Kveton, C.~Szepesv{\'a}ri, Z.~Wen, and A.~Ashkan, ``Cascading bandits:
+  Learning to rank in the cascade model,'' in \emph{Proceedings of the 32nd
+  International Conference on Machine Learning (ICML)}, ser. PMLR, vol.~37,
+  2015, pp. 767--776.
+
 \bibitem{srinivasan2010kappa}
 \BIBentryALTinterwordspacing
 K.~Srinivasan, M.~Jain, J.~I. Choi, T.~Azim, E.~S. Kim, P.~Levis, and
@@ -255,6 +261,25 @@ N.~Nourzad and B.~Krishnamachari, ``Smart routing with precise link estimation:
   p. 69–75. [Online]. Available:
   \url{http://dx.doi.org/10.1109/icmlcn59089.2024.10624789}
 \BIBentrySTDinterwordspacing
+
+\bibitem{kveton2015combcascade}
+B.~Kveton, Z.~Wen, A.~Ashkan, and C.~Szepesv{\'a}ri, ``Combinatorial cascading
+  bandits,'' in \emph{Advances in Neural Information Processing Systems 28
+  (NIPS)}, 2015, pp. 1450--1458.
+
+\bibitem{zhou2018costaware}
+\BIBentryALTinterwordspacing
+R.~Zhou, C.~Gan, J.~Yang, and C.~Shen, ``Cost-aware cascading bandits,'' in
+  \emph{Proceedings of the Twenty-Seventh International Joint Conference on
+  Artificial Intelligence}, ser. IJCAI-2018.\hskip 1em plus 0.5em minus
+  0.4em\relax International Joint Conferences on Artificial Intelligence
+  Organization, 2018, p. 3228–3234. [Online]. Available:
+  \url{http://dx.doi.org/10.24963/ijcai.2018/448}
+\BIBentrySTDinterwordspacing
+
+\bibitem{kaluguri2026noisy}
+Y.~Kaluguri and N.~Karamchandani, ``Cascading bandits with noisy observations:
+  Algorithms and regret bounds,'' arXiv:2610.29381, 2026.
 
 \bibitem{basalamah2012correlation}
 \BIBentryALTinterwordspacing
