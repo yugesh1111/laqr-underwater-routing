@@ -241,3 +241,12 @@ Protocols are selected with `--protocol`; QLAR is already in the simulator as a 
 Then:
 1. Run each baseline in its own paper's scenario as a sanity check against the published numbers. LQ-T2OR's scenario is easy to rebuild. LQARP's needs Bellhop, so we only check trends.
 2. Add both to the main sweeps: density, sources, speed.
+
+---
+
+## Platform note (Dec 2026)
+
+The first comparison, `ns3_port/results/ns3_eval_2026.csv`, used 3 seeds and was produced on another platform. Every protocol's numbers differ from the Linux build, LAQR-E and QLFR included (for example, LAQR-E at 300 nodes, seed 1: 0.956 there, 0.924 on Linux). The Linux build reproduces all 13 regression configurations exactly.
+
+Standard-library random distributions differ between platforms, so results from the two must never be mixed. The held-out evaluation on Linux is `SET=y2026 ns3_port/run_eval_st.sh`, which writes `results/ns3_eval_2026_heldout.csv`: seeds 0–9, all 8 scenarios, at K = 9 and without fading.
+

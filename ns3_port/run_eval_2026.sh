@@ -4,6 +4,10 @@
 # same one implicit-ACK retransmission our protocol uses (the papers themselves have none).
 # Notes on both baselines: docs/baselines/lqarp_lqt2or_notes.md.
 # Usage: ./run_eval_2026.sh [ns3_dir] [jobs] [seeds]. Writes results/ns3_eval_2026.csv.
+# Platform note (Dec 2026): the committed results/ns3_eval_2026.csv was produced on another platform
+# (every protocol's numbers, LAQR-E and QLFR included, differ from the Linux build that reproduces the
+# regression set), so it must not be mixed with the Linux tables. The held-out Linux evaluation of
+# the 2026 baselines is SET=y2026 ./run_eval_st.sh -> results/ns3_eval_2026_heldout.csv.
 set -euo pipefail
 NS3=${1:-/home/user/ns-3}; JOBS=${2:-4}; SEEDS=${3:-3}
 R=$(cd "$(dirname "$0")" && pwd)/results
