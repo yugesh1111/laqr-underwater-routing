@@ -7,6 +7,7 @@ listed only when all 10 seeds at all 5 densities exist, so a run still in progre
 import os
 from decimal import ROUND_HALF_UP, Decimal
 
+import numpy as np
 import pandas as pd
 
 RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "ns3_port", "results")
@@ -49,3 +50,80 @@ def lead_at(rows, n, tol=0.005):
     """Labels of the protocols within tol of the best unrounded delivery at n nodes, best first."""
     top = max(m[n] for *_, m in rows)
     return [label for _, label, _, m in sorted(rows, key=lambda t: -t[3][n]) if m[n] >= top - tol], top
+
+
+# ---- Full held-out comparison: all 8 scenarios, both channel settings (Review 0 deck, slide 11) ----
+SETS = ("kmeas9_eval", "eval")  # sea-measured fading (Rician K = 9), no fading
+FULL_RUNS = 160  # 16 configurations x 10 seeds per protocol and seed set
+_MEAS, _V2 = "ns3_eval_measured.csv", "ns3_eval_v2.csv"
+# (variant, label, ours, {seed set: result file})
+FULL = [
+    ("laqr_pm2", "LAQR-E + progress memory, 2 retries", True, dict.fromkeys(SETS, "ns3_eval_pm.csv")),
+    ("laqr_e", "LAQR-E (ours)", True, {"kmeas9_eval": _MEAS, "eval": _V2}),
+    ("qlfr_r", "QLFR + 1 retry", False, {"kmeas9_eval": _MEAS, "eval": _V2}),
+    ("qlfr", "QLFR (base paper)", False, {"kmeas9_eval": _MEAS, "eval": "ns3_eval_er.csv"}),
+    ("lqt2or_r", "LQ-T2OR (2026) + 1 retry", False, dict.fromkeys(SETS, "ns3_eval_2026_heldout.csv")),
+    ("lqt2or", "LQ-T2OR (2026)", False, dict.fromkeys(SETS, "ns3_eval_2026_heldout.csv")),
+    ("qlar", "QLAR (2025)", False, {"kmeas9_eval": _MEAS, "eval": _V2}),
+    ("lqarp_r", "LQARP (2026) + 1 retry", False, dict.fromkeys(SETS, "ns3_eval_2026_heldout.csv")),
+    ("lqarp", "LQARP (2026)", False, dict.fromkeys(SETS, "ns3_eval_2026_heldout.csv")),
+]
+_COLS = ["seedset", "experiment", "scenario", "variant", "sources", "nodes", "seed", "speed",
+         "pdr", "delay", "energy_used", "lifetime"]
+
+
+def full_runs():
+    """Held-out runs of every FULL protocol whose runs are complete in both seed sets."""
+    cache, parts = {}, []
+    for v, _, _, files in FULL:
+        got = []
+        for ss, f in files.items():
+            if f not in cache:
+                path = os.path.join(RESULTS, f)
+                cache[f] = pd.read_csv(path)[_COLS] if os.path.exists(path) else pd.DataFrame(columns=_COLS)
+            d = cache[f]
+            got.append(d[(d.seedset == ss) & (d.variant == v)])
+        if all(len(g) >= FULL_RUNS for g in got):
+            parts += got
+    d = pd.concat(parts, ignore_index=True)
+    d["jpp"] = d.energy_used / (d.sources * 50 * d.pdr.clip(lower=1e-3))  # 50 rounds per run, as report_st.py
+    return d
+
+
+def full_rows(d):
+    """[(variant, label, ours, {metric: pooled mean})]; delivery for both settings, the rest at sea fading."""
+    out = []
+    for v, label, ours, _ in FULL:
+        k9, nf = d[(d.seedset == "kmeas9_eval") & (d.variant == v)], d[(d.seedset == "eval") & (d.variant == v)]
+        if len(k9) and len(nf):
+            out.append((v, label, ours, dict(pdr_k9=k9.pdr.mean(), pdr_nf=nf.pdr.mean(), jpp=k9.jpp.mean(),
+                                             delay=k9.delay.mean(), life=k9.lifetime.mean())))
+    return out
+
+
+def scenarios(d):
+    """The 8 scenarios, split exactly as ns3_port/report_er.py does."""
+    out = [(sc, d[(d.experiment == "density") & (d.scenario == sc)]) for sc in ("desync", "sync")]
+    out += [(f"{s} src", d[(d.experiment == "load") & (d.sources == s)]) for s in (1, 2, 5, 10)]
+    out += [(f"{s} m/s", d[(d.experiment == "speed") & (d.speed == s)]) for s in (1, 5)]
+    return out
+
+
+def _ci95(x):
+    x = np.asarray(x, float)
+    return 2.262 * x.std(ddof=1) / np.sqrt(len(x))  # t, 9 degrees of freedom
+
+
+def paired(d, ours, base):
+    """Seed-paired comparison per scenario and setting (95% CI, as report_er.verdict).
+    Returns [(setting, scenario, sign of the delivery difference (+1, 0, -1), mean dPDR, total-energy ratio ours/base)]."""
+    out = []
+    for ss in SETS:
+        for lab, g in scenarios(d[d.seedset == ss]):
+            a = g[g.variant == ours].groupby("seed")[["pdr", "energy_used"]].mean()
+            b = g[g.variant == base].groupby("seed")[["pdr", "energy_used"]].mean()
+            k = a.index.intersection(b.index)
+            dp = a.pdr[k] - b.pdr[k]
+            sign = 1 if dp.mean() - _ci95(dp) > 0 else -1 if dp.mean() + _ci95(dp) < 0 else 0
+            out.append((ss, lab, sign, dp.mean(), (a.energy_used[k] / b.energy_used[k]).mean()))
+    return out

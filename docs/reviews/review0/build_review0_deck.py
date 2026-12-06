@@ -282,7 +282,7 @@ def main():
     prs = Presentation(SRC)
     S = list(prs.slides)
     (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_alg, s_nov,
-     s_out, s_tools, s_time, s_ref1, s_ref2, s_end) = S
+     s_out, s_full, s_tools, s_time, s_ref1, s_ref2, s_end) = S
     for n, s in enumerate(S, 1):
         set_text(shape(s, "Text 0"), str(n))
 
@@ -607,6 +607,73 @@ def main():
     r.font.size = Pt(11)
     r.font.italic = True
     r.font.color.rgb = GREY
+
+    # 11. Expected outcomes (continued): the full held-out test against the 2026 protocols
+    from results_table import full_runs, full_rows, paired
+    d = full_runs()
+    fr = {v: (label, ours, m) for v, label, ours, m in full_rows(d)}
+    k9 = d[d.seedset == "kmeas9_eval"]
+    energy = k9.groupby("variant").energy_used.mean()
+    pm, le, lt, lt_r, la = (fr[v][2] for v in ("laqr_pm2", "laqr_e", "lqt2or", "lqt2or_r", "lqarp"))
+    vs_lt = paired(d, "laqr_e", "lqt2or_r")
+    vs_la = paired(d, "laqr_e", "lqarp_r")
+    vs_q = paired(d, "laqr_e", "qlfr")
+    def count(rows, sign):
+        return sum(1 for row in rows if row[2] == sign)
+
+    losses = [(lab, dp, er) for _, lab, sg, dp, er in vs_lt if sg < 0]
+    assert losses and all(lab.endswith("src") for lab, _, _ in losses), losses  # the wording below assumes this
+    srcs = sorted({int(lab.split()[0]) for lab, _, _ in losses})
+    lo, hi = min(1 / er for *_, er in losses), max(1 / er for *_, er in losses)
+    less_e = sum(1 for *_, er in vs_lt if er < 1)
+    set_text(shape(s_full, "Text 1"), "Expected Outcomes: Full Test Against the 2026 Protocols")
+    hdr = ["Protocol", "Delivery, sea fading", "Delivery, no fading", "Energy per delivered packet (J)", "Delay (s)"]
+    res = [hdr]
+    fills = []
+    for v, (label, ours, m) in fr.items():
+        if v in cite:
+            name = cite[v]
+            label = label.replace(name, f"{name} {c(name)}", 1)
+        res.append([(label, ours), (r2(m["pdr_k9"]), ours), (r2(m["pdr_nf"]), ours),
+                    (f"{m['jpp']:.1f}", ours), (f"{m['delay']:.1f}", ours)])
+        fills.append(GREEN if ours else None)
+    rh = 350000
+    t = add_table(s_full, 640080, 1325880, 6900000, res, [37, 14, 14, 21, 14], size=11.5, head_size=11,
+                  row_h=rh, fills=fills)
+    t.rows[0].height = Emu(520000)
+    cap = s_full.shapes.add_textbox(Emu(640080), Emu(1325880 + 520000 + (len(res) - 1) * rh + 90000),
+                                    Emu(6900000), Emu(650000))
+    cap.text_frame.word_wrap = True
+    r = cap.text_frame.paragraphs[0].add_run()
+    r.text = ("All 8 scenarios (network size, traffic load, node speed), 10 unseen seeds, 160 runs per protocol "
+              "and channel. Energy and delay with sea-measured fading. LQ-T2OR and LQARP are our "
+              "re-implementations from their papers; their retry is ours.")
+    r.font.size = Pt(11)
+    r.font.italic = True
+    r.font.color.rgb = GREY
+    body = shape(s_full, "Text 2")
+    body.left, body.width = Emu(7800000), Emu(3850000)
+    n = len(vs_lt)
+    set_bullets(body, [
+        ("Overall:", f"with sea-measured fading LAQR-E delivers {r2(le['pdr_k9'])} of packets, against "
+                     f"{r2(lt['pdr_k9'])} for LQ-T2OR and {r2(la['pdr_k9'])} for LQARP. With progress memory "
+                     f"and 2 retries we reach {r2(pm['pdr_k9'])}."),
+        ("LQ-T2OR with our retry", f"comes close ({r2(lt_r['pdr_k9'])}), but uses "
+                                   f"{energy['lqt2or_r'] / energy['laqr_e']:.1f}× our energy and its first node "
+                                   f"dies {le['life'] / lt_r['life']:.1f}× sooner."),
+        ("Where it beats us:", f"light traffic ({' or '.join(map(str, srcs))} sources), by up to "
+                               f"{-100 * min(dp for _, dp, _ in losses):.1f} points, at {lo:.1f}–{hi:.1f}× our "
+                               f"energy."),
+        (f"Case by case ({n}: 8 scenarios × 2 channels):", f"against LQ-T2OR with the retry we deliver more in "
+                                                           f"{count(vs_lt, 1)}, the same in {count(vs_lt, 0)} "
+                                                           f"and less in {count(vs_lt, -1)}, with less energy in "
+                                                           f"{'all ' + str(n) if less_e == n else less_e}. "
+                                                           f"Against LQARP we deliver more in {count(vs_la, 1)} "
+                                                           f"of {n}. Against QLFR we are never lower "
+                                                           f"(more in {count(vs_q, 1)}, the same in "
+                                                           f"{count(vs_q, 0)})."),
+    ], size=14, space=8)
+    assert count(vs_q, -1) == 0, "the QLFR wording above assumes LAQR-E is never worse"
 
     # 11. Tools
     set_bullets(shape(s_tools, "Text 2"), [
