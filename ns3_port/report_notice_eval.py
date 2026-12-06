@@ -4,8 +4,8 @@ Notice variants (results/ns3_eval_notice.csv, run_eval_st.sh SET=notice): the re
 delivery notice at +12 dB (126 dB), with notice censoring.
   laqr_e_n    LAQR-E + notice                      control laqr_e   (ns3_eval_v2.csv / ns3_eval_measured.csv)
   laqr_pm2_n  LAQR-E + memory + 2 retries + notice  control laqr_pm2 (ns3_eval_pm.csv)
-Every comparison is paired by seed within each of the 8 scenarios (as report_er.py), 95% t interval with 9 degrees
-of freedom; a difference counts only when the interval excludes zero. Energy is sensor energy (sinks are powered
+Every comparison is paired by seed within each of the 8 scenarios (as report_er.py), 95% t interval (9 degrees of
+freedom with all 10 seeds); a difference counts only when the interval excludes zero. Energy is sensor energy (sinks are powered
 buoys); lifetime is the time to the first sensor death.
 Writes results/ns3_summary_notice.md. Usage: python3 report_notice_eval.py
 """
@@ -54,18 +54,31 @@ def scenarios(d):
     return out
 
 
+T95 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262}
+
+
 def ci95(x):
+    """Half-width of the 95% t interval (n - 1 degrees of freedom; 2.262 for the full 10 seeds)."""
     x = np.asarray(x, float)
-    return 2.262 * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else float("nan")
+    return T95.get(len(x), 1.96) * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else float("nan")
+
+
+def ratio_cell(r):
+    """Mean ratio ± 95% t interval; bold when the interval excludes 1. Returns (cell, -1/0/+1 vs 1)."""
+    m, c = r.mean(), ci95(r)
+    side = -1 if m + c < 1 else (1 if m - c > 1 else 0)
+    cell = f"{m:.2f} ± {c:.2f}"
+    return (f"**{cell}**" if side else cell), side
 
 
 def paired(g, a, b):
-    """Per-seed means over the scenario's runs, then paired differences."""
+    """Runs matched one to one (same seed, nodes, sources, speed), then per-seed means over the matched runs."""
     cols = ["pdr", "energy_used", "lifetime", "delay"]
-    x = g[g.variant == a].groupby("seed")[cols].mean()
-    y = g[g.variant == b].groupby("seed")[cols].mean()
-    k = x.index.intersection(y.index)
-    return x.loc[k], y.loc[k], len(k)
+    key = ["seed", "nodes", "sources", "speed"]
+    m = g[g.variant == a][key + cols].merge(g[g.variant == b][key + cols], on=key, suffixes=("", "_b"))
+    x = m.groupby("seed")[cols].mean()
+    y = m.groupby("seed")[[c + "_b" for c in cols]].mean().set_axis(cols, axis=1)
+    return x, y, len(x)
 
 
 def main():
@@ -73,8 +86,8 @@ def main():
     out = ["# Delivery notices: held-out evaluation (seeds 0-9)", "",
            "Configuration frozen on development seeds 101-103 before these runs: the receiving surface sink "
            "broadcasts a delivery notice at +12 dB, with notice censoring. Paired by seed within each scenario; "
-           "ΔPDR in points with its 95% t interval (9 degrees of freedom); **bold** = the interval excludes zero. "
-           "Energy and lifetime are ratios (sensor energy; first sensor death).", ""]
+           "ΔPDR in points with its 95% t interval (n - 1 degrees of freedom; 9 with all 10 seeds); **bold** = the interval excludes zero. "
+           "Energy and lifetime are paired ratios with their 95% t interval, bold when it excludes 1 (sensor energy; first sensor death).", ""]
     for ss, sl in SETS:
         ds = d[d.seedset == ss]
         for a, b in PAIRS:
@@ -83,7 +96,7 @@ def main():
             out += [f"## {LABEL[a]} vs {LABEL[b]}, {sl}", "",
                     "| Scenario | Seeds | PDR | ΔPDR (pts) | Energy ratio | Lifetime ratio | Δdelay (s) |",
                     "|---|---|---|---|---|---|---|"]
-            wins = losses = 0
+            wins = losses = e_less = l_more = 0
             for lab, g in scenarios(ds):
                 x, y, n = paired(g, a, b)
                 if n < 2:
@@ -94,10 +107,13 @@ def main():
                 wins += dp.mean() - c > 0
                 losses += dp.mean() + c < 0
                 cell = f"{dp.mean():+.1f} ± {c:.1f}"
+                er, lr = ratio_cell(x.energy_used / y.energy_used), ratio_cell(x.lifetime / y.lifetime)
+                e_less += er[1] < 0
+                l_more += lr[1] > 0
                 out.append(f"| {lab} | {n} | {x.pdr.mean():.3f} | {'**' + cell + '**' if sig else cell} | "
-                           f"{(x.energy_used / y.energy_used).mean():.2f} | {(x.lifetime / y.lifetime).mean():.2f} | "
-                           f"{(x.delay - y.delay).mean():+.2f} |")
-            out += ["", f"Delivery higher in {wins}, lower in {losses} of the scenarios shown.", ""]
+                           f"{er[0]} | {lr[0]} | {(x.delay - y.delay).mean():+.2f} |")
+            out += ["", f"Delivery higher in {wins}, lower in {losses}; sensor energy lower in {e_less}; lifetime longer "
+                    f"in {l_more} of the scenarios shown.", ""]
     text = "\n".join(out)
     (R / "ns3_summary_notice.md").write_text(text + "\n")
     print(text)
