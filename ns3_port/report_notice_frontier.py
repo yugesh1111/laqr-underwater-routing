@@ -10,9 +10,10 @@ Runs outside the hull's energy range get no equal-energy difference; they are co
 (energy ratio), or counted as beyond QLFR when no QLFR mix reaches their delivery at their energy.
 Reads results/ns3_notice_frontier_dev.csv, results/ns3_notice_frontier_h2_dev.csv (if present) and
 results/ns3_notice_dev.csv; writes results/ns3_notice_frontier_dev.md.
-Usage: python3 report_notice_frontier.py
+Usage: python3 report_notice_frontier.py [dev|eval]   (eval: held-out seeds 0-9, ns3_notice_frontier_eval.csv)
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -59,22 +60,51 @@ def hull(e, p):
     return np.array([a for a, _ in out]), np.array([b for _, b in out])
 
 
-def main():
-    f = pd.read_csv(R / "ns3_notice_frontier_dev.csv")
-    h2 = R / "ns3_notice_frontier_h2_dev.csv"
-    if h2.exists():
-        f = pd.concat([f, pd.read_csv(h2)], ignore_index=True)
-    f = f.dropna(subset=["pdr"])
-    d = pd.read_csv(R / "ns3_notice_dev.csv")
-    d = d[d.sources.isin(f.sources.unique())]
-    runs = pd.concat([f, d], ignore_index=True)
+# held-out mode: LAQR rows from the load scenario of the held-out evaluation, renamed to the screen's variants
+HELDOUT = {  # variant in the evaluation files -> (variant shown, {seed set: file})
+    "laqr_e": ("e", {"kmeas9_eval": "ns3_eval_measured.csv", "eval": "ns3_eval_v2.csv"}),
+    "laqr_pm2": ("pm2", dict.fromkeys(("kmeas9_eval", "eval"), "ns3_eval_pm.csv")),
+    "laqr_e_n": ("e_n1c_126", dict.fromkeys(("kmeas9_eval", "eval"), "ns3_eval_notice.csv")),
+    "laqr_pm2_n": ("pm2_n1c_126", dict.fromkeys(("kmeas9_eval", "eval"), "ns3_eval_notice.csv")),
+}
+
+
+def heldout_runs(sources):
+    parts = []
+    for v, (shown, files) in HELDOUT.items():
+        for ss, fn in files.items():
+            p = R / fn
+            if not p.exists():
+                continue
+            d = pd.read_csv(p)
+            d = d[(d.seedset == ss) & (d.variant == v) & (d.experiment == "load") & d.sources.isin(sources)]
+            parts.append(d.assign(variant=shown, fadingK=9 if ss == "kmeas9_eval" else -1))
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+
+
+def main(mode="dev"):
+    if mode == "eval":
+        f = pd.read_csv(R / "ns3_notice_frontier_eval.csv").dropna(subset=["pdr"])
+        h2 = R / "ns3_notice_frontier_eval.csv"
+        runs = pd.concat([f, heldout_runs(sorted(f.sources.unique()))], ignore_index=True)
+        title, seeds, md = "held-out seeds 0-9", "10 seeds", "ns3_notice_frontier_eval.md"
+    else:
+        f = pd.read_csv(R / "ns3_notice_frontier_dev.csv")
+        h2 = R / "ns3_notice_frontier_h2_dev.csv"
+        if h2.exists():
+            f = pd.concat([f, pd.read_csv(h2)], ignore_index=True)
+        f = f.dropna(subset=["pdr"])
+        d = pd.read_csv(R / "ns3_notice_dev.csv")
+        d = d[d.sources.isin(f.sources.unique())]
+        runs = pd.concat([f, d], ignore_index=True)
+        title, seeds, md = "development seeds 101-103", "3 seeds", "ns3_notice_frontier_dev.md"
     q = f[f.variant.str.match(r"qlfr(_r|_h2|_h2r)?_L\d+$")]
-    out = ["# Delivery notices vs QLFR's best fixed list length at equal energy (development seeds 101-103)", "",
+    out = [f"# Delivery notices vs QLFR's best fixed list length at equal energy ({title})", "",
            "Baseline: per seed, the upper concave hull of QLFR with L = 1, 2, 3, 4, 6, 8, without and with one retry, "
            f"with beacons every round{' and every second round' if h2.exists() else ''} "
            "(achievable by alternating two list lengths). Per run, on the same seed: ΔPDR at equal energy is the "
            "delivery difference to the hull at the energy the run used (only runs inside the hull's energy range; "
-           "points, mean ± 95% t interval, number of runs); energy ratio at equal delivery is the run's energy over "
+           "points, mean ± 95% t interval over " + seeds + ", number of runs); energy ratio at equal delivery is the run's energy over "
            "the energy the hull needs for the same delivery (only runs inside its delivery range); runs beyond QLFR "
            "deliver more than the hull reaches at any energy, or more than QLFR's cheapest point with less energy "
            "than it. Energy is sensor energy.",
@@ -117,9 +147,9 @@ def main():
                            f"{beyond} of {n} |")
             out.append("")
     text = "\n".join(out)
-    (R / "ns3_notice_frontier_dev.md").write_text(text + "\n")
+    (R / md).write_text(text + "\n")
     print(text)
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])
