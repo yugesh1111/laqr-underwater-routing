@@ -478,6 +478,21 @@ A.~Caruso, F.~Paparella, L.~F.~M. Vieira, M.~Erol, and M.~Gerla, ``The
   \url{http://dx.doi.org/10.1109/INFOCOM.2008.53}
 \BIBentrySTDinterwordspacing
 
+\bibitem{chachulski2007more}
+S.~Chachulski, M.~Jennings, S.~Katti, and D.~Katabi, ``Trading structure for
+  randomness in wireless opportunistic routing,'' in \emph{Proc. ACM SIGCOMM},
+  2007, pp. 169--180.
+
+\bibitem{mundur2008immunity}
+P.~Mundur, M.~Seligman, and G.~Lee, ``Epidemic routing with immunity in delay
+  tolerant networks,'' in \emph{Proc. IEEE MILCOM}, 2008, pp. 1--7.
+
+\bibitem{liu2016suropp}
+M.~Liu, F.~Ji, Q.~Guan, H.~Yu, F.~Chen, and G.~Wei, ``On-surface
+  wireless-assisted opportunistic routing for underwater sensor networks,'' in
+  \emph{Proc. 11th ACM Int. Conf. Underwater Networks \& Systems (WUWNet)},
+  2016, pp. 1--5.
+
 \bibitem{vanhasselt2010double}
 H.~van Hasselt, ``Double {Q}-learning,'' in \emph{Advances in Neural
   Information Processing Systems 23 (NIPS 2010)}, 2010, pp. 2613--2621.

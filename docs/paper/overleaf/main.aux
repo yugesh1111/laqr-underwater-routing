@@ -81,6 +81,7 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Reliability-targeted list size}{3}{subsection.4.1}\protected@file@percent }
 \newlabel{eq:list}{{2}{3}{Reliability-targeted list size}{equation.4.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Rank-attributed implicit acknowledgements}{3}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:rank}{{\mbox  {IV-B}}{3}{Rank-attributed implicit acknowledgements}{subsection.4.2}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Rank attribution. The first candidate that sender $i$ hears forwarding ($c_2$) received the packet; better-ranked candidates ($c_0,c_1$) cannot have, or they would have forwarded earlier; worse-ranked candidates are censored by suppression.}}{4}{figure.1}\protected@file@percent }
 \newlabel{fig:rank}{{1}{4}{Rank attribution. The first candidate that sender $i$ hears forwarding ($c_2$) received the packet; better-ranked candidates ($c_0,c_1$) cannot have, or they would have forwarded earlier; worse-ranked candidates are censored by suppression}{figure.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}What the raw estimate measures}{4}{subsection.4.3}\protected@file@percent }
@@ -99,21 +100,21 @@
 \@writefile{toc}{\contentsline {section}{\numberline {V}Evaluation Setup}{5}{section.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Simulators}{5}{subsection.5.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Validation of the ns-3 set-up}{5}{subsection.5.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Simulation parameters (ns-3)}}{5}{table.1}\protected@file@percent }
-\newlabel{tab:params}{{I}{5}{Simulation parameters (ns-3)}{table.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Protocols}{5}{subsection.5.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Statistical protocol}{5}{subsection.5.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Results}{5}{section.6}\protected@file@percent }
 \newlabel{sec:results}{{VI}{5}{Results}{section.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Simulation parameters (ns-3)}}{6}{table.1}\protected@file@percent }
+\newlabel{tab:params}{{I}{6}{Simulation parameters (ns-3)}{table.1}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Reproduction of QLFR in the Python simulator against the base paper's reported values.}}{6}{figure.2}\protected@file@percent }
 \newlabel{fig:repro}{{2}{6}{Reproduction of QLFR in the Python simulator against the base paper's reported values}{figure.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Fading-dominated channel (Python, Rayleigh fading plus log-normal shadowing $\sigma $, no MAC collisions): delivery and lifetime of QLFR and LAQR, averaged over 100--500 nodes.}}{6}{figure.3}\protected@file@percent }
-\newlabel{fig:python}{{3}{6}{Fading-dominated channel (Python, Rayleigh fading plus log-normal shadowing $\sigma $, no MAC collisions): delivery and lifetime of QLFR and LAQR, averaged over 100--500 nodes}{figure.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Reproducing the base paper}{6}{subsection.6.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Fading-dominated channel (Python, no MAC)}{6}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}With a real MAC, beacon estimates fail}{6}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Fading-dominated channel (Python, Rayleigh fading plus log-normal shadowing $\sigma $, no MAC collisions): delivery and lifetime of QLFR and LAQR, averaged over 100--500 nodes.}}{6}{figure.3}\protected@file@percent }
+\newlabel{fig:python}{{3}{6}{Fading-dominated channel (Python, Rayleigh fading plus log-normal shadowing $\sigma $, no MAC collisions): delivery and lifetime of QLFR and LAQR, averaged over 100--500 nodes}{figure.3}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Delivery against network energy in ns-3 (ALOHA, 100--500 nodes; means and 95\% CIs over seeds). LAQR-CA lies on QLFR's operating point and the bias-corrected variants just below it, at lower energy; LAQR v1 and DBR save energy by losing packets.}}{6}{figure.4}\protected@file@percent }
 \newlabel{fig:de}{{4}{6}{Delivery against network energy in ns-3 (ALOHA, 100--500 nodes; means and 95\% CIs over seeds). LAQR-CA lies on QLFR's operating point and the bias-corrected variants just below it, at lower energy; LAQR v1 and DBR save energy by losing packets}{figure.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}With a real MAC, beacon estimates fail}{6}{subsection.6.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Rank attribution closes the gap}{6}{subsection.6.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Estimator accuracy against ground truth}{6}{subsection.6.5}\protected@file@percent }
 \citation{li2018pro}
@@ -123,9 +124,9 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Candidate reception probability on the samples the estimator records, against ns-3 ground truth (LAQR-CB runs, ALOHA). The raw rank-attributed estimate under-estimates by 0.17--0.22; dividing out the overhearing rate leaves $+0.02$ to $+0.10$.}}{7}{figure.5}\protected@file@percent }
 \newlabel{fig:est}{{5}{7}{Candidate reception probability on the samples the estimator records, against ns-3 ground truth (LAQR-CB runs, ALOHA). The raw rank-attributed estimate under-estimates by 0.17--0.22; dividing out the overhearing rate leaves $+0.02$ to $+0.10$}{figure.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Accurate marginals are not enough}{7}{subsection.6.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Hop-level failure: no listed candidate decoded the packet (ns-3 ground truth), against the independent-loss prediction. LAQR-CB, $\rho =0.999$, 300 nodes, 5 seeds.}}{7}{table.3}\protected@file@percent }
-\newlabel{tab:corr}{{III}{7}{Hop-level failure: no listed candidate decoded the packet (ns-3 ground truth), against the independent-loss prediction. LAQR-CB, $\rho =0.999$, 300 nodes, 5 seeds}{table.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-G}}Offered load}{7}{subsection.6.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Hop-level failure: no listed candidate decoded the packet (ns-3 ground truth), against the independent-loss prediction. LAQR-CB, $\rho =0.999$, 300 nodes, 5 seeds.}}{8}{table.3}\protected@file@percent }
+\newlabel{tab:corr}{{III}{8}{Hop-level failure: no listed candidate decoded the packet (ns-3 ground truth), against the independent-loss prediction. LAQR-CB, $\rho =0.999$, 300 nodes, 5 seeds}{table.3}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Offered load (300 nodes, spread-out traffic, ALOHA): delivery and energy against the number of sea-floor sources.}}{8}{figure.6}\protected@file@percent }
 \newlabel{fig:load}{{6}{8}{Offered load (300 nodes, spread-out traffic, ALOHA): delivery and energy against the number of sea-floor sources}{figure.6}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-H}}Equal-energy comparison against every global list length}{8}{subsection.6.8}\protected@file@percent }
@@ -136,9 +137,9 @@
 \newlabel{sec:laqre}{{\mbox  {VI-I}}{8}{Application: LAQR-E against the base paper}{subsection.6.9}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces (a, b) Delivery against energy for QLFR with every fixed global list length and LAQR-CB across its reliability target, with QLFR's adaptive rule (star) and LAQR-CA (square); 300 nodes, ALOHA, means over seeds 0--9. (c) Hop-level failure observed in ns-3 divided by the independent-loss prediction, against offered load (Table~\ref {tab:corr}).}}{9}{figure.7}\protected@file@percent }
 \newlabel{fig:frontier}{{7}{9}{(a, b) Delivery against energy for QLFR with every fixed global list length and LAQR-CB across its reliability target, with QLFR's adaptive rule (star) and LAQR-CA (square); 300 nodes, ALOHA, means over seeds 0--9. (c) Hop-level failure observed in ns-3 divided by the independent-loss prediction, against offered load (Table~\ref {tab:corr})}{figure.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces LAQR-E+S against QLFR as published, evaluation seeds 0--9: $\Delta $PDR (points), energy-per-delivered-packet ratio and lifetime ratio, mean $\pm $ 95\% CI. Last column: LAQR-E's lifetime ratio, for comparison.}}{9}{table.5}\protected@file@percent }
-\newlabel{tab:laqres}{{V}{9}{LAQR-E+S against QLFR as published, evaluation seeds 0--9: $\Delta $PDR (points), energy-per-delivered-packet ratio and lifetime ratio, mean $\pm $ 95\% CI. Last column: LAQR-E's lifetime ratio, for comparison}{table.5}{}}
 \citation{li2025linkaware}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces LAQR-E+S against QLFR as published, evaluation seeds 0--9: $\Delta $PDR (points), energy-per-delivered-packet ratio and lifetime ratio, mean $\pm $ 95\% CI. Last column: LAQR-E's lifetime ratio, for comparison.}}{10}{table.5}\protected@file@percent }
+\newlabel{tab:laqres}{{V}{10}{LAQR-E+S against QLFR as published, evaluation seeds 0--9: $\Delta $PDR (points), energy-per-delivered-packet ratio and lifetime ratio, mean $\pm $ 95\% CI. Last column: LAQR-E's lifetime ratio, for comparison}{table.5}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-J}}Final evaluation: a 2025 competitor, fading, and fair retransmission}{10}{subsection.6.10}\protected@file@percent }
 \newlabel{sec:final}{{\mbox  {VI-J}}{10}{Final evaluation: a 2025 competitor, fading, and fair retransmission}{subsection.6.10}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Final LAQR-E against QLFR as published (black) and QLFR with the same retransmission (grey). Bars: paired mean and 95\% CI over evaluation seeds 0--9; red diamonds: the same comparison on fresh seeds 200--209. (a) Delivery difference, (b) total energy ratio, (c) energy per delivered packet. ns-3, 300 nodes unless stated, ALOHA except the two \texttt  {UanMacCw} rows (seeds 0--9, no re-tuning).}}{11}{figure.8}\protected@file@percent }
@@ -188,30 +189,43 @@
 \citation{liu2026lqarp}
 \@writefile{lot}{\contentsline {table}{\numberline {XIV}{\ignorespaces Duplicate filters on held-out seeds 0--9, pooled over all runs of the 8 scenarios (160 per entry: 16 configurations, 10 seeds). J/pkt: energy per delivered packet; Life: first-node lifetime (ks); Fwd: distinct forwarders per packet (recorded only in the new runs). QLFR-97: QLFR with target 0.97 and sparse beacons. Retries use the randomised timeout; 2--3 retries also use retry suppression. LQ-T2OR and LQARP: our re-implementations; their retry is ours, not part of the published protocols.}}{17}{table.14}\protected@file@percent }
 \newlabel{tab:st}{{XIV}{17}{Duplicate filters on held-out seeds 0--9, pooled over all runs of the 8 scenarios (160 per entry: 16 configurations, 10 seeds). J/pkt: energy per delivered packet; Life: first-node lifetime (ks); Fwd: distinct forwarders per packet (recorded only in the new runs). QLFR-97: QLFR with target 0.97 and sparse beacons. Retries use the randomised timeout; 2--3 retries also use retry suppression. LQ-T2OR and LQARP: our re-implementations; their retry is ours, not part of the published protocols}{table.14}{}}
-\citation{yan2008dbr}
-\citation{vanhasselt2010double}
 \@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Duplicate filters on held-out seeds 0--9. (a, b) Delivery against network energy, mean over all runs of the 8 scenarios, at the measured fading level ($K=9$) and without fading. Colour: protocol family (LAQR blue, QLFR orange; Q97: QLFR with target 0.97). Marker: circle, one retry; square, three retries without a filter (3R); triangle, audibility gating; diamond, progress memory, each with two or three retries (G2, G3, M2, M3). QLFR as published is off the scale (value in brackets); QLAR (0.47--0.51) lies far below. (c) Distinct forwarders per packet at $K=9$; hollow bars: no duplicate filter.}}{18}{figure.10}\protected@file@percent }
 \newlabel{fig:st}{{10}{18}{Duplicate filters on held-out seeds 0--9. (a, b) Delivery against network energy, mean over all runs of the 8 scenarios, at the measured fading level ($K=9$) and without fading. Colour: protocol family (LAQR blue, QLFR orange; Q97: QLFR with target 0.97). Marker: circle, one retry; square, three retries without a filter (3R); triangle, audibility gating; diamond, progress memory, each with two or three retries (G2, G3, M2, M3). QLFR as published is off the scale (value in brackets); QLAR (0.47--0.51) lies far below. (c) Distinct forwarders per packet at $K=9$; hollow bars: no duplicate filter}{figure.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-O}}Mobility and the classic baseline}{18}{subsection.6.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-P}}Negative results}{18}{subsection.6.16}\protected@file@percent }
-\newlabel{sec:negative}{{\mbox  {VI-P}}{18}{Negative results}{subsection.6.16}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Delivery against node speed (300 nodes, spread-out traffic, ALOHA).}}{18}{figure.11}\protected@file@percent }
-\newlabel{fig:mob}{{11}{18}{Delivery against node speed (300 nodes, spread-out traffic, ALOHA)}{figure.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-O}}Delivery notices: feedback from beyond the hop}{18}{subsection.6.15}\protected@file@percent }
+\newlabel{sec:notice}{{\mbox  {VI-O}}{18}{Delivery notices: feedback from beyond the hop}{subsection.6.15}{}}
+\citation{biswas2005exor}
+\citation{chachulski2007more}
+\citation{mundur2008immunity}
+\citation{yan2008dbr}
+\citation{liu2016suropp}
+\citation{yan2008dbr}
+\citation{vanhasselt2010double}
+\@writefile{lot}{\contentsline {table}{\numberline {XV}{\ignorespaces LAQR-E with delivery notices against LAQR-E, held-out seeds 0--9: paired ratio of sensor energy and of first-node lifetime, and delivery difference in points (95\% CI), at $K=9$ [without fading]. All ratios exclude 1; bold: the CI of $\Delta $PDR excludes 0.}}{19}{table.15}\protected@file@percent }
+\newlabel{tab:notice}{{XV}{19}{LAQR-E with delivery notices against LAQR-E, held-out seeds 0--9: paired ratio of sensor energy and of first-node lifetime, and delivery difference in points (95\% CI), at $K=9$ [without fading]. All ratios exclude 1; bold: the CI of $\Delta $PDR excludes 0}{table.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XVI}{\ignorespaces Delivery difference to the hull of 24 QLFR configurations at equal energy (points, 95\% CI over seeds 0--9). Zero means on the hull; bold: the CI excludes 0. $^\dagger $Only 1 or 4 of 10 runs fall inside the hull's energy range; the others deliver more than the hull reaches at any energy.}}{19}{table.16}\protected@file@percent }
+\newlabel{tab:noticefront}{{XVI}{19}{Delivery difference to the hull of 24 QLFR configurations at equal energy (points, 95\% CI over seeds 0--9). Zero means on the hull; bold: the CI excludes 0. $^\dagger $Only 1 or 4 of 10 runs fall inside the hull's energy range; the others deliver more than the hull reaches at any energy}{table.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-P}}Mobility and the classic baseline}{19}{subsection.6.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-Q}}Negative results}{19}{subsection.6.17}\protected@file@percent }
+\newlabel{sec:negative}{{\mbox  {VI-Q}}{19}{Negative results}{subsection.6.17}{}}
 \citation{xie2026lqt2or}
 \citation{liu2026lqarp}
-\@writefile{toc}{\contentsline {section}{\numberline {VII}Discussion}{19}{section.7}\protected@file@percent }
-\newlabel{sec:discussion}{{VII}{19}{Discussion}{section.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-A}}When does per-hop sizing pay off?}{19}{subsection.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-B}}What a link estimator for anypath routing must handle}{19}{subsection.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-C}}The limit of hop-local information}{19}{subsection.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-D}}Limitations}{19}{subsection.7.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-E}}Future work}{19}{subsection.7.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Delivery against node speed (300 nodes, spread-out traffic, ALOHA).}}{20}{figure.11}\protected@file@percent }
+\newlabel{fig:mob}{{11}{20}{Delivery against node speed (300 nodes, spread-out traffic, ALOHA)}{figure.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Discussion}{20}{section.7}\protected@file@percent }
+\newlabel{sec:discussion}{{VII}{20}{Discussion}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-A}}When does per-hop sizing pay off?}{20}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-B}}What a link estimator for anypath routing must handle}{20}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-C}}The limit of hop-local information}{20}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-D}}Limitations}{20}{subsection.7.4}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{akyildiz2005uasn}{1}
 \bibcite{stojanovic2007capacity}{2}
 \bibcite{biswas2005exor}{3}
 \bibcite{zhou2021qlfr}{4}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-E}}Future work}{21}{subsection.7.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{21}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{21}{section*.2}\protected@file@percent }
 \bibcite{hu2010qelar}{5}
 \bibcite{zhang2025serviceaware}{6}
 \bibcite{li2025linkaware}{7}
@@ -225,8 +239,6 @@
 \bibcite{wang2014linkcorrelation}{15}
 \bibcite{wang2025bargaining}{16}
 \bibcite{divalerio2019carma}{17}
-\@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{20}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{20}{section*.2}\protected@file@percent }
 \bibcite{yan2008dbr}{18}
 \bibcite{lee2010hydrocast}{19}
 \bibcite{noh2013vapr}{20}
@@ -269,5 +281,8 @@
 \bibcite{zhou2026uwagan}{57}
 \bibcite{evologics2016s2cm}{58}
 \bibcite{caruso2008meandering}{59}
-\bibcite{vanhasselt2010double}{60}
-\gdef \@abspage@last{22}
+\bibcite{chachulski2007more}{60}
+\bibcite{mundur2008immunity}{61}
+\bibcite{liu2016suropp}{62}
+\bibcite{vanhasselt2010double}{63}
+\gdef \@abspage@last{23}
