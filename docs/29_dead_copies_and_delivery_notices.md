@@ -7,7 +7,14 @@
 
 That makes possible a fix that only an underwater network with surface sinks has. The sink that receives a packet is a powered buoy, so it can broadcast a short **delivery notice** with the packet's id. Sound crosses the 500 m network in a third of a second, so the notice reaches the copies that are still waiting long before they are due. A node that hears the notice never sends that packet again.
 
-**Result on development seeds 101–103** (not yet held-out):
+**Held-out result (seeds 0–9, configuration frozen beforehand; [summary](../ns3_port/results/ns3_summary_notice.md), Section 4.3).** LAQR-E with the receiving sink's notice at +12 dB, against LAQR-E, over 8 scenarios × 2 channels:
+- **less sensor energy in 16 of 16 cases** (0.70–0.93×), and a longer time to the first sensor death in 16 of 16 (1.14–1.66×), every interval excluding no change;
+- **delivery higher in 12 of 16 and lower in none**: +6.1 points (K = 9) and +7.6 points (no fading) at 10 sources;
+- with memory and 2 retries, +13.4 and +14.5 points at 10 sources at 0.88–0.89× LAQR-E's energy.
+
+The held-out equal-energy test against the QLFR hull is running (`run_notice_frontier_eval.sh`).
+
+**Result on development seeds 101–103**:
 - LAQR-E with a notice from the receiving sink at +12 dB:
   - uses less sensor energy in every one of 24 seed, load and channel cases (0.74–0.95× per run, 0.77–0.91× on average per setting);
   - lives 1.22–1.51× longer on average;
@@ -164,6 +171,28 @@ Values are the delivery difference to the hull at equal energy (points, mean ± 
 
 Against QLFR's own same-beacon hull, QLFR L = 8 + notice sits +1.7 to +9.3 points above it. With short lists there is little to recall, and the notices' receive energy is not paid back.
 
+### 4.3 Held-out evaluation, seeds 0–9 ([summary](../ns3_port/results/ns3_summary_notice.md))
+
+The configuration was frozen on the development seeds before any held-out run: receiving sink, +12 dB, one notice, censoring on (`run_eval_st.sh` with `SET=notice`, 640 runs). The controls are the stored held-out runs of the same variants without notices. Every comparison pairs runs one to one (same seed, nodes, sources, speed), averages per seed, and gives a 95% t interval over the 10 seeds (9 degrees of freedom).
+
+**LAQR-E + notice against LAQR-E** (energy and lifetime are ratios; bold: the interval excludes zero or one):
+
+| Scenario | Energy, K = 9 | Energy, no fading | Lifetime, K = 9 | Lifetime, no fading | ΔPDR, K = 9 (pts) | ΔPDR, no fading (pts) |
+|---|---|---|---|---|---|---|
+| Density, desynced | **0.77** | **0.74** | **1.42** | **1.46** | **+2.2 ± 0.7** | **+2.6 ± 0.5** |
+| Density, synced | **0.80** | **0.79** | **1.32** | **1.30** | **+1.7 ± 1.0** | **+3.5 ± 0.8** |
+| 1 source | **0.87** | **0.93** | **1.21** | **1.14** | +0.2 ± 2.0 | +0.2 ± 2.5 |
+| 2 sources | **0.79** | **0.80** | **1.40** | **1.41** | −0.3 ± 1.7 | +0.7 ± 1.3 |
+| 5 sources | **0.74** | **0.72** | **1.52** | **1.57** | **+2.2 ± 1.2** | **+2.9 ± 1.2** |
+| 10 sources | **0.83** | **0.83** | **1.31** | **1.34** | **+6.1 ± 1.1** | **+7.6 ± 1.3** |
+| 1 m/s | **0.76** | **0.70** | **1.50** | **1.66** | **+1.9 ± 1.2** | **+1.6 ± 1.1** |
+| 5 m/s | **0.76** | **0.73** | **1.42** | **1.52** | **+3.5 ± 2.1** | **+2.4 ± 1.1** |
+
+- **It held.** Energy is lower and lifetime longer in all 16 cases; delivery is higher in 12 and lower in none. The development screen's pattern (largest delivery gain under load, energy saving everywhere) repeats on unseen seeds. The 10-source gain is slightly smaller than on the development seeds (+6.1 and +7.6 against +8.4 and +9.0).
+- **With memory and 2 retries**, against plain LAQR-E: delivery +0.4 to +13.4 points (K = 9) and +0.4 to +14.5 (no fading), higher in 12 of 16 and lower in none, at 0.66–0.93× the energy. Against the same variant without notices: energy 0.67–0.96× in all 16 cases, delivery +3.5 and +4.7 points at 10 sources, and one significant loss (−1.7 ± 0.9 points at 2 sources without fading).
+- **Against QLFR**, LAQR-E + notice delivers +5.6 to +27.4 points more in 15 of 16 cases (1 source without fading: +0.4 ± 2.8), using less energy in 14. At 10 sources it uses 0.99× (K = 9) and 1.07× (no fading) QLFR's energy for +25 and +27 points.
+- **Against LQ-T2OR (2026) with our retry**, the notice variant with memory and 2 retries uses 0.22–0.61× the energy, with 1.7–4.9× the lifetime. It delivers more in 12 of 16 cases and less in 3: −4.0 at 1 source in both channels and −2.8 at 2 sources (K = 9).
+
 ## 5. Prior art: what is known and what is not
 
 **Known, and cited as such:**
@@ -189,7 +218,8 @@ Against QLFR's own same-beacon hull, QLFR L = 8 + notice sits +1.7 to +9.3 point
 
 ## 6. Risks and open checks
 
-- **Development seeds only so far** (3 seeds). Every number here must be repeated on held-out seeds 0–9 before it goes into the paper or a slide.
+- **Held out: the protocol comparison, yes; the equal-energy test, not yet.** Section 4.3 repeats the screen on seeds 0–9. The frontier result of Section 4.2 is still on 3 development seeds until `run_notice_frontier_eval.sh` finishes.
+- **Two papers still unread in full:** SurOpp (WUWNet 2016) and the 2021 COMST survey on reliable data collection (open access on IEEE Xplore, which is blocked from the simulation machine). Read both before claiming novelty.
 - **Source level.** The +12 dB margin is what makes it work; at the sensors' own level it does nothing. A real buoy modem can usually transmit well above a battery sensor's level, but the paper should state the margin and show results against it (+0, +6, +12 dB are in the screen).
 - **Notice loss.** Notices are best effort. A node that misses one behaves exactly as without notices, so a lost notice cannot cause a loss; it only wastes the saving.
 - **MAC.** The implementation raises the PHY level only for ALOHA, where the packet goes to the PHY at once. A CSMA-style MAC needs a per-packet power field.
@@ -198,8 +228,8 @@ Against QLFR's own same-beacon hull, QLFR L = 8 + notice sits +1.7 to +9.3 point
 
 ## 7. Plan
 
-1. **Freeze the configuration before touching held-out seeds:** receiving sink, +12 dB, one notice, censoring on. Run it on LAQR-E and on LAQR-E + memory + 2 retries.
+1. ~~**Freeze the configuration before touching held-out seeds:** receiving sink, +12 dB, one notice, censoring on. Run it on LAQR-E and on LAQR-E + memory + 2 retries.~~ Done.
 2. **Held-out evaluation on seeds 0–9:**
-   - all 8 scenarios, both channel settings, against the existing LAQR-E, QLFR and 2026 baselines;
-   - the equal-energy test, with the full QLFR hull, on 2/5/10 sources.
-3. **Then**, and only if it holds: a paper section, a README row and a slide.
+   - ~~all 8 scenarios, both channel settings, against the existing LAQR-E, QLFR and 2026 baselines;~~ done, Section 4.3: it held;
+   - the equal-energy test, with the full QLFR hull, on 2/5/10 sources (running; `python3 ns3_port/report_notice_frontier.py eval` when it finishes).
+3. **Then**, and only if the equal-energy test holds too: a paper section, a README row and a slide.
