@@ -24,6 +24,18 @@
 | LAQR-E + notice, every sink, 126 dB | 2 | 0.967 | +1.0 | 0.92 | 0.91 | 1.29 | -0.03 | 13.8 |
 | LAQR-E + notice, every sink, 126 dB | 5 | 0.956 | +1.1 | 0.87 | 0.86 | 1.45 | -0.55 | 16.1 |
 | LAQR-E + notice, every sink, 126 dB | 10 | 0.881 | +7.1 | 0.92 | 0.85 | 1.37 | -0.67 | 17.6 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice | 2 | 0.953 | -0.3 | 0.82 | 0.83 | 1.39 | -0.19 | 14.2 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice | 5 | 0.968 | +2.3 | 0.77 | 0.75 | 1.61 | -0.55 | 17.2 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice | 10 | 0.889 | +7.9 | 0.80 | 0.73 | 1.48 | -0.69 | 18.6 |
+| LAQR-E + notice, receiving sink, 126 dB, sent three times | 2 | 0.963 | +0.7 | 0.87 | 0.87 | 1.35 | -0.08 | 13.6 |
+| LAQR-E + notice, receiving sink, 126 dB, sent three times | 5 | 0.960 | +1.5 | 0.82 | 0.81 | 1.50 | -0.58 | 16.4 |
+| LAQR-E + notice, receiving sink, 126 dB, sent three times | 10 | 0.889 | +7.9 | 0.86 | 0.78 | 1.35 | -0.67 | 17.7 |
+| LAQR-E + notice, receiving sink, 126 dB + notice censoring | 2 | 0.977 | +2.0 | 0.81 | 0.79 | 1.35 | +0.06 | 16.2 |
+| LAQR-E + notice, receiving sink, 126 dB + notice censoring | 5 | 0.957 | +1.2 | 0.77 | 0.76 | 1.47 | -0.53 | 21.0 |
+| LAQR-E + notice, receiving sink, 126 dB + notice censoring | 10 | 0.891 | +8.1 | 0.82 | 0.74 | 1.40 | -0.66 | 22.3 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice + notice censoring | 2 | 0.943 | -1.3 | 0.81 | 0.82 | 1.44 | +0.00 | 12.9 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice + notice censoring | 5 | 0.951 | +0.5 | 0.75 | 0.75 | 1.60 | -0.58 | 16.0 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice + notice censoring | 10 | 0.887 | +7.7 | 0.80 | 0.73 | 1.47 | -0.74 | 18.0 |
 | LAQR-E + memory + 2 retries | 1 | 0.980 | +0.0 | 1.00 | 1.00 | 1.00 | +0.00 | 25.0 |
 | LAQR-E + memory + 2 retries | 2 | 0.967 | +0.0 | 1.00 | 1.00 | 1.00 | +0.00 | 29.8 |
 | LAQR-E + memory + 2 retries | 5 | 0.973 | +0.0 | 1.00 | 1.00 | 1.00 | +0.00 | 37.6 |
@@ -78,6 +90,18 @@
 | LAQR-E + notice, every sink, 126 dB | 2 | 0.970 | -0.3 | 0.93 | 0.93 | 1.32 | -0.12 | 11.5 |
 | LAQR-E + notice, every sink, 126 dB | 5 | 0.983 | +3.1 | 0.84 | 0.82 | 1.53 | -0.71 | 18.4 |
 | LAQR-E + notice, every sink, 126 dB | 10 | 0.903 | +7.7 | 0.91 | 0.83 | 1.36 | -1.01 | 22.1 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice | 2 | 0.990 | +1.7 | 0.84 | 0.82 | 1.39 | -0.18 | 12.5 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice | 5 | 0.979 | +2.7 | 0.74 | 0.72 | 1.71 | -0.80 | 19.5 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice | 10 | 0.933 | +10.6 | 0.82 | 0.73 | 1.46 | -0.99 | 24.6 |
+| LAQR-E + notice, receiving sink, 126 dB, sent three times | 2 | 0.983 | +1.0 | 0.89 | 0.88 | 1.34 | -0.19 | 11.7 |
+| LAQR-E + notice, receiving sink, 126 dB, sent three times | 5 | 0.983 | +3.1 | 0.80 | 0.77 | 1.59 | -0.75 | 18.8 |
+| LAQR-E + notice, receiving sink, 126 dB, sent three times | 10 | 0.925 | +9.8 | 0.85 | 0.76 | 1.40 | -0.98 | 22.6 |
+| LAQR-E + notice, receiving sink, 126 dB + notice censoring | 2 | 0.970 | -0.3 | 0.79 | 0.79 | 1.44 | -0.16 | 13.3 |
+| LAQR-E + notice, receiving sink, 126 dB + notice censoring | 5 | 0.979 | +2.7 | 0.76 | 0.74 | 1.57 | -0.69 | 24.5 |
+| LAQR-E + notice, receiving sink, 126 dB + notice censoring | 10 | 0.898 | +7.1 | 0.84 | 0.78 | 1.36 | -0.78 | 30.1 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice + notice censoring | 2 | 0.967 | -0.7 | 0.82 | 0.83 | 1.44 | -0.07 | 11.5 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice + notice censoring | 5 | 0.977 | +2.5 | 0.72 | 0.70 | 1.74 | -0.82 | 18.0 |
+| LAQR-E + notice, receiving sink, 126 dB, sent twice + notice censoring | 10 | 0.919 | +9.3 | 0.81 | 0.73 | 1.43 | -0.94 | 23.9 |
 | LAQR-E + memory + 2 retries | 1 | 0.993 | +0.0 | 1.00 | 1.00 | 1.00 | +0.00 | 18.5 |
 | LAQR-E + memory + 2 retries | 2 | 0.987 | +0.0 | 1.00 | 1.00 | 1.00 | +0.00 | 27.3 |
 | LAQR-E + memory + 2 retries | 5 | 0.977 | +0.0 | 1.00 | 1.00 | 1.00 | +0.00 | 44.4 |

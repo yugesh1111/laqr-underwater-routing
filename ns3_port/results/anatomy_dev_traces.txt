@@ -1,0 +1,91 @@
+# scripts/anatomy_common_mode.py on LAQR-E traces, development seeds 101-103, no fading, 300 nodes
+== dev_src10_s101.tr
+noise 68.9 dB (longest decoded link 159 m); hops 25105, all candidates missed 7884 (31.4%)
+per-candidate cause: start 22865 (49.5%), range 12944 (28.0%), late 6295 (13.6%), locked 3271 (7.1%), deaf 763 (1.7%), other 39 (0.1%)
+hop-level: interference involved 7669 (97.3%), all out of range 212 (2.7%), no interference found 3 (0.0%)
+one transmission explains every interfered candidate: 1669 (21.8%)
+interfering transmissions: other data 27084 (75.1%), same packet (duplicate copy) 5678 (15.8%), listed candidate, other packet 2135 (5.9%), beacon 1147 (3.2%)
+interfering transmissions that were copies of an already-delivered packet: 19164 (53.2%) (other data 14197, same packet (duplicate copy) 3652, listed candidate, other packet 1315)
+all data transmissions sent after their packet had reached a sink: 15149 (60.3%)
+known to the sender beforehand: hidden 31670 (87.9%), announced (listed in a header s decoded) 3225 (8.9%), heard (already on air) 713 (2.0%), announced (s listed it itself) 436 (1.2%)
+
+== dev_src10_s102.tr
+noise 68.9 dB (longest decoded link 159 m); hops 24356, all candidates missed 7380 (30.3%)
+per-candidate cause: start 20614 (47.9%), range 12358 (28.7%), late 5991 (13.9%), locked 3299 (7.7%), deaf 766 (1.8%), other 25 (0.1%)
+hop-level: interference involved 7188 (97.4%), all out of range 190 (2.6%), no interference found 2 (0.0%)
+one transmission explains every interfered candidate: 1602 (22.3%)
+interfering transmissions: other data 24091 (74.2%), same packet (duplicate copy) 5346 (16.5%), listed candidate, other packet 1966 (6.1%), beacon 1060 (3.3%)
+interfering transmissions that were copies of an already-delivered packet: 17860 (55.0%) (other data 13055, same packet (duplicate copy) 3566, listed candidate, other packet 1239)
+all data transmissions sent after their packet had reached a sink: 14989 (61.5%)
+known to the sender beforehand: hidden 28122 (86.6%), announced (listed in a header s decoded) 3261 (10.0%), heard (already on air) 687 (2.1%), announced (s listed it itself) 393 (1.2%)
+
+== dev_src10_s103.tr
+noise 68.9 dB (longest decoded link 159 m); hops 23027, all candidates missed 6971 (30.3%)
+per-candidate cause: start 19141 (48.4%), range 11415 (28.9%), late 5515 (13.9%), locked 2821 (7.1%), deaf 636 (1.6%), other 32 (0.1%)
+hop-level: interference involved 6747 (96.8%), all out of range 223 (3.2%), no interference found 1 (0.0%)
+one transmission explains every interfered candidate: 1581 (23.4%)
+interfering transmissions: other data 22478 (75.0%), same packet (duplicate copy) 4986 (16.6%), listed candidate, other packet 1661 (5.5%), beacon 830 (2.8%)
+interfering transmissions that were copies of an already-delivered packet: 15567 (52.0%) (other data 11313, same packet (duplicate copy) 3281, listed candidate, other packet 973)
+all data transmissions sent after their packet had reached a sink: 13553 (58.9%)
+known to the sender beforehand: hidden 26131 (87.2%), announced (listed in a header s decoded) 2933 (9.8%), heard (already on air) 544 (1.8%), announced (s listed it itself) 347 (1.2%)
+
+== dev_src2_s101.tr
+noise 68.9 dB (longest decoded link 159 m); hops 3154, all candidates missed 406 (12.9%)
+per-candidate cause: range 440 (36.8%), start 410 (34.3%), late 230 (19.2%), locked 103 (8.6%), deaf 11 (0.9%), other 2 (0.2%)
+hop-level: interference involved 340 (83.7%), all out of range 66 (16.3%)
+one transmission explains every interfered candidate: 209 (61.5%)
+interfering transmissions: same packet (duplicate copy) 389 (62.2%), other data 224 (35.8%), listed candidate, other packet 11 (1.8%), beacon 1 (0.2%)
+interfering transmissions that were copies of an already-delivered packet: 481 (77.0%) (same packet (duplicate copy) 316, other data 157, listed candidate, other packet 8)
+all data transmissions sent after their packet had reached a sink: 2228 (70.6%)
+known to the sender beforehand: hidden 515 (82.4%), announced (listed in a header s decoded) 97 (15.5%), heard (already on air) 7 (1.1%), announced (s listed it itself) 6 (1.0%)
+
+== dev_src2_s102.tr
+noise 68.9 dB (longest decoded link 159 m); hops 3474, all candidates missed 472 (13.6%)
+per-candidate cause: start 529 (38.6%), range 460 (33.6%), late 261 (19.0%), locked 107 (7.8%), deaf 12 (0.9%), other 2 (0.1%)
+hop-level: interference involved 389 (82.4%), all out of range 83 (17.6%)
+one transmission explains every interfered candidate: 222 (57.1%)
+interfering transmissions: same packet (duplicate copy) 485 (59.4%), other data 320 (39.2%), listed candidate, other packet 12 (1.5%)
+interfering transmissions that were copies of an already-delivered packet: 615 (75.3%) (same packet (duplicate copy) 377, other data 228, listed candidate, other packet 10)
+all data transmissions sent after their packet had reached a sink: 2460 (70.8%)
+known to the sender beforehand: hidden 702 (85.9%), announced (listed in a header s decoded) 95 (11.6%), heard (already on air) 15 (1.8%), announced (s listed it itself) 5 (0.6%)
+
+== dev_src2_s103.tr
+noise 68.9 dB (longest decoded link 159 m); hops 3585, all candidates missed 497 (13.9%)
+per-candidate cause: start 535 (36.4%), range 522 (35.5%), late 297 (20.2%), locked 105 (7.1%), deaf 8 (0.5%), other 2 (0.1%)
+hop-level: interference involved 421 (84.7%), all out of range 76 (15.3%)
+one transmission explains every interfered candidate: 267 (63.4%)
+interfering transmissions: same packet (duplicate copy) 464 (57.6%), other data 325 (40.3%), listed candidate, other packet 17 (2.1%)
+interfering transmissions that were copies of an already-delivered packet: 629 (78.0%) (same packet (duplicate copy) 361, other data 253, listed candidate, other packet 15)
+all data transmissions sent after their packet had reached a sink: 2480 (69.2%)
+known to the sender beforehand: hidden 666 (82.6%), announced (listed in a header s decoded) 115 (14.3%), heard (already on air) 19 (2.4%), announced (s listed it itself) 6 (0.7%)
+
+== dev_src5_s101.tr
+noise 68.9 dB (longest decoded link 159 m); hops 12415, all candidates missed 2626 (21.2%)
+per-candidate cause: start 5690 (43.7%), range 4026 (31.0%), late 2085 (16.0%), locked 1046 (8.0%), deaf 146 (1.1%), other 13 (0.1%)
+hop-level: interference involved 2512 (95.7%), all out of range 113 (4.3%), no interference found 1 (0.0%)
+one transmission explains every interfered candidate: 809 (32.2%)
+interfering transmissions: other data 5430 (65.8%), same packet (duplicate copy) 2371 (28.7%), listed candidate, other packet 353 (4.3%), beacon 102 (1.2%)
+interfering transmissions that were copies of an already-delivered packet: 5669 (68.7%) (other data 3650, same packet (duplicate copy) 1769, listed candidate, other packet 250)
+all data transmissions sent after their packet had reached a sink: 8679 (69.9%)
+known to the sender beforehand: hidden 7078 (85.7%), announced (listed in a header s decoded) 954 (11.6%), heard (already on air) 139 (1.7%), announced (s listed it itself) 85 (1.0%)
+
+== dev_src5_s102.tr
+noise 68.9 dB (longest decoded link 159 m); hops 12119, all candidates missed 2633 (21.7%)
+per-candidate cause: start 5564 (44.5%), range 3871 (31.0%), late 1950 (15.6%), locked 949 (7.6%), deaf 145 (1.2%), other 20 (0.2%)
+hop-level: interference involved 2462 (93.5%), all out of range 170 (6.5%), no interference found 1 (0.0%)
+one transmission explains every interfered candidate: 873 (35.5%)
+interfering transmissions: other data 5452 (66.5%), same packet (duplicate copy) 2267 (27.7%), listed candidate, other packet 342 (4.2%), beacon 137 (1.7%)
+interfering transmissions that were copies of an already-delivered packet: 5572 (68.0%) (other data 3616, same packet (duplicate copy) 1700, listed candidate, other packet 256)
+all data transmissions sent after their packet had reached a sink: 8246 (68.0%)
+known to the sender beforehand: hidden 7118 (86.8%), announced (listed in a header s decoded) 853 (10.4%), heard (already on air) 147 (1.8%), announced (s listed it itself) 80 (1.0%)
+
+== dev_src5_s103.tr
+noise 68.9 dB (longest decoded link 159 m); hops 12846, all candidates missed 2988 (23.3%)
+per-candidate cause: start 6601 (44.8%), range 4195 (28.5%), late 2412 (16.4%), locked 1272 (8.6%), deaf 231 (1.6%), other 16 (0.1%)
+hop-level: interference involved 2851 (95.4%), all out of range 134 (4.5%), no interference found 3 (0.1%)
+one transmission explains every interfered candidate: 884 (31.0%)
+interfering transmissions: other data 6689 (66.8%), same packet (duplicate copy) 2744 (27.4%), listed candidate, other packet 477 (4.8%), beacon 103 (1.0%)
+interfering transmissions that were copies of an already-delivered packet: 6295 (62.9%) (other data 4167, same packet (duplicate copy) 1813, listed candidate, other packet 315)
+all data transmissions sent after their packet had reached a sink: 8277 (64.4%)
+known to the sender beforehand: hidden 8538 (85.3%), announced (listed in a header s decoded) 1168 (11.7%), heard (already on air) 198 (2.0%), announced (s listed it itself) 109 (1.1%)
+

@@ -36,6 +36,7 @@ This was checked against the 64-paper survey (62 read in full; [Review 0 report]
 | Per-hop forwarder count, implicit-ACK retry, sparse beacons | Components; prior art BGOR, CARMA, CAMP, QELAR |
 | Duplicate suppression (retry suppression, audibility gating, progress memory) | Components adapted from DBR, HydroCast, VAPR, ORDT, LQ-T2OR |
 | Candidate N3 (in progress) | Anypath routing as a cascading bandit with a common shock, suppression-coupled missed observations and correlated retries. Not found anywhere ([doc 28](docs/28_cascading_bandit_direction.md)). |
+| Candidate N4 (development seeds only, not yet held out) | **Dead copies and delivery notices.** 59–71% of LAQR-E's data transmissions carry packets that have already reached a sink, and they cause 52–78% of the collisions behind whole-list misses. A delivery notice from the receiving surface sink (+12 dB) cancels them: less energy in all 24 development cases, +7 to +10 points at 10 sources. With 2 retries, it is the first configuration to beat QLFR's best list length at equal energy (+7.7 to +17.6 points, 6 of 6 settings). Cancelling copies once the destination has them is known on land (MORE, DTN immunity); the measurement, the surface-sink mechanism and the frontier result are ours ([doc 29](docs/29_dead_copies_and_delivery_notices.md)). |
 | Open check | Read TSOR (IEEE TWC 2021) in full to confirm it does not infer receptions from forward order |
 
 ## Dataset: Underwater Acoustic Channel Library (measured channels)
