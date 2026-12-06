@@ -83,7 +83,49 @@ REFS = [
     "Z. Li, M. Chitre, D. A. Cuji, J. Preisig, A. C. Singer, M. Stojanovic, and P. van Walree, "
     "“Underwater acoustic channel library,” arXiv:2609.03207, 2026; data: doi: 10.5281/zenodo.21287414.",
 ]
+# Works outside the 64-paper survey that the slides cite (marked * on the slides), in IEEE format.
+OUTSIDE = [
+    ("Cascading", "B. Kveton, C. Szepesvári, Z. Wen, and A. Ashkan, “Cascading bandits: Learning to rank in the "
+                  "cascade model,” in Proc. 32nd Int. Conf. Machine Learning (ICML), PMLR vol. 37, 2015, "
+                  "pp. 767–776."),
+    ("CombCascade", "B. Kveton, Z. Wen, A. Ashkan, and C. Szepesvári, “Combinatorial cascading bandits,” in "
+                    "Advances in Neural Information Processing Systems 28 (NIPS), 2015, pp. 1450–1458."),
+    ("TSOR", "Z. Huang, Y. Xu, and J. Pan, “TSOR: Thompson sampling-based opportunistic routing,” IEEE Trans. "
+             "Wireless Commun., vol. 20, no. 11, pp. 7272–7285, Nov. 2021, doi: 10.1109/TWC.2021.3082080."),
+    ("DSEE anypath", "N. Nourzad and B. Krishnamachari, “Smart routing with precise link estimation: DSEE-based "
+                     "anypath routing for reliable wireless networking,” in Proc. IEEE ICMLCN, 2024, pp. 69–75, "
+                     "doi: 10.1109/ICMLCN59089.2024.10624789."),
+    ("d-AdaptOR", "A. A. Bhorkar, M. Naghshvar, T. Javidi, and B. D. Rao, “Adaptive opportunistic routing for "
+                  "wireless ad hoc networks,” IEEE/ACM Trans. Netw., vol. 20, no. 1, pp. 243–256, Feb. 2012, "
+                  "doi: 10.1109/TNET.2011.2159844."),
+    ("Noisy", "Y. Kaluguri and N. Karamchandani, “Cascading bandits with noisy observations: Algorithms and regret "
+              "bounds,” arXiv:2610.29381, 2026."),
+    ("Basalamah", "A. Basalamah, S. M. Kim, S. Guo, T. He, and Y. Tobe, “Link correlation aware opportunistic "
+                  "routing,” in Proc. IEEE INFOCOM, 2012, pp. 3036–3040, doi: 10.1109/INFCOM.2012.6195754."),
+    ("Wang", "S. Wang, A. Basalamah, S. M. Kim, S. Guo, Y. Tobe, and T. He, “Link-correlation-aware opportunistic "
+             "routing in wireless networks,” IEEE Trans. Wireless Commun., vol. 14, no. 1, pp. 47–56, Jan. 2015, "
+             "doi: 10.1109/TWC.2014.2329568."),
+    ("kappa", "K. Srinivasan, M. Jain, J. I. Choi, T. Azim, E. S. Kim, P. Levis, and B. Krishnamachari, “The κ "
+              "factor: Inferring protocol performance using inter-link reception correlation,” in Proc. ACM "
+              "MobiCom, 2010, pp. 317–328, doi: 10.1145/1859995.1860032."),
+    ("beta", "K. Srinivasan, M. A. Kazandjieva, S. Agarwal, and P. Levis, “The β-factor: Measuring wireless link "
+             "burstiness,” in Proc. ACM SenSys, 2008, pp. 29–42, doi: 10.1145/1460412.1460416."),
+    ("Li", "N. Li, J.-F. Martínez-Ortega, V. H. Díaz, and J. A. S. Fernández, “Probability prediction-based "
+           "reliable and efficient opportunistic routing algorithm for VANETs,” IEEE/ACM Trans. Netw., vol. 26, "
+           "no. 4, pp. 1933–1947, Aug. 2018, doi: 10.1109/TNET.2018.2852220."),
+    ("Naderi", "M. Naderi, M. Ghanbari, and A. Arghavani, “Adaptively tuning candidates forwarding set sizes via "
+               "extended Q-learning in opportunistic vehicular routing schemes,” Computer Networks, vol. 279, "
+               "Art. no. 112123, Apr. 2026, doi: 10.1016/j.comnet.2026.112123."),
+    ("MORE", "S. Chachulski, M. Jennings, S. Katti, and D. Katabi, “Trading structure for randomness in wireless "
+             "opportunistic routing,” in Proc. ACM SIGCOMM, 2007, pp. 169–180, doi: 10.1145/1282380.1282400."),
+    ("Immunity", "P. Mundur, M. Seligman, and G. Lee, “Epidemic routing with immunity in delay tolerant "
+                 "networks,” in Proc. IEEE MILCOM, 2008, pp. 1–7, doi: 10.1109/MILCOM.2008.4753334."),
+    ("SurOpp", "M. Liu, F. Ji, Q. Guan, H. Yu, F. Chen, and G. Wei, “On-surface wireless-assisted opportunistic "
+               "routing for underwater sensor networks,” in Proc. ACM WUWNet, 2016, pp. 1–5, "
+               "doi: 10.1145/2999504.3001102."),
+]
 CITE = {name: i + 1 for i, r in enumerate(REFS) if isinstance(r, tuple) for name in [r[1]]}
+CITE.update({name: len(REFS) + i + 1 for i, (name, _) in enumerate(OUTSIDE)})
 CITE["ns-3"] = 17
 CITE["UWA"] = 18
 
@@ -282,7 +324,7 @@ def main():
     prs = Presentation(SRC)
     S = list(prs.slides)
     (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_alg, s_nov,
-     s_out, s_full, s_notice, s_tools, s_time, s_ref1, s_ref2, s_end) = S
+     s_out, s_full, s_notice, s_tools, s_time, s_ref1, s_ref2, s_ref3, s_end) = S
     for n, s in enumerate(S, 1):
         set_text(shape(s, "Text 0"), str(n))
 
@@ -326,10 +368,12 @@ def main():
         ("Existing work in brief:", ""),
         ("-", f"Opportunistic (anypath) routing: the sender names several possible forwarders. Each waits "
               f"according to its rank, and the first one that got the packet forwards it "
-              f"(DBR {c('DBR')}, HydroCast {c('HydroCast')})."),
+              f"(DBR {c('DBR')}, HydroCast {c('HydroCast')}, VAPR {c('VAPR')})."),
         ("-", f"Q-learning routing learns which neighbours to rank first: QELAR {c('QELAR')}, "
-              f"CARMA {c('CARMA')}, QLFR {c('QLFR')} (our base paper), RLOR {c('RLOR')}, LQ-T2OR {c('LQ-T2OR')}."),
+              f"CARMA {c('CARMA')}, QLFR {c('QLFR')} (our base paper), RLOR {c('RLOR')}, PCQR {c('PCQR')}, LQ-T2OR {c('LQ-T2OR')}."),
         ("-", f"Choosing how many forwarders a hop needs: BGOR {c('BGOR')}, CARMA {c('CARMA')}."),
+        ("-", f"Surveys and simulators: learning-based routing {c('AI routing survey')}, "
+              f"Aqua-Sim FG {c('Aqua-Sim FG')}."),
     ], size=15, space=5)
 
     # 3. Introduction: literature survey at a glance
@@ -383,7 +427,8 @@ def main():
         ("-", f"QLFR {c('QLFR')} uses the same list length at every hop, and the sizing rules in "
               f"{c('BGOR', 'CARMA')} assume that forwarders lose packets independently."),
         ("-", "About 33 nodes end up forwarding each packet on a 5 to 6 hop path, because many forwarders "
-              "cannot hear each other."),
+              "cannot hear each other. In our traces 59–71% of all data transmissions are copies of packets "
+              "that have already reached a buoy."),
         ("-", "Most papers test without a MAC layer, on small fixed networks, and only 2 of the 62 share "
               "their code."),
         ("Scope of the proposed work:", "the routing layer of a 3-D underwater network, simulated in ns-3 "
@@ -421,7 +466,10 @@ def main():
               "than QLFR in any tested scenario."),
         ("-", "O4. Measure how often all forwarders lose a packet together, model it (Theorem 2) and check "
               "the model on unseen seeds."),
-        ("-", "O5. Compare against at least six baselines (QLFR, QLFR+R, QLFR-SR, QLAR, LQ-T2OR, LQARP, DBR) "
+        ("-", "O5. Cut the copies sent after delivery with a 'delivered' notice from the receiving buoy: less "
+              "sensor energy in every tested scenario, and more delivery than QLFR's best list length at the "
+              "same energy."),
+        ("-", "O6. Compare against at least six baselines (QLFR, QLFR+R, QLFR-SR, QLAR, LQ-T2OR, LQARP, DBR) "
               "on unseen seeds with 95% confidence intervals, and release all code."),
     ], size=15, space=6)
 
@@ -434,14 +482,15 @@ def main():
         ("-", "M2  Link estimator from overheard forwards"),
         ("-", "M3  List length chosen per hop, plus one retry"),
         ("-", "M4  Fewer duplicate forwards (gating, progress memory)"),
-        ("-", "M5  ns-3 evaluation against 7 baselines"),
+        ("-", "M5  Delivery notice from the buoys (cancels copies)"),
+        ("-", "M6  ns-3 evaluation against 7 baselines"),
         ("Design / algorithm:", "Q-learning (α = 0.5, γ = 0.8). Theorem 1: the estimator is never "
                                 "over-optimistic. Theorem 2: losses that hit all forwarders at once."),
     ], size=14, space=4)
     dg = shape(s_meth, "Diagram Area")
     x0, y0, W = dg.left, dg.top, dg.width
     dg._element.getparent().remove(dg._element)
-    bw, bh, gap = 3500000, 560000, 175000
+    bw, bh, gap = 3500000, 500000, 140000
     bx = x0 + 200000
     steps = [
         ("Packet to forward", "node holds a data packet", LIGHT),
@@ -450,6 +499,7 @@ def main():
         ("Broadcast, candidates wait by rank", "first receiver forwards (M4 limits duplicates)", LIGHT),
         ("Overhear the first forward (M2)", "above it: missed, it: got it, below: unknown", GREEN),
         ("Update each neighbour's estimate", "if no forward is heard, retry once", LIGHT),
+        ("Packet reaches a buoy (M5)", "buoy broadcasts 'delivered'; sensors drop their copies", GREEN),
     ]
     ys = []
     for k, (a, b, fill) in enumerate(steps):
@@ -494,7 +544,7 @@ def main():
         ("Theorem 2:", "under heavy traffic some losses hit every candidate at once, so adding candidates stops "
                        "helping. A retry still helps, because the second attempt is partly independent."),
         ("Prior work:", "the same kind of feedback is used in learning-to-rank (cascading bandits, Kveton et al. "
-                        "2015). New here is its use in routing, where a missed forward has already silenced "
+                        f"2015 {c('Cascading', 'CombCascade')}). New here is its use in routing, where a missed forward has already silenced "
                         "the lower candidates."),
     ], size=14, space=5)
     dg = shape(s_alg, "Diagram Area")
@@ -543,22 +593,31 @@ def main():
         if "outside survey" not in name:
             return name
         if name.startswith("kappa"):
-            return "κ / β factors 2008–10*"
+            return f"κ / β factors 2008–10 {c('kappa', 'beta')}*"
         if name.startswith("Link-correlation"):
-            return "Link-correlation-aware OR 2012–14*"
+            return f"Link-correlation-aware OR 2012–15 {c('Basalamah', 'Wang')}*"
         year = re.search(r"(19|20)\d\d", name).group(0)
-        return f"{name.split(' (')[0]} {year}*"
+        base = name.split(" (")[0]
+        keys = {"Cascading bandits": ("Cascading", "CombCascade"), "Noisy cascading bandits": ("Noisy",)}
+        return f"{base} {year} {c(*keys.get(base, (base,)))}*"
 
     for x in ng["contributions"]:
         prior = "; ".join(short(p[0]) for p in x["prior"])
         name, desc, verdict = DECK_NOVELTY[x["id"]]
         rows.append([[(f"{x['id']}. {name}", True), desc], prior, (verdict, True)])
         fills.append(GREEN)
+    rows.append([[("N4. Delivery notices from the buoys", True),
+                  "Most transmissions are copies of packets already delivered. The receiving buoy's notice "
+                  "cancels them; on unseen seeds it beats QLFR's best curve at the same energy."],
+                 f"MORE 2007 {c('MORE')}*; DTN immunity 2008 {c('Immunity')}*; SurOpp 2016 {c('SurOpp')}*; "
+                 f"DBR {c('DBR')}",
+                 ("New for underwater routing (3 papers to recheck)", True)])
+    fills.append(GREEN)
     for x in ng["dropped"]:
         pri = []
         for w in x["why"]:
             mm = re.match(r"(P\d+ [\w-]+(?: / P\d+ [\w-]+)?)", w)
-            pri.append(mm.group(1) if mm else "Li et al. 2018; Naderi et al. 2026")
+            pri.append(mm.group(1) if mm else f"Li et al. 2018 {c('Li')}*; Naderi et al. 2026 {c('Naderi')}*")
         name, desc = DECK_DROPPED.get(x["name"], (x["name"], x["kept_as"]))
         rows.append([[(name, True), desc], "; ".join(pri), ("Not ours (cited)", True)])
         fills.append(RED)
@@ -567,7 +626,7 @@ def main():
                  f"CARMA {c('CARMA')}; QELAR {c('QELAR')}; IR2P {c('IR2P')}; CAMP {c('CAMP')}",
                  ("Not ours (cited)", True)])
     fills.append(RED)
-    add_table(s_nov, 640080, 1780000, 10881360, rows, [42, 40, 18], size=11, row_h=800000, fills=fills)
+    add_table(s_nov, 640080, 1700000, 10881360, rows, [44, 38, 18], size=10, row_h=640000, fills=fills)
 
     # 10. Expected outcomes
     body = shape(s_out, "Text 2")
@@ -785,10 +844,87 @@ def main():
                 rr.text = v
                 rr.font.size = Pt(12)
                 rr.font.name = "Calibri"
+    for row in tbl.rows:
+        row.height = Emu(400000)
+        for cell in row.cells:
+            for para in cell.text_frame.paragraphs:
+                for rr in para.runs:
+                    rr.font.size = Pt(11)
     for sh in s_time.shapes:
         if sh.has_text_frame and sh.text_frame.text.startswith("Edit the phases"):
             set_text(sh, "A working ns-3 prototype already exists, with QLFR re-implemented, the estimator "
                          "and a first evaluation. The plan above tests it further and writes it up.")
+            sh.top, sh.width = Emu(6000000), Emu(10500000)
+    # small flowchart: how the work will run (same boxes as plan_flowchart.drawio)
+    lab = s_time.shapes.add_textbox(Emu(640080), Emu(4080000), Emu(6000000), Emu(300000))
+    lab.text_frame.margin_left = Emu(0)
+    lab.text_frame.word_wrap = True
+    lab.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT
+    lr = lab.text_frame.paragraphs[0].add_run()
+    lr.text = "How the work will run"
+    lr.font.size = Pt(13)
+    lr.font.bold = True
+    lr.font.color.rgb = NAVY
+    flow = [("Survey", "64 papers, gaps G1–G3"), ("Reproduce QLFR", "Python and ns-3"),
+            ("Design LAQR-E", "estimator, lists, retry, notice"), ("Tune, then freeze", "dev seeds 101–103"),
+            ("Test once", "unseen seeds 0–9, 7 baselines"), None, ("Write up", "paper, report, code")]
+    fw, dw, fh, dh = 1250000, 1450000, 750000, 1000000
+    fg = (10881360 - 6 * fw - dw) // 6
+    fy, cy = 4480000, 4480000 + fh // 2
+    xs = []
+    x = 640080
+    for k, node in enumerate(flow):
+        w = dw if node is None else fw
+        xs.append((x, w))
+        if node is None:
+            d = s_time.shapes.add_shape(MSO_SHAPE.DIAMOND, Emu(x), Emu(cy - dh // 2), Emu(w), Emu(dh))
+            d.fill.solid()
+            d.fill.fore_color.rgb = GREEN
+            d.line.color.rgb = NAVY
+            d.line.width = Pt(1)
+            d.shadow.inherit = False
+            tf = d.text_frame
+            tf.word_wrap = True
+            tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Emu(0)
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            pp = tf.paragraphs[0]
+            pp.alignment = PP_ALIGN.CENTER
+            rr = pp.add_run()
+            rr.text = "Beats QLFR at the same energy?"
+            rr.font.size = Pt(9.5)
+            rr.font.bold = True
+            rr.font.color.rgb = NAVY
+        else:
+            box(s_time, x, fy, w, fh, f"{node[0]}\n{node[1]}", fill=LIGHT, size=11, bold=True, color=NAVY)
+        if k:
+            px, pw = xs[k - 1]
+            arrow(s_time, px + pw, cy, x, cy)
+        x += w + fg
+    # "yes" over the last arrow, "no" loop back to the design box
+    (dx, dwid), (x7, _) = xs[5], xs[6]
+    yes = s_time.shapes.add_textbox(Emu(dx + dwid), Emu(cy - 330000), Emu(fg), Emu(250000))
+    yp = yes.text_frame.paragraphs[0]
+    yp.alignment = PP_ALIGN.CENTER
+    yr = yp.add_run()
+    yr.text = "yes"
+    yr.font.size = Pt(10)
+    yr.font.color.rgb = GREY
+    x3 = xs[2][0] + fw // 2
+    xd = dx + dwid // 2
+    yloop = cy + dh // 2 + 230000
+    for (a1, b1, a2, b2) in [(xd, cy + dh // 2, xd, yloop), (xd, yloop, x3, yloop)]:
+        con = s_time.shapes.add_connector(1, Emu(a1), Emu(b1), Emu(a2), Emu(b2))
+        con.line.color.rgb = NAVY
+        con.line.width = Pt(1.25)
+    arrow(s_time, x3, yloop, x3, fy + fh)
+    no = s_time.shapes.add_textbox(Emu(x3 + 150000), Emu(yloop - 20000), Emu(xd - x3 - 300000), Emu(260000))
+    npar = no.text_frame.paragraphs[0]
+    npar.alignment = PP_ALIGN.CENTER
+    nr = npar.add_run()
+    nr.text = "no: improve the design and test again on new seeds"
+    nr.font.size = Pt(10)
+    nr.font.italic = True
+    nr.font.color.rgb = GREY
 
     # 15-16. References (IEEE)
     refs = []
@@ -798,8 +934,9 @@ def main():
         else:
             refs.append(f"[{k}] " + r)
     half = 9
-    for s, part in ((s_ref1, refs[:half]), (s_ref2, refs[half:])):
-        set_bullets(shape(s, "Text 2"), part, size=11.5, space=3)
+    outside = [f"[{len(REFS) + k}] {r}" for k, (_, r) in enumerate(OUTSIDE, 1)]
+    for s, part, sz in ((s_ref1, refs[:half], 11.5), (s_ref2, refs[half:], 11.5), (s_ref3, outside, 10.5)):
+        set_bullets(shape(s, "Text 2"), part, size=sz, space=3)
         for p in shape(s, "Text 2").text_frame.paragraphs:
             ppr = p._p.get_or_add_pPr()
             bu = ppr.find(qn("a:buChar"))
@@ -809,9 +946,20 @@ def main():
             ppr.set("marL", "0")
             ppr.set("indent", "0")
     set_text(shape(s_ref2, "Text 1"), "References (continued)")
+    set_text(shape(s_ref3, "Text 1"), "References: Work Outside the 64-Paper Survey (*)")
     for s in (s_ref1, s_ref2):
         set_text(shape(s, "Text 3"), "Full survey (64 papers, IEEE format) in the Review 0 report and "
                                      "literature_survey_v3.xlsx.")
+    set_text(shape(s_ref3, "Text 3"), "Cited on the slides with *. Learning-to-rank, land-network and DTN work "
+                                      "that we compare against or build on.")
+    # every reference listed must be cited on the slides (template rule)
+    deck_text = "\n".join(sh.text_frame.text for s in prs.slides if s not in (s_ref1, s_ref2, s_ref3)
+                          for sh in s.shapes if sh.has_text_frame)
+    deck_text += "\n".join(cell.text for s in prs.slides for sh in s.shapes if sh.has_table
+                           for row in sh.table.rows for cell in row.cells)
+    cited = {int(n) for grp in re.findall(r"\[(\d+(?:,\s*\d+)*)\]", deck_text) for n in grp.split(",")}
+    missing = set(range(1, len(REFS) + len(OUTSIDE) + 1)) - cited
+    assert not missing, f"references listed but not cited: {sorted(missing)}"
 
     prs.save(OUT)
     print("wrote", OUT)
