@@ -1,0 +1,59 @@
+\subsection{Delivery notices: feedback from beyond the hop}\label{sec:notice}
+Section~\ref{sec:frontier} found no hop-local rule that beats QLFR's best global list length. To see what the remaining losses are made of, we traced every transmission of LAQR-E in ns-3 (300 nodes, no fading, development seeds 101--103) and, at every hop where all listed candidates missed, recorded the transmissions that interfered.
+
+\emph{Most transmissions carry packets that have already arrived.} With 2, 5 and 10 sources, 69--71\%, 64--70\% and 59--62\% of all data transmissions start after the packet first reached a sink. These \emph{dead copies} are 75--78\%, 63--69\% and 52--55\% of the interferers behind whole-list misses (57\% and 49\% at $K=9$ with 10 sources). They are sent a median 1.6--2.7~s after the delivery. Of the dead copies, 16--33\% are retries, 22--36\% are first sends of copies held when the packet arrived, and 43--50\% are copies received only after the delivery, i.e.\ bred by other dead copies. Holding-time suppression stops only candidates that overhear a better-ranked forward; candidates hidden from the forwarder forward too, and each copy starts a new list. The first branch to reach a sink is the delivery. The others keep climbing, and each hop adds a holding time of 0.15~s per rank and, with a retry, an acknowledgement wait of 0.5~s plus up to 1~s of random delay. Over the measured end-to-end delays the packets rise at an effective 110--460~m/s, against 1500~m/s for sound.
+
+\emph{Mechanism.} When a sink first decodes a packet, it broadcasts a header-only notice (30 bytes) carrying the packet's source and sequence number. A sensor that decodes the notice marks the packet as delivered. It then cancels a held copy, drops later copies on arrival, does not retry the packet, and drops a copy still queued for the MAC. The sinks are powered buoys, so the notice is sent 12~dB above the sensors' 114~dB source level, which reaches about 506~m in our channel, the depth of the network. A trace counterfactual predicted that such a notice reaches 92--95\% of the dead copies before they are sent. A notice silences candidates, which the estimator of Section~\ref{sec:rank} would read as failures. We therefore censor a hop with no forward heard whose packet a notice reported as delivered before the acknowledgement deadline: it gives the estimator no samples. Sensor energy includes every notice received; notices occupy the channel and can collide, and both effects are simulated. Sink energy is excluded, as everywhere in this paper.
+
+\emph{Held-out evaluation.} The configuration (notice from the receiving sink only, $+12$~dB, one notice, censoring on) was chosen on the development seeds and frozen. It was then run once on seeds 0--9 in all 8 scenarios, at $K=9$ and without fading (640 runs), against the stored runs of the same protocols without notices. Table~\ref{tab:notice} shows LAQR-E with notices (LAQR-E+N) against LAQR-E. Sensor energy falls to 0.70--0.93$\times$ and first-node lifetime rises 1.14--1.66$\times$ in all 16 scenario--channel cases. Delivery is significantly higher in 12 and lower in none. The largest gain is under load: $+6.1$ [$+7.6$] points with 10 sources. With progress memory and two retries (LAQR-E+M2+N), delivery is $+13.4$ [$+14.5$] points above LAQR-E with 10 sources, at 0.88--0.89$\times$ the energy. Against LQ-T2OR with our retry, LAQR-E+M2+N uses 0.22--0.61$\times$ the energy for 1.7--4.9$\times$ the first-node lifetime. It delivers more in 12 of the 16 cases and less in 3, all at light load: $-4.0$ points with 1 source in both channels and $-2.8$ with 2 sources at $K=9$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{LAQR-E with delivery notices against LAQR-E, held-out seeds 0--9: paired ratio of sensor energy and of first-node lifetime, and delivery difference in points (95\% CI), at $K=9$ [without fading]. All ratios exclude 1; bold: the CI of $\Delta$PDR excludes 0.}\label{tab:notice}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Scenario & Energy & Lifetime & $\Delta$PDR \\
+\midrule
+Density, desync. & 0.77 [0.74] & 1.42 [1.46] & $\mathbf{+2.2\pm0.7}$ [$\mathbf{+2.6\pm0.5}$] \\
+Density, sync. & 0.80 [0.79] & 1.32 [1.30] & $\mathbf{+1.7\pm1.0}$ [$\mathbf{+3.5\pm0.8}$] \\
+1 source & 0.87 [0.93] & 1.21 [1.14] & $+0.2\pm2.0$ [$+0.2\pm2.5$] \\
+2 sources & 0.79 [0.80] & 1.40 [1.41] & $-0.3\pm1.7$ [$+0.7\pm1.3$] \\
+5 sources & 0.74 [0.72] & 1.52 [1.57] & $\mathbf{+2.2\pm1.2}$ [$\mathbf{+2.9\pm1.2}$] \\
+10 sources & 0.83 [0.83] & 1.31 [1.34] & $\mathbf{+6.1\pm1.1}$ [$\mathbf{+7.6\pm1.3}$] \\
+1 m/s & 0.76 [0.70] & 1.50 [1.66] & $\mathbf{+1.9\pm1.2}$ [$\mathbf{+1.6\pm1.1}$] \\
+5 m/s & 0.76 [0.73] & 1.42 [1.52] & $\mathbf{+3.5\pm2.1}$ [$\mathbf{+2.4\pm1.1}$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Equal energy, held out.} We repeated the test of Section~\ref{sec:frontier} with a stronger baseline. For every seed, load and channel, QLFR's curve is now the upper concave hull of 24 configurations: $L=1,2,3,4,6,8$, without and with one retry, and with beacons every round (as published) and every second round (as LAQR-E sends them); a point on the hull is reachable by alternating two list lengths. This took 1440 new QLFR runs on seeds 0--9 (300 nodes; 2, 5 and 10 sources; both channels). Table~\ref{tab:noticefront} gives each protocol's delivery difference to the hull of its own seed at the energy it used. Plain LAQR-E lies on the hull, as in Section~\ref{sec:frontier}. LAQR-E+N lies above it in all six settings, by 6.2--13.3 points, with the same one-retry budget as the hull's best configuration (QLFR with $L=8$ and one retry). Read at equal delivery, it needs 0.83--0.86$\times$ the hull's energy with 2 sources and 0.65--0.67$\times$ with 5; with 10 sources no mix of QLFR list lengths reaches its delivery at any energy. Variants with two retries have one retry more than any hull point, and part of their gain is that retry: LAQR-E+M2 without notices is also above the hull with 2 and 5 sources ($+2.4$ to $+5.1$ points). With 2 sources QLFR still reaches the highest delivery (0.996--0.998), at 1.7--2.1$\times$ the energy of LAQR-E+N: notices raise the curve but do not extend it past QLFR's top point at light load.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Delivery difference to the hull of 24 QLFR configurations at equal energy (points, 95\% CI over seeds 0--9). Zero means on the hull; bold: the CI excludes 0. $^\dagger$Only 1 or 4 of 10 runs fall inside the hull's energy range; the others deliver more than the hull reaches at any energy.}\label{tab:noticefront}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Protocol & 2 sources & 5 sources & 10 sources \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Measured fading, $K=9$}} \\
+LAQR-E & $\mathbf{-2.2\pm1.8}$ & $-0.5\pm1.5$ & $-0.2\pm1.7$ \\
+LAQR-E+M2 & $\mathbf{+2.4\pm2.0}$ & $\mathbf{+5.1\pm1.1}$ & $+8.3\pm4.1^\dagger$ \\
+LAQR-E+N & $\mathbf{+6.6\pm2.1}$ & $\mathbf{+10.9\pm1.0}$ & $\mathbf{+13.3\pm1.0}$ \\
+LAQR-E+M2+N & $\mathbf{+10.3\pm2.2}$ & $\mathbf{+14.4\pm0.9}$ & $\mathbf{+18.6\pm1.5}$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{No fading}} \\
+LAQR-E & $-1.3\pm1.5$ & $-0.2\pm0.8$ & $+0.4\pm1.1$ \\
+LAQR-E+M2 & $\mathbf{+2.8\pm1.3}$ & $\mathbf{+4.1\pm0.8}$ & $+9.5^\dagger$ \\
+LAQR-E+N & $\mathbf{+6.2\pm2.0}$ & $\mathbf{+9.1\pm1.5}$ & $\mathbf{+11.4\pm0.9}$ \\
+LAQR-E+M2+N & $\mathbf{+6.5\pm2.2}$ & $\mathbf{+11.0\pm1.9}$ & $\mathbf{+16.9\pm1.2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Notices in QLFR, and the correlation floor} (development seeds only). Notices also cut QLFR's transmissions: with $L=8$, to 0.47--0.73$\times$ the data transmissions per packet and 0.83--0.94$\times$ the energy. This lifts QLFR $1.7$--$9.3$ points above its own curve with the same beacons, but not above the 24-configuration hull, which includes sparse beacons ($-0.8$ to $-2.9$ points, CIs including 0). The two savings add up only in LAQR-E. Repeating the diagnostic of Table~\ref{tab:corr} with notices shows how much of the correlated-loss floor the dead copies cause. With 2 sources, hop failure over the independent prediction falls from 1.37 to 1.06, so the light-load floor was almost entirely self-inflicted. With 5 and 10 sources hop failure still falls (0.156 to 0.119 and 0.206 to 0.183), but the ratio stays (1.96 to 2.07 and 2.33 to 2.66): under load the correlation comes from concurrent live traffic, which no notice removes.
+
+\emph{What is not new.} Ending forwarding once the destination holds the data is known in terrestrial opportunistic routing: ExOR's batch map~\cite{biswas2005exor} and MORE's batch acknowledgement~\cite{chachulski2007more}. Delay-tolerant networks spread ``delivered'' records to purge buffered copies~\cite{mundur2008immunity}. DBR~\cite{yan2008dbr} cancels a held copy on overhearing a shallower forward, and SurOpp~\cite{liu2016suropp} uses the buoys' radio link to coordinate forwarding among surface candidates. What we add is the measurement that dead copies dominate underwater anypath traffic and its collisions, a per-packet acoustic notice that exploits two facts specific to this setting (the sinks are powered, and the copy flood is slower than sound), and the censoring rule that keeps the link estimator consistent with it. The notice needs a source-level margin: at the sensors' own 114~dB it changed neither energy (0.97--1.04$\times$) nor delivery on the development seeds. Our implementation raises the level per packet only under ALOHA, and a CSMA-style MAC would need a per-packet power field. A notice needs only the source and packet identifier (about 6 bytes), so the 30-byte notice overstates its cost.

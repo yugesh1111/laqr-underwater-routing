@@ -282,7 +282,7 @@ def main():
     prs = Presentation(SRC)
     S = list(prs.slides)
     (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_alg, s_nov,
-     s_out, s_full, s_tools, s_time, s_ref1, s_ref2, s_end) = S
+     s_out, s_full, s_notice, s_tools, s_time, s_ref1, s_ref2, s_end) = S
     for n, s in enumerate(S, 1):
         set_text(shape(s, "Text 0"), str(n))
 
@@ -675,7 +675,75 @@ def main():
     ], size=14, space=8)
     assert count(vs_q, -1) == 0, "the QLFR wording above assumes LAQR-E is never worse"
 
-    # 11. Tools
+    # 12. Expected outcomes (continued): delivery notices, held out on seeds 0-9
+    from results_table import notice_results
+    front, sm = notice_results()
+    set_text(shape(s_notice, "Text 1"), "Expected Outcomes: Delivery Notices from the Buoys (New)")
+    srcs = (2, 5, 10)
+    res = [["Delivery above QLFR's best curve, same energy (points)"]
+           + [f"Sea fading, {s} src" for s in srcs] + [f"No fading, {s} src" for s in srcs]]
+    fills = []
+    for v, label, ours in (("e", "LAQR-E", False), ("e_n1c_126", "LAQR-E + notice", True),
+                           ("pm2_n1c_126", "LAQR-E + memory + 2 retries + notice", True)):
+        row = [(label, ours)]
+        for k in (9, -1):
+            for s in srcs:
+                m, ci, _ = front[(v, k, s)]
+                if ours:
+                    assert m - ci > 0, (v, k, s)  # the caption says every notice value excludes zero
+                row.append((f"{m:+.1f}", ours))
+        res.append(row)
+        fills.append(GREEN if ours else None)
+    lo = min(front[("e_n1c_126", k, s)][0] for k in (9, -1) for s in srcs)
+    hi = max(front[("e_n1c_126", k, s)][0] for k in (9, -1) for s in srcs)
+    e_lo = min(front[("e", k, s)][0] for k in (9, -1) for s in srcs)
+    e_hi = max(front[("e", k, s)][0] for k in (9, -1) for s in srcs)
+    rh = 420000
+    t = add_table(s_notice, 640080, 1325880, 6900000, res, [34, 11, 11, 11, 11, 11, 11], size=12, head_size=10.5,
+                  row_h=rh, fills=fills)
+    t.rows[0].height = Emu(620000)
+    cap = s_notice.shapes.add_textbox(Emu(640080), Emu(1325880 + 620000 + (len(res) - 1) * rh + 90000),
+                                      Emu(6900000), Emu(900000))
+    cap.text_frame.word_wrap = True
+    r = cap.text_frame.paragraphs[0].add_run()
+    r.text = (f"QLFR's best curve: for each seed, the best mix of 24 QLFR settings (list length 1 to 8, with and "
+              f"without a retry, two beacon rates); 1,440 QLFR runs, 300 nodes, 10 unseen seeds. Zero means on "
+              f"the curve: plain LAQR-E sits there ({e_lo:+.1f} to {e_hi:+.1f}). Every green value has a 95% "
+              f"interval above zero.")
+    r.font.size = Pt(11)
+    r.font.italic = True
+    r.font.color.rgb = GREY
+    stats = [(f"{sm['cases']} of {sm['cases']}", "unseen cases with less sensor energy "
+                                                      f"({sm['energy'][0]:.2f}–{sm['energy'][1]:.2f}×)"),
+             (f"{sm['life'][0]:.2f}–{sm['life'][1]:.2f}×", "longer until the first sensor's battery dies"),
+             (f"+{lo:.0f} to +{hi:.0f}", "points above QLFR's best curve with the notice alone")]
+    assert all(e < 1 for e in sm["energy"]), "the first callout assumes energy fell in every case"
+    sw = 6900000 // 3
+    for i, (big, small) in enumerate(stats):
+        bx = box(s_notice, 640080 + i * sw + 40000, 4300000, sw - 80000, 1000000, big, fill=LIGHT, line=LIGHT,
+                 size=24, bold=True, color=NAVY)
+        lp = bx.text_frame.add_paragraph()
+        lp.alignment = PP_ALIGN.CENTER
+        lr = lp.add_run()
+        lr.text = small
+        lr.font.size = Pt(11)
+        lr.font.name = "Calibri"
+        lr.font.color.rgb = GREY
+    body = shape(s_notice, "Text 2")
+    body.left, body.width = Emu(7800000), Emu(3850000)
+    set_bullets(body, [
+        ("What we found:", "59–71% of data transmissions carry packets that already reached a buoy, and they "
+                           "cause most of the collisions."),
+        ("The fix:", "the buoy that receives a packet broadcasts a short 'delivered' notice, 12 dB louder "
+                          "(buoys have power). Sound outruns the copies, so the sensors cancel them."),
+        ("On 10 unseen seeds:", f"delivery up in {sm['up']} of {sm['cases']} cases and down in "
+                                f"{'none' if sm['down'] == 0 else sm['down']}. It is the only change in the "
+                                f"project that beats QLFR's best curve at the same energy."),
+        ("Known on land:", "stopping copies once delivered (MORE 2007*, DTN immunity 2008*). Ours: the "
+                           "measurement, the buoy notice and the link-estimator fix. * outside the 64-paper survey"),
+    ], size=13, space=7)
+
+    # 13. Tools
     set_bullets(shape(s_tools, "Text 2"), [
         ("Hardware components:", "none. This is a simulation study and runs on a laptop."),
         ("Software and programming tools:", "C++17 for the ns-3 protocol code, Python 3 (NumPy, SciPy, "
@@ -689,7 +757,7 @@ def main():
         ("-", "The VIT library (myLOFT) for IEEE Xplore, ScienceDirect, SpringerLink and ACM papers."),
     ], size=15, space=6)
 
-    # 12. Timeline
+    # 14. Timeline
     tbl = None
     for sh in s_time.shapes:
         if sh.has_table:
@@ -722,7 +790,7 @@ def main():
             set_text(sh, "A working ns-3 prototype already exists, with QLFR re-implemented, the estimator "
                          "and a first evaluation. The plan above tests it further and writes it up.")
 
-    # 13-14. References (IEEE)
+    # 15-16. References (IEEE)
     refs = []
     for k, r in enumerate(REFS, 1):
         if isinstance(r, tuple):

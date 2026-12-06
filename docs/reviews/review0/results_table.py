@@ -127,3 +127,48 @@ def paired(d, ours, base):
             sign = 1 if dp.mean() - _ci95(dp) > 0 else -1 if dp.mean() + _ci95(dp) < 0 else 0
             out.append((ss, lab, sign, dp.mean(), (a.energy_used[k] / b.energy_used[k]).mean()))
     return out
+
+
+def notice_results():
+    """Delivery-notice numbers for the deck, computed with the code of ns3_port/report_notice_eval.py and
+    report_notice_frontier.py (held-out seeds 0-9).
+
+    Returns (frontier, summary):
+      frontier[(variant, fadingK, sources)] = (mean ΔPDR in points at equal energy, CI half-width, runs in range)
+      summary = dict(energy=(lo, hi), life=(lo, hi), up=, down=, cases=) for LAQR-E + notice against LAQR-E.
+    """
+    import sys
+    sys.path.insert(0, os.path.abspath(os.path.join(RESULTS, "..")))
+    import report_notice_eval as ev
+    import report_notice_frontier as fr
+
+    f = pd.read_csv(os.path.join(RESULTS, "ns3_notice_frontier_eval.csv")).dropna(subset=["pdr"])
+    runs = fr.heldout_runs(sorted(f.sources.unique()))
+    q = f[f.variant.str.match(r"qlfr(_r|_h2|_h2r)?_L\d+$")]
+    frontier = {}
+    for (v, k, src), rows in runs.groupby(["variant", "fadingK", "sources"]):
+        gains = []
+        for _, r in rows.iterrows():
+            qs = q[(q.fadingK == k) & (q.sources == src) & (q.seed == r.seed)]
+            he, hp = fr.hull(qs.energy_used.to_numpy(), qs.pdr.to_numpy())
+            if he[0] <= r.energy_used <= he[-1]:
+                gains.append(r.pdr - np.interp(r.energy_used, he, hp))
+        if gains:
+            frontier[(v, int(k), int(src))] = (100 * np.mean(gains), 100 * ev.ci95(gains), len(gains))
+
+    d = ev.load()
+    er, lr, up, down, cases = [], [], 0, 0, 0
+    for ss, _ in ev.SETS:
+        for _, g in ev.scenarios(d[d.seedset == ss]):
+            x, y, n = ev.paired(g, "laqr_e_n", "laqr_e")
+            if n < 2:
+                continue
+            cases += 1
+            dp = x.pdr - y.pdr
+            c = ev.ci95(dp)
+            up += dp.mean() - c > 0
+            down += dp.mean() + c < 0
+            er.append((x.energy_used / y.energy_used).mean())
+            lr.append((x.lifetime / y.lifetime).mean())
+    summary = dict(energy=(min(er), max(er)), life=(min(lr), max(lr)), up=up, down=down, cases=cases)
+    return frontier, summary
