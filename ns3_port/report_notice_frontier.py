@@ -1,13 +1,15 @@
 """Delivery notices against QLFR's best fixed list length at equal energy (development seeds 101-103).
 
 The baseline is the strongest one list sizing alone can give: for every seed, load and channel, the upper concave hull
-of all QLFR fixed-length runs (L = 1, 2, 3, 4, 6, 8, without and with one retry), in the (sensor energy, delivery)
-plane. A point on a hull segment is reachable by alternating the two list lengths at its ends, so the hull is
+of all QLFR fixed-length runs (L = 1, 2, 3, 4, 6, 8; without and with one retry; beacons every round as published
+and every second round as LAQR-E sends them, when results/ns3_notice_frontier_h2_dev.csv exists), in the
+(sensor energy, delivery) plane. A point on a hull segment is reachable by alternating the two list lengths at its ends, so the hull is
 achievable. Each protocol run is compared with that hull at the energy the run used, on the same seed:
   ΔPDR > 0 means more delivery than any mix of global list lengths could buy with that energy.
 Runs that use less energy than the cheapest QLFR point are compared with that point (flagged "below"); runs that use
 more than the dearest are compared with the dearest (flagged "above"; QLFR could not spend more).
-Reads results/ns3_notice_frontier_dev.csv and results/ns3_notice_dev.csv; writes results/ns3_notice_frontier_dev.md.
+Reads results/ns3_notice_frontier_dev.csv, results/ns3_notice_frontier_h2_dev.csv (if present) and
+results/ns3_notice_dev.csv; writes results/ns3_notice_frontier_dev.md.
 Usage: python3 report_notice_frontier.py
 """
 
@@ -59,12 +61,17 @@ def hull(e, p):
 
 def main():
     f = pd.read_csv(R / "ns3_notice_frontier_dev.csv")
+    h2 = R / "ns3_notice_frontier_h2_dev.csv"
+    if h2.exists():
+        f = pd.concat([f, pd.read_csv(h2)], ignore_index=True)
+    f = f.dropna(subset=["pdr"])
     d = pd.read_csv(R / "ns3_notice_dev.csv")
     d = d[d.sources.isin(f.sources.unique())]
     runs = pd.concat([f, d], ignore_index=True)
-    q = f[f.variant.str.match(r"qlfr(_r)?_L\d+$")]
+    q = f[f.variant.str.match(r"qlfr(_r|_h2|_h2r)?_L\d+$")]
     out = ["# Delivery notices vs QLFR's best fixed list length at equal energy (development seeds 101-103)", "",
-           "Baseline: per seed, the upper concave hull of QLFR with L = 1, 2, 3, 4, 6, 8, without and with one retry "
+           "Baseline: per seed, the upper concave hull of QLFR with L = 1, 2, 3, 4, 6, 8, without and with one retry, "
+           f"with beacons every round{' and every second round' if h2.exists() else ''} "
            "(achievable by alternating two list lengths). ΔPDR is the paired delivery difference to that hull at "
            "the energy the run used (points, mean ± 95% t interval over 3 seeds). Energy is sensor energy.",
            ""]
@@ -74,6 +81,9 @@ def main():
                     "| Protocol | PDR | Energy (J) | ΔPDR vs QLFR hull (pts) | Seeds below / above hull range |",
                     "|---|---|---|---|---|"]
             best = q[(q.fadingK == k) & (q.sources == src)].groupby("variant")[["pdr", "energy_used"]].mean()
+            if best.empty:
+                out += ["(no QLFR runs yet)", ""]
+                continue
             top = best.pdr.idxmax()
             out.append(f"| QLFR best single list length ({top}) | {best.pdr.max():.3f} | "
                        f"{best.loc[top, 'energy_used']:.0f} | 0 by definition | |")
