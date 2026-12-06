@@ -366,6 +366,8 @@ struct Params
     uint32_t notice{0};
     double noticeDb{0}, noticeGap{0.02};
     uint32_t noticeCensor{0}; // 1 = a hop whose packet was reported delivered before its deadline gives no samples
+    uint32_t noticeRepeat{0}; // each sink's notice is sent this many more times, noticeRepeatGap apart
+    double noticeRepeatGap{0.25};
     // With --gate: gate only the sender's first N attempts (0 = all). N = retx leaves the last
     // attempt open, so a copy is never declined when no retry is left to release it.
     uint32_t gateAttempts{0};
@@ -1798,7 +1800,14 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
             delivered[key] = Simulator::Now().GetSeconds() - t0[key];
             if (P.notice == 1)
             {
-                Simulator::Schedule(MilliSeconds(1), &LaqrSim::SendNotice, this, j, key);
+                for (uint32_t r = 0; r <= P.noticeRepeat; ++r)
+                {
+                    Simulator::Schedule(MilliSeconds(1) + Seconds(P.noticeRepeatGap * r),
+                                        &LaqrSim::SendNotice,
+                                        this,
+                                        j,
+                                        key);
+                }
             }
             else if (P.notice == 2)
             {
@@ -1809,7 +1818,14 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
                     {
                         // the receiving sink first, the others after the radio hop, one gap apart
                         double d = k == j ? 0.001 : 0.01 + P.noticeGap * double(++r);
-                        Simulator::Schedule(Seconds(d), &LaqrSim::SendNotice, this, k, key);
+                        for (uint32_t x = 0; x <= P.noticeRepeat; ++x)
+                        {
+                            Simulator::Schedule(Seconds(d) + Seconds(P.noticeRepeatGap * x),
+                                                &LaqrSim::SendNotice,
+                                                this,
+                                                k,
+                                                key);
+                        }
                     }
                 }
             }
@@ -3499,6 +3515,8 @@ main(int argc, char* argv[])
                  P.notice);
     cmd.AddValue("noticeDb", "Source level of delivery notices (dB re uPa; 0 = txPowerDb)", P.noticeDb);
     cmd.AddValue("noticeGap", "With --notice=2: stagger between the sinks' notices (s)", P.noticeGap);
+    cmd.AddValue("noticeRepeat", "Extra copies of each delivery notice (0 = one notice)", P.noticeRepeat);
+    cmd.AddValue("noticeRepeatGap", "Spacing of repeated notices (s)", P.noticeRepeatGap);
     cmd.AddValue("noticeCensor",
                  "1 = a hop with no forward heard whose packet a notice reported delivered before the "
                  "deadline is censored (no link samples)",

@@ -13,6 +13,7 @@ import pandas as pd
 R = Path(__file__).resolve().parent / "results"
 ROUNDS = 50
 BASE = {"e": "e", "e_n1_114": "e", "e_n1_126": "e", "e_n2_120": "e", "e_n2_126": "e",
+        "e_n1r1_126": "e", "e_n1r2_126": "e", "e_n1c_126": "e", "e_n1cr1_126": "e",
         "pm2": "pm2", "pm2_n1_126": "pm2", "pm2_n2_126": "pm2"}
 LABEL = {
     "e": "LAQR-E",
@@ -20,6 +21,10 @@ LABEL = {
     "e_n1_126": "LAQR-E + notice, receiving sink, 126 dB",
     "e_n2_120": "LAQR-E + notice, every sink, 120 dB",
     "e_n2_126": "LAQR-E + notice, every sink, 126 dB",
+    "e_n1r1_126": "LAQR-E + notice, receiving sink, 126 dB, sent twice",
+    "e_n1r2_126": "LAQR-E + notice, receiving sink, 126 dB, sent three times",
+    "e_n1c_126": "LAQR-E + notice, receiving sink, 126 dB + notice censoring",
+    "e_n1cr1_126": "LAQR-E + notice, receiving sink, 126 dB, sent twice + notice censoring",
     "pm2": "LAQR-E + memory + 2 retries",
     "pm2_n1_126": "LAQR-E + memory + 2 retries + notice, receiving sink, 126 dB",
     "pm2_n2_126": "LAQR-E + memory + 2 retries + notice, every sink, 126 dB",
@@ -28,6 +33,9 @@ LABEL = {
 
 def main():
     d = pd.read_csv(R / "ns3_notice_dev.csv")
+    extra = R / "ns3_notice_repeat_dev.csv"  # second screen: repeated notices, notice censoring
+    if extra.exists():
+        d = pd.concat([d, pd.read_csv(extra)], ignore_index=True)
     d["jpp"] = d.energy_used / (d.sources * ROUNDS * d.pdr.clip(lower=1e-3))
     key = ["fadingK", "sources", "seed"]
     out = []
