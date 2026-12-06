@@ -359,6 +359,13 @@ struct Params
     // Progress memory: 1 = a candidate ignores a copy if it has already heard the packet sent from
     // a node shallower than this copy's sender (the packet is ahead; the copy is a stale retry).
     uint32_t progressMemory{0};
+    // Delivery notices (off by default): when a sink first receives a packet it broadcasts a short notice with the
+    // packet's id; a node that hears one never sends that packet again. 1 = the receiving sink sends it, 2 = every
+    // sink sends it (sinks share deliveries over their radio link), staggered by noticeGap. noticeDb: source level
+    // of the notice (0 = txPowerDb); surface sinks are powered, so their transmissions cost no sensor energy.
+    uint32_t notice{0};
+    double noticeDb{0}, noticeGap{0.02};
+    uint32_t noticeCensor{0}; // 1 = a hop whose packet was reported delivered before its deadline gives no samples
     // With --gate: gate only the sender's first N attempts (0 = all). N = retx leaves the last
     // attempt open, so a copy is never declined when no retry is left to release it.
     uint32_t gateAttempts{0};
@@ -453,6 +460,7 @@ struct NodeState
     std::map<uint32_t, Nbr> nbr;
     std::map<uint32_t, double> Q;
     std::set<uint64_t> forwarded;
+    std::set<uint64_t> gone; // packets a delivery notice has reported as delivered: never sent again
     std::map<uint64_t, EventId> held;
     double obsRate{1.0},
         predRate{1.0}; // ackMode 3: node-level observed vs beacon-predicted delivery
@@ -800,6 +808,9 @@ class LaqrSim
     void T2Receive(uint32_t j, uint32_t s, uint64_t key, const LaqrHeader& h);
     void T2Fire(uint32_t j, uint64_t key, uint32_t s);
     void T2SendFib(uint32_t j, uint64_t key, uint32_t hopSender);
+    void SendNotice(uint32_t k, uint64_t key);
+    bool Gone(uint32_t i, uint64_t key);
+    uint32_t noticeTx{0}, noticeRx{0}, goneDrops{0}, noticeCensored{0};
     void T2Check(uint32_t i, uint64_t key);
     uint32_t fibTx{0}, t2Wins{0}, t2NoWin{0}, t2Y1{0}, t2Y0{0};
     double t2PSum{0}, t2PN{0};
@@ -987,7 +998,7 @@ LaqrSim::Build()
            << " seed=" << P.seed << " area=" << P.area << " R=" << P.R << " roundS=" << P.roundS
            << " ackMode=" << P.ackMode << " rho=" << P.rho << " retx=" << P.retx << "\n";
         tr << "# N,id,role,x,y,z | P,t,id,x,y,z | T,t,id,isData,src,pktId,listLen | G,t,src,pktId "
-              "| D,t,sink,src,pktId,delay"
+              "| D,t,sink,src,pktId,delay | L,t,id,src,pktId,cand1;cand2;... | R,t,rx,tx,src,pktId"
               " | E,t,id,joulesLeft\n";
         for (uint32_t i = 0; i < N; ++i)
         {
@@ -1252,6 +1263,10 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
     if (isData)
     {
         body->RemoveHeader(h);
+        if (Gone(i, (uint64_t(h.src) << 32) | h.pktId))
+        {
+            return; // a delivery notice arrived while this copy waited for the MAC
+        }
     }
     else
     {
@@ -1282,6 +1297,16 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
             tr << "T," << Now() << "," << i << "," << (isData ? 1 : 0) << ","
                << (isData ? h.src : 0) << "," << (isData ? h.pktId : 0) << ","
                << (isData ? h.plist.size() : 0) << "\n";
+            if (isData)
+            {
+                // candidate list in rank order, for offline loss analysis (scripts/anatomy_common_mode.py)
+                tr << "L," << Now() << "," << i << "," << h.src << "," << h.pktId << ",";
+                for (size_t r = 0; r < h.plist.size(); ++r)
+                {
+                    tr << (r ? ";" : "") << h.plist[r];
+                }
+                tr << "\n";
+            }
         }
         return;
     }
@@ -1638,6 +1663,22 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     LaqrHeader h;
     pkt->RemoveHeader(h);
     uint32_t s = h.sender;
+    if (h.type == 3)
+    {
+        uint64_t gk = (uint64_t(h.src) << 32) | h.pktId;
+        noticeRx++;
+        if (S[j].gone.insert(gk).second)
+        {
+            auto hit = S[j].held.find(gk);
+            if (hit != S[j].held.end())
+            {
+                hit->second.Cancel(); // holding a copy of a packet that has already arrived
+                S[j].held.erase(hit);
+                goneDrops++;
+            }
+        }
+        return true;
+    }
     // routing knowledge exchange (QLFR Sec. V-B) and link learning (LAQR)
     Nbr& n = S[j].nbr[s];
     if (n.lastRound + P.freshRounds <= round)
@@ -1714,6 +1755,10 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     dataRx++;
     n.dataHeard++;
     uint64_t key = (uint64_t(h.src) << 32) | h.pktId;
+    if (tr.is_open())
+    {
+        tr << "R," << Now() << "," << j << "," << s << "," << h.src << "," << h.pktId << "\n"; // j decoded s's copy
+    }
     bool behind = HeardAhead(j, s, key, h.depth);
     if (P.ackMode >= 3)
     {
@@ -1751,6 +1796,23 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         if (!delivered.count(key))
         {
             delivered[key] = Simulator::Now().GetSeconds() - t0[key];
+            if (P.notice == 1)
+            {
+                Simulator::Schedule(MilliSeconds(1), &LaqrSim::SendNotice, this, j, key);
+            }
+            else if (P.notice == 2)
+            {
+                uint32_t r = 0;
+                for (uint32_t k = 0; k < S.size(); ++k)
+                {
+                    if (S[k].sink)
+                    {
+                        // the receiving sink first, the others after the radio hop, one gap apart
+                        double d = k == j ? 0.001 : 0.01 + P.noticeGap * double(++r);
+                        Simulator::Schedule(Seconds(d), &LaqrSim::SendNotice, this, k, key);
+                    }
+                }
+            }
             if (tr.is_open())
             {
                 tr << "D," << Now() << "," << j << "," << h.src << "," << h.pktId << ","
@@ -1769,6 +1831,10 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
                                 s);
         }
         return true;
+    }
+    if (Gone(j, key))
+    {
+        return true; // already delivered: neither hold nor forward this copy
     }
     if (S[j].forwarded.count(key))
     {
@@ -2801,7 +2867,12 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         return;
     }
     uint32_t last = m >= 0 ? uint32_t(m) : uint32_t(list.size()) - 1;
-    for (uint32_t r = 0; r <= last && r < list.size(); ++r)
+    // with --noticeCensor: no forward heard, but a delivery notice for this packet reached i before the deadline.
+    // A candidate may have decoded the copy and then dropped it on the notice, so silence says nothing about the
+    // links: the whole hop is censored (no samples), as ranks below the first forward are.
+    bool censored = P.noticeCensor > 0 && m < 0 && S[i].gone.count(key) > 0;
+    noticeCensored += censored ? 1 : 0;
+    for (uint32_t r = 0; !censored && r <= last && r < list.size(); ++r)
     {
         uint32_t j = list[r];
         if (S[j].sink)
@@ -2838,7 +2909,7 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         S[i].predRate += P.betaD * (std::clamp(n.p, 0.0, 1.0) - S[i].predRate);
     }
     (m >= 0 ? ackOk : ackFail)++;
-    if (P.adaptRho > 0 && !hasSink && !list.empty())
+    if (P.adaptRho > 0 && !hasSink && !list.empty() && !censored)
     {
         double fail = m < 0 ? 1.0 : 0.0;
         double lo = std::log10(1.0 - P.rhoMax), hi = std::log10(1.0 - P.rhoMin);
@@ -2952,17 +3023,61 @@ LaqrSim::RetryDecide(uint32_t i, uint64_t key, bool firstRx)
         }
         return;
     }
+    if (Gone(i, key))
+    {
+        return; // the packet has been delivered: no retry
+    }
     retrySent++;
     retrySentSpurious += firstRx ? 1.0 : 0.0;
     retxTx++;
     SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
 }
 
+bool
+LaqrSim::Gone(uint32_t i, uint64_t key)
+{
+    if (P.notice == 0 || !S[i].gone.count(key))
+    {
+        return false;
+    }
+    goneDrops++;
+    return true;
+}
+
+void
+LaqrSim::SendNotice(uint32_t k, uint64_t key)
+{
+    // a 30-byte header-only packet (type 3) carrying the delivered packet's id, sent by sink k
+    LaqrHeader h;
+    h.type = 3;
+    h.sender = k;
+    h.src = uint32_t(key >> 32);
+    h.pktId = uint32_t(key & 0xffffffffu);
+    h.depth = Depth(k);
+    Ptr<Packet> out = Create<Packet>(0);
+    out->AddHeader(h);
+    Ptr<UanPhy> phy = S[k].dev->GetPhy();
+    double normal = phy->GetTxPowerDb();
+    if (P.noticeDb > 0)
+    {
+        phy->SetTxPowerDb(P.noticeDb); // ALOHA hands the packet to the PHY at once, so this applies
+    }
+    if (S[k].dev->Send(out, S[k].dev->GetBroadcast(), 0))
+    {
+        noticeTx++;
+        if (tr.is_open())
+        {
+            tr << "K," << Now() << "," << k << "," << h.src << "," << h.pktId << "\n";
+        }
+    }
+    phy->SetTxPowerDb(normal);
+}
+
 void
 LaqrSim::Fire(uint32_t j, uint64_t key)
 {
     S[j].held.erase(key);
-    if (S[j].forwarded.count(key))
+    if (S[j].forwarded.count(key) || Gone(j, key))
     {
         return;
     }
@@ -3119,6 +3234,8 @@ LaqrSim::Report() const
               << " retxTx=" << retxTx << " retrySent=" << retrySent
               << " retrySentSpurious=" << retrySentSpurious
               << " retrySuppressed=" << retrySuppressed << " floorStops=" << floorStops
+              << " noticeTx=" << noticeTx << " noticeRx=" << noticeRx << " goneDrops=" << goneDrops
+              << " noticeCensored=" << noticeCensored
               << " gatedOut=" << gatedOut << " gateReleased=" << gateReleased
               << " gateCleared=" << gateCleared << " gatedOnLast=" << gatedOnLast
               << " gateOpened=" << gateOpened << " candBehind=" << candBehind
@@ -3377,6 +3494,15 @@ main(int argc, char* argv[])
                  "With --gate: gate only the sender's first N attempts (0 = all, N = retx leaves "
                  "the last attempt open)",
                  P.gateAttempts);
+    cmd.AddValue("notice",
+                 "Delivery notices from sinks: 0 = off, 1 = receiving sink, 2 = every sink",
+                 P.notice);
+    cmd.AddValue("noticeDb", "Source level of delivery notices (dB re uPa; 0 = txPowerDb)", P.noticeDb);
+    cmd.AddValue("noticeGap", "With --notice=2: stagger between the sinks' notices (s)", P.noticeGap);
+    cmd.AddValue("noticeCensor",
+                 "1 = a hop with no forward heard whose packet a notice reported delivered before the "
+                 "deadline is censored (no link samples)",
+                 P.noticeCensor);
     cmd.AddValue("progressMemory",
                  "1 = a candidate ignores a copy of a packet already heard from a node shallower "
                  "than the copy's sender",
