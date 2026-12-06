@@ -12,14 +12,18 @@ That makes possible a fix that only an underwater network with surface sinks has
 - **delivery higher in 12 of 16 and lower in none**: +6.1 points (K = 9) and +7.6 points (no fading) at 10 sources;
 - with memory and 2 retries, +13.4 and +14.5 points at 10 sources at 0.88–0.89× LAQR-E's energy.
 
-The held-out equal-energy test against the QLFR hull is running (`run_notice_frontier_eval.sh`).
+**Held-out equal-energy test (seeds 0–9, 1440 QLFR runs; [report](../ns3_port/results/ns3_notice_frontier_eval.md), Section 4.4).** Against the strongest frontier list sizing can give (per seed, the hull of 24 QLFR configurations):
+- plain LAQR-E lies on it (−2.2 to +0.4 points), as in the paper;
+- **LAQR-E + notice lies above it in all 6 load and channel settings, by +6.2 to +13.3 points at equal energy**, with the same one-retry budget as the hull's best configurations; every interval excludes zero;
+- with memory and 2 retries, +6.5 to +18.6 points;
+- read the other way, it needs 0.61–0.86× the energy of the hull for the same delivery; at 10 sources no mix of QLFR list lengths reaches its delivery at any energy.
 
 **Result on development seeds 101–103**:
 - LAQR-E with a notice from the receiving sink at +12 dB:
   - uses less sensor energy in every one of 24 seed, load and channel cases (0.74–0.95× per run, 0.77–0.91× on average per setting);
   - lives 1.22–1.51× longer on average;
   - delivers 7–10 points more at 10 sources, on every seed.
-- **This is the first configuration in this project that beats the delivery–energy frontier of list sizing.** Our paper reports that no protocol, ours included, beats QLFR's best fixed list length at equal energy (Sec. *Equal-energy comparison*). LAQR-E with memory, 2 retries and notices beats the strongest version of that frontier by **+7.7 to +17.6 points at equal energy, in all 6 load and channel settings**.
+- **This is the first configuration in this project that beats the delivery–energy frontier of list sizing.** Our paper reports that no protocol, ours included, beats QLFR's best fixed list length at equal energy (Sec. *Equal-energy comparison*). LAQR-E with memory, 2 retries and notices beats the strongest version of that frontier by **+7.7 to +17.6 points at equal energy, in all 6 load and channel settings** (held out: +6.5 to +18.6; LAQR-E + notice alone +6.2 to +13.3).
 - Notices do this because they act *after* the outcome is known, where a list length must be chosen before.
 
 ## 1. The measurement
@@ -193,6 +197,25 @@ The configuration was frozen on the development seeds before any held-out run: r
 - **Against QLFR**, LAQR-E + notice delivers +5.6 to +27.4 points more in 15 of 16 cases (1 source without fading: +0.4 ± 2.8), using less energy in 14. At 10 sources it uses 0.99× (K = 9) and 1.07× (no fading) QLFR's energy for +25 and +27 points.
 - **Against LQ-T2OR (2026) with our retry**, the notice variant with memory and 2 retries uses 0.22–0.61× the energy, with 1.7–4.9× the lifetime. It delivers more in 12 of 16 cases and less in 3: −4.0 at 1 source in both channels and −2.8 at 2 sources (K = 9).
 
+### 4.4 Held out: equal energy against QLFR's best list length ([report](../ns3_port/results/ns3_notice_frontier_eval.md))
+
+The same test as Section 4.2, on seeds 0–9: 1440 new QLFR runs (24 configurations × 2/5/10 sources × 2 channels × 10 seeds), and the held-out LAQR runs of Section 4.3 (load scenario). Each run is compared with the hull of its own seed.
+
+| Protocol | No fading, 2 / 5 / 10 sources | K = 9, 2 / 5 / 10 sources |
+|---|---|---|
+| LAQR-E | −1.3 ± 1.5 / −0.2 ± 0.8 / +0.4 ± 1.1 | **−2.2 ± 1.8** / −0.5 ± 1.5 / −0.2 ± 1.7 |
+| LAQR-E + memory + 2 retries | **+2.8 ± 1.3 / +4.1 ± 0.8** / +9.5 (1 run in range) | **+2.4 ± 2.0 / +5.1 ± 1.1 / +8.3 ± 4.1** (4 runs) |
+| LAQR-E + notice | **+6.2 ± 2.0 / +9.1 ± 1.5 / +11.4 ± 0.9** | **+6.6 ± 2.1 / +10.9 ± 1.0 / +13.3 ± 1.0** |
+| LAQR-E + memory + 2 retries + notice | **+6.5 ± 2.2 / +11.0 ± 1.9 / +16.9 ± 1.2** | **+10.3 ± 2.2 / +14.4 ± 0.9 / +18.6 ± 1.5** |
+
+Values are the delivery difference to the hull at equal energy (points, mean ± 95% t interval over 10 seeds, 9 degrees of freedom); **bold**: the interval excludes zero. Where a variant's runs fall outside the hull's energy range, the number of runs inside it is given.
+
+- **It held, with tighter intervals.** Every notice cell is above the hull, and the smallest gain (+6.2 ± 2.0) is three interval half-widths from zero. The development estimates (+6.8 to +14.2 for LAQR-E + notice) were close.
+- **Plain LAQR-E lies on the hull**, as in the paper; at K = 9 with 2 sources it is slightly below (−2.2 ± 1.8).
+- **The cleanest comparison is LAQR-E + notice.** It uses one retry, the same budget as the hull's best configurations (QLFR L = 6 or 8 with one retry). The variants with 2 retries have one retry more than any hull point; part of their gain is that retry, since memory + 2 retries without notices is also above the hull (+2.4 to +5.1 points at 2 and 5 sources).
+- **At equal delivery**, LAQR-E + notice needs 0.83–0.86× the hull's energy at 2 sources and 0.65–0.67× at 5. At 10 sources no mix of QLFR list lengths reaches its delivery (0.865–0.889) at any energy.
+- **At 2 sources QLFR still reaches the highest delivery** (0.996–0.998 with L = 6–8 and a retry), at 1.7–2.1× the notice variant's energy. The notice moves the curve up; it does not extend it past QLFR's top point at light load.
+
 ## 5. Prior art: what is known and what is not
 
 **Known, and cited as such:**
@@ -214,11 +237,11 @@ The configuration was frozen on the development seeds before any held-out run: r
 - **(a)** the measurement and its diagnosis, including the partial link to N2;
 - **(b)** the surface-sink notice that exploits two underwater facts;
 - **(c)** the estimator censoring that keeps N1 consistent with it;
-- **(d)** the frontier result (once held out).
+- **(d)** the frontier result, held out on seeds 0–9 (Section 4.4).
 
 ## 6. Risks and open checks
 
-- **Held out: the protocol comparison, yes; the equal-energy test, not yet.** Section 4.3 repeats the screen on seeds 0–9. The frontier result of Section 4.2 is still on 3 development seeds until `run_notice_frontier_eval.sh` finishes.
+- **Held out: both tests.** Section 4.3 repeats the protocol comparison and Section 4.4 the equal-energy test on seeds 0–9. One part is still on development seeds only: QLFR *with* notices (Section 4.2, 3 seeds), which shows that the notice needs long candidate lists to pay off. A reviewer may ask for it held out; it is 3 variants × 6 settings × 10 seeds = 180 runs.
 - **Two papers still unread in full:** SurOpp (WUWNet 2016) and the 2021 COMST survey on reliable data collection (open access on IEEE Xplore, which is blocked from the simulation machine). Read both before claiming novelty.
 - **Source level.** The +12 dB margin is what makes it work; at the sensors' own level it does nothing. A real buoy modem can usually transmit well above a battery sensor's level, but the paper should state the margin and show results against it (+0, +6, +12 dB are in the screen).
 - **Notice loss.** Notices are best effort. A node that misses one behaves exactly as without notices, so a lost notice cannot cause a loss; it only wastes the saving.
@@ -231,5 +254,6 @@ The configuration was frozen on the development seeds before any held-out run: r
 1. ~~**Freeze the configuration before touching held-out seeds:** receiving sink, +12 dB, one notice, censoring on. Run it on LAQR-E and on LAQR-E + memory + 2 retries.~~ Done.
 2. **Held-out evaluation on seeds 0–9:**
    - ~~all 8 scenarios, both channel settings, against the existing LAQR-E, QLFR and 2026 baselines;~~ done, Section 4.3: it held;
-   - the equal-energy test, with the full QLFR hull, on 2/5/10 sources (running; `python3 ns3_port/report_notice_frontier.py eval` when it finishes).
-3. **Then**, and only if the equal-energy test holds too: a paper section, a README row and a slide.
+   - ~~the equal-energy test, with the full QLFR hull, on 2/5/10 sources;~~ done, Section 4.4: it held.
+3. **Now that both held:** a paper section and a slide (the README row is done). Before calling it new, read SurOpp, the COMST 2021 survey and TSOR in full.
+4. **Optional, for reviewers:** QLFR + notice on the held-out seeds (180 runs).

@@ -68,10 +68,11 @@ h1{font-size:clamp(32px,4.2vw,50px)}
 .row.h{font-size:13px;color:var(--mut);font-weight:600;align-items:end}
 .bt{position:relative;height:18px;background:var(--panel);border-radius:3px}
 .bt u{position:absolute;left:0;top:0;bottom:0;background:var(--sea);border-radius:3px;text-decoration:none}
-.bt em{position:absolute;right:6px;top:0;font-style:normal;font-size:12px;line-height:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bt em{position:absolute;right:6px;top:0;font-style:normal;font-size:12px;font-weight:600;line-height:18px;color:var(--bg);font-variant-numeric:tabular-nums}
 .bt::after{content:"";position:absolute;right:0;top:-3px;bottom:-3px;border-right:1.5px dashed var(--mut)}
 .dv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dv.s{font-weight:700;color:var(--live)}
+.row.h .dv{white-space:normal}
 .side{display:grid;gap:18px;align-content:start}
 .side div{border-top:2px solid var(--ink);padding-top:10px}
 .side b{display:block;font:800 28px/1.05 Archivo,sans-serif}
@@ -94,6 +95,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 </style>
 
 </head><body style="margin:0">
+
 <header class="band top"><div class="wrap">
   <div>
     <h1>Getting seabed readings to the surface, step by step</h1>
@@ -102,7 +104,7 @@ td:first-child{font-weight:700;white-space:nowrap}
   <div class="figs">
     <div><b>+7 to +20</b><span>delivery points over the base paper, QLFR, without fading</span></div>
     <div><b>0.90 vs 0.71</b><span>delivery against LQ-T2OR (2026) on sea-measured fading</span></div>
-    <div><b>16 of 16</b><span>unseen test cases where our new delivery notice cut energy</span></div>
+    <div><b>+6 to +13</b><span>points above QLFR's best delivery–energy curve with our delivery notice, on unseen seeds</span></div>
   </div>
 </div></header>
 
@@ -146,7 +148,8 @@ td:first-child{font-weight:700;white-space:nowrap}
     <li><div class="k">On the curve</div><div><h3>Asked the hard question</h3><p>At equal energy LAQR-E sits on QLFR's best delivery–energy curve, not above it. And N1 and N2 have intuitions a layperson could guess. So we went looking for something deeper.</p></div><span class="st done">Done</span></li>
     <li><div class="k">59–71%</div><div><h3>Traced every transmission</h3><p>Most data transmissions carry packets that have already reached a buoy, and these dead copies cause 52–78% of the collisions behind lost hops.</p></div><span class="st done">Done</span></li>
     <li><div class="k">+12 dB</div><div><h3>Built the delivery notice (N4)</h3><p>The receiving buoy broadcasts a 30-byte notice; sound outruns the copies, and nodes cancel them. With link censoring so N1 stays correct.</p></div><span class="st done">Done</span></li>
-    <li><div class="k">16 of 16</div><div><h3>Held it out</h3><p>Frozen on development seeds, then run once on seeds 0 to 9. Less sensor energy in all 16 cases, delivery up in 12 and down in none. The equal-energy check on these seeds is running now.</p></div><span class="st run">Running</span></li>
+    <li><div class="k">16 of 16</div><div><h3>Held it out</h3><p>Frozen on development seeds, then run once on seeds 0 to 9. Less sensor energy in all 16 cases, delivery up in 12 and down in none.</p></div><span class="st done">Done</span></li>
+    <li><div class="k">6 of 6</div><div><h3>Answered the hard question</h3><p>On the same unseen seeds we ran QLFR in 24 settings (1440 runs) and took its best curve for each seed. At equal energy, LAQR-E with the notice delivers 6 to 13 points more in all 6 load and channel settings, with the same retry budget. Plain LAQR-E still sits on the curve.</p></div><span class="st done">Done</span></li>
   </ol>
 </div></section>
 
@@ -157,7 +160,7 @@ td:first-child{font-weight:700;white-space:nowrap}
     <div class="tbl" id="tbl"></div>
     <div class="side">
       <div><b>1.14–1.66×</b><span>longer until the first sensor dies, all 16 cases</span></div>
-      <div><b>+13 to +15 pts</b><span>at 10 sources with memory and 2 retries added, at 0.88–0.89× the energy of LAQR-E</span></div>
+      <div><b>+6 to +13 pts</b><span>above QLFR's best curve at equal energy, in all 6 load and channel settings</span></div>
       <div><b>+6 to +27 pts</b><span>over QLFR, the base paper, in 15 of 16 cases (1 source without fading: no significant change)</span></div>
     </div>
   </div>
@@ -170,21 +173,21 @@ td:first-child{font-weight:700;white-space:nowrap}
     <tbody>
       <tr><td>N1</td><td data-l="The layman's version">Learn who is reliable by watching who forwards</td><td data-l="What is actually ours">The bias analysis and correction when a missed forward has already silenced the lower candidates; the ranking model itself is known (Kveton et al., 2015)</td><td data-l="Where it stands">Solid, modest</td></tr>
       <tr><td>N2</td><td data-l="The layman's version">Losses come in groups, not one by one</td><td data-l="What is actually ours">First measurement in underwater anypath routing, with Theorem 2; the effect is known on land</td><td data-l="Where it stands">Solid, modest</td></tr>
-      <tr><td>N4</td><td data-l="The layman's version">Tell everyone once it has arrived</td><td data-l="What is actually ours">The measurement that most transmissions are dead copies, a notice that uses powered buoys and a copy flood slower than sound, and the estimator fix. Stopping copies is known on land (MORE, 2007; DTN immunity, 2008)</td><td data-l="Where it stands">Strongest; energy result held out, equal-energy result running</td></tr>
+      <tr><td>N4</td><td data-l="The layman's version">Tell everyone once it has arrived</td><td data-l="What is actually ours">The measurement that most transmissions are dead copies, a notice that uses powered buoys and a copy flood slower than sound, and the estimator fix. Stopping copies is known on land (MORE, 2007; DTN immunity, 2008)</td><td data-l="Where it stands">Strongest; both tests held out. Novelty depends on three papers still to read</td></tr>
     </tbody>
   </table></div>
   <h2 style="margin-top:40px">Still to do</h2>
   <ul class="todo">
-    <li>Finish the equal-energy test on held-out seeds (QLFR's 24 list-length settings, about an hour).</li>
-    <li>If it holds: a paper section, a slide and the README row for the delivery notice.</li>
+    <li>A paper section and a slide for the delivery notice (the README row is done).</li>
     <li>Read SurOpp (WUWNet 2016), the 2021 IEEE COMST survey on reliable data collection and TSOR (IEEE TWC 2021) in full before claiming novelty. IEEE pages are blocked from our simulation machine.</li>
     <li>Slide 1 date and the guide's signature; PDFs of papers P36 and P51.</li>
+    <li>Optional, if a reviewer asks: QLFR with the notice on the unseen seeds (180 runs). On development seeds it does not rise above QLFR's full curve.</li>
   </ul>
 </div></section>
 
 <section class="band verdict"><div class="wrap">
-  <div><small>How a reviewer would see it, in one word</small><div class="word">Promising</div></div>
-  <p>The evaluation is careful and honest, and the delivery notice held up on seeds it never saw. It becomes strong once the held-out equal-energy test confirms it beats QLFR's best curve and the three unread papers are checked.</p>
+  <div><small>How a reviewer would see it, in one word</small><div class="word">Strong</div></div>
+  <p>Both held-out tests passed: on seeds it never saw, the delivery notice saved energy in every case and lifted LAQR-E above QLFR's best curve at equal energy, which nothing else in the project did. One condition is left, and it is about novelty, not results: if SurOpp, the 2021 COMST survey or TSOR already sends delivery notices down from surface buoys, N4 becomes strong engineering rather than a new idea.</p>
 </div></section>
 
 <script>
@@ -195,7 +198,7 @@ const SC=[
  {k:'Learning',d:8.5,t:'LAQR-E learns each link',x:'Our protocol learns how reliable each neighbour is just by listening for who forwarded, with no extra packets (N1, proved never to overestimate). Each hop then lists only as many candidates as it needs to reach a 95% or 99.5% chance that someone forwards.'},
  {k:'The leak',d:9.5,t:'The leak we found',x:'Candidates that cannot hear each other forward duplicates, and each copy starts a new list. The packet reaches a buoy, but its copies keep climbing for seconds: 59–71% of all data transmissions are copies of packets already delivered, and they cause most collisions.'},
  {k:'The notice',d:9.5,t:'The delivery notice',x:'The buoy that receives a packet broadcasts a 30-byte notice, 12 dB louder because buoys have power. Copies climb at 110–460 m/s while sound travels at 1500 m/s, so the notice reaches them before they are sent and the sensors cancel them.'},
- {k:'Result',d:6,t:'Result on unseen seeds',x:'Frozen on three development seeds, then run once on 10 seeds never used for design: 8 scenarios, with and without sea-measured fading.',f:[['7–30% less','sensor energy, in 16 of 16 cases'],['1.14–1.66×','longer until the first sensor dies'],['Up in 12, down in 0','delivery; +6 to +8 points at 10 sources']]}
+ {k:'Result',d:6,t:'Result on unseen seeds',x:'Frozen on three development seeds, then run once on 10 seeds never used for design: 8 scenarios, with and without sea-measured fading.',f:[['7–30% less','sensor energy, in 16 of 16 cases'],['+6 to +13 pts','above QLFR’s best curve at equal energy, 6 of 6'],['Up in 12, down in 0','delivery; +6 to +8 points at 10 sources']]}
 ];
 const st=document.getElementById('st'),dy=document.getElementById('dy');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -275,11 +278,10 @@ document.getElementById('player').addEventListener('keydown',e=>{if(e.key==='Arr
 cap();
 if(reduce){T=SC[0].d*.92;draw();fills();btn()}else play();
 const R=[['Density, desynced',.77,.74,2.2,1,2.6,1],['Density, synced',.80,.79,1.7,1,3.5,1],['1 source',.87,.93,.2,0,.2,0],['2 sources',.79,.80,-.3,0,.7,0],['5 sources',.74,.72,2.2,1,2.9,1],['10 sources',.83,.83,6.1,1,7.6,1],['Speed 1 m/s',.76,.70,1.9,1,1.6,1],['Speed 5 m/s',.76,.73,3.5,1,2.4,1]];
-const bar=v=>`<div class="bt"><u style="width:${v*100}%"></u><em>${v.toFixed(2)}×</em></div>`;
+const bar=v=>`<div class="bt"><u style="width:${v*100}%"><em>${v.toFixed(2)}×</em></u></div>`;
 const dv=(v,s,l)=>`<div class="dv${s?' s':''}" data-l="${l}">${v>0?'+':''}${v.toFixed(1)}</div>`;
-document.getElementById('tbl').innerHTML='<div class="row h"><div class="sc">Scenario</div><div>Energy, sea-measured fading (K = 9)</div><div>Energy, no fading</div><div class="dv">Δ PDR, K = 9</div><div class="dv">Δ PDR, no fading</div></div>'+
+document.getElementById('tbl').innerHTML='<div class="row h"><div class="sc">Scenario</div><div>Energy, sea-measured fading (K = 9)</div><div>Energy, no fading</div><div class="dv">Δ PDR<br>K = 9</div><div class="dv">Δ PDR<br>no fading</div></div>'+
  R.map(r=>`<div class="row"><div class="sc">${r[0]}</div>${bar(r[1])}${bar(r[2])}${dv(r[3],r[4],'Δ PDR, K = 9')}${dv(r[5],r[6],'Δ PDR, no fading')}</div>`).join('');
 }
 </script>
-
 </body></html>
