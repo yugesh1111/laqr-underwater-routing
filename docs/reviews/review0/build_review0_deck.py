@@ -24,6 +24,8 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
+import diagrams
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOTES = os.path.abspath(os.path.join(HERE, "..", "..", "literature_survey", "paper_notes"))
 SRC = os.path.join(HERE, "review0_template_structured.pptx")
@@ -323,7 +325,7 @@ def main():
     recs, idx, ng = load()
     prs = Presentation(SRC)
     S = list(prs.slides)
-    (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_alg, s_nov,
+    (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_arch, s_alg, s_nov,
      s_out, s_full, s_notice, s_tools, s_time, s_ref1, s_ref2, s_ref3, s_end) = S
     for n, s in enumerate(S, 1):
         set_text(shape(s, "Text 0"), str(n))
@@ -473,7 +475,7 @@ def main():
               "on unseen seeds with 95% confidence intervals, and release all code."),
     ], size=15, space=6)
 
-    # 7. Proposed methodology + block diagram
+    # 7. Proposed methodology + per-packet flowchart
     set_bullets(shape(s_meth, "Text 2"), [
         ("Proposed approach:", "keep QLFR's Q-learning ranking and its waiting-time forwarding, and change "
                                "how each hop builds its list of forwarders."),
@@ -488,48 +490,17 @@ def main():
                                 "over-optimistic. Theorem 2: losses that hit all forwarders at once."),
     ], size=14, space=4)
     dg = shape(s_meth, "Diagram Area")
-    x0, y0, W = dg.left, dg.top, dg.width
     dg._element.getparent().remove(dg._element)
-    bw, bh, gap = 3500000, 500000, 140000
-    bx = x0 + 200000
-    steps = [
-        ("Packet to forward", "node holds a data packet", LIGHT),
-        ("Q-learning ranks neighbours", "shallower neighbours, by Q-value (as in QLFR)", LIGHT),
-        ("Choose the list length (M3)", "shortest list that reaches the target ρ", GREEN),
-        ("Broadcast, candidates wait by rank", "first receiver forwards (M4 limits duplicates)", LIGHT),
-        ("Overhear the first forward (M2)", "above it: missed, it: got it, below: unknown", GREEN),
-        ("Update each neighbour's estimate", "if no forward is heard, retry once", LIGHT),
-        ("Packet reaches a buoy (M5)", "buoy broadcasts 'delivered'; sensors drop their copies", GREEN),
-    ]
-    ys = []
-    for k, (a, b, fill) in enumerate(steps):
-        y = y0 + k * (bh + gap)
-        ys.append(y)
-        box(s_meth, bx, y, bw, bh, f"{a}\n{b}", fill=fill, size=12, bold=True, color=NAVY)
-        if k:
-            arrow(s_meth, bx + bw // 2, y - gap, bx + bw // 2, y)
-    # feedback loop from the last box back to the sizing box
-    fx = bx + bw + 450000
-    yl = ys[5] + bh // 2
-    yt = ys[2] + bh // 2
-    for (a1, b1, a2, b2) in [(bx + bw, yl, fx, yl), (fx, yl, fx, yt)]:
-        con = s_meth.shapes.add_connector(1, Emu(a1), Emu(b1), Emu(a2), Emu(b2))
-        con.line.color.rgb = RGBColor(0x37, 0x86, 0x3C)
-        con.line.width = Pt(1.5)
-    a = arrow(s_meth, fx, yt, bx + bw, yt, color=RGBColor(0x37, 0x86, 0x3C))
-    lbl = s_meth.shapes.add_textbox(Emu(fx - 330000), Emu((yl + yt) // 2 - 450000), Emu(1250000), Emu(900000))
-    lbl.text_frame.word_wrap = True
-    p = lbl.text_frame.paragraphs[0]
-    p.alignment = PP_ALIGN.LEFT
-    r = p.add_run()
-    r.text = "learned estimates feed the next list"
-    r.font.size = Pt(10)
-    r.font.italic = True
-    r.font.color.rgb = RGBColor(0x37, 0x86, 0x3C)
-    lbl.left = Emu(fx + 60000)
-    lbl.width = Emu(W - (fx - x0) - 60000)
+    diagrams.to_slide(diagrams.packet_flowchart(), s_meth)
 
-    # 8. Proposed methodology: the estimator and why the retry
+    # 8. Proposed methodology: system architecture (full width)
+    set_text(shape(s_arch, "Text 1"), "Proposed Methodology: System Architecture")
+    for name in ("Text 2", "Diagram Area"):
+        el = shape(s_arch, name)._element
+        el.getparent().remove(el)
+    diagrams.to_slide(diagrams.architecture(), s_arch)
+
+    # 9. Proposed methodology: the estimator and why the retry
     set_text(shape(s_alg, "Text 1"), "Proposed Methodology: Estimator and Analysis")
     body = shape(s_alg, "Text 2")
     body.width = Emu(5303520)
@@ -551,17 +522,9 @@ def main():
     x0, y0, W = dg.left, dg.top, dg.width
     dg._element.getparent().remove(dg._element)
     # worked example: sender S, candidates ranked 1..4, candidate 3 forwards first
-    box(s_alg, x0 + 1900000, y0 + 50000, 1500000, 480000, "Sender S\nlists 4 candidates", fill=NAVY,
-        line=NAVY, size=12, bold=True, color=WHITE)
-    labels = [("Rank 1", "no forward heard\nmissed it (0)", RED), ("Rank 2", "no forward heard\nmissed it (0)", RED),
-              ("Rank 3", "forwards first\ngot it (1)", GREEN), ("Rank 4", "cancelled\nunknown", ALT)]
-    cw, ch, cg = 1200000, 900000, 130000
-    cx0 = x0 + (W - (4 * cw + 3 * cg)) // 2
-    cy = y0 + 1150000
-    for k, (a, b, fill) in enumerate(labels):
-        x = cx0 + k * (cw + cg)
-        box(s_alg, x, cy, cw, ch, f"{a}\n{b}", fill=fill, size=12, bold=True, color=NAVY)
-        arrow(s_alg, x0 + 2650000, y0 + 530000, x + cw // 2, cy)
+    ex = diagrams.estimator_example(x0 / 1e6, y0 / 1e6, W / 1e6)
+    diagrams.to_slide(ex, s_alg)
+    cy, ch = int(ex.nodes["r0"]["y"] * 1e6), int(ex.nodes["r0"]["h"] * 1e6)
     t = s_alg.shapes.add_textbox(Emu(x0), Emu(cy + ch + 150000), Emu(W), Emu(1500000))
     t.text_frame.word_wrap = True
     for k, line in enumerate([
@@ -579,7 +542,7 @@ def main():
         r.font.color.rgb = NAVY if k == 0 else BLACK
         p.space_after = Pt(4)
 
-    # 9. Proposed methodology: what is new (novelty check against all papers)
+    # 10. Proposed methodology: what is new (novelty check against all papers)
     set_text(shape(s_nov, "Text 1"), "Proposed Methodology: What Is New After the Survey")
     nb = shape(s_nov, "Text 2")
     nb.height = Emu(380000)
@@ -628,7 +591,7 @@ def main():
     fills.append(RED)
     add_table(s_nov, 640080, 1700000, 10881360, rows, [44, 38, 18], size=10, row_h=640000, fills=fills)
 
-    # 10. Expected outcomes
+    # 11. Expected outcomes
     body = shape(s_out, "Text 2")
     body.width = Emu(5600000)
     set_bullets(body, [
@@ -667,7 +630,7 @@ def main():
     r.font.italic = True
     r.font.color.rgb = GREY
 
-    # 11. Expected outcomes (continued): the full held-out test against the 2026 protocols
+    # 12. Expected outcomes (continued): the full held-out test against the 2026 protocols
     from results_table import full_runs, full_rows, paired
     d = full_runs()
     fr = {v: (label, ours, m) for v, label, ours, m in full_rows(d)}
@@ -734,7 +697,7 @@ def main():
     ], size=14, space=8)
     assert count(vs_q, -1) == 0, "the QLFR wording above assumes LAQR-E is never worse"
 
-    # 12. Expected outcomes (continued): delivery notices, held out on seeds 0-9
+    # 13. Expected outcomes (continued): delivery notices, held out on seeds 0-9
     from results_table import notice_results
     front, sm = notice_results()
     set_text(shape(s_notice, "Text 1"), "Expected Outcomes: Delivery Notices from the Buoys (New)")
@@ -802,7 +765,7 @@ def main():
                            "measurement, the buoy notice and the link-estimator fix. * outside the 64-paper survey"),
     ], size=13, space=7)
 
-    # 13. Tools
+    # 14. Tools
     set_bullets(shape(s_tools, "Text 2"), [
         ("Hardware components:", "none. This is a simulation study and runs on a laptop."),
         ("Software and programming tools:", "C++17 for the ns-3 protocol code, Python 3 (NumPy, SciPy, "
@@ -816,7 +779,7 @@ def main():
         ("-", "The VIT library (myLOFT) for IEEE Xplore, ScienceDirect, SpringerLink and ACM papers."),
     ], size=15, space=6)
 
-    # 14. Timeline
+    # 15. Timeline
     tbl = None
     for sh in s_time.shapes:
         if sh.has_table:
@@ -865,68 +828,9 @@ def main():
     lr.font.size = Pt(13)
     lr.font.bold = True
     lr.font.color.rgb = NAVY
-    flow = [("Survey", "64 papers, gaps G1–G3"), ("Reproduce QLFR", "Python and ns-3"),
-            ("Design LAQR-E", "estimator, lists, retry, notice"), ("Tune, then freeze", "dev seeds 101–103"),
-            ("Test once", "unseen seeds 0–9, 7 baselines"), None, ("Write up", "paper, report, code")]
-    fw, dw, fh, dh = 1250000, 1450000, 750000, 1000000
-    fg = (10881360 - 6 * fw - dw) // 6
-    fy, cy = 4480000, 4480000 + fh // 2
-    xs = []
-    x = 640080
-    for k, node in enumerate(flow):
-        w = dw if node is None else fw
-        xs.append((x, w))
-        if node is None:
-            d = s_time.shapes.add_shape(MSO_SHAPE.DIAMOND, Emu(x), Emu(cy - dh // 2), Emu(w), Emu(dh))
-            d.fill.solid()
-            d.fill.fore_color.rgb = GREEN
-            d.line.color.rgb = NAVY
-            d.line.width = Pt(1)
-            d.shadow.inherit = False
-            tf = d.text_frame
-            tf.word_wrap = True
-            tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Emu(0)
-            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-            pp = tf.paragraphs[0]
-            pp.alignment = PP_ALIGN.CENTER
-            rr = pp.add_run()
-            rr.text = "Beats QLFR at the same energy?"
-            rr.font.size = Pt(9.5)
-            rr.font.bold = True
-            rr.font.color.rgb = NAVY
-        else:
-            box(s_time, x, fy, w, fh, f"{node[0]}\n{node[1]}", fill=LIGHT, size=11, bold=True, color=NAVY)
-        if k:
-            px, pw = xs[k - 1]
-            arrow(s_time, px + pw, cy, x, cy)
-        x += w + fg
-    # "yes" over the last arrow, "no" loop back to the design box
-    (dx, dwid), (x7, _) = xs[5], xs[6]
-    yes = s_time.shapes.add_textbox(Emu(dx + dwid), Emu(cy - 330000), Emu(fg), Emu(250000))
-    yp = yes.text_frame.paragraphs[0]
-    yp.alignment = PP_ALIGN.CENTER
-    yr = yp.add_run()
-    yr.text = "yes"
-    yr.font.size = Pt(10)
-    yr.font.color.rgb = GREY
-    x3 = xs[2][0] + fw // 2
-    xd = dx + dwid // 2
-    yloop = cy + dh // 2 + 230000
-    for (a1, b1, a2, b2) in [(xd, cy + dh // 2, xd, yloop), (xd, yloop, x3, yloop)]:
-        con = s_time.shapes.add_connector(1, Emu(a1), Emu(b1), Emu(a2), Emu(b2))
-        con.line.color.rgb = NAVY
-        con.line.width = Pt(1.25)
-    arrow(s_time, x3, yloop, x3, fy + fh)
-    no = s_time.shapes.add_textbox(Emu(x3 + 150000), Emu(yloop - 20000), Emu(xd - x3 - 300000), Emu(260000))
-    npar = no.text_frame.paragraphs[0]
-    npar.alignment = PP_ALIGN.CENTER
-    nr = npar.add_run()
-    nr.text = "no: improve the design and test again on new seeds"
-    nr.font.size = Pt(10)
-    nr.font.italic = True
-    nr.font.color.rgb = GREY
+    diagrams.to_slide(diagrams.plan_flowchart(), s_time)
 
-    # 15-16. References (IEEE)
+    # 16-18. References (IEEE)
     refs = []
     for k, r in enumerate(REFS, 1):
         if isinstance(r, tuple):
