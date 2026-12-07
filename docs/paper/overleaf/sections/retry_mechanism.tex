@@ -32,18 +32,17 @@ $L$ & Observed & Indep. & Mixture & & Observed & Indep. & Mixture \\
 
 \begin{table}[t]
 \centering
-\caption{Retry after a truly failed first attempt (300 nodes, ALOHA, development seeds 101--110, mean of 10 seeds). First / Retry: probability that the attempt fails (the retry given that the first truly failed). Indep.: failure of first attempts with the same list length. Both: the hop fails after both. Unneeded: retries sent although a listed candidate had decoded the first attempt.}\label{tab:retry}
+\caption{Retry after a truly failed first attempt (300 nodes, ALOHA, development seeds 101--110, mean of 10 seeds). First / Retry: probability that the attempt fails (the retry given that the first truly failed). Indep.: failure of first attempts with the same list length. Both: the hop fails after both. Unneeded: retries sent although a listed candidate had decoded the first attempt. CB+R: LAQR-CB, $\rho=0.999$, beacons every round, one retransmission.}\label{tab:retry}
 \footnotesize\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 Protocol & Src. & First & Retry & Indep. & Both & Unneeded \\
 \midrule
-CB$^{\ast}$ & 5 & 0.241 & 0.449 & 0.292 & 0.108 & 57\% \\
-CB$^{\ast}$ & 10 & 0.324 & 0.504 & 0.364 & 0.163 & 50\% \\
+CB+R & 5 & 0.241 & 0.449 & 0.292 & 0.108 & 57\% \\
+CB+R & 10 & 0.324 & 0.504 & 0.364 & 0.163 & 50\% \\
 LAQR-E & 5 & 0.223 & 0.360 & 0.243 & 0.080 & 57\% \\
 LAQR-E & 10 & 0.338 & 0.439 & 0.352 & 0.148 & 47\% \\
 \bottomrule
-\multicolumn{7}{@{}l@{}}{\scriptsize $^{\ast}$\,LAQR-CB, $\rho=0.999$, beacons every round, one retransmission.}
 \end{tabular}
 \end{table}
 

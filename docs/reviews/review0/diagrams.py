@@ -11,9 +11,14 @@ project (N1 estimator, N4 delivery notice); everything else is from QLFR or cred
 Coordinates are in millions of EMU (1.0 = 1,000,000 EMU); the slide is 12.192 x 6.858, and draw.io
 pixels are EMU / 9525, so a draw.io page lines up with the slide.
 
-    python diagrams.py            write plan_flowchart.drawio and check it
+    python diagrams.py            write plan_flowchart.drawio (deck) and figures.drawio (paper and report),
+                                  and check both
+
+figures.drawio holds the same diagrams redrawn at print size in inches, 8 pt text; render_drawio.js --pdf
+exports them to diagrams/print/*.pdf, and the paper_*.pdf files are copied to docs/paper/overleaf/figures/.
 """
 import os
+import re
 import xml.dom.minidom
 from xml.sax.saxutils import escape
 
@@ -31,8 +36,11 @@ def pt(size):
 
 
 class Diagram:
-    def __init__(self, name, key):
-        self.name, self.key = name, key
+    def __init__(self, name, key, px=PX, group_size=11, label_size=10, arrow=6, inset=0):
+        """px: draw.io pixels per coordinate unit (PX for slide units; 96 for inches, used by the print
+        figures in the paper and report). group_size / label_size: font of group titles and arrow labels."""
+        self.name, self.key, self.px = name, key, px
+        self.group_size, self.label_size, self.arrow, self.inset = group_size, label_size, arrow, inset
         self.nodes, self.edges, self.texts = {}, [], []
 
     def node(self, nid, kind, x, y, w, h, text="", shade=False, size=10.5, parent=None, pad=0.0, arc=50):
@@ -59,9 +67,9 @@ class Diagram:
     def text(self, x, y, w, h, s, size=10, italic=False, align="left"):
         self.texts.append(dict(x=x, y=y, w=w, h=h, s=s, size=size, italic=italic, align=align))
 
-    def legend(self, x, y, label):
-        self.node(f"legend_{len(self.nodes)}", "swatch", x, y + 0.03, 0.26, 0.16, shade=True)
-        self.text(x + 0.32, y, 3.0, 0.22, label, size=10)
+    def legend(self, x, y, label, size=10, sw=0.26, sh=0.16, w=3.0):
+        self.node(f"legend_{len(self.nodes)}", "swatch", x, y + (0.22 * sw / 0.26 - sh) / 2, sw, sh, shade=True)
+        self.text(x + sw * 0.32 / 0.26, y, w, 0.22 * sw / 0.26, label, size=size)
 
 
 def column(d, items, x_mid, top, bottom):
@@ -219,30 +227,206 @@ def estimator_example(x0, y0, W):
     return d
 
 
+# ---------------------------------------------------------------- print versions (paper and report)
+# Same diagrams, redrawn at their printed size in inches (1 unit = 96 draw.io px), 8 pt text, so that
+# nothing is scaled when LaTeX places them: the architecture and plan fit the report's 6.69 in text
+# width and the paper's 7.16 in; the flowchart and the example fit one paper column (3.5 in).
+PRINT = dict(px=96, group_size=8, label_size=7.5, arrow=5, inset=3)  # inset: text margin in px
+FS = 8  # box text, points
+
+
+def architecture_print(tags):
+    """tags: True writes N1 / N4 on the new parts (report); False leaves them out (paper)."""
+    d = Diagram("Print: system architecture", "architecture_print", **PRINT)
+    n1, n4 = (" (N1)", " (N4)") if tags else ("", "")
+    d.node("sensor", "group", 0, 0, 4.75, 3.60, "Sensor node (battery powered, on the seabed or drifting)")
+    d.node("app", "rect", 0.10, 0.26, 4.55, 0.26, "Application: sensor readings to send to the surface",
+           size=FS, parent="sensor")
+    d.node("net", "group", 0.10, 0.78, 4.55, 1.76, "Network layer: LAQR-E", parent="sensor")
+    w, g = 0.99, 0.12
+    cx = [0.22 + k * (w + g) for k in range(4)]
+    row1 = ("Q-learning ranking of neighbours (as in QLFR)", "Per-hop list length to reach target ρ",
+            "Holding-time forwarding by rank", "One retry after a random wait")
+    row2 = ("Beacons every 2nd round; state also in data headers", "Link estimator from overheard forwards" + n1,
+            "Duplicate filters (gating, progress memory)", "Notice handler" + n4 + ": cancel copies and retries")
+    for k in range(4):
+        d.node(f"a{k}", "rect", cx[k], 1.10, w, 0.46, row1[k], size=FS, parent="net")
+        d.node(f"b{k}", "rect", cx[k], 1.92, w, 0.50, row2[k], shade=k in (1, 3), size=FS, parent="net")
+        d.edge(f"b{k}", f"a{k}", "top", "bottom")
+        if k:
+            d.edge(f"a{k - 1}", f"a{k}", "right", "left")
+    d.node("mac", "rect", 0.10, 2.82, 4.55, 0.24, "MAC: ALOHA or CW (ns-3 UAN module)", size=FS, parent="sensor")
+    d.node("phy", "rect", 0.10, 3.26, 4.55, 0.24, "PHY: acoustic modem, 114 dB source level", size=FS,
+           parent="sensor")
+    xs, xe = cx[2] + w / 2, cx[1] + w / 2
+    d.edge("app", "net", d.at_x("app", xs, "bottom"), d.at_x("net", xs, "top"), label="packets", at=0,
+           off=(20, 0))
+    d.edge("net", "mac", d.at_x("net", xs, "bottom"), d.at_x("mac", xs, "top"), both=True,
+           label="send / receive", at=0, off=(32, 0))
+    d.edge("mac", "phy", d.at_x("mac", xs, "bottom"), d.at_x("phy", xs, "top"), both=True)
+    d.edge("mac", "b1", d.at_x("mac", xe, "top"), "bottom", label="overheard forwards", at=-0.3, off=(45, 0))
+    d.node("buoy", "group", 4.90, 0, 1.70, 2.96, "Surface buoy (sink, powered)")
+    d.node("sink", "rect", 5.00, 0.30, 1.40, 0.40, "Keep the first copy and send it to shore by radio", size=FS,
+           parent="buoy")
+    d.node("notice", "rect", 5.00, 1.92, 1.40, 0.50, "Broadcast a 'delivered' notice, 12 dB louder" + n4,
+           shade=True, size=FS, parent="buoy")
+    d.node("modem", "rect", 5.00, 2.62, 1.40, 0.24, "Acoustic modem", size=FS, parent="buoy")
+    d.node("chan", "rect", 4.90, 3.16, 1.70, 0.44, "Acoustic channel: Thorp loss, noise, fading fitted to sea data",
+           size=FS)
+    d.edge("modem", "sink", "right", "right", via=[(6.50, 2.74), (6.50, 0.50)], label="received", at=0,
+           off=(-22, 0))
+    d.edge("sink", "notice", label="first copy", at=0, off=(-26, 0))
+    d.edge("notice", "modem")
+    d.edge("notice", "b3", "left", "right", dashed=True)
+    d.edge("phy", "chan", "right", "left", both=True)
+    d.edge("chan", "modem", d.at_x("chan", 5.70, "top"), "bottom", both=True)
+    d.legend(0, 3.74, "New in this " + ("project" if tags else "paper"), size=FS, sw=0.22, sh=0.13, w=1.6)
+    d.text(1.75, 3.74, 4.85, 0.19, "Dashed arrow: sent over the acoustic channel.   Other parts: from QLFR or "
+                                   "earlier work.", size=FS)
+    return d
+
+
+def packet_flowchart_print(tags):
+    d = Diagram("Print: per-packet flowchart", "flowchart_print", **PRINT)
+    x0, sw, bx = 0.18, 1.58, 2.00
+    mid = x0 + sw / 2
+    column(d, [
+        ("start", "term", sw, 0.36, "Packet to send (own or relayed)", False, FS),
+        ("d1", "diamond", sw, 0.54, "Delivery notice already heard?", True, FS),
+        ("p1", "rect", sw, 0.44, "Rank neighbours by Q-value; take the shortest list that reaches ρ", False, FS),
+        ("p2", "rect", sw, 0.44, "Broadcast; listed nodes wait by rank and the first that has it forwards",
+         False, FS),
+        ("d2", "diamond", sw, 0.54, "Forward overheard in time?", False, FS),
+        ("d3", "diamond", sw, 0.54, "Delivery notice heard?", True, FS),
+        ("p3", "rect", sw, 0.32, "Count a miss for every listed node", True, FS),
+        ("d4", "diamond", sw, 0.54, "Retry left and no buoy listed?", False, FS),
+        ("wait", "rect", sw, 0.26, "Wait a random time", False, FS),
+    ], mid, 0, 5.24)
+
+    for nid, n in d.nodes.items():
+        if n["kind"] == "diamond":
+            n["pad"] = 0.18
+
+    def right_of(nid, new, kind, w, h, text, shade=False, x=bx):
+        n = d.nodes[nid]
+        d.node(new, kind, x, n["y"] + n["h"] / 2 - h / 2, w, h, text, shade=shade, size=FS)
+
+    right_of("d1", "drop", "term", 1.00, 0.26, "Drop the copy")
+    right_of("d2", "upd", "rect", 0.82, 0.46, "Update: forwarder 1, better ranks 0", shade=True)
+    right_of("d2", "done", "term", 0.38, 0.26, "Done", x=2.97)
+    right_of("d3", "stop", "term", 1.35, 0.36, "Stop: delivered, no estimate update")
+    right_of("d4", "give", "term", 1.00, 0.26, "Give up")
+    yes, no = dict(label="Yes", at=-0.3, off=(0, -7)), dict(label="No", at=-0.2, off=(9, 0))
+    d.edge("start", "d1")
+    d.edge("d1", "drop", "right", "left", **yes)
+    d.edge("d1", "p1", **no)
+    d.edge("p1", "p2")
+    d.edge("p2", "d2")
+    d.edge("d2", "upd", "right", "left", **yes)
+    d.edge("upd", "done", "right", "left")
+    d.edge("d2", "d3", **no)
+    d.edge("d3", "stop", "right", "left", **yes)
+    d.edge("d3", "p3", **no)
+    d.edge("p3", "d4")
+    d.edge("d4", "give", "right", "left", label="No", at=-0.3, off=(0, -7))
+    d.edge("d4", "wait", label="Yes", at=-0.2, off=(10, 0))
+    loop_x = 0.06
+    yw = d.nodes["wait"]["y"] + d.nodes["wait"]["h"] / 2
+    y1 = d.nodes["p1"]["y"] + d.nodes["p1"]["h"] / 2
+    d.edge("wait", "p1", "left", "left", via=[(loop_x, yw), (loop_x, y1)])
+    d.legend(bx, 0.03, "New in this " + ("project" if tags else "paper"), size=FS, sw=0.22, sh=0.13, w=1.07)
+    return d
+
+
+def estimator_example_print(paper):
+    """paper: the paper's notation (sender i, candidates c_0..c_3, records y); else the deck's wording."""
+    d = Diagram("Print: estimator example", "estimator_print", **PRINT)
+    if paper:
+        top = "Sender $i$ broadcasts with list ($c_0$, $c_1$, $c_2$, $c_3$)"
+        items = ["$c_0$: no forward heard, so it missed: $y$ = 0", "$c_1$: no forward heard, so it missed: $y$ = 0",
+                 "$c_2$: forwards first, so it received: $y$ = 1", "$c_3$: suppressed,\nso its outcome\nis censored"]
+    else:
+        top = "Sender S lists 4 candidates"
+        items = ["Rank 1: no forward heard, so it missed (0)", "Rank 2: no forward heard, so it missed (0)",
+                 "Rank 3: forwards first, so it got it (1)", "Rank 4:\ncancelled, so\nunknown and\nleft out"]
+    W, cw, cg = 3.45, 0.80, 0.0833
+    d.node("s", "rect", W / 2 - 1.15, 0, 2.30, 0.28, top, size=FS)
+    for k, text in enumerate(items):
+        d.node(f"r{k}", "rect", k * (cw + cg), 0.66, cw, 0.66, text, size=FS)
+        d.edge("s", f"r{k}")
+    return d
+
+
+def plan_flowchart_print():
+    """Two rows (the second runs right to left), so the text stays at 8 pt in the report's width; the
+    'No' loop is then one straight arrow back up to the design step."""
+    d = Diagram("Print: how the work will run", "plan_print", **PRINT)
+    w, g, h = 1.30, 0.42, 0.46
+    x = [k * (w + g) for k in range(4)]
+    row1 = [("survey", "term", "Survey 64 papers, find the gaps"),
+            ("repro", "rect", "Reproduce QLFR in Python and ns-3"),
+            ("design", "rect", "Design LAQR-E: estimator, lists, retry, notice"),
+            ("tune", "rect", "Tune on dev seeds\n101–103, then freeze")]
+    for k, (nid, kind, text) in enumerate(row1):
+        d.node(nid, kind, x[k], 0, w, h, text, size=FS, arc=40)
+        if k:
+            d.edge(row1[k - 1][0], nid, "right", "left")
+    dh = 0.80
+    cy = 1.00 + dh / 2
+    d.node("ok", "diamond", x[2], 1.00, w, dh, "Beats QLFR at the same energy?", size=FS, pad=0.2)
+    d.node("test", "rect", x[3], cy - h / 2, w, h, "Test once on unseen\nseeds 0–9 against\n7 baselines", size=FS)
+    d.node("write", "term", x[1], cy - h / 2, w, h, "Write the paper and report", size=FS, arc=40)
+    d.edge("tune", "test")
+    d.edge("test", "ok", "left", "right")
+    d.edge("ok", "write", "left", "right", label="Yes", at=0, off=(0, -7))
+    d.edge("ok", "design", "top", "bottom", label="No: improve the design,\nthen test again on new seeds", at=0,
+           off=(-62, 0))
+    return d
+
+
+def print_diagrams():
+    """Pages of figures.drawio: the paper's three figures, then the report's four."""
+    ds = [architecture_print(False), packet_flowchart_print(False), estimator_example_print(True),
+          architecture_print(True), packet_flowchart_print(True), estimator_example_print(False),
+          plan_flowchart_print()]
+    keys = ["paper_architecture", "paper_flowchart", "paper_estimator", "report_architecture",
+            "report_flowchart", "report_estimator", "report_plan"]
+    for d, k in zip(ds, keys):
+        d.key, d.name = k, k.replace("_", ": ", 1).replace("_", " ")
+    return ds
+
+
 # ---------------------------------------------------------------- draw.io file
 def _q(s):
-    """Attribute text; a newline in a label becomes a line break in draw.io."""
-    return escape(s, {'"': "&quot;"}).replace("\n", "&lt;br&gt;")
+    """Attribute text; a newline in a label becomes a line break in draw.io, and $c_0$ / $i$ become an
+    italic variable (with a subscript), as in the paper's notation."""
+    s = escape(s, {'"': "&quot;"}).replace("\n", "&lt;br&gt;")
+    s = re.sub(r"\$(\w)_(\w+)\$", r"&lt;i&gt;\1&lt;/i&gt;&lt;sub&gt;\2&lt;/sub&gt;", s)
+    return re.sub(r"\$(\w)\$", r"&lt;i&gt;\1&lt;/i&gt;", s)
 
 
-def _style(n):
+def _style(d, n):
     base = f"whiteSpace=wrap;html=1;fontFamily={FONT};fontSize={pt(n['size'])};fontColor={INK};" \
            f"strokeColor={INK};strokeWidth=1;"
+    if d.inset and n["kind"] in ("rect", "term") and not n["pad"]:
+        m = d.inset * (2 if n["kind"] == "term" else 1)  # rounded ends need more room
+        base += f"spacingLeft={m};spacingRight={m};"
     if n["pad"]:
-        base += f"spacingLeft={n['pad'] * n['w'] * PX:.0f};spacingRight={n['pad'] * n['w'] * PX:.0f};"
+        base += f"spacingLeft={n['pad'] * n['w'] * d.px:.0f};spacingRight={n['pad'] * n['w'] * d.px:.0f};"
     fill = SHADE if n["shade"] else "#FFFFFF"
     return base + {
         "rect": f"rounded=0;fillColor={fill};",
         "diamond": f"shape=rhombus;perimeter=rhombusPerimeter;fillColor={fill};",
         "term": f"rounded=1;arcSize={n['arc']};fillColor={fill};",
         "swatch": f"rounded=0;fillColor={fill};",
-        "group": f"rounded=0;fillColor=none;dashed=1;strokeColor={GROUP};fontColor={GROUP};fontSize={pt(11)};"
+        "group": f"rounded=0;fillColor=none;dashed=1;strokeColor={GROUP};fontColor={GROUP};fontSize={pt(d.group_size)};"
                  "fontStyle=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;container=1;"
                  "collapsible=0;",
     }[n["kind"]]
 
 
 def page_xml(d):
+    PX = d.px
     ids = {nid: f"{d.key}-{nid}" for nid in d.nodes}
     cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
 
@@ -256,16 +440,16 @@ def page_xml(d):
         if n["parent"]:
             p = d.nodes[n["parent"]]
             px, py, parent = n["x"] - p["x"], n["y"] - p["y"], ids[n["parent"]]
-        cells.append(f'<mxCell id="{ids[nid]}" value="{_q(n["text"])}" style="{_style(n)}" vertex="1" '
+        cells.append(f'<mxCell id="{ids[nid]}" value="{_q(n["text"])}" style="{_style(d, n)}" vertex="1" '
                      f'parent="{parent}"><mxGeometry x="{px * PX:.1f}" y="{py * PX:.1f}" '
                      f'width="{n["w"] * PX:.1f}" height="{n["h"] * PX:.1f}" as="geometry"/></mxCell>')
     for k, e in enumerate(d.edges):
         (ex, ey), (nx, ny) = e["exit"], e["entry"]
         st = ("edgeStyle=none;" if e["straight"] else "edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;") + \
-             f"rounded=0;html=1;endArrow=block;endFill=1;endSize=6;strokeColor={INK};strokeWidth=1;" \
-             f"fontFamily={FONT};fontSize={pt(10)};fontColor={NOTE};labelBackgroundColor=none;" \
+             f"rounded=0;html=1;endArrow=block;endFill=1;endSize={d.arrow};strokeColor={INK};strokeWidth=1;" \
+             f"fontFamily={FONT};fontSize={pt(d.label_size)};fontColor={NOTE};labelBackgroundColor=none;" \
              f"exitX={ex:.4f};exitY={ey:.4f};exitDx=0;exitDy=0;entryX={nx:.4f};entryY={ny:.4f};entryDx=0;" \
-             "entryDy=0;" + ("startArrow=block;startFill=1;startSize=6;" if e["both"] else "") + \
+             "entryDy=0;" + (f"startArrow=block;startFill=1;startSize={d.arrow};" if e["both"] else "") + \
              ("dashed=1;" if e["dashed"] else "")
         pts = "".join(f'<mxPoint x="{x * PX:.1f}" y="{y * PX:.1f}"/>' for x, y in e["via"])
         cells.append(f'<mxCell id="{d.key}-e{k}" value="{_q(e["label"])}" style="{st}" edge="1" parent="1" '
@@ -307,7 +491,7 @@ def check(d):
                   (0.0, 0.5): r[0] < p1[0]}
         assert inward[side], (d.name, e["src"], e["dst"], "arrow enters from inside the box")
         straight = all(abs(x1 - x2) < 1e-6 or abs(y1 - y2) < 1e-6 for (x1, y1), (x2, y2) in zip(pts, pts[1:]))
-        fan = d.key == "estimator"  # the example's arrows fan out from S (draw.io routes them as a tree)
+        fan = "estimator" in d.key  # the example's arrows fan out from S (draw.io routes them as a tree)
         assert straight or fan, (d.name, e["src"], e["dst"], "bent segment")
     for nid, n in d.nodes.items():
         if n["parent"]:
@@ -345,5 +529,9 @@ def all_diagrams():
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plan_flowchart.drawio")
     ds = all_diagrams()
+    write_drawio(ds, out)
+    print("wrote", out, "pages:", ", ".join(d.name for d in ds))
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures.drawio")
+    ds = print_diagrams()
     write_drawio(ds, out)
     print("wrote", out, "pages:", ", ".join(d.name for d in ds))

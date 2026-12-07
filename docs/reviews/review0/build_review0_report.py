@@ -34,12 +34,12 @@ UNI = {
     "Λ": r"$\Lambda$", "Π": r"$\Pi$", "Θ": r"$\Theta$", "Ψ": r"$\Psi$",
     "²": r"$^2$", "³": r"$^3$", "¹": r"$^1$", "⁻": r"$^-$", "₀": r"$_0$", "₁": r"$_1$", "₂": r"$_2$",
     "ᵢ": r"$_i$", "ⱼ": r"$_j$", "∼": r"$\sim$", "≪": r"$\ll$", "≫": r"$\gg$", "⇒": r"$\Rightarrow$",
-    "∝": r"$\propto$", "′": "'", "∗": "*", "…": r"\ldots{}", " ": " ", " ": " ", " ": " ",
+    "∝": r"$\propto$", "′": "'", "∗": r"$\times$", "*": r"$\times$", "…": r"\ldots{}", " ": " ", " ": " ", " ": " ",
 }
 
 
 def tex(s):
-    s = str(s)
+    s = str(s).replace("N*=", "N = ")
     s = (s.replace("\\", r"\textbackslash{}").replace("&", r"\&").replace("%", r"\%")
           .replace("$", r"\$").replace("#", r"\#").replace("_", r"\_").replace("{", r"\{")
           .replace("}", r"\}").replace("~", r"\textasciitilde{}").replace("^", r"\textasciicircum{}")
@@ -74,6 +74,94 @@ def load():
                        "_pending": True}
     ng = json.load(open(os.path.join(NOTES, "novelty_and_gaps.json")))
     return recs, ng
+
+
+# Algorithm 1, line for line as on the Review 0 slide (build_review0_deck.py, ALGORITHM)
+ALGORITHM = r"""Algorithm~\ref{alg:laqre} uses these settings: target $\rho=0.95$ or $0.995$; holding step $k=0.15$\,s; at most 8 candidates; 1 retry; step size $\beta$. $q(j)$ is the estimated chance that neighbour $j$ receives from $i$.
+\begin{algorithm}[htbp]
+\caption{LAQR-E at sensor node $i$, for each data packet $p$ (its own reading or a relayed copy)}\label{alg:laqre}
+\begin{algorithmic}[1]
+\State \textbf{if} a delivery notice for $p$ has been heard \textbf{then} drop $p$ and stop \Comment{N4}
+\State $C\gets$ neighbours shallower than $i$, sorted by Q-value, highest first \Comment{as in QLFR}
+\State $L\gets$ empty list; $\mathit{miss}\gets1$
+\State \textbf{for each} $j$ in $C$ \textbf{do}
+\State \hspace{\algorithmicindent}add $j$ to $L$; $\mathit{miss}\gets\mathit{miss}\times(1-q(j))$
+\State \hspace{\algorithmicindent}\textbf{if} $1-\mathit{miss}\ge\rho$ or $L$ has 8 nodes \textbf{then} leave the loop \Comment{per-hop list length}
+\State broadcast $p$ with the list $L$
+\State wait until a node in $L$ is overheard forwarding $p$, or until the deadline
+\State \textbf{if} the first forward heard comes from $L[m]$ \textbf{then}
+\State \hspace{\algorithmicindent}$q(L[m])\gets q+\beta(1-q)$; $q(L[r])\gets q-\beta q$ for every rank $r<m$; ranks after $m$: no update \Comment{N1}
+\State \textbf{else if} a delivery notice for $p$ has been heard \textbf{then} stop, with no update \Comment{N4}
+\State \textbf{else}
+\State \hspace{\algorithmicindent}$q(j)\gets q-\beta q$ for every $j$ in $L$ \Comment{N1}
+\State \hspace{\algorithmicindent}\textbf{if} a retry is left and no buoy is in $L$ \textbf{then} wait a random time and go to line 1
+\State \hspace{\algorithmicindent}\textbf{else} give up $p$
+\Statex \textbf{At a listed node $j$ of rank $n$ that receives $p$:}
+\State \textbf{if} a notice for $p$ was heard \textbf{then} drop $p$ \textbf{else} hold $p$ for $k(n-1)$ seconds
+\State \textbf{if} a better-ranked forward or a notice is heard while holding \textbf{then} cancel \textbf{else} forward $p$ \Comment{as in QLFR}
+\Statex \textbf{At a buoy, and every round:}
+\State on the first copy of $p$: send it to shore by radio and broadcast a notice for $p$, 12\,dB louder \Comment{N4}
+\State every round: update Q-values as in QLFR; every 2nd round: beacon with Q-values and counters
+\end{algorithmic}
+\end{algorithm}"""
+
+# N4 (delivery notices): not in novelty_and_gaps.json, which holds the survey-time claims; numbers from the paper
+N4 = dict(
+    id="N4", name="Delivery notices from the receiving buoy",
+    verdict="KEPT (new for underwater routing; 3 papers to recheck)",
+    claim=["Measurement: 59-71% of all data transmissions carry packets that have already reached a buoy (dead "
+           "copies), and they are 52-78% of the transmissions that collide with hops where every candidate missed",
+           "The buoy that first receives a packet broadcasts a 30-byte notice (source, sequence number) 12 dB above "
+           "the sensors' level; buoys are powered. Sensors cancel held copies, drop later copies and skip retries. "
+           "Sound outruns the copies, which climb at an effective 110-460 m/s",
+           "Estimator fix: a hop silenced by a notice gives N1 no samples (censored), so N1 does not read it as a miss",
+           "Held out (seeds 0-9, 16 scenario-channel cases): sensor energy 0.70-0.93x, first-node lifetime "
+           "1.14-1.66x, delivery higher in 12 and lower in none; 6.2-13.3 points above QLFR's best curve at equal "
+           "energy, which no list rule reached"],
+    prior=[("ExOR (Biswas and Morris, SIGCOMM 2005; outside survey)",
+            "The batch map tells forwarders which packets the destination already has. Terrestrial, batch-based."),
+           ("MORE (Chachulski et al., SIGCOMM 2007; outside survey)",
+            "The destination's batch acknowledgement stops the forwarders of a coded batch. Terrestrial."),
+           ("DTN immunity (Mundur et al., MILCOM 2008; outside survey)",
+            "'Delivered' records spread through the network and purge buffered copies. Delay-tolerant networks."),
+           ("SurOpp (Liu et al., WUWNet 2016; outside survey)",
+            "Buoys use their radio link to coordinate forwarding among surface candidates. No notice to sensors."),
+           ("P31 DBR (2008)", "A held copy is cancelled on overhearing a shallower forward: hop-local only.")],
+    why_new=["No surveyed paper measures dead copies or sends a per-packet acoustic notice from the sink",
+             "It uses two facts specific to this setting: the sinks are powered, so the notice can be louder, and "
+             "the copy flood is slower than sound",
+             "The censoring rule keeps the link estimator (N1) consistent with the notices"],
+    not_claimed="Stopping forwarding once the destination has the data, in general (ExOR, MORE, DTN immunity).")
+
+
+def notice_tex():
+    """Delivery-notice results (held out, seeds 0-9), the same numbers as on the Review 0 slide."""
+    sys.path.insert(0, HERE)
+    from results_table import notice_results
+    front, sm = notice_results()
+    srcs = (2, 5, 10)
+    rows = []
+    for v, label in (("e", "LAQR-E"), ("e_n1c_126", "LAQR-E + notice"),
+                     ("pm2_n1c_126", "LAQR-E + memory + 2 retries + notice")):
+        cells = []
+        for k in (9, -1):
+            for src in srcs:
+                m, ci, _ = front[(v, k, src)]
+                cells.append(rf"\textbf{{{m:+.1f}}}" if m - ci > 0 else f"{m:+.1f}")
+        rows.append(tex(label) + " & " + " & ".join(c.replace("-", "$-$") for c in cells) + r" \\")
+    assert sm["cases"] == 16 and all(e < 1 for e in sm["energy"])
+    down = "none" if sm["down"] == 0 else str(sm["down"])
+    return (r"""\textbf{Delivery notices (N4), held out on seeds 0--9.} Delivery above QLFR's best curve at the same energy, in points. QLFR's best curve is, for each seed, the best mix of 24 QLFR settings (list length 1 to 8, with and without a retry, two beacon rates): 1{,}440 QLFR runs, 300 nodes. Zero means on the curve; bold: the 95\% confidence interval lies above zero.
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+ & \multicolumn{3}{c}{Sea fading, sources} & \multicolumn{3}{c}{No fading, sources} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+ & 2 & 5 & 10 & 2 & 5 & 10 \\\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule\end{tabular}\end{center}
+""" + f"Against plain LAQR-E in all 16 cases, the notice brings sensor energy to {sm['energy'][0]:.2f}--{sm['energy'][1]:.2f}$\\times$, "
+          f"the time until the first sensor's battery dies to {sm['life'][0]:.2f}--{sm['life'][1]:.2f}$\\times$, and delivery is "
+          f"higher in {sm['up']} cases and lower in {down}. It is the only change in the project that beats QLFR's best curve at the same energy.\n")
 
 
 def density_tex():
@@ -136,7 +224,8 @@ def main():
     A(r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=2cm]{geometry}
 \usepackage{fontspec}
-\usepackage{longtable,booktabs,array,xcolor,enumitem,hyperref,colortbl,tabularx}
+\usepackage{longtable,booktabs,array,xcolor,enumitem,hyperref,colortbl,tabularx,graphicx,algorithm,algpseudocode}
+\graphicspath{{diagrams/print/}}
 \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
 \definecolor{base}{HTML}{BDD7EE}\definecolor{close}{HTML}{E2EFDA}\definecolor{refc}{HTML}{FFF2CC}
@@ -273,16 +362,45 @@ Our re-implementation matches its published delay within 0.005--0.022\,s. Indepe
 \item \textbf{Per-hop candidate list} sized to a reliability target $\rho$ (0.95 for energy, 0.995 for reliability) from those estimates, instead of QLFR's one global length.
 \item \textbf{One implicit-ACK retransmission} with a randomised timeout, routing state carried in data headers, beacons every second round.
 \item \textbf{Duplicate control}: audibility gating (a candidate that cannot hear its better-ranked peers declines, released by the sender's retry) and progress memory (ignore copies already heard further ahead).
+\item \textbf{Delivery notice from the receiving buoy.} The buoy that first receives a packet broadcasts a short notice, 12\,dB louder (buoys are powered). Sensors that hear it cancel the remaining copies and retries of that packet, and the estimator ignores a hop silenced by a notice.
 \end{enumerate}
+Figure~\ref{fig:arch} shows where these parts sit, Algorithm~\ref{alg:laqre} gives the steps for each packet, Figure~\ref{fig:flow} draws them as a flowchart and Figure~\ref{fig:est} works one example of the estimator.
+
+\begin{figure}[htbp]\centering
+\includegraphics{report_architecture.pdf}
+\caption{System architecture: the parts of a sensor node and a surface buoy, and what passes between them. Shaded: new in this project (N1, N4); the other parts come from QLFR or earlier work, credited in Section~\ref{sec:novelty}.}\label{fig:arch}
+\end{figure}
+
+""" + ALGORITHM + r"""
+
+\begin{figure}[htbp]\centering
+\includegraphics{report_flowchart.pdf}
+\caption{Algorithm~\ref{alg:laqre} at a sensor, as a flowchart. Shaded: new in this project (N1, N4).}\label{fig:flow}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics{report_estimator.pdf}
+\caption{One overheard forward updates several candidates (N1). Candidates wait in rank order, so the first forward the sender hears comes from the best-ranked candidate that received the packet: better-ranked candidates missed it, worse-ranked ones were cancelled and are left out. No extra bytes are sent.}\label{fig:est}
+\end{figure}
 \textbf{Evaluation.} ns-3.44 UAN module: Thorp loss, ambient noise, ALOHA and UanMacCw MAC with real collisions, Rician/Rayleigh fading calibrated on measured sea-trial channels (Underwater Acoustic Channel Library), 3-D random-walk mobility, 100--500 nodes, 5 sinks. Baselines: QLFR, QLFR+R, QLFR-SR, QLAR (2025), LQ-T2OR (2026), LQARP (2026), DBR. Settings fixed on development seeds; results on held-out seeds with paired 95\% confidence intervals.
 
 """ + density_tex() + r"""
 Across the final evaluation LAQR-E is never worse than QLFR in 64 paired comparisons, delivers 15--51 points more than QLAR, and at the fading measured on real channels is never worse than any baseline. Its costs: up to about 2\,s more delay and a shorter first-node lifetime under heavy load.
 
-\subsection{Novelty: what we claim and what we do not}
+""" + notice_tex() + r"""
+
+\subsection{Novelty: what we claim and what we do not}\label{sec:novelty}
 After reading every paper we keep only the contributions that no surveyed paper already makes.
 """)
     for c in ng["contributions"]:
+        A(r"\begin{center}\colorbox{keep}{\parbox{0.96\textwidth}{\textbf{" + tex(c["id"] + ". " + c["name"]) +
+          r"} \hfill \textit{" + tex(c["verdict"]) + r"}}}\end{center}")
+        A(r"\textbf{Claim}\begin{itemize}" + "".join(r"\item " + tex(x) for x in c["claim"]) + r"\end{itemize}")
+        A(r"\textbf{Closest prior work}\begin{itemize}" +
+          "".join(r"\item \textbf{" + tex(a) + "}: " + tex(b) for a, b in c["prior"]) + r"\end{itemize}")
+        A(r"\textbf{Why it is still new}\begin{itemize}" + "".join(r"\item " + tex(x) for x in c["why_new"]) + r"\end{itemize}")
+        A(r"\textit{Not claimed:} " + tex(c["not_claimed"]))
+    for c in [N4]:
         A(r"\begin{center}\colorbox{keep}{\parbox{0.96\textwidth}{\textbf{" + tex(c["id"] + ". " + c["name"]) +
           r"} \hfill \textit{" + tex(c["verdict"]) + r"}}}\end{center}")
         A(r"\textbf{Claim}\begin{itemize}" + "".join(r"\item " + tex(x) for x in c["claim"]) + r"\end{itemize}")
@@ -297,11 +415,16 @@ After reading every paper we keep only the contributions that no surveyed paper 
         A(r"\textit{Kept as:} " + tex(d["kept_as"]))
 
     A(r"""\section{Next steps}
+Figure~\ref{fig:plan} shows how the work runs: settings are tuned on development seeds and frozen, and every claim is tested once on unseen seeds.
+\begin{figure}[htbp]\centering
+\includegraphics{report_plan.pdf}
+\caption{How the work runs. A design that does not beat QLFR at the same energy goes back to the design step and is tested again on new seeds.}\label{fig:plan}
+\end{figure}
 \begin{itemize}
+\item Recheck N4 against the full text of SurOpp (2016), TSOR (2021) and an IEEE COMST 2021 survey.
 \item Obtain and read P36 and P51 (both reference-only).
-\item Report implicit-ACK accuracy against ground truth in the paper (HydroCast notes passive overhearing can be unreliable).
-\item Re-frame the paper's contribution list around N1 and N2; describe per-hop sizing, retry and duplicate control as components, citing BGOR, CARMA, DBR, HydroCast and LQ-T2OR.
 \item Extend the baseline set where code or full specification allows (CARMA, BGOR).
+\item Submit the journal paper (aiming at IEEE IoT Journal or IEEE TMC) and write the project report.
 \end{itemize}
 """)
 

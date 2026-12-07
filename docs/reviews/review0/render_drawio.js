@@ -2,7 +2,10 @@
 //
 //   npm install mxgraph@4.2.2            (once, in any folder; pass that folder's node_modules/mxgraph)
 //   node render_drawio.js plan_flowchart.drawio diagrams/ <path to node_modules/mxgraph>
+//   node render_drawio.js figures.drawio diagrams/print/ <path to node_modules/mxgraph> --pdf
 //
+// With --pdf each page is also written as a vector PDF at its true size (1 draw.io px = 1/96 in), for
+// LaTeX: \includegraphics without a width keeps the 8 pt text at 8 pt.
 // Writes diagrams/<page id>.png at 4x (about 384 dpi) and diagrams/bounds.json with each image's place
 // on the slide in draw.io pixels (1 px = 9525 EMU), so the deck builder can put it exactly there.
 // It also checks the drawing: every connector must be attached to a source and a target.
@@ -10,8 +13,10 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 
-const [src, outDir, mx] = process.argv.slice(2);
-const MARGIN = 6;
+const [src, outDir, mx, mode] = process.argv.slice(2);
+const PDF = mode === "--pdf";
+
+const MARGIN = PDF ? 2 : 6; // the PDFs are placed by LaTeX: keep them tight
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
@@ -60,6 +65,32 @@ const MARGIN = 6;
     await page.screenshot({ path: path.join(outDir, id + ".png"), clip, omitBackground: true });
     bounds[id] = clip;
     console.log(id, JSON.stringify(clip));
+    if (PDF) {
+      // move the drawing to the page origin and print exactly its box: vector shapes, real text
+      const size = await page.evaluate(([cx, cy, w, h]) => {
+        // nothing may stick out of the page box, or Chrome shrinks the whole drawing to fit
+        const c = document.getElementById("c");
+        c.style.left = -cx + "px";
+        c.style.top = -cy + "px";
+        c.style.width = cx + w + "px";
+        c.style.height = cy + h + "px";
+        c.style.overflow = "hidden";
+        for (const el of [document.documentElement, document.body]) {
+          el.style.width = w + "px";
+          el.style.height = h + "px";
+          el.style.overflow = "hidden";
+        }
+        return [w, h];
+      }, [clip.x, clip.y, clip.width, clip.height]);
+      await page.pdf({ path: path.join(outDir, id + ".pdf"), width: size[0] + "px", height: size[1] + "px",
+                       margin: { top: 0, right: 0, bottom: 0, left: 0 }, pageRanges: "1", printBackground: false });
+      await page.evaluate(() => {
+        const c = document.getElementById("c");
+        c.removeAttribute("style");
+        document.documentElement.removeAttribute("style");
+        document.body.removeAttribute("style");
+      });
+    }
   }
   fs.writeFileSync(path.join(outDir, "bounds.json"), JSON.stringify(bounds, null, 1) + "\n");
   fs.unlinkSync(page_html);

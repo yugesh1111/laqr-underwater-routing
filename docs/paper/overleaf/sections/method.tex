@@ -11,23 +11,8 @@ Holding times create an order that reveals which candidates received a packet. A
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\footnotesize,
-  node/.style={circle,draw,minimum size=6.5mm,inner sep=0pt},
-  lab/.style={align=center,font=\scriptsize}]
-\node[node,fill=gray!15] (s) at (0,0) {$i$};
-\node[node,fill=red!15] (c0) at (-2.6,1.6) {$c_0$};
-\node[node,fill=red!15] (c1) at (-0.9,1.9) {$c_1$};
-\node[node,fill=green!20] (c2) at (0.9,1.9) {$c_2$};
-\node[node,fill=gray!8,dashed] (c3) at (2.6,1.6) {$c_3$};
-\draw[-{Latex}] (s) -- (c0); \draw[-{Latex}] (s) -- (c1); \draw[-{Latex}] (s) -- (c2); \draw[-{Latex}] (s) -- (c3);
-\draw[-{Latex},thick,green!50!black,dashed] (c2) to[bend left=25] node[right,lab]{first forward\\heard by $i$} (s);
-\node[lab,above=1mm of c0]{missed\\$y=0$};
-\node[lab,above=1mm of c1]{missed\\$y=0$};
-\node[lab,above=1mm of c2]{received\\$y=1$};
-\node[lab,above=1mm of c3]{suppressed\\(censored)};
-\node[lab] at (0,-0.75) {holding times $\tau_n=kn$: $c_0$ would forward first, then $c_1$, $c_2$, \dots};
-\end{tikzpicture}
-\caption{Rank attribution. The first candidate that sender $i$ hears forwarding ($c_2$) received the packet; better-ranked candidates ($c_0,c_1$) cannot have, or they would have forwarded earlier; worse-ranked candidates are censored by suppression.}
+\includegraphics{figures/rank_attribution.pdf}
+\caption{Rank attribution, with holding times $\tau_n=kn$. The first candidate that sender $i$ hears forwarding ($c_2$) received the packet; better-ranked candidates ($c_0,c_1$) cannot have, or they would have forwarded earlier; worse-ranked candidates are censored by suppression.}
 \label{fig:rank}
 \end{figure}
 
@@ -78,6 +63,46 @@ In QLFR every node beacons every round, so that its neighbours' tables, which ex
 \emph{Learned link survival.} With sparser information, a neighbour last heard $a$ rounds ago may have moved out of range: nodes drift about 60~m per round, against a 150~m range. Each sender learns $g(a)=\bar y(a)/\bar y(0)$, the implicit-acknowledgement success rate of candidates of age $a$ relative to fresh ones, kept non-increasing, from the same rank-attributed samples. It then uses $\rhat_{ij}\,g(a_j)$ in~\eqref{eq:list}. This costs one small table per node and $O(1)$ work per sample.
 
 \emph{One implicit-acknowledgement retransmission.} If, after the last holding time and the acknowledgement window, the sender has overheard no forward and the list named no sink, it rebuilds the list from its current table and broadcasts once more. Sparse information leaves more lists in which every candidate has moved away. Mobility makes this common, and the retransmission repairs exactly that case. Because a retransmission costs a transmission, LAQR-E targets a lower per-hop reliability, $\rho=0.95$, which keeps the lists short.
+
+Fig.~\ref{fig:arch} shows where these parts sit in a sensor node and a buoy, Algorithm~\ref{alg:laqre} gives the per-packet procedure, and Fig.~\ref{fig:flow} draws it as a flowchart. Both also show the delivery notice of Section~\ref{sec:notice} and the duplicate filters of Section~\ref{sec:spacetime}, which are evaluated there.
+
+\begin{figure*}[t]
+\centering
+\includegraphics{figures/architecture.pdf}
+\caption{LAQR-E in a sensor node and a surface buoy. Shaded: new in this paper, the rank-attributed link estimator (Section~\ref{sec:rank}) and the delivery notice with its handler (Section~\ref{sec:notice}). The other parts come from QLFR~\cite{zhou2021qlfr} or from known duplicate-suppression ideas (Section~\ref{sec:spacetime}). The dashed arrow is a notice sent over the acoustic channel.}\label{fig:arch}
+\end{figure*}
+
+\begin{algorithm}[t]
+\caption{LAQR-E at sensor $i$, per data packet $p$ (its own reading or a relayed copy). Lines marked N belong to LAQR-E+N (Section~\ref{sec:notice}).}\label{alg:laqre}
+\begin{algorithmic}[1]
+\State \textbf{if} a delivery notice for $p$ has been heard \textbf{then} drop $p$ and stop \Comment{N}
+\State Rank shallower neighbours by $Q(i,\cdot)$; take the shortest prefix satisfying~\eqref{eq:list} with $\rhat_{ij}\,g(a_j)$, at most $L_{\max}$
+\State Broadcast $p$ with list $(c_0,\dots,c_{L-1})$; listen for $k(L-1)+W$
+\If{the first forward heard is from $c_m$}
+  \State Record $y=1$ for $c_m$ and $y=0$ for $c_0,\dots,c_{m-1}$; $c_{m+1},\dots$ get no record
+\ElsIf{a notice for $p$ was heard before the deadline}
+  \State Stop; no records (censored) \Comment{N}
+\Else
+  \State Record $y=0$ for every listed candidate
+  \If{no retransmission used yet and no sink listed}
+    \State Wait $0.5+U(0,1)$~s, then go to line 1
+  \Else\ give up $p$
+  \EndIf
+\EndIf
+\Statex Records skip sinks and update $\bar y_{ij}\gets\bar y_{ij}+\beta_d(y-\bar y_{ij})$ and $g(\cdot)$
+\Statex \textbf{At candidate $c_n$ on receiving $p$:}
+\State \textbf{if} a notice for $p$ was heard \textbf{then} drop $p$ \Comment{N}
+\State Hold $p$ for $\tau_n=kn$; cancel on overhearing a better-ranked forward or a notice (N), else forward $p$ (line 1)
+\Statex \textbf{At a sink, on the first copy of $p$:} send it ashore; broadcast a notice for $p$, 12~dB louder \Comment{N}
+\Statex \textbf{Every round:} update $Q$ as in QLFR; beacon every second round; refresh neighbour entries from overheard data headers
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/flowchart.pdf}
+\caption{Algorithm~\ref{alg:laqre} at a sensor, as a flowchart. Shaded: new in this paper (the rank-attributed records and the delivery notice).}\label{fig:flow}
+\end{figure}
 
 All four parts reuse information LAQR-CA already has. Per node, the additions are one survival table of at most 16 entries, one counter and one timer. No packet type is added, and beacons are halved.
 
