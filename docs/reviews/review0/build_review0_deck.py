@@ -254,6 +254,117 @@ def add_table(slide, x, y, w, rows, col_w, size=11, head_size=None, row_h=None, 
     return t
 
 
+# ---------------------------------------------------------------- draw.io diagrams and Algorithm 1
+DIAGRAMS = os.path.join(HERE, "diagrams")  # PNGs exported from plan_flowchart.drawio (render_drawio.js)
+
+
+def drawio_picture(slide, key, alt):
+    """Place the draw.io export where the diagram sits on the slide (1 draw.io pixel = 9525 EMU)."""
+    b = json.load(open(os.path.join(DIAGRAMS, "bounds.json")))[key]
+    pic = slide.shapes.add_picture(os.path.join(DIAGRAMS, key + ".png"), Emu(int(b["x"] * 9525)),
+                                   Emu(int(b["y"] * 9525)), Emu(int(b["width"] * 9525)),
+                                   Emu(int(b["height"] * 9525)))
+    pic.name = f"Diagram: {key}"
+    pic._element.nvPicPr.cNvPr.set("descr", alt)
+    return pic
+
+
+# Algorithm 1, checked against ns3_port/scratch/laqr-sim/laqr-sim.cc (PriorityList, CheckList, RetryDecide,
+# SendNotice). Entries: (line number or None, indent level, text with **bold** keywords, note on the right).
+ALGORITHM = [
+    (None, 0, "**Algorithm 1:** LAQR-E at sensor node i, for each data packet p (its own reading or a relayed copy)", ""),
+    (None, 0, "Settings: target ρ = 0.95 or 0.995; holding step k = 0.15 s; at most 8 candidates; 1 retry; "
+              "step size β.  q(j): estimated chance that neighbour j receives from i.", ""),
+    (1, 0, "**if** a delivery notice for p has been heard **then** drop p **and stop**", "N4"),
+    (2, 0, "C ← neighbours shallower than i, sorted by Q-value, highest first", "as in QLFR"),
+    (3, 0, "L ← empty list;   miss ← 1", ""),
+    (4, 0, "**for each** j **in** C **do**", ""),
+    (5, 1, "add j to L;   miss ← miss × (1 − q(j))", ""),
+    (6, 1, "**if** 1 − miss ≥ ρ **or** L has 8 nodes **then** leave the loop", "per-hop list length"),
+    (7, 0, "broadcast p with the list L", ""),
+    (8, 0, "wait until a node in L is overheard forwarding p, or until the deadline", ""),
+    (9, 0, "**if** the first forward heard comes from L[m] **then**", ""),
+    (10, 1, "q(L[m]) ← q + β(1 − q);   q(L[r]) ← q − βq for every rank r < m;   ranks after m: no update", "N1"),
+    (11, 0, "**else if** a delivery notice for p has been heard **then** stop, with no update", "N4"),
+    (12, 0, "**else**", ""),
+    (13, 1, "q(j) ← q − βq for every j in L", "N1"),
+    (14, 1, "**if** a retry is left **and** no buoy is in L **then** wait a random time **and go to** line 1", ""),
+    (15, 1, "**else** give up p", ""),
+    (None, 0, "**At a listed node j of rank n that receives p:**", ""),
+    (16, 0, "**if** a notice for p was heard **then** drop p **else** hold p for k × (n − 1) seconds", ""),
+    (17, 0, "**if** a better-ranked forward of p or a notice for p is heard while holding **then** cancel "
+            "**else** forward p (line 1)", "as in QLFR"),
+    (None, 0, "**At a buoy, and every round:**", ""),
+    (18, 0, "on the first copy of p: send it to shore by radio and broadcast a notice for p, 12 dB louder", "N4"),
+    (19, 0, "every round: update Q-values as in QLFR [1];   every 2nd round: beacon with Q-values and counters", ""),
+]
+
+
+def algorithm_box(slide, x, y, w, h, lines, size=12):
+    """Algorithm 1 in a plain frame, laid out as a borderless table so the line numbers, the indented steps
+    and the notes on the right stay in their columns."""
+    frame = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Emu(x), Emu(y), Emu(w), Emu(h))
+    frame.name = "Algorithm 1 frame"
+    frame.fill.background()
+    frame.line.color.rgb = BLACK
+    frame.line.width = Pt(1)
+    frame.shadow.inherit = False
+    pad, row_h = 120000, 200000
+    gt = slide.shapes.add_table(len(lines), 3, Emu(x + pad), Emu(y + 70000), Emu(w - 2 * pad),
+                                Emu(row_h * len(lines)))
+    gt.name = "Algorithm 1"
+    tbl = gt.table
+    tblpr = tbl._tbl.tblPr
+    for attr in ("firstRow", "bandRow"):
+        tblpr.set(attr, "0")
+    sid = tblpr.find(qn("a:tableStyleId"))
+    if sid is None:
+        sid = tblpr.makeelement(qn("a:tableStyleId"), {})
+        tblpr.append(sid)
+    sid.text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"  # built-in "No Style, No Grid"
+    num_w, note_w = 420000, 1500000
+    tbl.columns[0].width = Emu(num_w)
+    tbl.columns[2].width = Emu(note_w)
+    tbl.columns[1].width = Emu(w - 2 * pad - num_w - note_w)
+
+    def put(cell, text, color=BLACK, italic=False, level=0):
+        cell.fill.background()
+        cell.margin_left, cell.margin_right = Emu(40000), Emu(20000)
+        cell.margin_top = cell.margin_bottom = Emu(0)
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        tf = cell.text_frame
+        tf.word_wrap = True
+        para = tf.paragraphs[0]
+        para.alignment = PP_ALIGN.LEFT
+        if level:
+            para._p.get_or_add_pPr().set("marL", str(330000 * level))
+        # an empty cell keeps the default 18 pt line height unless its end mark is sized too
+        end = para._p.get_or_add_endParaRPr()
+        end.set("sz", str(int(size * 100)))
+        for i, part in enumerate(text.split("**")):
+            if part:
+                r = para.add_run()
+                r.text = part
+                r.font.size = Pt(size)
+                r.font.name = "Calibri"
+                r.font.bold = i % 2 == 1
+                r.font.italic = italic
+                r.font.color.rgb = color
+
+    for i, (num, level, text, note) in enumerate(lines):
+        tbl.rows[i].height = Emu(row_h + (50000 if num is None else 0))
+        if num is None:
+            tbl.cell(i, 0).merge(tbl.cell(i, 2))
+            for j in (1, 2):
+                put(tbl.cell(i, j), "")
+            put(tbl.cell(i, 0), text)
+        else:
+            put(tbl.cell(i, 0), f"{num}:", color=GREY)
+            put(tbl.cell(i, 1), text, level=level)
+            put(tbl.cell(i, 2), note, color=GREY, italic=True)
+    return gt
+
+
 def box(slide, x, y, w, h, text, fill=LIGHT, line=NAVY, size=12, bold=False, color=BLACK,
         shape_type=MSO_SHAPE.ROUNDED_RECTANGLE):
     s = slide.shapes.add_shape(shape_type, Emu(x), Emu(y), Emu(w), Emu(h))
@@ -325,8 +436,9 @@ def main():
     recs, idx, ng = load()
     prs = Presentation(SRC)
     S = list(prs.slides)
-    (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_arch, s_alg, s_nov,
+    (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_arch, s_algo, s_alg, s_nov,
      s_out, s_full, s_notice, s_tools, s_time, s_ref1, s_ref2, s_ref3, s_end) = S
+    assert S.index(s_nov) + 1 == diagrams.NOVELTY_SLIDE, "the architecture legend names the novelty slide"
     for n, s in enumerate(S, 1):
         set_text(shape(s, "Text 0"), str(n))
 
@@ -414,7 +526,7 @@ def main():
                  f"full, annotated each PDF (method, data, results, gaps) and checked every record against "
                  f"its paper."),
     ], size=14)
-    add_table(s_lit, 640080, 2050000, 10881360, rows, [34, 7, 7, 52], size=11, row_h=400000)
+    add_table(s_lit, 640080, 2050000, 10881360, rows, [34, 7, 7, 52], size=12.5, row_h=400000)
 
     # 4. Problem statement
     set_bullets(shape(s_prob, "Text 2"), [
@@ -451,7 +563,7 @@ def main():
             r = recs.get(int(pid[1:]))
             names.append((r.get("method_name") if r and r.get("method_name") and len(r["method_name"]) < 14 else pid))
         gl.append([x["id"], x["gap"], ", ".join(names), DECK_OURS.get(x["id"], x["ours"])])
-    add_table(s_gaps, 640080, 1780000, 10881360, gl, [4, 36, 22, 38], size=10.5, row_h=640000,
+    add_table(s_gaps, 640080, 1780000, 10881360, gl, [4, 36, 22, 38], size=12, row_h=640000,
               fills=[LIGHT, LIGHT, LIGHT, None, None, None])
 
     # 6. Objectives
@@ -491,16 +603,23 @@ def main():
     ], size=14, space=4)
     dg = shape(s_meth, "Diagram Area")
     dg._element.getparent().remove(dg._element)
-    diagrams.to_slide(diagrams.packet_flowchart(), s_meth)
+    drawio_picture(s_meth, "flowchart", "Flowchart of Algorithm 1: what a sensor does with each packet")
 
     # 8. Proposed methodology: system architecture (full width)
     set_text(shape(s_arch, "Text 1"), "Proposed Methodology: System Architecture")
     for name in ("Text 2", "Diagram Area"):
         el = shape(s_arch, name)._element
         el.getparent().remove(el)
-    diagrams.to_slide(diagrams.architecture(), s_arch)
+    drawio_picture(s_arch, "architecture", "System architecture: sensor node layers, surface buoy and channel")
 
-    # 9. Proposed methodology: the estimator and why the retry
+    # 9. Proposed methodology: Algorithm 1 (the flowchart on slide 7 in pseudocode)
+    set_text(shape(s_algo, "Text 1"), "Proposed Methodology: Algorithm")
+    for name in ("Text 2", "Diagram Area"):
+        el = shape(s_algo, name)._element
+        el.getparent().remove(el)
+    algorithm_box(s_algo, 640080, 1250000, 10881360, 5100000, ALGORITHM)
+
+    # 10. Proposed methodology: the estimator and why the retry
     set_text(shape(s_alg, "Text 1"), "Proposed Methodology: Estimator and Analysis")
     body = shape(s_alg, "Text 2")
     body.width = Emu(5303520)
@@ -522,10 +641,9 @@ def main():
     x0, y0, W = dg.left, dg.top, dg.width
     dg._element.getparent().remove(dg._element)
     # worked example: sender S, candidates ranked 1..4, candidate 3 forwards first
-    ex = diagrams.estimator_example(x0 / 1e6, y0 / 1e6, W / 1e6)
-    diagrams.to_slide(ex, s_alg)
-    cy, ch = int(ex.nodes["r0"]["y"] * 1e6), int(ex.nodes["r0"]["h"] * 1e6)
-    t = s_alg.shapes.add_textbox(Emu(x0), Emu(cy + ch + 150000), Emu(W), Emu(1500000))
+    assert abs(x0 / 1e6 - diagrams.EST_AREA[0]) < 1e-4 and abs(y0 / 1e6 - diagrams.EST_AREA[1]) < 1e-4
+    pic = drawio_picture(s_alg, "estimator", "Worked example: one overheard forward updates three candidates")
+    t = s_alg.shapes.add_textbox(Emu(x0), Emu(pic.top + pic.height + 150000), Emu(W), Emu(1500000))
     t.text_frame.word_wrap = True
     for k, line in enumerate([
         "One overheard forward gives three updates and costs no extra bytes.",
@@ -542,27 +660,27 @@ def main():
         r.font.color.rgb = NAVY if k == 0 else BLACK
         p.space_after = Pt(4)
 
-    # 10. Proposed methodology: what is new (novelty check against all papers)
+    # 11. Proposed methodology: what is new (novelty check against all papers)
     set_text(shape(s_nov, "Text 1"), "Proposed Methodology: What Is New After the Survey")
     nb = shape(s_nov, "Text 2")
     nb.height = Emu(380000)
     set_bullets(nb, [("How we decided:", "we claim only what none of the surveyed papers does, and credit "
                                          "everything else to the paper it comes from.")], size=14)
-    rows = [["Contribution", "Closest prior work (* outside the 64-paper survey)", "Verdict"]]
+    rows = [["Contribution", f"Closest prior work ([{len(REFS) + 1}]–[{len(REFS) + len(OUTSIDE)}]: outside the 64-paper survey)", "Verdict"]]
     fills = []
 
     def short(name):
-        # outside-survey entries carry long labels in the JSON; show "Name year*" on the slide
+        # outside-survey entries carry long labels in the JSON; show "Name year [n]" on the slide
         if "outside survey" not in name:
             return name
         if name.startswith("kappa"):
-            return f"κ / β factors 2008–10 {c('kappa', 'beta')}*"
+            return f"κ / β factors 2008–10 {c('kappa', 'beta')}"
         if name.startswith("Link-correlation"):
-            return f"Link-correlation-aware OR 2012–15 {c('Basalamah', 'Wang')}*"
+            return f"Link-correlation-aware OR 2012–15 {c('Basalamah', 'Wang')}"
         year = re.search(r"(19|20)\d\d", name).group(0)
         base = name.split(" (")[0]
         keys = {"Cascading bandits": ("Cascading", "CombCascade"), "Noisy cascading bandits": ("Noisy",)}
-        return f"{base} {year} {c(*keys.get(base, (base,)))}*"
+        return f"{base} {year} {c(*keys.get(base, (base,)))}"
 
     for x in ng["contributions"]:
         prior = "; ".join(short(p[0]) for p in x["prior"])
@@ -572,7 +690,7 @@ def main():
     rows.append([[("N4. Delivery notices from the buoys", True),
                   "Most transmissions are copies of packets already delivered. The receiving buoy's notice "
                   "cancels them; on unseen seeds it beats QLFR's best curve at the same energy."],
-                 f"MORE 2007 {c('MORE')}*; DTN immunity 2008 {c('Immunity')}*; SurOpp 2016 {c('SurOpp')}*; "
+                 f"MORE 2007 {c('MORE')}; DTN immunity 2008 {c('Immunity')}; SurOpp 2016 {c('SurOpp')}; "
                  f"DBR {c('DBR')}",
                  ("New for underwater routing (3 papers to recheck)", True)])
     fills.append(GREEN)
@@ -580,7 +698,7 @@ def main():
         pri = []
         for w in x["why"]:
             mm = re.match(r"(P\d+ [\w-]+(?: / P\d+ [\w-]+)?)", w)
-            pri.append(mm.group(1) if mm else f"Li et al. 2018 {c('Li')}*; Naderi et al. 2026 {c('Naderi')}*")
+            pri.append(mm.group(1) if mm else f"Li et al. 2018 {c('Li')}; Naderi et al. 2026 {c('Naderi')}")
         name, desc = DECK_DROPPED.get(x["name"], (x["name"], x["kept_as"]))
         rows.append([[(name, True), desc], "; ".join(pri), ("Not ours (cited)", True)])
         fills.append(RED)
@@ -589,9 +707,9 @@ def main():
                  f"CARMA {c('CARMA')}; QELAR {c('QELAR')}; IR2P {c('IR2P')}; CAMP {c('CAMP')}",
                  ("Not ours (cited)", True)])
     fills.append(RED)
-    add_table(s_nov, 640080, 1700000, 10881360, rows, [44, 38, 18], size=10, row_h=640000, fills=fills)
+    add_table(s_nov, 640080, 1700000, 10881360, rows, [44, 38, 18], size=10.5, row_h=640000, fills=fills)
 
-    # 11. Expected outcomes
+    # 12. Expected outcomes
     body = shape(s_out, "Text 2")
     body.width = Emu(5600000)
     set_bullets(body, [
@@ -630,7 +748,7 @@ def main():
     r.font.italic = True
     r.font.color.rgb = GREY
 
-    # 12. Expected outcomes (continued): the full held-out test against the 2026 protocols
+    # 13. Expected outcomes (continued): the full held-out test against the 2026 protocols
     from results_table import full_runs, full_rows, paired
     d = full_runs()
     fr = {v: (label, ours, m) for v, label, ours, m in full_rows(d)}
@@ -697,7 +815,7 @@ def main():
     ], size=14, space=8)
     assert count(vs_q, -1) == 0, "the QLFR wording above assumes LAQR-E is never worse"
 
-    # 13. Expected outcomes (continued): delivery notices, held out on seeds 0-9
+    # 14. Expected outcomes (continued): delivery notices, held out on seeds 0-9
     from results_table import notice_results
     front, sm = notice_results()
     set_text(shape(s_notice, "Text 1"), "Expected Outcomes: Delivery Notices from the Buoys (New)")
@@ -735,22 +853,13 @@ def main():
     r.font.size = Pt(11)
     r.font.italic = True
     r.font.color.rgb = GREY
-    stats = [(f"{sm['cases']} of {sm['cases']}", "unseen cases with less sensor energy "
-                                                      f"({sm['energy'][0]:.2f}–{sm['energy'][1]:.2f}×)"),
-             (f"{sm['life'][0]:.2f}–{sm['life'][1]:.2f}×", "longer until the first sensor's battery dies"),
-             (f"+{lo:.0f} to +{hi:.0f}", "points above QLFR's best curve with the notice alone")]
-    assert all(e < 1 for e in sm["energy"]), "the first callout assumes energy fell in every case"
-    sw = 6900000 // 3
-    for i, (big, small) in enumerate(stats):
-        bx = box(s_notice, 640080 + i * sw + 40000, 4300000, sw - 80000, 1000000, big, fill=LIGHT, line=LIGHT,
-                 size=24, bold=True, color=NAVY)
-        lp = bx.text_frame.add_paragraph()
-        lp.alignment = PP_ALIGN.CENTER
-        lr = lp.add_run()
-        lr.text = small
-        lr.font.size = Pt(11)
-        lr.font.name = "Calibri"
-        lr.font.color.rgb = GREY
+    assert all(e < 1 for e in sm["energy"]), "the table says energy fell in every case"
+    vs = [["LAQR-E + notice against plain LAQR-E", "16 unseen cases"],
+          ["Sensor energy", f"{sm['energy'][0]:.2f}–{sm['energy'][1]:.2f}× (lower in all {sm['cases']})"],
+          ["Time until the first sensor's battery dies", f"{sm['life'][0]:.2f}–{sm['life'][1]:.2f}× longer"],
+          ["Delivery", f"higher in {sm['up']}, lower in {'none' if sm['down'] == 0 else sm['down']}"]]
+    assert sm["cases"] == 16
+    add_table(s_notice, 640080, 4420000, 6900000, vs, [55, 45], size=12, head_size=12, row_h=380000)
     body = shape(s_notice, "Text 2")
     body.left, body.width = Emu(7800000), Emu(3850000)
     set_bullets(body, [
@@ -761,11 +870,11 @@ def main():
         ("On 10 unseen seeds:", f"delivery up in {sm['up']} of {sm['cases']} cases and down in "
                                 f"{'none' if sm['down'] == 0 else sm['down']}. It is the only change in the "
                                 f"project that beats QLFR's best curve at the same energy."),
-        ("Known on land:", "stopping copies once delivered (MORE 2007*, DTN immunity 2008*). Ours: the "
-                           "measurement, the buoy notice and the link-estimator fix. * outside the 64-paper survey"),
+        ("Known on land:", f"stopping copies once delivered (MORE 2007 {c('MORE')}, DTN immunity 2008 "
+                           f"{c('Immunity')}). Ours: the measurement, the buoy notice and the link-estimator fix."),
     ], size=13, space=7)
 
-    # 14. Tools
+    # 15. Tools
     set_bullets(shape(s_tools, "Text 2"), [
         ("Hardware components:", "none. This is a simulation study and runs on a laptop."),
         ("Software and programming tools:", "C++17 for the ns-3 protocol code, Python 3 (NumPy, SciPy, "
@@ -779,15 +888,15 @@ def main():
         ("-", "The VIT library (myLOFT) for IEEE Xplore, ScienceDirect, SpringerLink and ACM papers."),
     ], size=15, space=6)
 
-    # 15. Timeline
+    # 16. Timeline
     tbl = None
     for sh in s_time.shapes:
         if sh.has_table:
             tbl = sh.table
     plan = [
-        ("Literature survey and problem identification (64 papers; base paper QLFR re-implemented)",
+        ("Literature survey and problem identification (64 papers; QLFR reproduced)",
          "Oct 2026 – Dec 2026", "Zeroth Review"),
-        ("Design and methodology finalisation (estimator, per-hop sizing, Theorems 1–2)",
+        ("Design and method finalisation (estimator, per-hop lists, Theorems 1–2)",
          "Dec 2026 – Jan 2027", "Review 1"),
         ("Implementation / development in ns-3 (LAQR-E and 7 baselines)", "Jan 2027 – Feb 2027", "Review 2"),
         ("Testing, validation and result analysis (held-out seeds, measured channels)",
@@ -828,9 +937,9 @@ def main():
     lr.font.size = Pt(13)
     lr.font.bold = True
     lr.font.color.rgb = NAVY
-    diagrams.to_slide(diagrams.plan_flowchart(), s_time)
+    drawio_picture(s_time, "plan", "How the work will run: survey, reproduce, design, tune, test, write")
 
-    # 16-18. References (IEEE)
+    # 17-19. References (IEEE)
     refs = []
     for k, r in enumerate(REFS, 1):
         if isinstance(r, tuple):
@@ -850,12 +959,12 @@ def main():
             ppr.set("marL", "0")
             ppr.set("indent", "0")
     set_text(shape(s_ref2, "Text 1"), "References (continued)")
-    set_text(shape(s_ref3, "Text 1"), "References: Work Outside the 64-Paper Survey (*)")
+    set_text(shape(s_ref3, "Text 1"), "References: Work Outside the 64-Paper Survey")
     for s in (s_ref1, s_ref2):
         set_text(shape(s, "Text 3"), "Full survey (64 papers, IEEE format) in the Review 0 report and "
                                      "literature_survey_v3.xlsx.")
-    set_text(shape(s_ref3, "Text 3"), "Cited on the slides with *. Learning-to-rank, land-network and DTN work "
-                                      "that we compare against or build on.")
+    set_text(shape(s_ref3, "Text 3"), "Learning-to-rank, land-network and DTN work that we compare against or "
+                                      "build on.")
     # every reference listed must be cited on the slides (template rule)
     deck_text = "\n".join(sh.text_frame.text for s in prs.slides if s not in (s_ref1, s_ref2, s_ref3)
                           for sh in s.shapes if sh.has_text_frame)
