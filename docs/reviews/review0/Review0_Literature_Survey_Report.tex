@@ -239,6 +239,7 @@ G6 & Weak, non-\allowbreak{}reproducible evaluation: small static networks, old 
 \item \textbf{One implicit-ACK retransmission} with a randomised timeout, routing state carried in data headers, beacons every second round.
 \item \textbf{Duplicate control}: audibility gating (a candidate that cannot hear its better-ranked peers declines, released by the sender's retry) and progress memory (ignore copies already heard further ahead).
 \item \textbf{Delivery notice from the receiving buoy.} The buoy that first receives a packet broadcasts a short notice, 12\,dB louder (buoys are powered). Sensors that hear it cancel the remaining copies and retries of that packet, and the estimator ignores a hop silenced by a notice.
+\item \textbf{Free sonar} (N5, Section~\ref{sec:sonar}). The forward a sender already waits for comes back after a fixed, rank-set wait, so it is a two-way range on the sender's own clock; the notice gives a range to a buoy with GPS. Sensors are placed from these ranges with no extra packet or byte.
 \end{enumerate}
 Figure~\ref{fig:arch} shows where these parts sit, Algorithm~\ref{alg:laqre} gives the steps for each packet, Figure~\ref{fig:flow} draws them as a flowchart and Figure~\ref{fig:est} works one example of the estimator.
 
@@ -315,6 +316,37 @@ LAQR-\allowbreak{}E + memory + 2 retries + notice & \textbf{+10.3} & \textbf{+14
 Against plain LAQR-E in all 16 cases, the notice brings sensor energy to 0.70--0.93$\times$, the time until the first sensor's battery dies to 1.14--1.66$\times$, and delivery is higher in 12 cases and lower in none. It is the only change in the project that beats QLFR's best curve at the same energy.
 
 
+\subsection{Free sonar (N5): positions from the routing traffic}\label{sec:sonar}
+In holding-time anypath (DBR, QLFR, LAQR-E) the candidate of rank $m$ forwards a packet exactly $k\,m$ after it decodes it, and the sender already listens for that forward to learn whether the hop worked. The time between its own send $t_0$ and the forward it hears $t_1$ is therefore a two-way travel time with a known turnaround:
+\[ d = \frac{c}{2}\,\bigl(t_1 - t_0 - k\,m - 2T\bigr), \]
+with $c$ the sound speed and $T$ the packet airtime (26.4\,ms). Both times are on the sender's own clock, so no clock synchronisation is needed, and no packet or byte is added. The buoy's delivery notice (N4) leaves 1\,ms after decoding and names the node whose copy it decoded, so the sender also gets a range to a buoy, which knows its position by GPS (Figure~\ref{fig:sonar}).
+\begin{figure}[htbp]\centering
+\includegraphics{report_sonar.pdf}
+\caption{Free sonar. Top: a forward echo gives a range to a neighbour. Bottom: a notice echo gives a range to a buoy. Shaded: the range the sender computes; nothing is sent for it.}\label{fig:sonar}
+\end{figure}
+The sender keeps the first echo from each listed candidate that comes from a first transmission (attempt field 0), arrives before its own next attempt and gives a range between 0 and its longest decoded link. ns-3 times packets exactly, so we add what a real modem gets wrong: detection lateness drawn from the channel impulse responses of the measured sea-trial recordings (strongest minus first arrival), turnaround jitter and a common sound-speed error. \emph{Measured}: the two recordings closest to our 50--300\,m links (green, purple\_5), 0.1\,ms jitter, $\pm$1\% sound speed, 0.5\,m depth sensor, 3\,m buoy GPS. \emph{Pessimistic}: all five recordings up to 14\,km, 1\,ms, $\pm$2\%, 1\,m, 5\,m. Sensors are placed by robust least squares on the median range of each pair (depth from a pressure sensor; only the two horizontal coordinates are unknown) and are reported only with four or more ranged partners whose ranges fit. All settings were fixed on development seeds 101--103.
+
+\textbf{Held-out result (seeds 0--9).} LAQR-E + notice, 300 nodes, 5 sources, Rician $K=9$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+ & Moored (0\,m/s) & Moving (3\,m/s) \\\midrule
+Ranges a sender keeps, per run & 1{,}666 & 2{,}023 \\
+of which forward / notice echoes & 1{,}443 / 223 & 1{,}807 / 216 \\
+True ranges (caused by the sender's own copy) & 96.0\% & 95.7\% \\
+Range error, ns-3 timing & $<$1\,$\mu$m & $<$1\,$\mu$m \\
+Range error, measured channels (median / 90\%) & 1.6 / 2.5\,m & 1.6 / 2.4\,m \\
+Range error, pessimistic (median / 90\%) & 4.1 / 15.9\,m & 4.0 / 16.0\,m \\
+Sensors with a range (of 300) / to a buoy & 235 / 62 & 293 / 100 \\
+Sensors placed without GPS, measured channels & 178, median 6.2\,m (4.8--8.8) & not tried \\
+Same ranges from separate pings & +83\% transmissions & +83\% transmissions \\
+\bottomrule\end{tabular}\end{center}
+\begin{figure}[htbp]\centering
+\includegraphics{../../../ns3_port/results/free_sonar.pdf}
+\caption{Free sonar, held-out seeds 0--9 pooled. (a) Range error of the echoes a sender keeps. (b) Position error of the moored sensors placed without GPS. With measured-channel timing 75\% of placed sensors are within 10\,m.}\label{fig:sonarcdf}
+\end{figure}
+\textbf{Limits.} Simulation only: real modems add their own timing (DSP queues, wake-up), which the 0.1 and 1\,ms jitter cases bracket but do not replace. Sound speed must be known to about 1\%. Coverage follows the traffic: about 65 of 300 moored sensors never send or forward and get no range. Moving sensors get ranges but no positions (tracking over rounds was not tried). About 1 in 4 placed sensors is more than 10\,m off, from mirror flips where few ranged links hold the network together.
+
+
 \subsection{Novelty: what we claim and what we do not}\label{sec:novelty}
 After reading every paper we keep only the contributions that no surveyed paper already makes.
 
@@ -333,6 +365,11 @@ After reading every paper we keep only the contributions that no surveyed paper 
 \textbf{Closest prior work}\begin{itemize}\item \textbf{ExOR (Biswas and Morris, SIGCOMM 2005; outside survey)}: The batch map tells forwarders which packets the destination already has. Terrestrial, batch-\allowbreak{}based.\item \textbf{MORE (Chachulski et al., SIGCOMM 2007; outside survey)}: The destination's batch acknowledgement stops the forwarders of a coded batch. Terrestrial.\item \textbf{DTN immunity (Mundur et al., MILCOM 2008; outside survey)}: 'Delivered' records spread through the network and purge buffered copies. Delay-\allowbreak{}tolerant networks.\item \textbf{SurOpp (Liu et al., WUWNet 2016; outside survey)}: Buoys use their radio link to coordinate forwarding among surface candidates. No notice to sensors.\item \textbf{P31 DBR (2008)}: A held copy is cancelled on overhearing a shallower forward: hop-\allowbreak{}local only.\end{itemize}
 \textbf{Why it is still new}\begin{itemize}\item No surveyed paper measures dead copies or sends a per-\allowbreak{}packet acoustic notice from the sink\item It uses two facts specific to this setting: the sinks are powered, so the notice can be louder, and the copy flood is slower than sound\item The censoring rule keeps the link estimator (N1) consistent with the notices\end{itemize}
 \textit{Not claimed:} Stopping forwarding once the destination has the data, in general (ExOR, MORE, DTN immunity).
+\begin{center}\colorbox{keep}{\parbox{0.96\textwidth}{\textbf{N5. Free sonar: ranges from the routing echoes} \hfill \textit{KEPT (new as a mechanism; simulation only)}}}\end{center}
+\textbf{Claim}\begin{itemize}\item In holding-\allowbreak{}time anypath, candidate m forwards exactly k$\times$m after decoding. The sender already listens for that forward, so send-\allowbreak{}to-\allowbreak{}echo time is a two-\allowbreak{}way travel time with a known turnaround: d = c(t1 -\allowbreak{} t0 -\allowbreak{} k$\times$m -\allowbreak{} 2T)/\allowbreak{}2. Both times are on the sender's own clock\item The buoy's delivery notice (N4) leaves 1 ms after decoding and names the node whose copy it decoded, so the same trick gives a range to a GPS anchor\item Held out (seeds 0-\allowbreak{}9, 300 nodes, moored): 1,666 ranges per run with no extra packet or byte; 96\% are true ranges; range error 1.6 m median under timing errors measured on sea-\allowbreak{}trial channels; 178 of 300 sensors placed without GPS, median error 6.2 m. Separate two-\allowbreak{}way pings for the same ranges: +83\% transmissions\end{itemize}
+\textbf{Closest prior work}\begin{itemize}\item \textbf{UPS (Cheng et al., IEEE TVT 2008; outside survey)}: Sensors place themselves from time differences of beacons sent by four anchors. Dedicated beacons.\item \textbf{Walls and Eustice (WUWNet 2015; outside survey)}: One-\allowbreak{}way travel-\allowbreak{}time ranging from modem packets. Needs synchronised clocks.\item \textbf{Montanari, Campagnaro and Zorzi (Computer Networks 2024; outside survey)}: Ranging entries carried inside data packets to cut overhead. Adds bytes and timestamps.\item \textbf{DV-\allowbreak{}distance (Niculescu and Nath, GLOBECOM 2001; outside survey)}: Distance to anchors along chains of ranged links. We use it only to start the solver.\end{itemize}
+\textbf{Why it is still new}\begin{itemize}\item No paper we found reads ranges from the holding-\allowbreak{}time forwards of DBR-\allowbreak{}style routing (IEEE, ACM and Elsevier, web search, December 2026; not exhaustive)\item The turnaround is fixed by the protocol (rank times k), so nothing is added to any packet and no node keeps time for another\item The notice turns the routing acknowledgement into a range to a GPS anchor\end{itemize}
+\textit{Not claimed:} Acoustic ranging, anchor-\allowbreak{}based positioning or ranging inside data packets in general.
 \begin{center}\colorbox{drop}{\parbox{0.96\textwidth}{\textbf{Adaptive (per-\allowbreak{}hop) forwarder count to a reliability target} \hfill \textit{NOT CLAIMED as new}}}\end{center}
 \begin{itemize}\item P15 BGOR (2025) sizes each hop's relay set to 1 -\allowbreak{} prod(1 -\allowbreak{} p) \textgreater{}= 0.9\item P09 CARMA (2019) learns relay-\allowbreak{}set size per retransmission attempt\item P10 CAMP (2025) and P17 ORDT (2023) size paths/\allowbreak{}forwarders to a reliability target\item Outside the survey: Li et al. 2018 (vehicular), Naderi et al. 2026 (Q-\allowbreak{}learning set size)\end{itemize}
 \textit{Kept as:} A mechanism of LAQR-\allowbreak{}E, driven by N1's estimates; our measurement shows no hop-\allowbreak{}local rule beats the best fixed length, which N2 explains.
@@ -347,6 +384,7 @@ Figure~\ref{fig:plan} shows how the work runs: settings are tuned on development
 \end{figure}
 \begin{itemize}
 \item Recheck N4 against the full text of SurOpp (2016), TSOR (2021) and an IEEE COMST 2021 survey.
+\item Free sonar (N5): test the echo timing on real acoustic modems in a tank or harbour, and track moving sensors over rounds.
 \item Obtain and read P36 and P51 (both reference-only).
 \item Extend the baseline set where code or full specification allows (CARMA, BGOR).
 \item Submit the journal paper (aiming at IEEE IoT Journal or IEEE TMC) and write the project report.

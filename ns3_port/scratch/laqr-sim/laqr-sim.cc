@@ -42,8 +42,10 @@
 #include <memory>
 #include <random>
 #include <set>
+#include <sstream>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 using namespace ns3;
@@ -64,19 +66,46 @@ using namespace ns3;
 class UanPropModelThorpFading : public UanPropModelThorp
 {
   public:
-    UanPropModelThorpFading(double k, double shadowDb, double roundS, uint32_t seed)
+    UanPropModelThorpFading(double k,
+                            double shadowDb,
+                            double roundS,
+                            uint32_t seed,
+                            const std::vector<std::vector<float>>* trace = nullptr,
+                            double traceFs = 0)
         : m_k(k),
           m_shadowDb(shadowDb),
           m_roundS(roundS),
           m_seed(seed),
-          m_rng(seed * 2654435761u + 97u)
+          m_rng(seed * 2654435761u + 97u),
+          m_trace(trace),
+          m_traceFs(traceFs)
     {
     }
 
     double GetPathLossDb(Ptr<MobilityModel> a, Ptr<MobilityModel> b, UanTxMode mode) override
     {
         double loss = UanPropModelThorp::GetPathLossDb(a, b, mode);
-        if (m_k >= 0)
+        if (m_trace)
+        {
+            // measured fading replayed in time (--fadeTrace): each link (both directions) gets its own
+            // hydrophone and time offset in the recording, then follows the recorded gain as the
+            // simulation clock runs, wrapping at the end of the recording
+            uint32_t i = a->GetObject<Node>()->GetId(), j = b->GetObject<Node>()->GetId();
+            uint64_t key = (uint64_t(std::min(i, j)) << 32) | std::max(i, j);
+            auto it = m_link.find(key);
+            if (it == m_link.end())
+            {
+                std::mt19937_64 h(key * 0x9E3779B97F4A7C15ull + m_seed * 7919ull + 13ull);
+                uint64_t c = h() % m_trace->size();
+                it = m_link.emplace(key, std::make_pair(c, h() % (*m_trace)[c].size())).first;
+            }
+            const auto& col = (*m_trace)[it->second.first];
+            uint64_t off = it->second.second;
+            auto at = uint64_t(Simulator::Now().GetSeconds() * m_traceFs);
+            double g = std::max(double(col[(off + at) % col.size()]), 1e-6);
+            loss -= 10.0 * std::log10(g);
+        }
+        else if (m_k >= 0)
         {
             // Rician: h = sqrt(K/(K+1)) + sqrt(1/(K+1)) * CN(0,1); g = |h|^2, E[g] = 1
             std::normal_distribution<double> n01(0.0, 1.0);
@@ -102,7 +131,40 @@ class UanPropModelThorpFading : public UanPropModelThorp
     double m_k, m_shadowDb, m_roundS;
     uint32_t m_seed;
     std::mt19937 m_rng;
+    const std::vector<std::vector<float>>* m_trace;
+    double m_traceFs;
+    std::unordered_map<uint64_t, std::pair<uint64_t, uint64_t>> m_link; // link -> (hydrophone, offset)
 };
+
+/** Measured gain over time, one column per hydrophone (data/uwa_channels_sample/<site>_wideband_gain.csv:
+ * time_s, hydrophone_1, ...; each column divided by its mean). Returns the sampling rate. */
+static double
+LoadFadeTrace(const std::string& path, std::vector<std::vector<float>>& cols)
+{
+    std::ifstream f(path);
+    NS_ABORT_MSG_IF(!f, "cannot open --fadeTrace " << path);
+    std::string line;
+    std::getline(f, line); // header
+    std::vector<double> t;
+    while (std::getline(f, line))
+    {
+        std::stringstream ss(line);
+        std::string cell;
+        std::getline(ss, cell, ',');
+        t.push_back(std::stod(cell));
+        size_t c = 0;
+        while (std::getline(ss, cell, ','))
+        {
+            if (cols.size() <= c)
+            {
+                cols.emplace_back();
+            }
+            cols[c++].push_back(std::stof(cell));
+        }
+    }
+    NS_ABORT_MSG_IF(t.size() < 2 || cols.empty(), "empty --fadeTrace " << path);
+    return double(t.size() - 1) / (t.back() - t.front());
+}
 
 // ------------------------------------------------------------------------------------------ header
 class LaqrHeader : public Header
@@ -235,6 +297,7 @@ struct Params
     // Fading channel (off by default): Rician factor K (< 0: no small-scale fading; 0: Rayleigh)
     // and log-normal shadowing sigma in dB (0: none). See UanPropModelThorpFading.
     double fadingK{-1}, shadowDb{0};
+    std::string fadeTrace{""}; // measured gain series replayed per link (overrides fadingK)
     // Data-driven beacon suppression (LAQR-E+S): > 0 makes a node skip a scheduled beacon if it has
     // sent a data packet within the last suppressHello rounds (1 = this round only), because that
     // packet already refreshed its neighbours' entries. Busy relays stop beaconing; quiet nodes
@@ -403,9 +466,21 @@ struct Params
 };
 
 /** Thorp, or Thorp plus fading when --fadingK >= 0 or --shadowDb > 0. */
+static std::vector<std::vector<float>> g_fadeTrace;
+static double g_fadeFs = 0;
+
 static Ptr<UanPropModel>
 MakePropModel(const Params& P)
 {
+    if (!P.fadeTrace.empty())
+    {
+        if (g_fadeTrace.empty())
+        {
+            g_fadeFs = LoadFadeTrace(P.fadeTrace, g_fadeTrace);
+        }
+        return CreateObject<UanPropModelThorpFading>(-1.0, P.shadowDb, P.roundS, P.seed, &g_fadeTrace,
+                                                     g_fadeFs);
+    }
     if (P.fadingK < 0 && P.shadowDb <= 0)
     {
         return CreateObject<UanPropModelThorp>();
@@ -810,7 +885,7 @@ class LaqrSim
     void T2Receive(uint32_t j, uint32_t s, uint64_t key, const LaqrHeader& h);
     void T2Fire(uint32_t j, uint64_t key, uint32_t s);
     void T2SendFib(uint32_t j, uint64_t key, uint32_t hopSender);
-    void SendNotice(uint32_t k, uint64_t key);
+    void SendNotice(uint32_t k, uint64_t key, uint32_t via);
     bool Gone(uint32_t i, uint64_t key);
     uint32_t noticeTx{0}, noticeRx{0}, goneDrops{0}, noticeCensored{0};
     void T2Check(uint32_t i, uint64_t key);
@@ -858,16 +933,25 @@ LaqrSim::Build()
         // model link quality for the two 2026 baselines: same Thorp loss and noise as the channel
         thorp = CreateObject<UanPropModelThorp>();
         noise = CreateObject<UanNoiseModelDefault>();
-        if (P.fadingK >= 0 || P.shadowDb > 0)
+        if (P.fadingK >= 0 || P.shadowDb > 0 || !P.fadeTrace.empty())
         {
             // a fixed sample of the channel's gain distribution (separate stream: nothing else
             // changes), so LinkP is the true mean reception rate under fading and shadowing
             std::mt19937 fr(P.seed * 48271u + 5u);
             std::normal_distribution<double> n01(0.0, 1.0);
             fadeDb.assign(256, 0.0);
+            if (!P.fadeTrace.empty() && g_fadeTrace.empty())
+            {
+                g_fadeFs = LoadFadeTrace(P.fadeTrace, g_fadeTrace);
+            }
             for (double& f : fadeDb)
             {
-                if (P.fadingK >= 0)
+                if (!P.fadeTrace.empty())
+                {
+                    const auto& col = g_fadeTrace[fr() % g_fadeTrace.size()];
+                    f += 10.0 * std::log10(std::max(double(col[fr() % col.size()]), 1e-6));
+                }
+                else if (P.fadingK >= 0)
                 {
                     double los = std::sqrt(P.fadingK / (P.fadingK + 1.0));
                     double sc = std::sqrt(1.0 / (2.0 * (P.fadingK + 1.0)));
@@ -992,6 +1076,7 @@ LaqrSim::Build()
     if (!P.trace.empty())
     {
         tr.open(P.trace);
+        tr.precision(12); // event times to the microsecond and better (ranging from the trace)
         if (P.realtime)
         {
             tr << std::unitbuf; // flush every event so the live viewer sees it immediately
@@ -1000,8 +1085,8 @@ LaqrSim::Build()
            << " seed=" << P.seed << " area=" << P.area << " R=" << P.R << " roundS=" << P.roundS
            << " ackMode=" << P.ackMode << " rho=" << P.rho << " retx=" << P.retx << "\n";
         tr << "# N,id,role,x,y,z | P,t,id,x,y,z | T,t,id,isData,src,pktId,listLen | G,t,src,pktId "
-              "| D,t,sink,src,pktId,delay | L,t,id,src,pktId,cand1;cand2;... | R,t,rx,tx,src,pktId"
-              " | E,t,id,joulesLeft\n";
+              "| D,t,sink,src,pktId,delay | L,t,id,src,pktId,cand1;cand2;... | R,t,rx,tx,src,pktId,attempt"
+              " | E,t,id,joulesLeft | K,t,sink,src,pktId | Q,t,rx,sink,src,pktId,via\n";
         for (uint32_t i = 0; i < N; ++i)
         {
             Vector v = S[i].mob->GetPosition();
@@ -1669,6 +1754,11 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     {
         uint64_t gk = (uint64_t(h.src) << 32) | h.pktId;
         noticeRx++;
+        if (tr.is_open())
+        {
+            tr << "Q," << Now() << "," << j << "," << s << "," << h.src << "," << h.pktId << "," << h.txseq
+               << "\n"; // j heard sink s's notice for a copy it decoded from node txseq
+        }
         if (S[j].gone.insert(gk).second)
         {
             auto hit = S[j].held.find(gk);
@@ -1759,7 +1849,8 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     uint64_t key = (uint64_t(h.src) << 32) | h.pktId;
     if (tr.is_open())
     {
-        tr << "R," << Now() << "," << j << "," << s << "," << h.src << "," << h.pktId << "\n"; // j decoded s's copy
+        tr << "R," << Now() << "," << j << "," << s << "," << h.src << "," << h.pktId << "," << int(h.attempt)
+           << "\n"; // j decoded s's copy (attempt: 0 = first transmission of this copy)
     }
     bool behind = HeardAhead(j, s, key, h.depth);
     if (P.ackMode >= 3)
@@ -1806,7 +1897,8 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
                                         &LaqrSim::SendNotice,
                                         this,
                                         j,
-                                        key);
+                                        key,
+                                        s);
                 }
             }
             else if (P.notice == 2)
@@ -1824,7 +1916,8 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
                                                 &LaqrSim::SendNotice,
                                                 this,
                                                 k,
-                                                key);
+                                                key,
+                                                k == j ? s : UINT32_MAX);
                         }
                     }
                 }
@@ -3061,12 +3154,15 @@ LaqrSim::Gone(uint32_t i, uint64_t key)
 }
 
 void
-LaqrSim::SendNotice(uint32_t k, uint64_t key)
+LaqrSim::SendNotice(uint32_t k, uint64_t key, uint32_t via)
 {
-    // a 30-byte header-only packet (type 3) carrying the delivered packet's id, sent by sink k
+    // a 30-byte header-only packet (type 3) carrying the delivered packet's id, sent by sink k. The
+    // sequence field, unused by notices, names the node whose copy the sink decoded (same size; read
+    // only by the free-sonar ranging, scripts/free_sonar.py)
     LaqrHeader h;
     h.type = 3;
     h.sender = k;
+    h.txseq = via;
     h.src = uint32_t(key >> 32);
     h.pktId = uint32_t(key & 0xffffffffu);
     h.depth = Depth(k);
@@ -3425,6 +3521,10 @@ main(int argc, char* argv[])
     cmd.AddValue("shadowDb",
                  "log-normal shadowing sigma, dB, per link and round (0: off)",
                  P.shadowDb);
+    cmd.AddValue("fadeTrace",
+                 "replay a measured gain series (CSV: time_s, hydrophone columns) per link; overrides "
+                 "--fadingK",
+                 P.fadeTrace);
     cmd.AddValue("drainW", "drain-aware ranking weight (0 = off)", P.drainW);
     cmd.AddValue("rho", "LAQR per-hop reliability target", P.rho);
     cmd.AddValue("wLq", "LAQR link-quality weight", P.wLq);

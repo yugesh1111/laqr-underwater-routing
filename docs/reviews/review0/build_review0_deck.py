@@ -125,6 +125,14 @@ OUTSIDE = [
     ("SurOpp", "M. Liu, F. Ji, Q. Guan, H. Yu, F. Chen, and G. Wei, “On-surface wireless-assisted opportunistic "
                "routing for underwater sensor networks,” in Proc. ACM WUWNet, 2016, pp. 1–5, "
                "doi: 10.1145/2999504.3001102."),
+    ("UPS", "X. Cheng, H. Shu, Q. Liang, and D. H.-C. Du, “Silent positioning in underwater acoustic sensor "
+            "networks,” IEEE Trans. Veh. Technol., vol. 57, no. 3, pp. 1756–1766, May 2008, "
+            "doi: 10.1109/TVT.2007.912142."),
+    ("Walls", "J. M. Walls and R. M. Eustice, “An architecture for cooperative localization in underwater acoustic "
+              "networks,” in Proc. ACM WUWNet, 2015, doi: 10.1145/2831296.2831335."),
+    ("Montanari", "A. Montanari, F. Campagnaro, and M. Zorzi, “An adaptive MAC-agnostic ranging scheme for "
+                  "underwater acoustic mobile networks,” Computer Networks, vol. 247, Art. no. 110430, 2024, "
+                  "doi: 10.1016/j.comnet.2024.110430."),
 ]
 CITE = {name: i + 1 for i, r in enumerate(REFS) if isinstance(r, tuple) for name in [r[1]]}
 CITE.update({name: len(REFS) + i + 1 for i, (name, _) in enumerate(OUTSIDE)})
@@ -437,7 +445,7 @@ def main():
     prs = Presentation(SRC)
     S = list(prs.slides)
     (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_arch, s_algo, s_alg, s_nov,
-     s_out, s_full, s_notice, s_tools, s_time, s_ref1, s_ref2, s_ref3, s_end) = S
+     s_out, s_full, s_notice, s_sonar, s_replay, s_tools, s_time, s_ref1, s_ref2, s_ref3, s_end) = S
     assert S.index(s_nov) + 1 == diagrams.NOVELTY_SLIDE, "the architecture legend names the novelty slide"
     for n, s in enumerate(S, 1):
         set_text(shape(s, "Text 0"), str(n))
@@ -694,6 +702,13 @@ def main():
                  f"DBR {c('DBR')}",
                  ("New for underwater routing (3 papers to recheck)", True)])
     fills.append(GREEN)
+    rows.append([[("N5. Free sonar: ranges from the routing echoes", True),
+                  "The holding time fixes when a listed node forwards, so the forward the sender already listens "
+                  "for gives it a range. No clock sync, no extra packet or byte."],
+                 f"UPS 2008 {c('UPS')}; Walls and Eustice 2015 {c('Walls')}; Montanari et al. 2024 "
+                 f"{c('Montanari')}",
+                 ("New (simulation only)", True)])
+    fills.append(GREEN)
     for x in ng["dropped"]:
         pri = []
         for w in x["why"]:
@@ -707,7 +722,7 @@ def main():
                  f"CARMA {c('CARMA')}; QELAR {c('QELAR')}; IR2P {c('IR2P')}; CAMP {c('CAMP')}",
                  ("Not ours (cited)", True)])
     fills.append(RED)
-    add_table(s_nov, 640080, 1700000, 10881360, rows, [44, 38, 18], size=10.5, row_h=640000, fills=fills)
+    add_table(s_nov, 640080, 1700000, 10881360, rows, [44, 38, 18], size=10.5, row_h=560000, fills=fills)
 
     # 12. Expected outcomes
     body = shape(s_out, "Text 2")
@@ -874,7 +889,108 @@ def main():
                            f"{c('Immunity')}). Ours: the measurement, the buoy notice and the link-estimator fix."),
     ], size=13, space=7)
 
-    # 15. Tools
+    # 15. Expected outcomes (continued): free sonar (N5), held out on seeds 0-9
+    from results_table import sonar_results
+    so = sonar_results()
+    st, mv = so[0], so[3]
+    set_text(shape(s_sonar, "Text 1"), "Expected Outcomes: Free Sonar from Routing Traffic (N5)")
+    drawio_picture(s_sonar, "sonar", "Two rows of four boxes. Forward echo: sender i sends at t0; listed node c_m "
+                                     "holds the packet for k times m; c_m forwards and i hears it at t1; range "
+                                     "d = c (t1 - t0 - k m - 2T) / 2. Notice echo: the buoy decodes i's copy, "
+                                     "sends the notice 1 ms later naming i, i hears it at t1, range to the buoy.")
+    fmt = lambda x: f"{x:,.0f}"
+    res = [["Held out: 10 unseen seeds, 300 nodes", "Moored", "Moving 3 m/s"],
+           ["Ranges per run (extra packets: 0)", fmt(st["ranges"]), fmt(mv["ranges"])],
+           ["Echoes that are true ranges", f"{100 * st['clean']:.0f}%", f"{100 * mv['clean']:.0f}%"],
+           ["Range error on measured sea channels (median / 90%)",
+            f"{st['measured']['range_p50']:.1f} / {st['measured']['range_p90']:.1f} m",
+            f"{mv['measured']['range_p50']:.1f} / {mv['measured']['range_p90']:.1f} m"],
+           ["Sensors with a range (with a buoy range)", f"{st['ranged']:.0f} ({st['buoy']:.0f})",
+            f"{mv['ranged']:.0f} ({mv['buoy']:.0f})"],
+           ["Sensors placed without GPS (median error)",
+            f"{st['localized']:.0f} ({st['measured']['loc_p50']:.1f} m)", "not tried"]]
+    rh = 330000
+    add_table(s_sonar, 640080, 3760000, 6900000, res, [58, 21, 21], size=11.5, head_size=11, row_h=rh,
+              fills=[None] * (len(res) - 1))
+    cap = s_sonar.shapes.add_textbox(Emu(640080), Emu(3760000 + len(res) * rh + 80000), Emu(6900000), Emu(600000))
+    cap.text_frame.word_wrap = True
+    r = cap.text_frame.paragraphs[0].add_run()
+    r.text = (f"LAQR-E + notice, Rician K = 9, 5 sources, settings fixed on seeds 101–103. Measured channels: the "
+              f"late arrival of a peak detector on the two short-range recordings (0.27 and 1 km), 0.1 ms modem "
+              f"jitter, sound speed known to 1%. Placing: depth from a pressure sensor, buoys by GPS.")
+    r.font.size = Pt(11)
+    r.font.italic = True
+    r.font.color.rgb = GREY
+    body = shape(s_sonar, "Text 2")
+    body.left, body.width = Emu(7800000), Emu(3850000)
+    set_bullets(body, [
+        ("The idea:", "a listed node forwards exactly k·m after it hears the packet, and the sender already "
+                      "listens for that forward. So the delay gives the distance. The buoy's notice does the "
+                      "same with a node that has GPS."),
+        ("Cost:", f"nothing. The same ranges from separate pings would add {100 * st['dedicated']:.0f}% to the "
+                  f"data transmissions."),
+        ("Before us:", f"positions from anchor beacons {c('UPS')}, ranges from synchronised clocks {c('Walls')} or "
+                       f"from ranging fields added to data packets {c('Montanari')}. Ours needs none of these."),
+        ("Limits:", f"simulation only. 1 in {1 / (1 - st['within10']):.0f} placed sensors is more than 10 m off "
+                    f"(mirror flips where few links exist). Moving nodes get ranges, positions not yet tried."),
+    ], size=12.5, space=6)
+
+    # 16. Expected outcomes (continued): measured channels replayed, held out on seeds 0-9
+    from results_table import replay_results, REPLAY, SITES
+    rmean, rpair = replay_results()
+    set_text(shape(s_replay, "Text 1"), "Expected Outcomes: Replaying Measured Sea Channels (7 Sites)")
+    src = 5 if 5 in rmean else (min(rmean) if rmean else None)
+    body = shape(s_replay, "Text 2")
+    body.left, body.width = Emu(7800000), Emu(3850000)
+    bl = [("What changed:", "before, fading was drawn anew for every packet (Rician K = 9, the worst measured "
+                            "hydrophone). Now each link replays the gain recorded at sea, so a fade lasts as long "
+                            "as it did there and a retry can meet the same fade."),
+          ("Data:", f"Underwater Acoustic Channel Library {c('UWA')}: 7 recordings, 0.1 to 14 km. Frozen "
+                    f"settings, no tuning.")]
+    if src is not None:
+        m, pr = rmean[src], rpair[src]
+        done = [site for site, _ in SITES if (site, "qlfr") in m]
+        nd = len(done)
+        res = [["Delivery, " + f"{src} sources, 300 nodes"] + [lab for _, lab in REPLAY]]
+        for site, where in SITES:
+            row = [where]
+            if site in done:
+                best = max(m[(site, v)][0] for v, _ in REPLAY)
+                row += [(f"{m[(site, v)][0]:.2f}", m[(site, v)][0] == best) for v, _ in REPLAY]
+            else:
+                row += ["running"] + [""] * (len(REPLAY) - 1)
+            res.append(row)
+        add_table(s_replay, 640080, 1325880, 6900000, res, [25, 13, 15, 13, 16, 18], size=11.5, head_size=10,
+                  row_h=360000)
+        n_q = [pr[(site, "laqr_e_n", "qlfr")] for site in done]
+        n_r = [pr[(site, "laqr_e_n", "qlfr_r")] for site in done]
+        up_q = sum(1 for dp, ci, _ in n_q if dp - ci > 0)
+        up_r = sum(1 for dp, ci, _ in n_r if dp - ci > 0)
+        dn = sum(1 for dp, ci, _ in n_q + n_r if dp + ci < 0)
+        eq = [e for *_, e in n_q]
+        def span(xs, f, sep):
+            lo, hi = f.format(min(xs)), f.format(max(xs))
+            return lo if lo == hi else lo + sep + hi
+        er = [e for *_, e in n_r]
+        vs = [[f"LAQR-E + notice against ({nd} of 7 sites done)", "QLFR", "QLFR + retry"],
+              ["Delivery (points)", span([x[0] for x in n_q], "{:+.1f}", " to "),
+               span([x[0] for x in n_r], "{:+.1f}", " to ")],
+              ["Sites where it is higher (95% interval)", f"{up_q} of {nd}", f"{up_r} of {nd}"],
+              ["Sensor energy", span(eq, "{:.2f}", "–") + "×", span(er, "{:.2f}", "–") + "×"]]
+        add_table(s_replay, 640080, 1325880 + 8 * 360000 + 220000, 6900000, vs, [50, 25, 25], size=11.5,
+                  head_size=11, row_h=340000)
+        bl.append(("Result:", f"LAQR-E + notice delivers more than QLFR at {up_q} of {nd} finished sites and more "
+                              f"than QLFR with a retry at {up_r} of {nd}, using {span(eq, '{:.2f}', '–')}× QLFR's "
+                              "energy" + (". It is lower nowhere." if dn == 0 else f"; lower in {dn} comparisons.")))
+        if nd < 7:
+            bl.append(("Status:", f"{nd} of 7 sites done (10 seeds each); the rest are still running."))
+    else:
+        bl.append(("Status:", "the replay runs are still going; the table follows when a site has 10 seeds."))
+    bl.append(("Caveat:", "the recordings were made at 6–25 kHz and our modem uses 40 kHz. We replay the measured "
+                          "fading in time, not the measured echoes."))
+    set_bullets(body, bl, size=12.5, space=6)
+
+    # 17. Tools
     set_bullets(shape(s_tools, "Text 2"), [
         ("Hardware components:", "none. This is a simulation study and runs on a laptop."),
         ("Software and programming tools:", "C++17 for the ns-3 protocol code, Python 3 (NumPy, SciPy, "
@@ -883,12 +999,12 @@ def main():
                                            "realistic sound loss and noise, the ALOHA and CW MAC protocols, "
                                            "fading, and moving nodes."),
         ("-", "A Python re-implementation of QLFR's own channel model, to reproduce the base paper."),
-        ("Datasets or other resources:", f"Underwater Acoustic Channel Library {c('UWA')}: measured sea-trial "
-                                         "channels (Mariana Trench, Singapore, North Atlantic) to calibrate fading."),
+        ("Datasets or other resources:", f"Underwater Acoustic Channel Library {c('UWA')}: 7 measured sea-trial "
+                                         "recordings (0.1 to 14 km), replayed in ns-3 as time-varying fading."),
         ("-", "The VIT library (myLOFT) for IEEE Xplore, ScienceDirect, SpringerLink and ACM papers."),
     ], size=15, space=6)
 
-    # 16. Timeline
+    # 18. Timeline
     tbl = None
     for sh in s_time.shapes:
         if sh.has_table:
@@ -939,7 +1055,7 @@ def main():
     lr.font.color.rgb = NAVY
     drawio_picture(s_time, "plan", "How the work will run: survey, reproduce, design, tune, test, write")
 
-    # 17-19. References (IEEE)
+    # 19-21. References (IEEE)
     refs = []
     for k, r in enumerate(REFS, 1):
         if isinstance(r, tuple):

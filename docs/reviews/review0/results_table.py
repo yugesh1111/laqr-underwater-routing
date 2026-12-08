@@ -172,3 +172,65 @@ def notice_results():
             lr.append((x.lifetime / y.lifetime).mean())
     summary = dict(energy=(min(er), max(er)), life=(min(lr), max(lr)), up=up, down=down, cases=cases)
     return frontier, summary
+
+
+def sonar_results():
+    """Free-sonar numbers (docs/31_free_sonar.md) from ns3_port/results/free_sonar_eval.csv (held-out seeds 0-9):
+    {speed: {metric: mean over seeds}} plus per-noise range and position errors (median over seeds)."""
+    d = pd.read_csv(os.path.join(RESULTS, "free_sonar_eval.csv"))
+    out = {}
+    for sp, g in d.groupby("speed"):
+        e = g[g.noise == "exact"]
+        assert len(e) == 10, "free sonar: all 10 held-out seeds"
+        m = dict(seeds=len(e), ranges=(e.accepted_fwd + e.accepted_notice).mean(), fwd=e.accepted_fwd.mean(),
+                 notice=e.accepted_notice.mean(), data_tx=e.data_tx.mean(), clean=e.clean.mean(),
+                 ranged=e.sensors_with_range.mean(), buoy=e.sensors_with_buoy_range.mean(),
+                 localized=e.localized.mean(), sensors=int(e.sensors.iloc[0]),
+                 within10=g[g.noise == "measured"].loc_within_10m.mean())
+        m["dedicated"] = (2 * (e.accepted_fwd + e.accepted_notice) / e.data_tx).mean()  # two packets per range
+        for nz, h in g.groupby("noise"):
+            m[nz] = dict(range_p50=h.range_err_p50.median(), range_p90=h.range_err_p90.median(),
+                         loc_p50=h.loc_err_p50.median(), loc_p90=h.loc_err_p90.median(),
+                         loc_p50_lo=h.loc_err_p50.min(), loc_p50_hi=h.loc_err_p50.max())
+        out[int(sp)] = m
+    return out
+
+
+REPLAY = [("qlfr", "QLFR (base paper)"), ("qlfr_r", "QLFR + 1 retry"), ("laqr_e", "LAQR-E"),
+          ("laqr_e_n", "LAQR-E + notice"), ("laqr_pm2_n", "LAQR-E + memory + 2 retries + notice")]
+SITES = [("red_1", "Singapore, 0.1–0.4 km"), ("green", "Norway, 0.27 km"), ("purple_5", "N. Atlantic, 1 km"),
+         ("blue_1", "N. Atlantic, 3–7 km"), ("yellow_4", "Hawaii, 7 km"), ("black", "Mariana Trench, 8.7 km"),
+         ("pink_3", "Japan, 14 km")]
+
+
+def replay_results():
+    """Measured-channel replay (ns3_port/results/ns3_eval_trace.csv, held-out seeds 0-9). Only sites with all
+    5 protocols x 10 seeds are used; a sources setting appears once at least one site is complete.
+    Returns {sources: {(site, variant): (pdr, energy)}} and paired comparisons
+    {sources: {(site, ours, base): (d_pdr points, ci, energy ratio)}}; sites still running are absent."""
+    path = os.path.join(RESULTS, "ns3_eval_trace.csv")
+    if not os.path.exists(path):
+        return {}, {}
+    d = pd.read_csv(path).dropna(subset=["pdr"])
+    mean, pair = {}, {}
+    for src, g in d.groupby("sources"):
+        n = g.groupby(["site", "variant"]).seed.nunique()
+        done = [site for site, _ in SITES
+                if all(n.get((site, v), 0) == 10 for v, _ in REPLAY)]
+        if not done:
+            continue
+        g = g[g.site.isin(done)]
+        mean[int(src)] = {k: (x.pdr.mean(), x.energy_used.mean()) for k, x in g.groupby(["site", "variant"])}
+        pr = {}
+        for site in done:
+            s = g[g.site == site].set_index(["seed", "variant"])
+            for ours in ("laqr_e", "laqr_e_n", "laqr_pm2_n"):
+                for base in ("qlfr", "qlfr_r", "laqr_e"):
+                    if ours == base:
+                        continue
+                    a = s.xs(ours, level="variant").sort_index()
+                    b = s.xs(base, level="variant").sort_index()
+                    dp = 100 * (a.pdr - b.pdr)
+                    pr[(site, ours, base)] = (dp.mean(), _ci95(dp.to_numpy()), (a.energy_used / b.energy_used).mean())
+        pair[int(src)] = pr
+    return mean, pair

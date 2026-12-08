@@ -8,7 +8,7 @@ This folder holds a small sample of **real, measured** underwater acoustic chann
 - **Paper:** Z. Li, M. Chitre, D. A. Cuji, J. Preisig, A. C. Singer, M. Stojanovic, P. van Walree, "Underwater Acoustic Channel Library," [arXiv:2609.03207](https://arxiv.org/abs/2609.03207).
 - **Toolbox:** `pip install uwa-channels`. Source code: [github.com/uwa-channels](https://github.com/uwa-channels) ([Python](https://github.com/uwa-channels/python), [MATLAB](https://github.com/uwa-channels/matlab)).
 
-The files below are excerpts and derived quantities from three recordings in that dataset. Please cite the paper and the Zenodo record above if you reuse them.
+The files below are excerpts and derived quantities from seven recordings in that dataset. Please cite the paper and the Zenodo record above if you reuse them.
 
 ## Recordings used
 
@@ -17,12 +17,18 @@ The files below are excerpts and derived quantities from three recordings in tha
 | black | Mariana Trench (deep, near-vertical link) | 8.7 km | 18 kHz | 8 | 37 s |
 | red_1 | Singapore (shallow, very short range) | 0.1–0.4 km | 25 kHz | 3 | 48 s |
 | blue_1 | North Atlantic (medium depth) | 3–7 km | 13 kHz | 12 | 52 s |
+| green | Norway | 0.27 km | 6 kHz | 64 | 51 s |
+| purple_5 | North Atlantic | 1 km | 12.5 kHz | 12 | 53 s |
+| yellow_4 | Hawaii | 7 km | 13 kHz | 24 | 52 s |
+| pink_3 | Japan | 14 km | 6 kHz | 21 | 57 s |
 
 ## Files in this sample
 
 | File | What it is |
 |---|---|
 | `black_wideband_gain.csv`, `red_1_wideband_gain.csv`, `blue_1_wideband_gain.csv` | Channel gain over time for each hydrophone: impulse-response energy summed over all delay taps, divided by its mean. This is the fading a packet sees. Column 1 is time in seconds. |
+| `green_`, `purple_5_`, `yellow_4_`, `pink_3_wideband_gain.csv` | The same gain series for the four other recordings (`scripts/uwa_gain_series.py`). With the three above, these are the 7 channels `laqr-sim --fadeTrace` replays (`ns3_port/run_eval_trace.sh`). |
+| `toa_peak_minus_first.csv` | Detection lateness: strongest impulse-response tap minus the first tap within 10 dB of it, per snapshot and hydrophone (`scripts/uwa_toa_spread.py`). Used for the timing errors of free sonar ([`docs/31_free_sonar.md`](../../docs/31_free_sonar.md)). |
 | `black_cir_first2s.npz` | The first 2 s of the raw complex impulse response from black, hydrophone 1. Arrays: `h` (time × delay taps), `fs_time`, `fs_delay`, `fc`. |
 | `black_noise.mat`, `red_noise.mat`, `blue_noise.mat` | Measured ambient-noise statistics, copied unchanged from the dataset. Read them with `uwa_channels.load_noise`. |
 

@@ -134,6 +134,87 @@ N4 = dict(
     not_claimed="Stopping forwarding once the destination has the data, in general (ExOR, MORE, DTN immunity).")
 
 
+# N5 (free sonar): numbers from results_table.sonar_results() (ns3_port/results/free_sonar_eval.csv, seeds 0-9)
+N5 = dict(
+    id="N5", name="Free sonar: ranges from the routing echoes",
+    verdict="KEPT (new as a mechanism; simulation only)",
+    claim=["In holding-time anypath, candidate m forwards exactly k*m after decoding. The sender already listens for "
+           "that forward, so send-to-echo time is a two-way travel time with a known turnaround: "
+           "d = c(t1 - t0 - k*m - 2T)/2. Both times are on the sender's own clock",
+           "The buoy's delivery notice (N4) leaves 1 ms after decoding and names the node whose copy it decoded, so "
+           "the same trick gives a range to a GPS anchor",
+           "Held out (seeds 0-9, 300 nodes, moored): 1,666 ranges per run with no extra packet or byte; 96% are true "
+           "ranges; range error 1.6 m median under timing errors measured on sea-trial channels; 178 of 300 sensors "
+           "placed without GPS, median error 6.2 m. Separate two-way pings for the same ranges: +83% transmissions"],
+    prior=[("UPS (Cheng et al., IEEE TVT 2008; outside survey)",
+            "Sensors place themselves from time differences of beacons sent by four anchors. Dedicated beacons."),
+           ("Walls and Eustice (WUWNet 2015; outside survey)",
+            "One-way travel-time ranging from modem packets. Needs synchronised clocks."),
+           ("Montanari, Campagnaro and Zorzi (Computer Networks 2024; outside survey)",
+            "Ranging entries carried inside data packets to cut overhead. Adds bytes and timestamps."),
+           ("DV-distance (Niculescu and Nath, GLOBECOM 2001; outside survey)",
+            "Distance to anchors along chains of ranged links. We use it only to start the solver.")],
+    why_new=["No paper we found reads ranges from the holding-time forwards of DBR-style routing (IEEE, ACM and "
+             "Elsevier, web search, December 2026; not exhaustive)",
+             "The turnaround is fixed by the protocol (rank times k), so nothing is added to any packet and no node "
+             "keeps time for another",
+             "The notice turns the routing acknowledgement into a range to a GPS anchor"],
+    not_claimed="Acoustic ranging, anchor-based positioning or ranging inside data packets in general.")
+
+
+def sonar_tex():
+    """Free-sonar results (held out, seeds 0-9), the same numbers as on the Review 0 slide."""
+    sys.path.insert(0, HERE)
+    from results_table import sonar_results
+    r = sonar_results()
+    m, v = r[0], r[3]
+
+    def c(x, f="{:,.0f}"):
+        return f.format(x).replace(",", "{,}")
+    rows = [("Ranges a sender keeps, per run", c(m["ranges"]), c(v["ranges"])),
+            ("of which forward / notice echoes", c(m["fwd"]) + " / " + c(m["notice"]), c(v["fwd"]) + " / " + c(v["notice"])),
+            (r"True ranges (caused by the sender's own copy)", f"{100 * m['clean']:.1f}\\%", f"{100 * v['clean']:.1f}\\%"),
+            ("Range error, ns-3 timing", r"$<$1\,$\mu$m", r"$<$1\,$\mu$m"),
+            ("Range error, measured channels (median / 90\\%)",
+             f"{m['measured']['range_p50']:.1f} / {m['measured']['range_p90']:.1f}\\,m",
+             f"{v['measured']['range_p50']:.1f} / {v['measured']['range_p90']:.1f}\\,m"),
+            ("Range error, pessimistic (median / 90\\%)",
+             f"{m['pessimistic']['range_p50']:.1f} / {m['pessimistic']['range_p90']:.1f}\\,m",
+             f"{v['pessimistic']['range_p50']:.1f} / {v['pessimistic']['range_p90']:.1f}\\,m"),
+            (f"Sensors with a range (of {m['sensors']}) / to a buoy", f"{m['ranged']:.0f} / {m['buoy']:.0f}",
+             f"{v['ranged']:.0f} / {v['buoy']:.0f}"),
+            ("Sensors placed without GPS, measured channels",
+             f"{m['localized']:.0f}, median {m['measured']['loc_p50']:.1f}\\,m "
+             f"({m['measured']['loc_p50_lo']:.1f}--{m['measured']['loc_p50_hi']:.1f})", "not tried"),
+            ("Same ranges from separate pings", f"+{100 * m['dedicated']:.0f}\\% transmissions",
+             f"+{100 * v['dedicated']:.0f}\\% transmissions")]
+    body = "\n".join(f"{a} & {b} & {d} \\\\" for a, b, d in rows)
+    return (r"""\subsection{Free sonar (N5): positions from the routing traffic}\label{sec:sonar}
+In holding-time anypath (DBR, QLFR, LAQR-E) the candidate of rank $m$ forwards a packet exactly $k\,m$ after it decodes it, and the sender already listens for that forward to learn whether the hop worked. The time between its own send $t_0$ and the forward it hears $t_1$ is therefore a two-way travel time with a known turnaround:
+\[ d = \frac{c}{2}\,\bigl(t_1 - t_0 - k\,m - 2T\bigr), \]
+with $c$ the sound speed and $T$ the packet airtime (26.4\,ms). Both times are on the sender's own clock, so no clock synchronisation is needed, and no packet or byte is added. The buoy's delivery notice (N4) leaves 1\,ms after decoding and names the node whose copy it decoded, so the sender also gets a range to a buoy, which knows its position by GPS (Figure~\ref{fig:sonar}).
+\begin{figure}[htbp]\centering
+\includegraphics{report_sonar.pdf}
+\caption{Free sonar. Top: a forward echo gives a range to a neighbour. Bottom: a notice echo gives a range to a buoy. Shaded: the range the sender computes; nothing is sent for it.}\label{fig:sonar}
+\end{figure}
+The sender keeps the first echo from each listed candidate that comes from a first transmission (attempt field 0), arrives before its own next attempt and gives a range between 0 and its longest decoded link. ns-3 times packets exactly, so we add what a real modem gets wrong: detection lateness drawn from the channel impulse responses of the measured sea-trial recordings (strongest minus first arrival), turnaround jitter and a common sound-speed error. \emph{Measured}: the two recordings closest to our 50--300\,m links (green, purple\_5), 0.1\,ms jitter, $\pm$1\% sound speed, 0.5\,m depth sensor, 3\,m buoy GPS. \emph{Pessimistic}: all five recordings up to 14\,km, 1\,ms, $\pm$2\%, 1\,m, 5\,m. Sensors are placed by robust least squares on the median range of each pair (depth from a pressure sensor; only the two horizontal coordinates are unknown) and are reported only with four or more ranged partners whose ranges fit. All settings were fixed on development seeds 101--103.
+
+\textbf{Held-out result (seeds 0--9).} LAQR-E + notice, 300 nodes, 5 sources, Rician $K=9$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+ & Moored (0\,m/s) & Moving (3\,m/s) \\\midrule
+""" + body + r"""
+\bottomrule\end{tabular}\end{center}
+\begin{figure}[htbp]\centering
+\includegraphics{../../../ns3_port/results/free_sonar.pdf}
+\caption{Free sonar, held-out seeds 0--9 pooled. (a) Range error of the echoes a sender keeps. (b) Position error of the moored sensors placed without GPS. """ +
+            f"With measured-channel timing {100 * m['within10']:.0f}\\% of placed sensors are within 10\\,m." +
+            r"""}\label{fig:sonarcdf}
+\end{figure}
+\textbf{Limits.} Simulation only: real modems add their own timing (DSP queues, wake-up), which the 0.1 and 1\,ms jitter cases bracket but do not replace. Sound speed must be known to about 1\%. Coverage follows the traffic: about 65 of 300 moored sensors never send or forward and get no range. Moving sensors get ranges but no positions (tracking over rounds was not tried). About 1 in 4 placed sensors is more than 10\,m off, from mirror flips where few ranged links hold the network together.
+""")
+
+
 def notice_tex():
     """Delivery-notice results (held out, seeds 0-9), the same numbers as on the Review 0 slide."""
     sys.path.insert(0, HERE)
@@ -363,6 +444,7 @@ Our re-implementation matches its published delay within 0.005--0.022\,s. Indepe
 \item \textbf{One implicit-ACK retransmission} with a randomised timeout, routing state carried in data headers, beacons every second round.
 \item \textbf{Duplicate control}: audibility gating (a candidate that cannot hear its better-ranked peers declines, released by the sender's retry) and progress memory (ignore copies already heard further ahead).
 \item \textbf{Delivery notice from the receiving buoy.} The buoy that first receives a packet broadcasts a short notice, 12\,dB louder (buoys are powered). Sensors that hear it cancel the remaining copies and retries of that packet, and the estimator ignores a hop silenced by a notice.
+\item \textbf{Free sonar} (N5, Section~\ref{sec:sonar}). The forward a sender already waits for comes back after a fixed, rank-set wait, so it is a two-way range on the sender's own clock; the notice gives a range to a buoy with GPS. Sensors are placed from these ranges with no extra packet or byte.
 \end{enumerate}
 Figure~\ref{fig:arch} shows where these parts sit, Algorithm~\ref{alg:laqre} gives the steps for each packet, Figure~\ref{fig:flow} draws them as a flowchart and Figure~\ref{fig:est} works one example of the estimator.
 
@@ -389,6 +471,8 @@ Across the final evaluation LAQR-E is never worse than QLFR in 64 paired compari
 
 """ + notice_tex() + r"""
 
+""" + sonar_tex() + r"""
+
 \subsection{Novelty: what we claim and what we do not}\label{sec:novelty}
 After reading every paper we keep only the contributions that no surveyed paper already makes.
 """)
@@ -400,7 +484,7 @@ After reading every paper we keep only the contributions that no surveyed paper 
           "".join(r"\item \textbf{" + tex(a) + "}: " + tex(b) for a, b in c["prior"]) + r"\end{itemize}")
         A(r"\textbf{Why it is still new}\begin{itemize}" + "".join(r"\item " + tex(x) for x in c["why_new"]) + r"\end{itemize}")
         A(r"\textit{Not claimed:} " + tex(c["not_claimed"]))
-    for c in [N4]:
+    for c in [N4, N5]:
         A(r"\begin{center}\colorbox{keep}{\parbox{0.96\textwidth}{\textbf{" + tex(c["id"] + ". " + c["name"]) +
           r"} \hfill \textit{" + tex(c["verdict"]) + r"}}}\end{center}")
         A(r"\textbf{Claim}\begin{itemize}" + "".join(r"\item " + tex(x) for x in c["claim"]) + r"\end{itemize}")
@@ -422,6 +506,7 @@ Figure~\ref{fig:plan} shows how the work runs: settings are tuned on development
 \end{figure}
 \begin{itemize}
 \item Recheck N4 against the full text of SurOpp (2016), TSOR (2021) and an IEEE COMST 2021 survey.
+\item Free sonar (N5): test the echo timing on real acoustic modems in a tank or harbour, and track moving sensors over rounds.
 \item Obtain and read P36 and P51 (both reference-only).
 \item Extend the baseline set where code or full specification allows (CARMA, BGOR).
 \item Submit the journal paper (aiming at IEEE IoT Journal or IEEE TMC) and write the project report.

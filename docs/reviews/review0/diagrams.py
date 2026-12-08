@@ -227,6 +227,35 @@ def estimator_example(x0, y0, W):
     return d
 
 
+def free_sonar(x0, y0, W, size=10, h=0.74, g=0.26, rg=0.30, note=0.40, d=None):
+    """Free sonar (N5): the two echoes that give a sender a range at no cost. Two rows of four steps; the
+    last column is wider so that each formula stays on one line."""
+    d = d or Diagram("Free sonar (N5)", "sonar", inset=5)
+    w = (W - 3 * g) / 4.5
+    ws = [w, w, w, 1.5 * w]
+    rows = [
+        [("f0", "Sender $i$ sends the packet at $t_0$, listing $c_0$, $c_1$, $c_2$, ..."),
+         ("f1", "Listed node $c_m$ (rank $m$) decodes it and holds it for $k$·$m$"),
+         ("f2", "$c_m$ forwards; $i$ hears it at $t_1$ (it listens for this anyway)"),
+         ("f3", "Range to $c_m$:\n$d$ = $c$ ($t_1$ − $t_0$ − $k$·$m$ − 2$T$) / 2")],
+        [("n0", "The buoy decodes $i$'s copy (buoys have GPS)"),
+         ("n1", "1 ms later it sends the delivery notice, naming $i$"),
+         ("n2", "$i$ hears the notice at $t_1$"),
+         ("n3", "Range to the buoy:\n$d$ = $c$ ($t_1$ − $t_0$ − 1 ms − $T$ − $T_n$) / 2")],
+    ]
+    for r, row in enumerate(rows):
+        x = x0
+        for k, (nid, text) in enumerate(row):
+            d.node(nid, "rect", x, y0 + r * (h + rg), ws[k], h, text, shade=k == 3, size=size)
+            x += ws[k] + g
+            if k:
+                d.edge(row[k - 1][0], nid, "right", "left")
+    d.text(x0, y0 + 2 * h + rg + 0.04, W, note, "$c$: speed of sound (1,500 m/s);  $k$: holding step (0.15 s);  "
+           "$T$, $T_n$: airtime of a data packet and of a notice." + ("  " if note < 0.3 else "\n") +
+           "No clock synchronisation, no extra packet, no extra byte.", size=size - 1)
+    return d
+
+
 # ---------------------------------------------------------------- print versions (paper and report)
 # Same diagrams, redrawn at their printed size in inches (1 unit = 96 draw.io px), 8 pt text, so that
 # nothing is scaled when LaTeX places them: the architecture and plan fit the report's 6.69 in text
@@ -384,13 +413,18 @@ def plan_flowchart_print():
     return d
 
 
+def free_sonar_print():
+    d = Diagram("Print: free sonar", "sonar_print", **PRINT)
+    return free_sonar(0, 0, 6.60, size=FS, h=0.50, g=0.22, rg=0.16, note=0.17, d=d)
+
+
 def print_diagrams():
     """Pages of figures.drawio: the paper's three figures, then the report's four."""
     ds = [architecture_print(False), packet_flowchart_print(False), estimator_example_print(True),
           architecture_print(True), packet_flowchart_print(True), estimator_example_print(False),
-          plan_flowchart_print()]
+          plan_flowchart_print(), free_sonar_print()]
     keys = ["paper_architecture", "paper_flowchart", "paper_estimator", "report_architecture",
-            "report_flowchart", "report_estimator", "report_plan"]
+            "report_flowchart", "report_estimator", "report_plan", "report_sonar"]
     for d, k in zip(ds, keys):
         d.key, d.name = k, k.replace("_", ": ", 1).replace("_", " ")
     return ds
@@ -519,11 +553,13 @@ def write_drawio(diagrams, path):
 
 # where diagrams sit: the estimator example fills the template's diagram area on the estimator slide
 EST_AREA = (6.21792, 1.32588, 5.30352)
+SONAR_AREA = (0.64008, 1.32588, 6.90000)  # the free-sonar slide: diagram above the results table
 NOVELTY_SLIDE = 11
 
 
 def all_diagrams():
-    return [architecture(NOVELTY_SLIDE), packet_flowchart(), plan_flowchart(), estimator_example(*EST_AREA)]
+    return [architecture(NOVELTY_SLIDE), packet_flowchart(), plan_flowchart(), estimator_example(*EST_AREA),
+            free_sonar(*SONAR_AREA)]
 
 
 if __name__ == "__main__":
