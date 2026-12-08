@@ -38,7 +38,8 @@ Everything for the zeroth review is in [`review0/`](review0/):
 
 | File | What it is |
 |---|---|
-| `Review0_LAQR-E.pptx` | The deck, on the VIT SENSE template (`python3 build_review0_deck.py`) |
+| `Review0_LAQR-E.pptx` | The deck: 9 slides in the VIT SENSE template's order, speaker notes on each (`python3 build_review0_deck.py`) |
+| `Review0_speaking_points.md` | The speaker notes as one page, plus likely questions (written by the same script) |
 | `Review0_Literature_Survey_Report.pdf` | The report (`python3 build_review0_report.py`) |
 | `report/` | The report's LaTeX project: `main.tex` and `figures/` |
 | `Review0_Report_overleaf.zip` | The same project zipped. Overleaf: New Project, Upload Project, this zip; compiler pdfLaTeX |

@@ -64,7 +64,7 @@ In QLFR every node beacons every round, so that its neighbours' tables, which ex
 
 \emph{One implicit-acknowledgement retransmission.} If, after the last holding time and the acknowledgement window, the sender has overheard no forward and the list named no sink, it rebuilds the list from its current table and broadcasts once more. Sparse information leaves more lists in which every candidate has moved away. Mobility makes this common, and the retransmission repairs exactly that case. Because a retransmission costs a transmission, LAQR-E targets a lower per-hop reliability, $\rho=0.95$, which keeps the lists short.
 
-Fig.~\ref{fig:arch} shows where these parts sit in a sensor node and a buoy, Algorithm~\ref{alg:laqre} gives the per-packet procedure, and Fig.~\ref{fig:flow} draws it as a flowchart. Both also show the delivery notice of Section~\ref{sec:notice} and the duplicate filters of Section~\ref{sec:spacetime}, which are evaluated there.
+Fig.~\ref{fig:arch} shows where these parts sit in a sensor node and a buoy, Algorithm~\ref{alg:laqre} gives the per-packet procedure, and Fig.~\ref{fig:flow} draws it as a flowchart next to QLFR's, step for step, so the changes can be seen at a glance. Both also show the delivery notice of Section~\ref{sec:notice} and the duplicate filters of Section~\ref{sec:spacetime}, which are evaluated there.
 
 \begin{figure*}[t]
 \centering
@@ -98,11 +98,11 @@ Fig.~\ref{fig:arch} shows where these parts sit in a sensor node and a buoy, Alg
 \end{algorithmic}
 \end{algorithm}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics{figures/flowchart.pdf}
-\caption{Algorithm~\ref{alg:laqre} at a sensor, as a flowchart. Shaded: new in this paper (the rank-attributed records and the delivery notice).}\label{fig:flow}
-\end{figure}
+\includegraphics{figures/compare.pdf}
+\caption{What a sensor does with each packet in QLFR~\cite{zhou2021qlfr} (left) and in LAQR-E (right). Each LAQR-E step sits on the same row as the QLFR step it replaces, and grey bands join the rows; where LAQR-E adds a step, the note on the left says what QLFR does instead. Shaded: new in this paper (the rank-attributed records and the delivery notice). Heavy outline: changed from QLFR (the per-hop list length and the retransmission).}\label{fig:flow}
+\end{figure*}
 
 All four parts reuse information LAQR-CA already has. Per node, the additions are one survival table of at most 16 entries, one counter and one timer. No packet type is added, and beacons are halved.
 

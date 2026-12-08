@@ -79,7 +79,7 @@ def load():
     return recs, ng
 
 
-# Algorithm 1, line for line as on the Review 0 slide (build_review0_deck.py, ALGORITHM)
+# Algorithm 1, checked against ns3_port/scratch/laqr-sim/laqr-sim.cc (PriorityList, CheckList, RetryDecide, SendNotice)
 ALGORITHM = r"""Algorithm~\ref{alg:laqre} uses these settings: target $\rho=0.95$ or $0.995$; holding step $k=0.15$\,s; at most 8 candidates; 1 retry; step size $\beta$. $q(j)$ is the estimated chance that neighbour $j$ receives from $i$.
 \begin{algorithm}[htbp]
 \caption{LAQR-E at sensor node $i$, for each data packet $p$ (its own reading or a relayed copy)}\label{alg:laqre}
@@ -166,7 +166,7 @@ N5 = dict(
 
 
 def sonar_tex():
-    """Free-sonar results (held out, seeds 0-9), the same numbers as on the Review 0 slide."""
+    """Free-sonar results (held out, seeds 0-9), the same numbers as in the Review 0 deck."""
     sys.path.insert(0, HERE)
     from results_table import sonar_results
     r = sonar_results()
@@ -219,7 +219,7 @@ The sender keeps an echo only if it is the first one from that candidate, comes 
 
 
 def replay_tex():
-    """Measured-channel replay (held out, seeds 0-9), the same numbers as on the Review 0 slide."""
+    """Measured-channel replay (held out, seeds 0-9), the same numbers as in the Review 0 deck."""
     sys.path.insert(0, HERE)
     from results_table import replay_results, REPLAY, SITES
     rmean, rpair = replay_results()
@@ -260,7 +260,7 @@ Recording & QLFR & QLFR + retry & LAQR-E & LAQR-E + notice & + memory, 2 retries
 
 
 def notice_tex():
-    """Delivery-notice results (held out, seeds 0-9), the same numbers as on the Review 0 slide."""
+    """Delivery-notice results (held out, seeds 0-9), the same numbers as in the Review 0 deck."""
     sys.path.insert(0, HERE)
     from results_table import notice_results
     front, sm = notice_results()

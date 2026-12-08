@@ -354,7 +354,7 @@ Same ranges from separate pings & +83\% transmissions & +83\% transmissions \\
 \subsection{Replaying the measured sea channels}\label{sec:replay}
 So far the fading in our runs was drawn fresh for every packet, with a strength fitted to the sea recordings. Real fades last a while, though, so a retry can hit the same fade as the first try. To check that this does not change the picture, each link now replays the gain actually recorded at sea, from 7 recordings of the Underwater Acoustic Channel Library (0.1 to 14\,km). Settings were left frozen: no tuning on these runs. One caveat: the recordings were made at 6--25\,kHz and our modem uses 40\,kHz, so we replay how the fading changes in time, not the echoes themselves.
 
-\textbf{Delivery ratio, 5 sources, 300 nodes, held-out seeds 0--9.} These are the 5 recordings finished so far; the other 2 are still running.
+\textbf{Delivery ratio, 5 sources, 300 nodes, held-out seeds 0--9.}
 \begin{center}\small
 \begin{tabular}{@{}lccccc@{}}\toprule
 Recording & QLFR & QLFR + retry & LAQR-E & LAQR-E + notice & + memory, 2 retries \\\midrule
@@ -363,10 +363,10 @@ Norway, 0.27 km & 0.85 & 0.90 & 0.96 & 0.97 & \textbf{0.99} \\
 N. Atlantic, 1 km & 0.84 & 0.90 & 0.94 & 0.96 & \textbf{0.98} \\
 N. Atlantic, 3–7 km & 0.84 & 0.90 & 0.94 & 0.96 & \textbf{0.98} \\
 Hawaii, 7 km & 0.85 & 0.90 & 0.95 & 0.96 & \textbf{0.97} \\
-Mariana Trench, 8.7 km & \multicolumn{5}{l}{\textit{still running}} \\
-Japan, 14 km & \multicolumn{5}{l}{\textit{still running}} \\
+Mariana Trench, 8.7 km & 0.85 & 0.90 & 0.95 & 0.97 & \textbf{0.98} \\
+Japan, 14 km & 0.84 & 0.90 & 0.95 & 0.98 & \textbf{0.99} \\
 \bottomrule\end{tabular}\end{center}
-LAQR-E with the notice delivers more than QLFR at 5 of 5 recordings and more than QLFR with a retry at 5 of 5 (95\% intervals above zero), by 9.4--12.0 points over QLFR, while its sensors use 0.70--0.74$\times$ QLFR's energy. So the result holds on measured channels too.
+LAQR-E with the notice delivers more than QLFR at 7 of 7 recordings and more than QLFR with a retry at 7 of 7 (95\% intervals above zero), by 9.4--13.5 points over QLFR, while its sensors use 0.70--0.75$\times$ QLFR's energy. So the result holds on measured channels too.
 
 
 \subsection{Novelty: what we claim and what we do not}\label{sec:novelty}

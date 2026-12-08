@@ -85,86 +85,41 @@ def column(d, items, x_mid, top, bottom):
 
 
 # ---------------------------------------------------------------- the diagrams
-def packet_flowchart():
-    """What a sensor does with each packet: the flowchart of Algorithm 1 (methodology slide)."""
-    d = Diagram("Per-packet flowchart (Algorithm 1)", "flowchart")
-    mid, sw, dw, dh = 7.62, 2.50, 2.60, 0.50
-    column(d, [
-        ("start", "term", 2.10, 0.34, "Packet to send (own or relayed)", False, 10.5),
-        ("d1", "diamond", dw, dh, "Delivery notice already heard?", True, 10),
-        ("p1", "rect", sw, 0.44, "Rank neighbours by Q-value;\ntake the shortest list that reaches ρ", False, 10),
-        ("p2", "rect", sw, 0.44, "Broadcast; listed nodes wait by rank\nand the first that has it forwards",
-         False, 10),
-        ("d2", "diamond", dw, dh, "Forward overheard in time?", False, 10),
-        ("d3", "diamond", dw, dh, "Delivery notice heard?", True, 10),
-        ("p3", "rect", sw, 0.32, "Count a miss for every listed node", True, 10),
-        ("d4", "diamond", dw, dh, "Retry left and no buoy listed?", False, 10),
-        ("wait", "rect", sw, 0.32, "Wait a random time", False, 10),
-    ], mid, 1.17, 6.36)
-    bx = 9.30  # right column: where the branches end
-
-    def right_of(nid, new, kind, w, h, text, shade=False, x=bx):
-        n = d.nodes[nid]
-        d.node(new, kind, x, n["y"] + n["h"] / 2 - h / 2, w, h, text, shade=shade, size=10)
-
-    right_of("d1", "drop", "term", 2.22, 0.34, "Drop the copy")
-    right_of("d2", "upd", "rect", 1.36, 0.56, "Update: forwarder 1, better ranks 0", shade=True)
-    right_of("d2", "done", "term", 0.72, 0.34, "Hop done", x=10.80)
-    right_of("d3", "stop", "term", 2.22, 0.34, "Stop: delivered, no estimate update")
-    right_of("d4", "give", "term", 2.22, 0.34, "Give up")
-    yes, no = dict(label="Yes", at=-0.35, off=(0, -9)), dict(label="No", at=-0.1, off=(13, 0))
-    d.edge("start", "d1")
-    d.edge("d1", "drop", "right", "left", **yes)
-    d.edge("d1", "p1", **no)
-    d.edge("p1", "p2")
-    d.edge("p2", "d2")
-    d.edge("d2", "upd", "right", "left", **yes)
-    d.edge("upd", "done", "right", "left")
-    d.edge("d2", "d3", **no)
-    d.edge("d3", "stop", "right", "left", **yes)
-    d.edge("d3", "p3", **no)
-    d.edge("p3", "d4")
-    d.edge("d4", "give", "right", "left", label="No", at=-0.35, off=(0, -9))
-    d.edge("d4", "wait", label="Yes", at=-0.1, off=(15, 0))
-    loop_x = 6.17
-    yw = d.nodes["wait"]["y"] + d.nodes["wait"]["h"] / 2
-    y1 = d.nodes["p1"]["y"] + d.nodes["p1"]["h"] / 2
-    d.edge("wait", "p1", "left", "left", via=[(loop_x, yw), (loop_x, y1)])
-    d.legend(bx, 1.20, "New in this project (N1, N4)")
-    return d
 
 
 def compare_flowchart(d=None, x0=0.64, y0=1.12, W=10.91, H=5.26, lw=3.36, gap=0.25, sw=2.60, bw=2.90,
-                      top=0.38, size=10, hd=0.46, hr=0.40, ht=0.34, hs=0.30, foot=0.10):
-    """QLFR (base paper) and LAQR-E (ours) side by side, step for step: each LAQR-E step sits on the same row
-    as the QLFR step it replaces. Shaded: new in this project (N1, N4); heavy outline: changed from QLFR
-    (list length per hop, one retry). Slide units by default; free_sonar-style keyword sizes for print."""
+                      top=0.38, size=10, hd=0.46, hr=0.40, ht=0.34, hs=0.30, foot=0.10, lead=0.20,
+                      new_label="New in this project (N1, N4)"):
+    """QLFR (base paper) and LAQR-E (ours) side by side, step for step, drawn so they can be compared at a
+    glance: the same box sizes in both panels, every LAQR-E step on the same row as the QLFR step it replaces,
+    light grey bands joining the rows across both panels, and grey italic notes where QLFR has no such step.
+    Shaded: new (N1, N4); heavy outline: changed from QLFR (list length per hop, one retry).
+    Slide units by default; keyword sizes for print (inches)."""
     d = d or Diagram("QLFR and LAQR-E side by side", "compare")
+    prt = d.px == 96
     L, R = x0, x0 + lw + gap                      # the two dashed panels
     rw = W - lw - gap
     d.node("gq", "group", L, y0, lw, H, "QLFR (base paper)")
     d.node("gl", "group", R, y0, rw, H, "LAQR-E (ours)")
-    # LAQR-E main column, rows spread evenly; QLFR boxes reuse the same rows
-    pad = 0.07 * rw
-    mid = R + 0.20 * rw + sw / 2
+    mid = R + lead * rw + sw / 2                   # LAQR-E main column
     bx = mid + sw / 2 + 0.04 * rw                  # right column for the branches
     bw = min(bw, R + rw - 0.012 * W - bx)          # keep the branches inside the panel
-    br = (lambda t: t) if d.px != 96 else (lambda t: t.replace("\n", " "))  # print: let the text wrap
-    gq = column(d, [
+    br = (lambda t: t.replace("\n", " ")) if prt else (lambda t: t)  # print: let the text wrap
+    column(d, [
         ("start", "term", sw * 0.85, ht, "Packet to send (own or relayed)", False, size),
         ("d1", "diamond", sw, hd, "Delivery notice already heard?", True, size),
-        ("p1", "rect", sw, hr, br("Rank neighbours by Q-value;\ntake the shortest list that reaches ρ"), False,
+        ("p1", "rect", sw, hr, br("Rank neighbours by Q-value;\ntake the shortest list that reaches ρ"), False, size),
+        ("p2", "rect", sw, hr, br("Broadcast; listed nodes wait by rank\nand the first that has it forwards"), False,
          size),
-        ("p2", "rect", sw, hr, br("Broadcast; listed nodes wait by rank\nand the first that has it forwards"),
-         False, size),
         ("d2", "diamond", sw, hd, "Forward overheard in time?", False, size),
         ("d3", "diamond", sw, hd, "Delivery notice heard?", True, size),
         ("p3", "rect", sw, hs, "Count a miss for every listed node", True, size),
         ("d4", "diamond", sw, hd, "Retry left and no buoy listed?", False, size),
         ("wait", "rect", sw, hs, "Wait a random time", False, size),
     ], mid, y0 + top, y0 + H - foot)
+    rows = ["start", "d1", "p1", "p2", "d2", "d3", "p3", "d4", "wait"]
     d.nodes["p1"]["thick"] = d.nodes["d4"]["thick"] = d.nodes["wait"]["thick"] = True
-    if d.px == 96:
+    if prt:
         for n in d.nodes.values():
             if n["kind"] == "diamond":
                 n["pad"] = 0.17
@@ -172,6 +127,13 @@ def compare_flowchart(d=None, x0=0.64, y0=1.12, W=10.91, H=5.26, lw=3.36, gap=0.
     def row(nid):
         n = d.nodes[nid]
         return n["y"] + n["h"] / 2
+
+    # grey bands join each pair of rows across both panels (every second row, so the eye can follow)
+    g = (d.nodes["d1"]["y"] - d.nodes["start"]["y"] - d.nodes["start"]["h"])
+    for k, nid in enumerate(rows):
+        if k % 2 == 1:
+            n = d.nodes[nid]
+            d.node(f"band_{nid}", "band", x0 + 0.004 * W, n["y"] - g / 2, W - 0.008 * W, n["h"] + g)
 
     def right_of(nid, new, kind, w, h, text, shade=False, x=bx):
         d.node(new, kind, x, row(nid) - h / 2, w, h, text, shade=shade, size=size)
@@ -182,7 +144,7 @@ def compare_flowchart(d=None, x0=0.64, y0=1.12, W=10.91, H=5.26, lw=3.36, gap=0.
     right_of("d3", "stop", "term", bw * 0.9, ht, "Stop: delivered (no update)")
     right_of("d4", "give", "term", bw * 0.75, ht, "Give up")
     yes, no = dict(label="Yes", at=-0.35, off=(0, -9)), dict(label="No", at=-0.1, off=(13, 0))
-    if d.px == 96:
+    if prt:
         yes, no = dict(label="Yes", at=-0.3, off=(0, -7)), dict(label="No", at=-0.2, off=(9, 0))
     d.edge("start", "d1")
     d.edge("d1", "drop", "right", "left", **yes)
@@ -195,89 +157,40 @@ def compare_flowchart(d=None, x0=0.64, y0=1.12, W=10.91, H=5.26, lw=3.36, gap=0.
     d.edge("d3", "stop", "right", "left", **yes)
     d.edge("d3", "p3", **no)
     d.edge("p3", "d4")
-    d.edge("d4", "give", "right", "left", label="No", at=no["at"] - 0.15 if d.px == 96 else -0.35,
-           off=yes["off"])
+    d.edge("d4", "give", "right", "left", label="No", at=-0.35 if not prt else -0.5, off=yes["off"])
     d.edge("d4", "wait", label="Yes", at=no["at"], off=(no["off"][0] + 1, 0))
-    loop_x = R + pad * 0.9
+    loop_x = R + (mid - sw / 2 - R) * 0.45
     d.edge("wait", "p1", "left", "left", via=[(loop_x, row("wait")), (loop_x, row("p1"))])
 
-    # QLFR column: the same rows, nothing in the rows LAQR-E adds
-    qm, qw = L + lw / 2, min(sw, lw * 0.82)
+    # QLFR: the same column, the same box sizes, at the same place in its panel
+    qm = L + lw / 2
     for nid, kind, src, text in (
             ("qstart", "term", "start", "Packet to send (own or relayed)"),
             ("q1", "rect", "p1", br("Rank neighbours by Q-value;\ntake the first N (one N for all hops)")),
             ("q2", "rect", "p2", br("Broadcast; listed nodes wait by rank\nand the first that has it forwards")),
-            ("qdone", "term", "d2", "Hop done: no check, no retry")):
+            ("qdone", "term", "d2", "Hop done: never checked")):
         n = d.nodes[src]
-        w = n["w"] if kind == "term" and src == "start" else qw
-        d.node(nid, kind, qm - w / 2, row(src) - n["h"] / 2 if kind != "term" or src == "start"
-               else row(src) - ht / 2, w, n["h"] if kind != "term" or src == "start" else ht, text, size=size)
+        w, h = (n["w"], n["h"]) if src != "d2" else (sw * 0.85, ht)
+        d.node(nid, kind, qm - w / 2, row(src) - h / 2, w, h, text, size=size)
     d.edge("qstart", "q1")
     d.edge("q1", "q2")
     d.edge("q2", "qdone")
-    note_y = row("d3") - hd / 2
-    d.text(L + 0.06 * lw, note_y, lw * 0.88, row("wait") + hs / 2 - note_y,
-           "Once per round: Q-values are updated from residual energy and depth, and the sink makes N longer "
-           "or shorter for every hop from the delivery ratio it sees.\n\nNo link estimate, no notice, no retry.",
-           size=size, italic=True)
+    # where LAQR-E adds a step, say what QLFR does instead (grey italic, on the same row)
+    for src, text in (("d1", "no notice check"), ("d3", "no notice"),
+                      ("p3", "no link estimate"), ("d4", "no retry"), ("wait", "N: one value, set by the sink")):
+        n = d.nodes[src]
+        if src == "d1":   # beside the arrow that passes through this row
+            d.text(qm + 0.05 * lw, row(src) - n["h"] / 2, lw * 0.46, n["h"], text, size=size, italic=True)
+        else:
+            d.text(qm - sw / 2, row(src) - n["h"] / 2, sw, n["h"], text, size=size, italic=True, align="center")
     # legend, top right of the LAQR-E panel
-    sw_, sh_ = (0.26, 0.16) if d.px != 96 else (0.22, 0.13)
-    ly = y0 + 0.04 * (1 if d.px != 96 else 0.5)
-    d.legend(bx, ly, "New in this project (N1, N4)", size=size, sw=sw_, sh=sh_, w=bw * 0.9)
+    sw_, sh_ = (0.26, 0.16) if not prt else (0.22, 0.13)
+    ly = y0 + (0.04 if not prt else 0.02)
+    d.legend(bx, ly, new_label, size=size, sw=sw_, sh=sh_, w=bw * 0.95)
     lh = 0.22 * sw_ / 0.26
     d.node("legend_thick", "swatch", bx, ly + lh * 1.15 + (lh - sh_) / 2, sw_, sh_, thick=True)
     d.nodes["legend_thick"]["shade"] = False
-    d.text(bx + sw_ * 0.32 / 0.26, ly + lh * 1.15, bw * 0.9, lh, "Changed from QLFR", size=size)
-    return d
-
-
-def architecture(novelty_slide):
-    """Parts of a sensor node and a surface buoy, and what passes between them (own slide)."""
-    d = Diagram("System architecture", "architecture")
-    d.node("sensor", "group", 0.64, 1.22, 7.91, 4.98, "Sensor node (battery powered, on the seabed or drifting)")
-    d.node("app", "rect", 0.85, 1.62, 7.50, 0.38, "Application: sensor readings to send to the surface",
-           parent="sensor")
-    d.node("net", "group", 0.85, 2.27, 7.50, 2.48, "Network layer: LAQR-E", parent="sensor")
-    w = 1.56
-    g = (7.20 - 4 * w) / 3
-    cx = [1.00 + k * (w + g) for k in range(4)]
-    row1 = ("Q-learning ranking of neighbours (as in QLFR)", "Per-hop list length to reach target ρ",
-            "Holding-time forwarding by rank", "Retry after a random wait")
-    row2 = ("Beacons every 2nd round:\nQ-values and counters", "Link estimator from\noverheard forwards (N1)",
-            "Duplicate filters (gating, progress memory)", "Notice handler (N4): cancel copies and retries")
-    for k in range(4):
-        d.node(f"a{k}", "rect", cx[k], 2.66, w, 0.58, row1[k], size=10, parent="net")
-        d.node(f"b{k}", "rect", cx[k], 3.92, w, 0.66, row2[k], shade=k in (1, 3), size=10, parent="net")
-        d.edge(f"b{k}", f"a{k}", "top", "bottom")
-        if k:
-            d.edge(f"a{k - 1}", f"a{k}", "right", "left")
-    d.node("mac", "rect", 0.85, 5.13, 7.50, 0.36, "MAC: ALOHA or CW (ns-3 UAN module)", parent="sensor")
-    d.node("phy", "rect", 0.85, 5.72, 7.50, 0.36, "PHY: acoustic modem, 114 dB source level", parent="sensor")
-    xs, xe = cx[2] + w / 2, cx[1] + w / 2
-    d.edge("app", "net", d.at_x("app", xs, "bottom"), d.at_x("net", xs, "top"), label="packets", at=0,
-           off=(30, 0))
-    d.edge("net", "mac", d.at_x("net", xs, "bottom"), d.at_x("mac", xs, "top"), both=True,
-           label="send / receive", at=0, off=(48, 0))
-    d.edge("mac", "phy", d.at_x("mac", xs, "bottom"), d.at_x("phy", xs, "top"), both=True)
-    d.edge("mac", "b1", d.at_x("mac", xe, "top"), "bottom", label="overheard forwards", at=-0.45, off=(62, 0))
-    d.node("buoy", "group", 8.85, 1.22, 2.67, 4.23, "Surface buoy (sink, powered)")
-    d.node("sink", "rect", 9.05, 1.66, 2.27, 0.60, "Keep the first copy and send it to shore by radio",
-           parent="buoy")
-    d.node("notice", "rect", 9.05, 3.92, 2.27, 0.66, "Broadcast a 'delivered' notice, 12 dB louder (N4)",
-           shade=True, parent="buoy")
-    d.node("modem", "rect", 9.05, 4.86, 2.27, 0.36, "Acoustic modem", parent="buoy")
-    d.node("chan", "rect", 8.85, 5.67, 2.67, 0.46, "Acoustic channel: Thorp loss, noise, fading fitted to "
-                                                   "sea data", size=10)
-    d.edge("modem", "sink", "right", "right", via=[(11.42, 5.04), (11.42, 1.96)], label="received",
-           at=0, off=(-30, 0))
-    d.edge("sink", "notice", label="first copy", at=0, off=(-38, 0))
-    d.edge("notice", "modem")
-    d.edge("notice", "b3", "left", "right", dashed=True)
-    d.edge("phy", "chan", "right", "left", both=True)
-    d.edge("chan", "modem", "top", "bottom", both=True)
-    d.legend(0.64, 6.27, "New in this project (N1, N4)")
-    d.text(3.55, 6.27, 8.0, 0.22, f"Dashed arrow: sent over the acoustic channel.   Other parts: from QLFR or "
-                                  f"earlier work, credited on slide {novelty_slide}.", size=10)
+    d.text(bx + sw_ * 0.32 / 0.26, ly + lh * 1.15, bw * 0.95, lh, "Changed from QLFR", size=size)
     return d
 
 
@@ -309,20 +222,6 @@ def plan_flowchart():
     yl = cy + dh / 2 + 0.24
     d.edge("ok", "design", "bottom", "bottom", via=[(xd, yl), (x3, yl)],
            label="No: improve the design, then test again on new seeds", at=0, off=(0, 10))
-    return d
-
-
-def estimator_example(x0, y0, W):
-    """Worked example of one overheard forward (estimator slide, right half)."""
-    d = Diagram("Estimator example", "estimator")
-    d.node("s", "rect", x0 + W / 2 - 1.05, y0 + 0.05, 2.10, 0.46, "Sender S lists 4 candidates", size=11)
-    cw, ch, cg = 1.20, 0.92, 0.13
-    cx0 = x0 + (W - (4 * cw + 3 * cg)) / 2
-    items = ["Rank 1: no forward heard, so it missed (0)", "Rank 2: no forward heard, so it missed (0)",
-             "Rank 3: forwards first, so it got it (1)", "Rank 4: cancelled, unknown, left out"]
-    for k, text in enumerate(items):
-        d.node(f"r{k}", "rect", cx0 + k * (cw + cg), y0 + 1.05, cw, ch, text, size=10.5)
-        d.edge("s", f"r{k}")
     return d
 
 
@@ -517,18 +416,23 @@ def free_sonar_print():
     return free_sonar(0, 0, 6.60, size=FS, h=0.50, g=0.22, rg=0.16, note=0.17, d=d)
 
 
-def compare_flowchart_print():
+def compare_flowchart_print(paper=False):
+    """Report: 6.6 in wide (A4 text width). Paper: 7.1 in, a full-width figure* in IEEEtran."""
     d = Diagram("Print: QLFR and LAQR-E side by side", "compare_print", **PRINT)
-    return compare_flowchart(d, x0=0, y0=0, W=6.60, H=5.30, lw=1.85, gap=0.12, sw=1.85, bw=1.70, top=0.42,
-                             size=FS, hd=0.56, hr=0.44, ht=0.30, hs=0.27, foot=0.06)
+    if paper:
+        return compare_flowchart(d, x0=0, y0=0, W=7.10, H=4.45, lw=2.30, gap=0.12, sw=1.95, bw=1.90, top=0.36,
+                                 size=FS, hd=0.46, hr=0.36, ht=0.26, hs=0.24, foot=0.05, lead=0.11,
+                                 new_label="New in this paper")
+    return compare_flowchart(d, x0=0, y0=0, W=6.60, H=5.30, lw=2.10, gap=0.10, sw=1.75, bw=1.75, top=0.40,
+                             size=FS, hd=0.54, hr=0.42, ht=0.29, hs=0.27, foot=0.06, lead=0.12)
 
 
 def print_diagrams():
     """Pages of figures.drawio: the paper's three figures, then the report's."""
-    ds = [architecture_print(False), packet_flowchart_print(False), estimator_example_print(True),
+    ds = [architecture_print(False), compare_flowchart_print(True), estimator_example_print(True),
           architecture_print(True), compare_flowchart_print(), estimator_example_print(False),
           plan_flowchart_print(), free_sonar_print()]
-    keys = ["paper_architecture", "paper_flowchart", "paper_estimator", "report_architecture",
+    keys = ["paper_architecture", "paper_compare", "paper_estimator", "report_architecture",
             "report_compare", "report_estimator", "report_plan", "report_sonar"]
     for d, k in zip(ds, keys):
         d.key, d.name = k, k.replace("_", ": ", 1).replace("_", " ")
@@ -560,6 +464,7 @@ def _style(d, n):
         "diamond": f"shape=rhombus;perimeter=rhombusPerimeter;fillColor={fill};",
         "term": f"rounded=1;arcSize={n['arc']};fillColor={fill};",
         "swatch": f"rounded=0;fillColor={fill};",
+        "band": "rounded=0;fillColor=#EFEFEF;strokeColor=none;",
         "group": f"rounded=0;fillColor=none;dashed=1;strokeColor={GROUP};fontColor={GROUP};fontSize={pt(d.group_size)};"
                  "fontStyle=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;container=1;"
                  "collapsible=0;",
@@ -575,7 +480,8 @@ def page_xml(d):
         p = d.nodes[nid]["parent"]
         return 0 if p is None else 1 + depth(p)
 
-    for nid in sorted(d.nodes, key=lambda k: (d.nodes[k]["kind"] != "group", depth(k))):
+    order = {"band": 0, "group": 1}
+    for nid in sorted(d.nodes, key=lambda k: (order.get(d.nodes[k]["kind"], 2), depth(k))):
         n = d.nodes[nid]
         px, py, parent = n["x"], n["y"], "1"
         if n["parent"]:
@@ -639,7 +545,7 @@ def check(d):
             p = d.nodes[n["parent"]]
             assert p["x"] <= n["x"] and n["x"] + n["w"] <= p["x"] + p["w"] and p["y"] <= n["y"] \
                 and n["y"] + n["h"] <= p["y"] + p["h"], (d.name, nid, "outside its group")
-    boxes = [k for k, n in d.nodes.items() if n["kind"] != "group"]
+    boxes = [k for k, n in d.nodes.items() if n["kind"] not in ("group", "band")]
     for i, a in enumerate(boxes):
         for b in boxes[i + 1:]:
             na, nb = d.nodes[a], d.nodes[b]
@@ -658,15 +564,13 @@ def write_drawio(diagrams, path):
         f.write(text)
 
 
-# where diagrams sit: the estimator example fills the template's diagram area on the estimator slide
-EST_AREA = (6.21792, 1.32588, 5.30352)
-SONAR_AREA = (0.64008, 1.32588, 6.90000)  # the free-sonar slide: diagram above the results table
-NOVELTY_SLIDE = 12
+# the methodology slide: four lines of text above, the two flowcharts below at full width
+COMPARE_AREA = dict(x0=0.64, y0=1.92, W=10.91, H=4.50, lw=3.00, gap=0.20, sw=2.50, bw=2.90, top=0.34, size=9.5,
+                    hd=0.38, hr=0.36, ht=0.28, hs=0.26, foot=0.06, lead=0.13)
 
 
 def all_diagrams():
-    return [architecture(NOVELTY_SLIDE), packet_flowchart(), compare_flowchart(), plan_flowchart(),
-            estimator_example(*EST_AREA), free_sonar(*SONAR_AREA)]
+    return [compare_flowchart(**COMPARE_AREA), plan_flowchart()]
 
 
 if __name__ == "__main__":
