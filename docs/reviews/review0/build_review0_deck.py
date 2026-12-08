@@ -444,7 +444,7 @@ def main():
     recs, idx, ng = load()
     prs = Presentation(SRC)
     S = list(prs.slides)
-    (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_arch, s_algo, s_alg, s_nov,
+    (s_title, s_intro, s_lit, s_prob, s_gaps, s_obj, s_meth, s_cmp, s_arch, s_algo, s_alg, s_nov,
      s_out, s_full, s_notice, s_sonar, s_replay, s_tools, s_time, s_ref1, s_ref2, s_ref3, s_end) = S
     assert S.index(s_nov) + 1 == diagrams.NOVELTY_SLIDE, "the architecture legend names the novelty slide"
     for n, s in enumerate(S, 1):
@@ -613,21 +613,31 @@ def main():
     dg._element.getparent().remove(dg._element)
     drawio_picture(s_meth, "flowchart", "Flowchart of Algorithm 1: what a sensor does with each packet")
 
-    # 8. Proposed methodology: system architecture (full width)
+    # 8. QLFR and LAQR-E side by side (full width), so the changes are visible step for step
+    set_text(shape(s_cmp, "Text 1"), "Proposed Methodology: QLFR and LAQR-E Side by Side")
+    for name in ("Text 2", "Diagram Area"):
+        el = shape(s_cmp, name)._element
+        el.getparent().remove(el)
+    drawio_picture(s_cmp, "compare", "Two flowcharts side by side. Left, QLFR: rank neighbours by Q-value, take "
+                   "the first N, broadcast, hop done with no check or retry. Right, LAQR-E: the same steps plus a "
+                   "notice check, a list sized per hop to reach rho, a check for the overheard forward that updates "
+                   "the link estimate, a notice check, a miss count and one retry.")
+
+    # 9. Proposed methodology: system architecture (full width)
     set_text(shape(s_arch, "Text 1"), "Proposed Methodology: System Architecture")
     for name in ("Text 2", "Diagram Area"):
         el = shape(s_arch, name)._element
         el.getparent().remove(el)
     drawio_picture(s_arch, "architecture", "System architecture: sensor node layers, surface buoy and channel")
 
-    # 9. Proposed methodology: Algorithm 1 (the flowchart on slide 7 in pseudocode)
+    # 10. Proposed methodology: Algorithm 1 (the flowchart on slide 7 in pseudocode)
     set_text(shape(s_algo, "Text 1"), "Proposed Methodology: Algorithm")
     for name in ("Text 2", "Diagram Area"):
         el = shape(s_algo, name)._element
         el.getparent().remove(el)
     algorithm_box(s_algo, 640080, 1250000, 10881360, 5100000, ALGORITHM)
 
-    # 10. Proposed methodology: the estimator and why the retry
+    # 11. Proposed methodology: the estimator and why the retry
     set_text(shape(s_alg, "Text 1"), "Proposed Methodology: Estimator and Analysis")
     body = shape(s_alg, "Text 2")
     body.width = Emu(5303520)
@@ -668,7 +678,7 @@ def main():
         r.font.color.rgb = NAVY if k == 0 else BLACK
         p.space_after = Pt(4)
 
-    # 11. Proposed methodology: what is new (novelty check against all papers)
+    # 12. Proposed methodology: what is new (novelty check against all papers)
     set_text(shape(s_nov, "Text 1"), "Proposed Methodology: What Is New After the Survey")
     nb = shape(s_nov, "Text 2")
     nb.height = Emu(380000)
@@ -724,7 +734,7 @@ def main():
     fills.append(RED)
     add_table(s_nov, 640080, 1700000, 10881360, rows, [44, 38, 18], size=10.5, row_h=560000, fills=fills)
 
-    # 12. Expected outcomes
+    # 13. Expected outcomes
     body = shape(s_out, "Text 2")
     body.width = Emu(5600000)
     set_bullets(body, [
@@ -763,7 +773,7 @@ def main():
     r.font.italic = True
     r.font.color.rgb = GREY
 
-    # 13. Expected outcomes (continued): the full held-out test against the 2026 protocols
+    # 14. Expected outcomes (continued): the full held-out test against the 2026 protocols
     from results_table import full_runs, full_rows, paired
     d = full_runs()
     fr = {v: (label, ours, m) for v, label, ours, m in full_rows(d)}
@@ -830,7 +840,7 @@ def main():
     ], size=14, space=8)
     assert count(vs_q, -1) == 0, "the QLFR wording above assumes LAQR-E is never worse"
 
-    # 14. Expected outcomes (continued): delivery notices, held out on seeds 0-9
+    # 15. Expected outcomes (continued): delivery notices, held out on seeds 0-9
     from results_table import notice_results
     front, sm = notice_results()
     set_text(shape(s_notice, "Text 1"), "Expected Outcomes: Delivery Notices from the Buoys (New)")
@@ -889,7 +899,7 @@ def main():
                            f"{c('Immunity')}). Ours: the measurement, the buoy notice and the link-estimator fix."),
     ], size=13, space=7)
 
-    # 15. Expected outcomes (continued): free sonar (N5), held out on seeds 0-9
+    # 16. Expected outcomes (continued): free sonar (N5), held out on seeds 0-9
     from results_table import sonar_results
     so = sonar_results()
     st, mv = so[0], so[3]
@@ -935,7 +945,7 @@ def main():
                     f"(mirror flips where few links exist). Moving nodes get ranges, positions not yet tried."),
     ], size=12.5, space=6)
 
-    # 16. Expected outcomes (continued): measured channels replayed, held out on seeds 0-9
+    # 17. Expected outcomes (continued): measured channels replayed, held out on seeds 0-9
     from results_table import replay_results, REPLAY, SITES
     rmean, rpair = replay_results()
     set_text(shape(s_replay, "Text 1"), "Expected Outcomes: Replaying Measured Sea Channels (7 Sites)")
@@ -990,7 +1000,7 @@ def main():
                           "fading in time, not the measured echoes."))
     set_bullets(body, bl, size=12.5, space=6)
 
-    # 17. Tools: one table, grouped by kind; every entry is used in the repository
+    # 18. Tools: one table, grouped by kind; every entry is used in the repository
     tools = [
         ("Hardware", "None", "Simulation study; runs on a laptop"),
         ("Simulator", f"ns-3.44 {c('ns-3')}, discrete-event network simulator (C++)",
@@ -1026,7 +1036,7 @@ def main():
     add_table(s_tools, 640080, 1280160, 10881360, rows, [20, 37, 43], size=11, head_size=12, row_h=300000,
               fills=fills)
 
-    # 18. Timeline
+    # 19. Timeline
     tbl = None
     for sh in s_time.shapes:
         if sh.has_table:

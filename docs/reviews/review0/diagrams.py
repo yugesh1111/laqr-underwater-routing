@@ -6,7 +6,8 @@ drawing engine (mxGraph); the deck builder places each PNG where the diagram sit
 
 Plain flowchart style: rectangles for steps, diamonds for decisions, rounded ends for start and stop,
 dashed boxes for the parts of a node, black outlines and arrows, Calibri. Light-blue boxes are new in this
-project (N1 estimator, N4 delivery notice); everything else is from QLFR or credited earlier work.
+project (N1 estimator, N4 delivery notice); a heavy outline marks a QLFR step we changed; everything
+else is from QLFR or credited earlier work.
 
 Coordinates are in millions of EMU (1.0 = 1,000,000 EMU); the slide is 12.192 x 6.858, and draw.io
 pixels are EMU / 9525, so a draw.io page lines up with the slide.
@@ -43,12 +44,13 @@ class Diagram:
         self.group_size, self.label_size, self.arrow, self.inset = group_size, label_size, arrow, inset
         self.nodes, self.edges, self.texts = {}, [], []
 
-    def node(self, nid, kind, x, y, w, h, text="", shade=False, size=10.5, parent=None, pad=0.0, arc=50):
+    def node(self, nid, kind, x, y, w, h, text="", shade=False, size=10.5, parent=None, pad=0.0, arc=50,
+             thick=False):
         """pad: text margin on each side as a share of the width (keeps text inside a tall diamond);
-        arc: roundness of a start / stop box (50 = half-round ends)."""
+        arc: roundness of a start / stop box (50 = half-round ends); thick: heavy outline (changed from QLFR)."""
         assert nid not in self.nodes, nid
         self.nodes[nid] = dict(kind=kind, x=x, y=y, w=w, h=h, text=text, shade=shade, size=size, parent=parent,
-                               pad=pad, arc=arc)
+                               pad=pad, arc=arc, thick=thick)
 
     def edge(self, src, dst, exit="bottom", entry="top", via=(), label="", at=-0.5, off=(0, 0),
              both=False, dashed=False, straight=False):
@@ -129,6 +131,103 @@ def packet_flowchart():
     y1 = d.nodes["p1"]["y"] + d.nodes["p1"]["h"] / 2
     d.edge("wait", "p1", "left", "left", via=[(loop_x, yw), (loop_x, y1)])
     d.legend(bx, 1.20, "New in this project (N1, N4)")
+    return d
+
+
+def compare_flowchart(d=None, x0=0.64, y0=1.12, W=10.91, H=5.26, lw=3.36, gap=0.25, sw=2.60, bw=2.90,
+                      top=0.38, size=10, hd=0.46, hr=0.40, ht=0.34, hs=0.30, foot=0.10):
+    """QLFR (base paper) and LAQR-E (ours) side by side, step for step: each LAQR-E step sits on the same row
+    as the QLFR step it replaces. Shaded: new in this project (N1, N4); heavy outline: changed from QLFR
+    (list length per hop, one retry). Slide units by default; free_sonar-style keyword sizes for print."""
+    d = d or Diagram("QLFR and LAQR-E side by side", "compare")
+    L, R = x0, x0 + lw + gap                      # the two dashed panels
+    rw = W - lw - gap
+    d.node("gq", "group", L, y0, lw, H, "QLFR (base paper)")
+    d.node("gl", "group", R, y0, rw, H, "LAQR-E (ours)")
+    # LAQR-E main column, rows spread evenly; QLFR boxes reuse the same rows
+    pad = 0.07 * rw
+    mid = R + 0.20 * rw + sw / 2
+    bx = mid + sw / 2 + 0.04 * rw                  # right column for the branches
+    bw = min(bw, R + rw - 0.012 * W - bx)          # keep the branches inside the panel
+    br = (lambda t: t) if d.px != 96 else (lambda t: t.replace("\n", " "))  # print: let the text wrap
+    gq = column(d, [
+        ("start", "term", sw * 0.85, ht, "Packet to send (own or relayed)", False, size),
+        ("d1", "diamond", sw, hd, "Delivery notice already heard?", True, size),
+        ("p1", "rect", sw, hr, br("Rank neighbours by Q-value;\ntake the shortest list that reaches ρ"), False,
+         size),
+        ("p2", "rect", sw, hr, br("Broadcast; listed nodes wait by rank\nand the first that has it forwards"),
+         False, size),
+        ("d2", "diamond", sw, hd, "Forward overheard in time?", False, size),
+        ("d3", "diamond", sw, hd, "Delivery notice heard?", True, size),
+        ("p3", "rect", sw, hs, "Count a miss for every listed node", True, size),
+        ("d4", "diamond", sw, hd, "Retry left and no buoy listed?", False, size),
+        ("wait", "rect", sw, hs, "Wait a random time", False, size),
+    ], mid, y0 + top, y0 + H - foot)
+    d.nodes["p1"]["thick"] = d.nodes["d4"]["thick"] = d.nodes["wait"]["thick"] = True
+    if d.px == 96:
+        for n in d.nodes.values():
+            if n["kind"] == "diamond":
+                n["pad"] = 0.17
+
+    def row(nid):
+        n = d.nodes[nid]
+        return n["y"] + n["h"] / 2
+
+    def right_of(nid, new, kind, w, h, text, shade=False, x=bx):
+        d.node(new, kind, x, row(nid) - h / 2, w, h, text, shade=shade, size=size)
+
+    right_of("d1", "drop", "term", bw * 0.75, ht, "Drop the copy")
+    right_of("d2", "upd", "rect", bw * 0.52, hr * 1.25, "Update: forwarder 1, better ranks 0", shade=True)
+    right_of("d2", "done", "term", bw * 0.36, ht, "Hop done", x=bx + bw * 0.64)
+    right_of("d3", "stop", "term", bw * 0.9, ht, "Stop: delivered (no update)")
+    right_of("d4", "give", "term", bw * 0.75, ht, "Give up")
+    yes, no = dict(label="Yes", at=-0.35, off=(0, -9)), dict(label="No", at=-0.1, off=(13, 0))
+    if d.px == 96:
+        yes, no = dict(label="Yes", at=-0.3, off=(0, -7)), dict(label="No", at=-0.2, off=(9, 0))
+    d.edge("start", "d1")
+    d.edge("d1", "drop", "right", "left", **yes)
+    d.edge("d1", "p1", **no)
+    d.edge("p1", "p2")
+    d.edge("p2", "d2")
+    d.edge("d2", "upd", "right", "left", **yes)
+    d.edge("upd", "done", "right", "left")
+    d.edge("d2", "d3", **no)
+    d.edge("d3", "stop", "right", "left", **yes)
+    d.edge("d3", "p3", **no)
+    d.edge("p3", "d4")
+    d.edge("d4", "give", "right", "left", label="No", at=no["at"] - 0.15 if d.px == 96 else -0.35,
+           off=yes["off"])
+    d.edge("d4", "wait", label="Yes", at=no["at"], off=(no["off"][0] + 1, 0))
+    loop_x = R + pad * 0.9
+    d.edge("wait", "p1", "left", "left", via=[(loop_x, row("wait")), (loop_x, row("p1"))])
+
+    # QLFR column: the same rows, nothing in the rows LAQR-E adds
+    qm, qw = L + lw / 2, min(sw, lw * 0.82)
+    for nid, kind, src, text in (
+            ("qstart", "term", "start", "Packet to send (own or relayed)"),
+            ("q1", "rect", "p1", br("Rank neighbours by Q-value;\ntake the first N (one N for all hops)")),
+            ("q2", "rect", "p2", br("Broadcast; listed nodes wait by rank\nand the first that has it forwards")),
+            ("qdone", "term", "d2", "Hop done: no check, no retry")):
+        n = d.nodes[src]
+        w = n["w"] if kind == "term" and src == "start" else qw
+        d.node(nid, kind, qm - w / 2, row(src) - n["h"] / 2 if kind != "term" or src == "start"
+               else row(src) - ht / 2, w, n["h"] if kind != "term" or src == "start" else ht, text, size=size)
+    d.edge("qstart", "q1")
+    d.edge("q1", "q2")
+    d.edge("q2", "qdone")
+    note_y = row("d3") - hd / 2
+    d.text(L + 0.06 * lw, note_y, lw * 0.88, row("wait") + hs / 2 - note_y,
+           "Once per round: Q-values are updated from residual energy and depth, and the sink makes N longer "
+           "or shorter for every hop from the delivery ratio it sees.\n\nNo link estimate, no notice, no retry.",
+           size=size, italic=True)
+    # legend, top right of the LAQR-E panel
+    sw_, sh_ = (0.26, 0.16) if d.px != 96 else (0.22, 0.13)
+    ly = y0 + 0.04 * (1 if d.px != 96 else 0.5)
+    d.legend(bx, ly, "New in this project (N1, N4)", size=size, sw=sw_, sh=sh_, w=bw * 0.9)
+    lh = 0.22 * sw_ / 0.26
+    d.node("legend_thick", "swatch", bx, ly + lh * 1.15 + (lh - sh_) / 2, sw_, sh_, thick=True)
+    d.nodes["legend_thick"]["shade"] = False
+    d.text(bx + sw_ * 0.32 / 0.26, ly + lh * 1.15, bw * 0.9, lh, "Changed from QLFR", size=size)
     return d
 
 
@@ -418,13 +517,19 @@ def free_sonar_print():
     return free_sonar(0, 0, 6.60, size=FS, h=0.50, g=0.22, rg=0.16, note=0.17, d=d)
 
 
+def compare_flowchart_print():
+    d = Diagram("Print: QLFR and LAQR-E side by side", "compare_print", **PRINT)
+    return compare_flowchart(d, x0=0, y0=0, W=6.60, H=5.30, lw=1.85, gap=0.12, sw=1.85, bw=1.70, top=0.42,
+                             size=FS, hd=0.56, hr=0.44, ht=0.30, hs=0.27, foot=0.06)
+
+
 def print_diagrams():
-    """Pages of figures.drawio: the paper's three figures, then the report's four."""
+    """Pages of figures.drawio: the paper's three figures, then the report's."""
     ds = [architecture_print(False), packet_flowchart_print(False), estimator_example_print(True),
-          architecture_print(True), packet_flowchart_print(True), estimator_example_print(False),
+          architecture_print(True), compare_flowchart_print(), estimator_example_print(False),
           plan_flowchart_print(), free_sonar_print()]
     keys = ["paper_architecture", "paper_flowchart", "paper_estimator", "report_architecture",
-            "report_flowchart", "report_estimator", "report_plan", "report_sonar"]
+            "report_compare", "report_estimator", "report_plan", "report_sonar"]
     for d, k in zip(ds, keys):
         d.key, d.name = k, k.replace("_", ": ", 1).replace("_", " ")
     return ds
@@ -448,6 +553,8 @@ def _style(d, n):
     if n["pad"]:
         base += f"spacingLeft={n['pad'] * n['w'] * d.px:.0f};spacingRight={n['pad'] * n['w'] * d.px:.0f};"
     fill = SHADE if n["shade"] else "#FFFFFF"
+    if n.get("thick"):
+        base = base.replace("strokeWidth=1;", "strokeWidth=2.5;")
     return base + {
         "rect": f"rounded=0;fillColor={fill};",
         "diamond": f"shape=rhombus;perimeter=rhombusPerimeter;fillColor={fill};",
@@ -554,12 +661,12 @@ def write_drawio(diagrams, path):
 # where diagrams sit: the estimator example fills the template's diagram area on the estimator slide
 EST_AREA = (6.21792, 1.32588, 5.30352)
 SONAR_AREA = (0.64008, 1.32588, 6.90000)  # the free-sonar slide: diagram above the results table
-NOVELTY_SLIDE = 11
+NOVELTY_SLIDE = 12
 
 
 def all_diagrams():
-    return [architecture(NOVELTY_SLIDE), packet_flowchart(), plan_flowchart(), estimator_example(*EST_AREA),
-            free_sonar(*SONAR_AREA)]
+    return [architecture(NOVELTY_SLIDE), packet_flowchart(), compare_flowchart(), plan_flowchart(),
+            estimator_example(*EST_AREA), free_sonar(*SONAR_AREA)]
 
 
 if __name__ == "__main__":

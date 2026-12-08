@@ -32,6 +32,13 @@ These posts present the project in the order the work builds on itself, one pres
 
 See the root [`README.md`](../../README.md), section *Reproduce*, and [`docs/10_runbook.md`](../10_runbook.md).
 
-## Review slide decks
+## Review 0 (current)
 
-PowerPoint decks for Reviews 0–5 are in [`slides/`](slides/). They are built by `node scripts/build_review_decks.js` (content in `scripts/review_decks_content.js`; needs `pptxgenjs` and `sharp`).
+Everything for the zeroth review is in [`review0/`](review0/):
+
+| File | What it is |
+|---|---|
+| `Review0_LAQR-E.pptx` | The deck, on the VIT SENSE template (`python3 build_review0_deck.py`) |
+| `Review0_Literature_Survey_Report.pdf` | The report (`python3 build_review0_report.py`) |
+| `report/` | The report's LaTeX project: `main.tex` and `figures/` |
+| `Review0_Report_overleaf.zip` | The same project zipped. Overleaf: New Project, Upload Project, this zip; compiler pdfLaTeX |

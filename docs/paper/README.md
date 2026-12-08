@@ -30,7 +30,7 @@ cd docs/paper/overleaf && latexmk -pdf main.tex
 python3 docs/paper/make_figures.py      # figures from the CSVs
 python3 docs/paper/build_bib.py         # references from Crossref (internet needed)
 cd docs/paper/overleaf && latexmk -pdf main.tex
-cp main.pdf ../laqr_paper.pdf && rm -f ../laqr_paper_overleaf.zip && zip -r ../laqr_paper_overleaf.zip main.tex sections refs.bib figures
+cp main.pdf ../laqr_paper.pdf && latexmk -C && rm -f ../laqr_paper_overleaf.zip && zip -r ../laqr_paper_overleaf.zip main.tex sections refs.bib figures
 ```
 
 Every number in `sections/results.tex` comes from the result summaries in `ns3_port/results/` and `qlfr_repro/results/`. Update the text when those change.

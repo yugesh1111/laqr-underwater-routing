@@ -1,7 +1,8 @@
 """Build the Review 0 report (PDF) from the literature-survey records.
 
 Inputs:  docs/literature_survey/paper_notes/P??.json, papers_index.json, novelty_and_gaps.json
-Output:  docs/reviews/review0/Review0_Literature_Survey_Report.pdf  (via tectonic, or latexmk -xelatex)
+Output:  docs/reviews/review0/report/ (Overleaf project: main.tex, figures/), Review0_Report_overleaf.zip
+         and Review0_Literature_Survey_Report.pdf (pdfLaTeX)
 
 Run:  python docs/reviews/review0/build_review0_report.py
 """
@@ -12,6 +13,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -190,14 +193,14 @@ def sonar_tex():
              f"+{100 * v['dedicated']:.0f}\\% transmissions")]
     body = "\n".join(f"{a} & {b} & {d} \\\\" for a, b, d in rows)
     return (r"""\subsection{Free sonar (N5): positions from the routing traffic}\label{sec:sonar}
-In holding-time anypath (DBR, QLFR, LAQR-E) the candidate of rank $m$ forwards a packet exactly $k\,m$ after it decodes it, and the sender already listens for that forward to learn whether the hop worked. The time between its own send $t_0$ and the forward it hears $t_1$ is therefore a two-way travel time with a known turnaround:
+In this family of protocols (DBR, QLFR, LAQR-E) the candidate of rank $m$ forwards a packet exactly $k\,m$ seconds after it receives it, and the sender is already listening for that forward to see whether the hop worked. So the time from the sender's own transmission $t_0$ to the forward it hears $t_1$ is a round trip with a known wait in the middle, and it gives the distance:
 \[ d = \frac{c}{2}\,\bigl(t_1 - t_0 - k\,m - 2T\bigr), \]
-with $c$ the sound speed and $T$ the packet airtime (26.4\,ms). Both times are on the sender's own clock, so no clock synchronisation is needed, and no packet or byte is added. The buoy's delivery notice (N4) leaves 1\,ms after decoding and names the node whose copy it decoded, so the sender also gets a range to a buoy, which knows its position by GPS (Figure~\ref{fig:sonar}).
+where $c$ is the speed of sound and $T$ the time one packet takes to send (26.4\,ms). Both times come from the sender's own clock, so no clocks need to agree, and nothing is added to any packet. The buoy's delivery notice (N4) works the same way: it goes out 1\,ms after the buoy receives the copy and names the node it came from, so that node also gets its distance to a buoy, whose position is known from GPS (Figure~\ref{fig:sonar}).
 \begin{figure}[htbp]\centering
 \includegraphics{report_sonar.pdf}
 \caption{Free sonar. Top: a forward echo gives a range to a neighbour. Bottom: a notice echo gives a range to a buoy. Shaded: the range the sender computes; nothing is sent for it.}\label{fig:sonar}
 \end{figure}
-The sender keeps the first echo from each listed candidate that comes from a first transmission (attempt field 0), arrives before its own next attempt and gives a range between 0 and its longest decoded link. ns-3 times packets exactly, so we add what a real modem gets wrong: detection lateness drawn from the channel impulse responses of the measured sea-trial recordings (strongest minus first arrival), turnaround jitter and a common sound-speed error. \emph{Measured}: the two recordings closest to our 50--300\,m links (green, purple\_5), 0.1\,ms jitter, $\pm$1\% sound speed, 0.5\,m depth sensor, 3\,m buoy GPS. \emph{Pessimistic}: all five recordings up to 14\,km, 1\,ms, $\pm$2\%, 1\,m, 5\,m. Sensors are placed by robust least squares on the median range of each pair (depth from a pressure sensor; only the two horizontal coordinates are unknown) and are reported only with four or more ranged partners whose ranges fit. All settings were fixed on development seeds 101--103.
+The sender keeps an echo only if it is the first one from that candidate, comes from a first attempt (not a retry), arrives before the sender's own next attempt, and gives a distance no longer than its longest link. ns-3 times every packet perfectly, so we add the errors a real modem makes: it detects a packet a little late (we take this delay from the measured sea-trial channels, as the gap between the strongest and the first arrival), its reply time jitters, and the assumed sound speed is slightly off. \emph{Measured}: the two recordings closest to our 50--300\,m links (green, purple\_5), 0.1\,ms jitter, $\pm$1\% sound speed, 0.5\,m depth sensor, 3\,m buoy GPS. \emph{Pessimistic}: all five recordings up to 14\,km, 1\,ms, $\pm$2\%, 1\,m, 5\,m. To place the sensors we take the median distance for each pair of nodes and solve for the positions with a least-squares fit that ignores outliers. Depth comes from each sensor's pressure gauge, so only the two horizontal coordinates are unknown. A sensor counts as placed only if it has four or more ranged partners and its distances agree. All of these settings were fixed on development seeds 101--103 before the final run.
 
 \textbf{Held-out result (seeds 0--9).} LAQR-E + notice, 300 nodes, 5 sources, Rician $K=9$.
 \begin{center}\small
@@ -206,13 +209,54 @@ The sender keeps the first echo from each listed candidate that comes from a fir
 """ + body + r"""
 \bottomrule\end{tabular}\end{center}
 \begin{figure}[htbp]\centering
-\includegraphics{../../../ns3_port/results/free_sonar.pdf}
+\includegraphics{free_sonar.pdf}
 \caption{Free sonar, held-out seeds 0--9 pooled. (a) Range error of the echoes a sender keeps. (b) Position error of the moored sensors placed without GPS. """ +
             f"With measured-channel timing {100 * m['within10']:.0f}\\% of placed sensors are within 10\\,m." +
             r"""}\label{fig:sonarcdf}
 \end{figure}
-\textbf{Limits.} Simulation only: real modems add their own timing (DSP queues, wake-up), which the 0.1 and 1\,ms jitter cases bracket but do not replace. Sound speed must be known to about 1\%. Coverage follows the traffic: about 65 of 300 moored sensors never send or forward and get no range. Moving sensors get ranges but no positions (tracking over rounds was not tried). About 1 in 4 placed sensors is more than 10\,m off, from mirror flips where few ranged links hold the network together.
+\textbf{Limits.} This is simulation only. Real modems add their own timing quirks, which our 0.1 and 1\,ms jitter cases cover but cannot replace. The sound speed must be known to about 1\%. Only sensors that send or forward get a distance: about 65 of the 300 moored sensors never do. Moving sensors get distances but not positions, because we have not tried tracking them over rounds. About 1 in 4 placed sensors is more than 10\,m off; these are mirror flips in parts of the network held together by too few links.
 """)
+
+
+def replay_tex():
+    """Measured-channel replay (held out, seeds 0-9), the same numbers as on the Review 0 slide."""
+    sys.path.insert(0, HERE)
+    from results_table import replay_results, REPLAY, SITES
+    rmean, rpair = replay_results()
+    if not rmean:
+        return ""
+    src = 5 if 5 in rmean else min(rmean)
+    m, pr = rmean[src], rpair[src]
+    done = [site for site, _ in SITES if (site, "qlfr") in m]
+    rows = []
+    for site, where in SITES:
+        if site in done:
+            best = max(m[(site, v)][0] for v, _ in REPLAY)
+            cells = [(rf"\textbf{{{m[(site, v)][0]:.2f}}}" if m[(site, v)][0] == best else f"{m[(site, v)][0]:.2f}")
+                     for v, _ in REPLAY]
+        else:
+            cells = [r"\multicolumn{5}{l}{\textit{still running}}"]
+        rows.append(tex(where) + " & " + " & ".join(cells) + r" \\")
+    nq = [pr[(site, "laqr_e_n", "qlfr")] for site in done]
+    nr = [pr[(site, "laqr_e_n", "qlfr_r")] for site in done]
+    up_q = sum(1 for dp, ci, _ in nq if dp - ci > 0)
+    up_r = sum(1 for dp, ci, _ in nr if dp - ci > 0)
+    eq = [e for *_, e in nq]
+    nd = len(done)
+    status = "" if nd == 7 else f" These are the {nd} recordings finished so far; the other {7 - nd} are still running."
+    return (r"""\subsection{Replaying the measured sea channels}\label{sec:replay}
+So far the fading in our runs was drawn fresh for every packet, with a strength fitted to the sea recordings. Real fades last a while, though, so a retry can hit the same fade as the first try. To check that this does not change the picture, each link now replays the gain actually recorded at sea, from 7 recordings of the Underwater Acoustic Channel Library (0.1 to 14\,km). Settings were left frozen: no tuning on these runs. One caveat: the recordings were made at 6--25\,kHz and our modem uses 40\,kHz, so we replay how the fading changes in time, not the echoes themselves.
+
+\textbf{Delivery ratio, """ + f"{src}" + r""" sources, 300 nodes, held-out seeds 0--9.}""" + status + r"""
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+Recording & QLFR & QLFR + retry & LAQR-E & LAQR-E + notice & + memory, 2 retries \\\midrule
+""" + "\n".join(rows) + r"""
+\bottomrule\end{tabular}\end{center}
+""" + (f"LAQR-E with the notice delivers more than QLFR at {up_q} of {nd} recordings and more than QLFR with a "
+       f"retry at {up_r} of {nd} (95\\% intervals above zero), by {min(x[0] for x in nq):.1f}--"
+       f"{max(x[0] for x in nq):.1f} points over QLFR, while its sensors use "
+       f"{min(eq):.2f}--{max(eq):.2f}$\\times$ QLFR's energy. So the result holds on measured channels too.\n"))
 
 
 def notice_tex():
@@ -304,11 +348,12 @@ def main():
     A = L.append
     A(r"""\documentclass[11pt,a4paper]{article}
 \usepackage[margin=2cm]{geometry}
-\usepackage{fontspec}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
 \usepackage{longtable,booktabs,array,xcolor,enumitem,hyperref,colortbl,tabularx,graphicx,algorithm,algpseudocode}
-\graphicspath{{diagrams/print/}}
-\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
-\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\graphicspath{{figures/}}
 \definecolor{base}{HTML}{BDD7EE}\definecolor{close}{HTML}{E2EFDA}\definecolor{refc}{HTML}{FFF2CC}
 \definecolor{head}{HTML}{44546A}\definecolor{keep}{HTML}{C6EFCE}\definecolor{drop}{HTML}{F8CBAD}
 \hypersetup{colorlinks,linkcolor=head,urlcolor=head}
@@ -437,16 +482,22 @@ Our re-implementation matches its published delay within 0.005--0.022\,s. Indepe
     A(r"""\section{Our work: LAQR-E}
 \textbf{Title.} """ + tex(TITLE) + r"""
 
-\textbf{What it is.} LAQR-E (Link-Aware Q-learning Anypath Routing, Enhanced) keeps QLFR's Q-learning ranking and holding-time forwarding and changes how each hop's candidate list is built:
+\textbf{What it is.} LAQR-E (Link-Aware Q-learning Anypath Routing, Enhanced) is QLFR with a better way of choosing who forwards. We keep QLFR's Q-learning ranking and its waiting-time forwarding, and change or add the following.
 \begin{enumerate}
-\item \textbf{Link estimation from the order of overheard forwards.} When a packet is forwarded, the sender hears which candidate forwarded first. That candidate received the packet; every better-ranked candidate did not (it would have forwarded earlier); worse-ranked candidates are censored (unknown). These outcomes update a per-neighbour reception estimate, with a bias correction from transmission counters already carried in beacons. No extra packet or header byte is needed, and the estimate counts data-time collisions.
-\item \textbf{Per-hop candidate list} sized to a reliability target $\rho$ (0.95 for energy, 0.995 for reliability) from those estimates, instead of QLFR's one global length.
-\item \textbf{One implicit-ACK retransmission} with a randomised timeout, routing state carried in data headers, beacons every second round.
-\item \textbf{Duplicate control}: audibility gating (a candidate that cannot hear its better-ranked peers declines, released by the sender's retry) and progress memory (ignore copies already heard further ahead).
-\item \textbf{Delivery notice from the receiving buoy.} The buoy that first receives a packet broadcasts a short notice, 12\,dB louder (buoys are powered). Sensors that hear it cancel the remaining copies and retries of that packet, and the estimator ignores a hop silenced by a notice.
-\item \textbf{Free sonar} (N5, Section~\ref{sec:sonar}). The forward a sender already waits for comes back after a fixed, rank-set wait, so it is a two-way range on the sender's own clock; the notice gives a range to a buoy with GPS. Sensors are placed from these ranges with no extra packet or byte.
+\item \textbf{Learning the links from overheard forwards (N1).} After a sender broadcasts, it listens for the first forward. The candidate it hears clearly got the packet. Every better-ranked candidate did not, because it would have forwarded earlier. Worse-ranked candidates tell us nothing, since they stay quiet once they hear the forward. Each of these outcomes updates the sender's estimate of how well that neighbour hears it, with a bias correction from counters the beacons already carry. Nothing extra is sent, and unlike beacon-based estimates this one also sees losses from collisions with data traffic.
+\item \textbf{A list length for each hop.} Each hop takes the shortest list of neighbours whose combined chance of receiving reaches a target $\rho$ (0.95 to save energy, 0.995 for reliability). QLFR uses one length for the whole network.
+\item \textbf{One retry.} If no forward is heard in time, the sender waits a random time and tries once more.
+\item \textbf{Fewer duplicate forwards.} A candidate that cannot hear the better-ranked ones stays quiet unless the sender retries (gating), and a candidate ignores a packet it has already heard further ahead (progress memory).
+\item \textbf{A delivery notice from the buoy (N4).} The buoy that first receives a packet sends a short notice, 12\,dB louder than the sensors (buoys have power to spare). Sensors that hear it drop their copies and retries of that packet, and the estimator does not count that hop as a miss.
+\item \textbf{Free sonar (N5, Section~\ref{sec:sonar}).} The forward a sender waits for comes back after a fixed wait set by rank, so the delay gives the distance. The notice gives a distance to a buoy, which has GPS. From these distances the sensors can be placed without sending anything extra.
 \end{enumerate}
-Figure~\ref{fig:arch} shows where these parts sit, Algorithm~\ref{alg:laqre} gives the steps for each packet, Figure~\ref{fig:flow} draws them as a flowchart and Figure~\ref{fig:est} works one example of the estimator.
+
+\textbf{QLFR and LAQR-E side by side.} Figure~\ref{fig:compare} puts the two protocols next to each other, step for step. QLFR broadcasts and moves on: the sender never checks whether the hop worked, and the list length $N$ is one number for the whole network, nudged up or down by the sink once per round. LAQR-E keeps the same ranking and the same broadcast, but sizes the list for each hop, watches for the forward, learns from what it hears, retries once, and stops early when a buoy says the packet has arrived. Figure~\ref{fig:arch} shows where these parts sit in a sensor and a buoy, Algorithm~\ref{alg:laqre} lists the steps, and Figure~\ref{fig:est} works through one example of the estimator.
+
+\begin{figure}[htbp]\centering
+\includegraphics{report_compare.pdf}
+\caption{What a sensor does with each packet: QLFR (left) and LAQR-E (right). Each LAQR-E step sits on the same row as the QLFR step it replaces. Shaded: new in this project (N1, N4). Heavy outline: changed from QLFR (list length per hop, one retry).}\label{fig:compare}
+\end{figure}
 
 \begin{figure}[htbp]\centering
 \includegraphics{report_architecture.pdf}
@@ -456,22 +507,19 @@ Figure~\ref{fig:arch} shows where these parts sit, Algorithm~\ref{alg:laqre} giv
 """ + ALGORITHM + r"""
 
 \begin{figure}[htbp]\centering
-\includegraphics{report_flowchart.pdf}
-\caption{Algorithm~\ref{alg:laqre} at a sensor, as a flowchart. Shaded: new in this project (N1, N4).}\label{fig:flow}
-\end{figure}
-
-\begin{figure}[htbp]\centering
 \includegraphics{report_estimator.pdf}
 \caption{One overheard forward updates several candidates (N1). Candidates wait in rank order, so the first forward the sender hears comes from the best-ranked candidate that received the packet: better-ranked candidates missed it, worse-ranked ones were cancelled and are left out. No extra bytes are sent.}\label{fig:est}
 \end{figure}
-\textbf{Evaluation.} ns-3.44 UAN module: Thorp loss, ambient noise, ALOHA and UanMacCw MAC with real collisions, Rician/Rayleigh fading calibrated on measured sea-trial channels (Underwater Acoustic Channel Library), 3-D random-walk mobility, 100--500 nodes, 5 sinks. Baselines: QLFR, QLFR+R, QLFR-SR, QLAR (2025), LQ-T2OR (2026), LQARP (2026), DBR. Settings fixed on development seeds; results on held-out seeds with paired 95\% confidence intervals.
+\textbf{How we test it.} Everything runs in ns-3.44 with its underwater (UAN) module, so packets really collide at the receiver. The channel has Thorp absorption, ambient noise and fading fitted to sea-trial recordings from the Underwater Acoustic Channel Library. Nodes drift in a 3-D random walk, and networks have 100 to 500 sensors and 5 buoys. We compare against QLFR, QLFR with a retry, QLFR-SR, QLAR (2025), LQ-T2OR (2026), LQARP (2026) and DBR. All settings were tuned on separate development seeds and then frozen; the numbers below come from 10 seeds the design never saw, with paired 95\% confidence intervals.
 
 """ + density_tex() + r"""
-Across the final evaluation LAQR-E is never worse than QLFR in 64 paired comparisons, delivers 15--51 points more than QLAR, and at the fading measured on real channels is never worse than any baseline. Its costs: up to about 2\,s more delay and a shorter first-node lifetime under heavy load.
+Over the whole final evaluation LAQR-E is never worse than QLFR in 64 paired comparisons and delivers 15--51 points more than QLAR. With the fading measured at sea it is never worse than any baseline. It does cost something: up to about 2\,s more delay, and under heavy load the first sensor runs out of battery sooner.
 
 """ + notice_tex() + r"""
 
 """ + sonar_tex() + r"""
+
+""" + replay_tex() + r"""
 
 \subsection{Novelty: what we claim and what we do not}\label{sec:novelty}
 After reading every paper we keep only the contributions that no surveyed paper already makes.
@@ -527,16 +575,28 @@ Figure~\ref{fig:plan} shows how the work runs: settings are tuned on development
     A(r"\bottomrule\end{longtable}}")
     A(r"\end{document}")
 
-    texf = os.path.join(HERE, "Review0_Literature_Survey_Report.tex")
-    open(texf, "w").write("\n".join(L))
-    if shutil.which("tectonic"):
-        subprocess.run(["tectonic", "--keep-logs", texf], cwd=HERE, check=True)
-    else:  # same output with a TeX Live install (fontspec needs XeLaTeX)
-        subprocess.run(["latexmk", "-xelatex", "-interaction=nonstopmode", "-halt-on-error", texf],
-                       cwd=HERE, check=True, stdout=subprocess.DEVNULL)
-        subprocess.run(["latexmk", "-c", texf], cwd=HERE, check=True, stdout=subprocess.DEVNULL)
-    print("wrote", texf.replace(".tex", ".pdf"))
-
+    # one Overleaf project: report/main.tex + report/figures/; compiled with pdfLaTeX (Overleaf's default)
+    proj = os.path.join(HERE, "report")
+    figs = os.path.join(proj, "figures")
+    os.makedirs(figs, exist_ok=True)
+    for f in ("report_architecture", "report_compare", "report_estimator", "report_plan", "report_sonar"):
+        shutil.copy(os.path.join(HERE, "diagrams", "print", f + ".pdf"), figs)
+    shutil.copy(os.path.join(ROOT, "ns3_port", "results", "free_sonar.pdf"), figs)
+    head = ("% Review 0 report. Overleaf: New Project > Upload Project > Review0_Report_overleaf.zip\n"
+            "% Compiler: pdfLaTeX (the default). Main file: main.tex. Built by build_review0_report.py\n")
+    texf = os.path.join(proj, "main.tex")
+    open(texf, "w").write(head + "\n".join(L) + "\n")
+    pdf = os.path.join(HERE, "Review0_Literature_Survey_Report.pdf")
+    with tempfile.TemporaryDirectory() as tmp:
+        for _ in range(3):  # contents, longtables and cross-references settle in three runs
+            subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory", tmp,
+                            "main.tex"], cwd=proj, check=True, stdout=subprocess.DEVNULL)
+        shutil.copy(os.path.join(tmp, "main.pdf"), pdf)
+    with zipfile.ZipFile(os.path.join(HERE, "Review0_Report_overleaf.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(texf, "main.tex")
+        for f in sorted(os.listdir(figs)):
+            z.write(os.path.join(figs, f), "figures/" + f)
+    print("wrote", texf, "and", pdf)
 
 if __name__ == "__main__":
     main()

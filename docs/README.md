@@ -8,7 +8,7 @@
 | See every figure | [`images/`](images/README.md): gallery with captions |
 | Read or edit the paper | [`paper/`](paper/README.md): Overleaf project, zip, compiled PDF |
 | Use the literature survey | [`literature_survey/`](literature_survey/): **`literature_survey_IF5plus.xlsx`** and the verified scan |
-| Follow the work week by week | [`reviews/`](reviews/README.md) |
+| Follow the work week by week; Review 0 deck and report | [`reviews/`](reviews/README.md) |
 | Reproduce a result | [`10_runbook.md`](10_runbook.md) |
 
 ## Technical reports (in the order the work was done)

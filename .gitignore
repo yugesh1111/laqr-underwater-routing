@@ -6,3 +6,14 @@ ns3_port/results/*.log
 # Paper PDFs (docs/literature_survey/paper_downloads/pdfs/) are restricted copies, committed only to this
 # PRIVATE repo for our own reference.
 # Do not make this repo public while they are here.
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
