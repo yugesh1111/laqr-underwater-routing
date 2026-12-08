@@ -990,19 +990,41 @@ def main():
                           "fading in time, not the measured echoes."))
     set_bullets(body, bl, size=12.5, space=6)
 
-    # 17. Tools
-    set_bullets(shape(s_tools, "Text 2"), [
-        ("Hardware components:", "none. This is a simulation study and runs on a laptop."),
-        ("Software and programming tools:", "C++17 for the ns-3 protocol code, Python 3 (NumPy, SciPy, "
-                                            "pandas, matplotlib) for the analysis, Git and LaTeX."),
-        ("Simulation / design platforms:", f"ns-3.44 with its underwater (UAN) module {c('ns-3')}: "
-                                           "realistic sound loss and noise, the ALOHA and CW MAC protocols, "
-                                           "fading, and moving nodes."),
-        ("-", "A Python re-implementation of QLFR's own channel model, to reproduce the base paper."),
-        ("Datasets or other resources:", f"Underwater Acoustic Channel Library {c('UWA')}: 7 measured sea-trial "
-                                         "recordings (0.1 to 14 km), replayed in ns-3 as time-varying fading."),
-        ("-", "The VIT library (myLOFT) for IEEE Xplore, ScienceDirect, SpringerLink and ACM papers."),
-    ], size=15, space=6)
+    # 17. Tools: one table, grouped by kind; every entry is used in the repository
+    tools = [
+        ("Hardware", "None", "Simulation study; runs on a laptop"),
+        ("Simulator", f"ns-3.44 {c('ns-3')}, discrete-event network simulator (C++)",
+         "The whole network: 100–500 sensors, 5 surface buoys"),
+        ("ns-3 underwater (UAN) module", "UanChannel, UanPhyGen, UanNoiseModelDefault",
+         "Acoustic channel, modem, packet collisions (SINR), ambient noise"),
+        ("", "UanPropModelThorp + our fading model", "Thorp sound absorption; Rician / Rayleigh fading; "
+                                                     "replay of measured sea channels"),
+        ("", "UanMacAloha, UanMacCw", "MAC protocols (ALOHA and contention window)"),
+        ("ns-3 energy and mobility", "AcousticModemEnergyModel, BasicEnergySource",
+         "Battery per node (transmit, receive, idle): energy and lifetime"),
+        ("", "MobilityHelper + our 3-D random walk", "Moving nodes (0–5 m/s)"),
+        ("", "NetAnim, ns-3 real-time mode", "Watching runs live"),
+        ("Protocol code", "C++17, built with CMake + Ninja", "QLFR, LAQR-E and baselines QLAR, LQ-T2OR, LQARP, "
+                                                            "DBR as ns-3 code"),
+        ("", "Python 3 simulator", "QLFR re-implemented to reproduce the base paper"),
+        ("Analysis", "Python: NumPy, SciPy, pandas, matplotlib",
+         "Statistics (paired 95% intervals), least-squares positioning, figures"),
+        ("", "Bash + xargs, pytest, ruff", "Thousands of parallel runs; tests; regression check"),
+        ("Data", f"Underwater Acoustic Channel Library {c('UWA')}, uwa-channels toolbox",
+         "7 sea-trial recordings (0.1–14 km): fading and timing errors"),
+        ("", "VIT library (myLOFT)", "IEEE Xplore, ScienceDirect, SpringerLink and ACM papers"),
+        ("Documents", "Git + GitHub, LaTeX, draw.io, python-pptx, openpyxl",
+         "Version control, report and paper, diagrams, slides, survey sheet"),
+    ]
+    body = shape(s_tools, "Text 2")
+    body._element.getparent().remove(body._element)
+    fills, shade = [], True
+    for cat, _, _ in tools:
+        shade = (not shade) if cat else shade
+        fills.append(ALT if shade else WHITE)
+    rows = [["Kind", "Tool", "Used for"]] + [[(cat, True) if cat else "", tool, use] for cat, tool, use in tools]
+    add_table(s_tools, 640080, 1280160, 10881360, rows, [20, 37, 43], size=11, head_size=12, row_h=300000,
+              fills=fills)
 
     # 18. Timeline
     tbl = None
