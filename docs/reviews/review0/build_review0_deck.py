@@ -7,6 +7,7 @@ Input:  review0_template_structured.pptx  (the official template with its format
         survey_figures/*.png  (figures cropped from the five closest papers' PDFs)
 Output: Review0_LAQR-E.pptx  (speaker notes on each slide)
         Review0_speaking_points.pdf  (the same speaker notes, one section per slide, plus likely questions)
+        Review0_speech.pdf           (the same notes as a script to read aloud, with start times)
 
 Slide order is the template's: guide-signed title, Introduction (with the five closest surveyed papers, one
 slide each, and a gaps-and-novelty slide), Problem Statement, Objectives, Proposed Methodology, Expected
@@ -34,6 +35,7 @@ NOTES = os.path.abspath(os.path.join(HERE, "..", "..", "literature_survey", "pap
 SRC = os.path.join(HERE, "review0_template_structured.pptx")
 OUT = os.path.join(HERE, "Review0_LAQR-E.pptx")
 SPEAK = os.path.join(HERE, "Review0_speaking_points.pdf")
+SPEECH = os.path.join(HERE, "Review0_speech.pdf")
 FIGS = os.path.join(HERE, "survey_figures")
 RESULTS = os.path.abspath(os.path.join(HERE, "..", "..", "..", "ns3_port", "results"))
 
@@ -414,12 +416,7 @@ def tex(t):
     return t
 
 
-def speaking_points_pdf(notes, ask, path):
-    """The speaker notes as a short PDF: one section per slide with its time, then likely questions."""
-    import subprocess
-    import tempfile
-    secs = sum(float(t.split()[0]) * (60 if "min" in t else 1) for _, t, _ in notes)
-    body = [r"\documentclass[11pt,a4paper]{article}",
+PREAMBLE = [r"\documentclass[11pt,a4paper]{article}",
             r"\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{mathptmx}",
             r"\usepackage[scaled=0.92]{helvet}\renewcommand{\familydefault}{\sfdefault}",
             r"\usepackage[margin=2cm]{geometry}\usepackage{enumitem}\usepackage{titlesec}",
@@ -430,10 +427,34 @@ def speaking_points_pdf(notes, ask, path):
             r"\DeclareUnicodeCharacter{03C1}{$\rho$}\DeclareUnicodeCharacter{00D7}{$\times$}",
             r"\DeclareUnicodeCharacter{03BA}{$\kappa$}\DeclareUnicodeCharacter{00B7}{$\cdot$}",
             r"\DeclareUnicodeCharacter{2265}{$\geq$}\DeclareUnicodeCharacter{2212}{$-$}",
-            r"\setlength{\parindent}{0pt}\pagestyle{plain}\begin{document}",
+            r"\setlength{\parindent}{0pt}\pagestyle{plain}"]
+BYLINE = (r"Amritha S (23BEC1368), Yugeshwaran P (23BEC1404). Guide: Dr. Sivakumar S, SENSE, VIT Chennai.")
+
+
+def seconds(time):
+    return float(time.split()[0]) * (60 if "min" in time else 1)
+
+
+def pdflatex(body, path):
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "x.tex"), "w", encoding="utf-8") as f:
+            f.write("\n".join(body) + "\n")
+        for _ in range(2):
+            r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "x.tex"], cwd=d,
+                               capture_output=True, text=True)
+            assert r.returncode == 0, r.stdout[-2000:]
+        with open(os.path.join(d, "x.pdf"), "rb") as f, open(path, "wb") as g:
+            g.write(f.read())
+
+
+def speaking_points_pdf(notes, ask, path):
+    """The speaker notes as a short PDF: one section per slide with its time, then likely questions."""
+    secs = sum(seconds(t) for _, t, _ in notes)
+    body = PREAMBLE + [r"\begin{document}",
             r"{\LARGE\bfseries\color{navy} Review 0: Speaking Points}\par\smallskip",
-            "{\\small " + tex(TITLE) + r"\\ Amritha S (23BEC1368), Yugeshwaran P (23BEC1404). "
-            r"Guide: Dr. Sivakumar S, SENSE, VIT Chennai.\\ " +
+            "{\\small " + tex(TITLE) + r"\\ " + BYLINE + r"\\ " +
             tex(f"One section per slide, about {round(secs / 60)} minutes in all. The same text is in the speaker "
                 f"notes of Review0_LAQR-E.pptx; both are written by build_review0_deck.py from the result files.")
             + "}\\par"]
@@ -443,15 +464,27 @@ def speaking_points_pdf(notes, ask, path):
     body += [r"\section{If asked}", r"\begin{itemize}"]
     body += [r"\item \textbf{" + tex(q) + "} " + tex(a) for q, a in ask]
     body += [r"\end{itemize}", r"\end{document}"]
-    with tempfile.TemporaryDirectory() as d:
-        with open(os.path.join(d, "sp.tex"), "w", encoding="utf-8") as f:
-            f.write("\n".join(body) + "\n")
-        for _ in range(2):
-            r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "sp.tex"], cwd=d,
-                               capture_output=True, text=True)
-            assert r.returncode == 0, r.stdout[-2000:]
-        with open(os.path.join(d, "sp.pdf"), "rb") as f, open(path, "wb") as g:
-            g.write(f.read())
+    pdflatex(body, path)
+
+
+def speech_pdf(notes, ask, path):
+    """The same notes as a script to read aloud: larger type, prose, a cue per slide with its start time."""
+    secs = sum(seconds(t) for _, t, _ in notes)
+    body = PREAMBLE + [r"\usepackage{setspace}\setstretch{1.25}\setlength{\parskip}{6pt}", r"\begin{document}",
+            r"{\LARGE\bfseries\color{navy} Review 0: Speech}\par\smallskip",
+            "{\\small " + tex(TITLE) + r"\\ " + BYLINE + r"\\ " +
+            tex(f"About {round(secs / 60)} minutes. Grey line: slide number, title, start time and length. "
+                f"Same words as the speaker notes in Review0_LAQR-E.pptx.") + "}\\par\\medskip", r"\large"]
+    t = 0
+    for k, (title, time, lines) in enumerate(notes, 1):
+        body += [r"\par\vspace{8pt}{\normalsize\color{navy}\bfseries Slide " + f"{k}: {tex(title)}" +
+                 r"\hfill\normalfont\color{gray}" + f"{int(t // 60)}:{int(t % 60):02d} · {tex(time)}" + r"}\par",
+                 r"\nopagebreak " + " ".join(tex(x) for x in lines) + r"\par"]
+        t += seconds(time)
+    body += [r"\par\vspace{8pt}{\normalsize\color{navy}\bfseries If asked}\par"]
+    body += [r"\textbf{" + tex(q) + "} " + tex(a) + r"\par" for q, a in ask]
+    body += [r"\end{document}"]
+    pdflatex(body, path)
 
 
 # ---------------------------------------------------------------- slides
@@ -811,7 +844,7 @@ def main():
     leftover = [sh.name for s in prs.slides for sh in s.shapes if sh.has_text_frame and "⟦" in sh.text_frame.text]
     assert not leftover, leftover
 
-    # speaker notes: one block per slide, also written to Review0_speaking_points.pdf
+    # speaker notes: one block per slide, also written to Review0_speaking_points.pdf and Review0_speech.pdf
     q_full = fr["qlfr"]["pdr_k9"]
     notes = [
         ("Title", "20 s", [
@@ -965,9 +998,10 @@ def main():
          f"{1 / (1 - so['within10']):.0f} placed sensors is more than 10 m off, where few links exist."),
     ]
     speaking_points_pdf(notes, ask, SPEAK)
+    speech_pdf(notes, ask, SPEECH)
 
     prs.save(OUT)
-    print("wrote", OUT, "and", SPEAK, "| references:", len(order))
+    print("wrote", OUT, SPEAK, "and", SPEECH, "| references:", len(order))
 
 
 if __name__ == "__main__":

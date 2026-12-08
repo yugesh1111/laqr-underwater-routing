@@ -40,6 +40,7 @@ Everything for the zeroth review is in [`review0/`](review0/):
 |---|---|
 | `Review0_LAQR-E.pptx` | The deck: 15 slides in the VIT SENSE template's order (the Introduction runs to five top-paper slides with the papers' own figures, then a gaps-and-novelty slide), speaker notes on each (`python3 build_review0_deck.py`) |
 | `Review0_speaking_points.pdf` | The speaker notes as a PDF, plus likely questions (written by the same script) |
+| `Review0_speech.pdf` | The same notes as a script to read aloud, with each slide's start time (same script) |
 | `survey_figures/` | Figures cropped from the five papers' PDFs, used on the survey slides |
 | `Review0_Literature_Survey_Report.pdf` | The report (`python3 build_review0_report.py`) |
 | `report/` | The report's LaTeX project: `main.tex` and `figures/` |
