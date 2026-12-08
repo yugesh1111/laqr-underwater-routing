@@ -1,6 +1,6 @@
 # Which PDF is which
 
-Files live in `pdfs/` as `P<nn>.pdf` (copyrighted; committed only to this private repository, never to a public one). Annotated copies: `pdfs/annotated/P<nn>_annotated.pdf`. Notes per paper: `../annotations/P<nn>.md` (open from the "Edit notes" column of `literature_survey_v3.xlsx`, edit on GitHub).
+Files live in `pdfs/` as `P<nn>.pdf` (copyrighted; committed only to this private repository, never to a public one). Annotated copies: `pdfs/annotated/P<nn>_annotated.pdf`.
 
 | File | Short name | Year | Title | PDF |
 |---|---|---|---|---|
