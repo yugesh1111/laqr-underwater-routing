@@ -3,7 +3,8 @@
 Inputs:  paper_notes/P??.json (one record per paper we read in full)
          paper_notes/papers_index.json (the 64-paper list; used only for papers whose PDF we don't have yet)
          paper_notes/novelty_and_gaps.json (novelty decision and survey gaps)
-Output:  literature_survey_v3.xlsx
+Output:  literature_survey_v3.xlsx  (every paper row links to its PDF, annotated PDF and notes page on GitHub)
+         annotations/P??.md  (one notes page per paper, created once and never overwritten: edit them on GitHub)
 
 Run:  python build_survey_xlsx.py   (needs openpyxl)
 """
@@ -19,6 +20,35 @@ from openpyxl.utils import get_column_letter
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOTES = os.path.join(HERE, "paper_notes")
 OUT = os.path.join(HERE, "literature_survey_v3.xlsx")
+ANNOT = os.path.join(HERE, "annotations")
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+
+# Links open the private GitHub repository (sign in to GitHub to open them).
+REPO = "https://github.com/yugesh1111/laqr-underwater-routing"
+BRANCH = "main"
+SURVEY = "docs/literature_survey"
+LINK_FONT = Font(color="0563C1", underline="single")
+
+
+def gh(path, how="blob"):
+    """GitHub URL of a repository path: blob = view, edit = open in GitHub's editor, tree = folder."""
+    assert os.path.exists(os.path.join(ROOT, path)), path
+    return f"{REPO}/{how}/{BRANCH}/{path}"
+
+
+def link(cell, url, text):
+    cell.value = text
+    cell.hyperlink = url
+    cell.font = LINK_FONT
+
+
+def pdf_paths(r):
+    """Repository paths of a paper's PDF and annotated PDF (None when we have no PDF)."""
+    if r.get("_pending"):
+        return None, None
+    i = r["id"]
+    return (f"{SURVEY}/paper_downloads/pdfs/P{i:02d}.pdf",
+            f"{SURVEY}/paper_downloads/pdfs/annotated/P{i:02d}_annotated.pdf")
 
 FILL = {
     "base": PatternFill("solid", fgColor="BDD7EE"),    # blue: base paper
@@ -106,13 +136,14 @@ def load():
 
 def survey_sheet(ws, recs, pending):
     cols = [
-        ("#", 5), ("Year", 7), ("Similarity\n(0-100)", 11), ("Group", 10),
+        ("#", 5), ("Paper PDF", 10), ("Annotated PDF", 15), ("Notes\n(edit)", 10),
+        ("Year", 7), ("Similarity\n(0-100)", 11), ("Group", 10),
         ("Cluster", 24), ("Method name", 16), ("Authors", 24), ("Title", 38),
         ("Venue", 22), ("DOI", 24), ("Problem", 34), ("Architecture", 36),
         ("Algorithm", 40), ("Method details", 40), ("Data source & set-up", 40),
         ("Key results (real outputs)", 42), ("Their gap", 42), ("How we fill it", 42),
         ("How much better", 36), ("Code available", 18), ("Data available", 18),
-        ("Best finding for us", 36), ("Annotated PDF", 18),
+        ("Best finding for us", 36),
     ]
     for c, (h, w) in enumerate(cols, 1):
         cell = ws.cell(row=1, column=c, value=h)
@@ -121,7 +152,7 @@ def survey_sheet(ws, recs, pending):
         cell.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
         cell.border = BORDER
         ws.column_dimensions[get_column_letter(c)].width = w
-    ws.freeze_panes = "I2"
+    ws.freeze_panes = "L2"
 
     rows = list(recs.values()) + pending
     base = [r for r in rows if r.get("group") == "base"]
@@ -133,7 +164,7 @@ def survey_sheet(ws, recs, pending):
         group = r.get("group", "yellow")
         sim = r["similarity"]
         vals = [
-            f"P{r['id']:02d}", r["year"],
+            f"P{r['id']:02d}", "", "", "", r["year"],
             f"{sim} (est.)" if r.get("_pending") else sim,
             {"base": "BASE", "green": "Close", "yellow": "Reference"}[group],
             r.get("cluster", ""), r.get("method_name", ""),
@@ -144,7 +175,6 @@ def survey_sheet(ws, recs, pending):
             bullets(r["key_results"]), bullets(r["gaps"]),
             bullets(r["how_we_fill"]), bullets(r["expected_gain"]),
             r["code_available"], r["data_available"], r["best_finding"],
-            "" if r.get("_pending") else f"annotated/P{r['id']:02d}_annotated.pdf",
         ]
         for c, v in enumerate(vals, 1):
             cell = ws.cell(row=n, column=c, value=v)
@@ -152,9 +182,18 @@ def survey_sheet(ws, recs, pending):
             cell.border = BORDER
             cell.fill = FILL[group]
             if group == "base":
-                cell.font = Font(bold=(c <= 8))
-            elif c == 6:
+                cell.font = Font(bold=(c <= 11))
+            elif c == 9:
                 cell.font = Font(bold=True)
+        pdf, ann = pdf_paths(r)
+        if pdf:
+            link(ws.cell(row=n, column=2), gh(pdf), "Open PDF")
+            link(ws.cell(row=n, column=3), gh(ann), "Open annotated")
+        else:
+            ws.cell(row=n, column=2, value="No PDF yet")
+        link(ws.cell(row=n, column=4), gh(f"{SURVEY}/annotations/P{r['id']:02d}.md", "edit"), "Edit notes")
+        if bare_doi(r["doi"]):
+            link(ws.cell(row=n, column=13), "https://doi.org/" + bare_doi(r["doi"]), bare_doi(r["doi"]))
     ws.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{len(rows) + 1}"
     return base + rest
 
@@ -315,6 +354,9 @@ def notes_sheet(ws, ordered, pending):
         ])),
         ("Annotated PDFs", "paper_downloads/pdfs/annotated/ (restricted library copies; keep the repo private)\n"
                            "Yellow = method, Green = data source, Blue = results, Orange = gaps we exploit"),
+        ("Links", "Columns B-D of the survey sheet open each paper on GitHub (private repo: sign in first).\n"
+                  "Paper PDF / Annotated PDF: the file in GitHub's viewer.\n"
+                  "Edit notes: that paper's page annotations/P??.md in GitHub's editor; write, then Commit changes."),
         ("Public code found", "\n".join(code) or "none"),
         ("PDFs still pending", "\n".join(f"P{r['id']:02d}: {r['title']} ({bare_doi(r['doi'])})" for r in pending)),
         ("Source records", "paper_notes/P??.json (one per paper); rebuild with build_survey_xlsx.py"),
@@ -327,12 +369,79 @@ def notes_sheet(ws, ordered, pending):
             cell.border = BORDER
 
 
+def annotation_pages(rows):
+    """One notes page per paper. Created once; never overwritten, so notes typed on GitHub are kept."""
+    os.makedirs(ANNOT, exist_ok=True)
+    readme = os.path.join(ANNOT, "README.md")
+    if not os.path.exists(readme):
+        with open(readme, "w", encoding="utf-8") as f:
+            f.write("# Notes per paper\n\nOne page per surveyed paper (P01.md ... P64.md), linked from the "
+                    "\"Edit notes\" column of literature_survey_v3.xlsx.\nTo annotate: open the page, click the "
+                    "pencil icon, add a row (page, what the paper says, our comment), then Commit changes.\n"
+                    "build_survey_xlsx.py creates missing pages only; it never overwrites a page.\n")
+    made = 0
+    for r in rows:
+        path = os.path.join(ANNOT, f"P{r['id']:02d}.md")
+        if os.path.exists(path):
+            continue
+        name = r.get("method_name")
+        doi = bare_doi(r["doi"])
+        pdf, ann = pdf_paths(r)
+        files = ([f"[Paper PDF](../paper_downloads/pdfs/P{r['id']:02d}.pdf)",
+                  f"[Annotated PDF](../paper_downloads/pdfs/annotated/P{r['id']:02d}_annotated.pdf)"]
+                 if pdf else ["No PDF yet"]) + ["[Survey Excel](../literature_survey_v3.xlsx)"]
+        lines = [f"# P{r['id']:02d}: {name}" if name else f"# P{r['id']:02d}", "",
+                 f"**{r['title']}**  ", f"{r['authors']}. {r['venue']}, {r['year']}." +
+                 (f" DOI [{doi}](https://doi.org/{doi})" if doi else ""), "", " · ".join(files), "",
+                 "## From our reading", "", "**Their gap**", ""]
+        lines += [f"- {x}" for x in (r["gaps"] or ["(not filled in)"])]
+        lines += ["", "**How we fill it**", ""] + [f"- {x}" for x in (r["how_we_fill"] or ["(not filled in)"])]
+        lines += ["", "## Our annotations", "",
+                  "<!-- Pencil icon (top right) to edit, then Commit changes. One row per note. -->", "",
+                  "| Page | What the paper says | Our comment |", "|---|---|---|", "| | | |", ""]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        made += 1
+    return made
+
+
+def links_sheet(ws):
+    """Project files on GitHub: the deck, speech, report, this sheet and the paper folders."""
+    rv = "docs/reviews/review0"
+    rows = [
+        ("Review 0 deck (PowerPoint)", f"{rv}/Review0_LAQR-E.pptx", "blob"),
+        ("Review 0 speech (PDF)", f"{rv}/Review0_speech.pdf", "blob"),
+        ("Review 0 speaking points (PDF)", f"{rv}/Review0_speaking_points.pdf", "blob"),
+        ("Literature survey report (PDF)", f"{rv}/Review0_Literature_Survey_Report.pdf", "blob"),
+        ("This Excel sheet", f"{SURVEY}/literature_survey_v3.xlsx", "blob"),
+        ("All paper PDFs (folder)", f"{SURVEY}/paper_downloads/pdfs", "tree"),
+        ("Annotated PDFs (folder)", f"{SURVEY}/paper_downloads/pdfs/annotated", "tree"),
+        ("Notes per paper (folder)", f"{SURVEY}/annotations", "tree"),
+        ("Paper manuscript (PDF)", "docs/paper/laqr_paper.pdf", "blob"),
+    ]
+    ws.column_dimensions["A"].width = 34
+    ws.column_dimensions["B"].width = 70
+    for c, h in enumerate(("File", "On GitHub (private repo: sign in first)"), 1):
+        cell = ws.cell(row=1, column=c, value=h)
+        cell.font = Font(bold=True)
+        cell.fill = HEAD_FILL
+        cell.border = BORDER
+    for n, (what, path, how) in enumerate(rows, 2):
+        ws.cell(row=n, column=1, value=what).border = BORDER
+        cell = ws.cell(row=n, column=2)
+        link(cell, gh(path, how), path)
+        cell.border = BORDER
+    link(ws.cell(row=len(rows) + 2, column=2), REPO, "Repository home")
+
+
 def main():
     recs, pending = load()
     wb = Workbook()
     ws = wb.active
     ws.title = "Literature survey"
+    made = annotation_pages(list(recs.values()) + pending)   # before the sheet, which links to them
     ordered = survey_sheet(ws, recs, pending)
+    links_sheet(wb.create_sheet("Links"))
     ng = json.load(open(os.path.join(NOTES, "novelty_and_gaps.json")))
     cluster_summary_sheet(wb.create_sheet("Cluster summary"), ordered)
     cluster_sheet(wb.create_sheet("By cluster"), ordered)
@@ -341,7 +450,8 @@ def main():
     base_sheet(wb.create_sheet("Base paper (QLFR)"), recs)
     notes_sheet(wb.create_sheet("Notes"), ordered, pending)
     wb.save(OUT)
-    print(f"wrote {OUT}: {len(ordered)} rows ({len(recs)} read, {len(pending)} pending)")
+    print(f"wrote {OUT}: {len(ordered)} rows ({len(recs)} read, {len(pending)} pending); "
+          f"{made} new notes pages in annotations/")
 
 
 if __name__ == "__main__":
