@@ -97,10 +97,10 @@ def compare_flowchart(d=None, x0=0.64, y0=1.12, W=10.91, H=5.26, lw=3.36, gap=0.
     Slide units by default; keyword sizes for print (inches)."""
     d = d or Diagram("QLFR and LAQR-E side by side", "compare")
     prt = d.px == 96
-    L, R = x0, x0 + lw + gap                      # the two dashed panels
+    L, R = x0, x0 + lw + gap                      # the two panels (solid frames)
     rw = W - lw - gap
-    d.node("gq", "group", L, y0, lw, H, "QLFR (base paper)")
-    d.node("gl", "group", R, y0, rw, H, "LAQR-E (ours)")
+    d.node("gq", "panel", L, y0, lw, H, "QLFR (base paper)")
+    d.node("gl", "panel", R, y0, rw, H, "LAQR-E (ours)")
     mid = R + lead * rw + sw / 2                   # LAQR-E main column
     bx = mid + sw / 2 + 0.04 * rw                  # right column for the branches
     bw = min(bw, R + rw - 0.012 * W - bx)          # keep the branches inside the panel
@@ -130,17 +130,20 @@ def compare_flowchart(d=None, x0=0.64, y0=1.12, W=10.91, H=5.26, lw=3.36, gap=0.
 
     # grey bands join each pair of rows across both panels (every second row, so the eye can follow)
     g = (d.nodes["d1"]["y"] - d.nodes["start"]["y"] - d.nodes["start"]["h"])
+    e = 0.012 if prt else 0.02                     # bands stay inside each frame
     for k, nid in enumerate(rows):
         if k % 2 == 1:
             n = d.nodes[nid]
-            d.node(f"band_{nid}", "band", x0 + 0.004 * W, n["y"] - g / 2, W - 0.008 * W, n["h"] + g)
+            for side, (px, pw) in (("q", (L, lw)), ("l", (R, rw))):
+                d.node(f"band_{side}_{nid}", "band", px + e, n["y"] - g / 2, pw - 2 * e, n["h"] + g)
 
     def right_of(nid, new, kind, w, h, text, shade=False, x=bx):
         d.node(new, kind, x, row(nid) - h / 2, w, h, text, shade=shade, size=size)
 
     right_of("d1", "drop", "term", bw * 0.75, ht, "Drop the copy")
-    right_of("d2", "upd", "rect", bw * 0.52, hr * 1.25, "Update: forwarder 1, better ranks 0", shade=True)
-    right_of("d2", "done", "term", bw * 0.36, ht, "Hop done", x=bx + bw * 0.64)
+    right_of("d2", "upd", "rect", bw * 0.62, hr * 1.25, br("Update estimates:\nforwarder 1, better ranks 0"),
+             shade=True)
+    right_of("d2", "done", "term", bw * 0.28, ht, "Hop done", x=bx + bw * 0.72)
     right_of("d3", "stop", "term", bw * 0.9, ht, "Stop: delivered (no update)")
     right_of("d4", "give", "term", bw * 0.75, ht, "Give up")
     yes, no = dict(label="Yes", at=-0.35, off=(0, -9)), dict(label="No", at=-0.1, off=(13, 0))
@@ -468,6 +471,9 @@ def _style(d, n):
         "group": f"rounded=0;fillColor=none;dashed=1;strokeColor={GROUP};fontColor={GROUP};fontSize={pt(d.group_size)};"
                  "fontStyle=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;container=1;"
                  "collapsible=0;",
+        "panel": f"rounded=0;fillColor=none;strokeColor={GROUP};strokeWidth=1.25;fontColor={INK};"
+                 f"fontSize={pt(d.group_size)};fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;"
+                 "spacingTop=4;container=1;collapsible=0;",
     }[n["kind"]]
 
 
@@ -480,7 +486,7 @@ def page_xml(d):
         p = d.nodes[nid]["parent"]
         return 0 if p is None else 1 + depth(p)
 
-    order = {"band": 0, "group": 1}
+    order = {"band": 0, "group": 1, "panel": 1}
     for nid in sorted(d.nodes, key=lambda k: (order.get(d.nodes[k]["kind"], 2), depth(k))):
         n = d.nodes[nid]
         px, py, parent = n["x"], n["y"], "1"
@@ -545,7 +551,7 @@ def check(d):
             p = d.nodes[n["parent"]]
             assert p["x"] <= n["x"] and n["x"] + n["w"] <= p["x"] + p["w"] and p["y"] <= n["y"] \
                 and n["y"] + n["h"] <= p["y"] + p["h"], (d.name, nid, "outside its group")
-    boxes = [k for k, n in d.nodes.items() if n["kind"] not in ("group", "band")]
+    boxes = [k for k, n in d.nodes.items() if n["kind"] not in ("group", "panel", "band")]
     for i, a in enumerate(boxes):
         for b in boxes[i + 1:]:
             na, nb = d.nodes[a], d.nodes[b]
@@ -564,9 +570,9 @@ def write_drawio(diagrams, path):
         f.write(text)
 
 
-# the methodology slide: four lines of text above, the two flowcharts below at full width
-COMPARE_AREA = dict(x0=0.64, y0=1.92, W=10.91, H=4.50, lw=3.00, gap=0.20, sw=2.50, bw=2.90, top=0.34, size=9.5,
-                    hd=0.38, hr=0.36, ht=0.28, hs=0.26, foot=0.06, lead=0.13)
+# the methodology slide: two lines of text above, the two flowcharts below at full width
+COMPARE_AREA = dict(x0=0.64, y0=1.60, W=10.91, H=4.80, lw=3.05, gap=0.30, sw=2.55, bw=2.75, top=0.48, size=10,
+                    hd=0.40, hr=0.38, ht=0.29, hs=0.27, foot=0.10, lead=0.13)
 
 
 def all_diagrams():

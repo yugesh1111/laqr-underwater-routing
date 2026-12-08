@@ -4,11 +4,13 @@ Input:  review0_template_structured.pptx  (the official template with its format
         slides removed: nine slides, same layout and styling)
         ../../literature_survey/paper_notes/*.json  (survey records)
         ../../../ns3_port/results/*.csv  (through results_table.py)
-Output: Review0_LAQR-E.pptx  (nine slides, speaker notes on each)
-        Review0_speaking_points.md  (the same speaker notes, one section per slide)
+        survey_figures/*.png  (figures cropped from the five closest papers' PDFs)
+Output: Review0_LAQR-E.pptx  (speaker notes on each slide)
+        Review0_speaking_points.pdf  (the same speaker notes, one section per slide, plus likely questions)
 
-Slide order is the template's: guide-signed title, Introduction, Problem Statement, Objectives,
-Proposed Methodology, Expected Outcomes, Tools/Technologies, Project Timeline, References.
+Slide order is the template's: guide-signed title, Introduction (with the five closest surveyed papers, one
+slide each, and a gaps-and-novelty slide), Problem Statement, Objectives, Proposed Methodology, Expected
+Outcomes, Tools/Technologies, Project Timeline, References.
 References are numbered in order of first citation, and only cited works are listed.
 
 Run:  python docs/reviews/review0/build_review0_deck.py   (needs python-pptx)
@@ -21,7 +23,7 @@ import re
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import MSO_ANCHOR
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Pt
 
@@ -31,7 +33,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NOTES = os.path.abspath(os.path.join(HERE, "..", "..", "literature_survey", "paper_notes"))
 SRC = os.path.join(HERE, "review0_template_structured.pptx")
 OUT = os.path.join(HERE, "Review0_LAQR-E.pptx")
-SPEAK = os.path.join(HERE, "Review0_speaking_points.md")
+SPEAK = os.path.join(HERE, "Review0_speaking_points.pdf")
+FIGS = os.path.join(HERE, "survey_figures")
+RESULTS = os.path.abspath(os.path.join(HERE, "..", "..", "..", "ns3_port", "results"))
 
 NAVY = RGBColor(0x1D, 0x2F, 0x82)
 LIGHT = RGBColor(0xE8, 0xEC, 0xF7)
@@ -47,7 +51,10 @@ TITLE = ("Learning How Many Forwarders Each Hop Needs: Collision-Aware Candidate
 # Works the slides may cite: survey id (IEEE entry built from the survey record) or a fixed IEEE string.
 BIB = {
     "QLFR": 4, "LQ-T2OR": 1, "DBR": 31, "HydroCast": 27, "QELAR": 7, "CARMA": 9, "BGOR": 15,
-    "QLAR": 5, "LQARP": 2, "AI routing survey": 8,
+    "QLAR": 5, "LQARP": 2, "AI routing survey": 8, "PCQR": 19, "RLOR": 6,
+    "kappa": "K. Srinivasan, M. Jain, J. I. Choi, T. Azim, E. S. Kim, P. Levis, and B. Krishnamachari, “The κ "
+             "factor: Inferring protocol performance using inter-link reception correlation,” in Proc. ACM "
+             "MobiCom, 2010, pp. 317–328, doi: 10.1145/1859995.1860032.",
     "ns-3": "G. F. Riley and T. R. Henderson, “The ns-3 network simulator,” in Modeling and Tools for "
             "Network Simulation, Springer, 2010, pp. 15–34, doi: 10.1007/978-3-642-12331-3_2.",
     "UWA": "Z. Li, M. Chitre, D. A. Cuji, J. Preisig, A. C. Singer, M. Stojanovic, and P. van Walree, "
@@ -65,6 +72,84 @@ BIB = {
                  "doi: 10.1016/j.comnet.2024.110430.",
 }
 TOKEN = re.compile(r"⟦([^⟧]+)⟧")
+
+# The five surveyed papers closest to ours (similarity score in literature_survey_v3.xlsx), one slide each.
+# Figures are cropped from the papers' PDFs (survey_figures/, 300 dpi). Text checked against the PDFs and
+# the survey records in paper_notes/.
+TOP5 = [
+    dict(key="QLFR", title="QLFR, Our Base Paper", who="Y. Zhou, T. Cao and W. Xiang, IEEE Internet of Things Journal, 2021",
+         figs=["QLFR_Algorithm2.png", "QLFR_Algorithm1.png"], layout="row",
+         fig_note="Algorithm 2 (left): forwarding one packet. Algorithm 1 (right): the sink sets the list length.",
+         does=["Q-learning ranks the shallower neighbours; the reward uses residual energy and depth gain",
+               "The sender lists the top N; rank n waits k(n − 1) and drops its copy if it hears a better rank "
+               "forward (Algorithm 2)",
+               "One N for the whole network: the sink lengthens or shortens it each round from its delivery "
+               "ratio (Algorithm 1)"],
+         tested="100–500 nodes; no MAC and no collisions modelled; baselines DBR, EEDBR, DVOR, QELAR",
+         gap=["No link-quality term; collisions never modelled",
+              "The same list length at every hop, and no retry: a lost hop is a lost packet",
+              "Copy suppression assumes the listed nodes hear each other"],
+         ours=["N1: learn each neighbour's reception chance from overheard forwards, and size the list per hop",
+               "N2: add one retry, because some losses hit every listed node at once",
+               "N4: the buoy's delivery notice cancels the copies that suppression misses"]),
+    dict(key="CARMA", title="CARMA", who="V. Di Valerio et al., IEEE J. Sel. Areas Commun., 2019",
+         figs=["CARMA_Algorithms1-2.png"], layout="row",
+         fig_note="Algorithm 1: relays chosen for each attempt. Algorithm 2: what a listening node does.",
+         does=["Reinforcement learning picks how many relays and which ones, for every retransmission attempt "
+               "(Algorithm 1)",
+               "Link quality = share of a neighbour's packets that were heard, over a sliding window",
+               "Any relay's overheard forward counts as an acknowledgement; up to K = 3–8 attempts"],
+         tested="6–40 static nodes with a CSMA MAC, plus a short sea trial",
+         gap=["Assumes relays lose packets independently",
+              "Counts are not tied to the relay's rank; the header carries all link estimates (up to 30 bytes)",
+              "Chooses among all subsets of neighbours; small, static networks"],
+         ours=["N1: one overheard forward updates several candidates by rank, with no new header field",
+               "Theorem 1: the estimate is never over-optimistic",
+               "N2: losses that hit all relays at once, measured and modelled; tested at 100–500 moving nodes"]),
+    dict(key="LQ-T2OR", title="LQ-T2OR", who="W. Xie et al., IEEE Trans. Green Commun. Netw., 2026",
+         figs=["LQ-T2OR_Fig1.png"], layout="row",
+         fig_note="Fig. 1: the network the protocol is designed for (the paper has no flowchart).",
+         does=["Holding-time opportunistic routing: data broadcast, then the winner sends a short "
+               "forwarding-intent beacon",
+               "Fast time scale: naive Bayes (LNB-2) learns the risk of a routing void from two-hop evidence",
+               "Slow time scale: Q-learning with a risk barrier; a random timer set from the Q-value"],
+         tested="100–350 static nodes, one source and one sink; no MAC or collision model described",
+         gap=["Learns void risk, not per-link delivery; link success comes from a physical formula, so "
+              "collisions are never seen",
+              "Random timer: the best candidate is only more likely to win",
+              "No retransmission; static nodes only"],
+         ours=["N1: per-link delivery learnt from overheard forwards, collisions included",
+               "A fixed rank order, a list sized per hop, and one retry",
+               "We re-implemented it in ns-3 and test against it (Expected Outcomes)"]),
+    dict(key="PCQR", title="PCQR", who="X. Chen et al., IEEE Internet of Things Journal, 2026",
+         figs=["PCQR_Fig4.png", "PCQR_Fig5.png"], layout="col",
+         fig_note="Fig. 4 (top): the routing framework. Fig. 5 (bottom): the two competing forwarders.",
+         does=["A delay gradient built from the sink's HELLO keeps routes loop-free",
+               "A Pareto filter (energy, delay, noise level, queue delay) limits the Q-value choice",
+               "Two competing forwarders: C1 sends at once, C2 waits and cancels if it hears C1"],
+         tested="10–50 nodes (100 in a stress test) in Aqua-Sim-FG (ns-3) with a CSMA MAC",
+         gap=["No per-link delivery estimate; the noise level stands in for it",
+              "Always two forwarders, not sized to a reliability target; correlated losses not analysed",
+              "C2 must hear C1 to cancel its copy"],
+         ours=["N1 gives per-link estimates, so each hop's list is sized to reach the target ρ",
+               "N2 shows when a backup or a retry pays off",
+               "N4: the buoy's notice, sent 12 dB louder, also cancels copies at nodes that missed the forward"]),
+    dict(key="RLOR", title="RLOR", who="Y. Zhang, Z. Zhang, L. Chen and X. Wang, IEEE Trans. Veh. Technol., 2021",
+         figs=["RLOR_Fig10.png"], layout="row",
+         fig_note="Fig. 10: the flowchart of RLOR.",
+         does=["Candidates: shallower, above-average neighbours with enough energy",
+               "Q-learning reward from depth gain, link success, neighbours above and energy; link success "
+               "comes from the Thorp and BPSK formulas",
+               "Waiting time falls as Q rises; a recovery mode forwards downward at voids; a handshake asks "
+               "neighbours for their Q-values"],
+         tested="50–600 nodes; MAC not described",
+         gap=["Link success from a formula, never learnt from traffic; collisions not modelled",
+              "Candidate set from fixed filters, not from a reliability target",
+              "An extra handshake at every hop"],
+         ours=["N1: link quality learnt from data traffic, with no handshake or extra packet",
+               "Each hop's list sized to reach the target ρ",
+               "Tested in ns-3 with a real MAC and collisions"]),
+]
 
 
 def c(*names):
@@ -99,7 +184,7 @@ def set_text(sh, text, size=None, bold=None, color=None):
         r.font.color.rgb = color
 
 
-def set_bullets(sh, items, size=15, space=6):
+def set_bullets(sh, items, size=15, space=6, sub_color=GREY):
     """items: str | (label, text) | ('-', text) for a sub-bullet."""
     tf = sh.text_frame
     tf.word_wrap = True
@@ -142,7 +227,7 @@ def set_bullets(sh, items, size=15, space=6):
             r.text = it[1] if sub else it
             r.font.size = Pt(size - 1 if sub else size)
             r.font.name = "Calibri"
-            r.font.color.rgb = GREY if sub else BLACK
+            r.font.color.rgb = sub_color if sub else BLACK
         # keep end-paragraph properties consistent
         end = para._p.find(qn("a:endParaRPr"))
         if end is not None:
@@ -259,8 +344,49 @@ def number_citations(prs):
     return order
 
 
+def place_figures(slide, files, layout, x, y, w, h, gap=150000, max_up=1.8):
+    """Place the cropped figures inside (x, y, w, h), side by side ("row") or stacked ("col"), at one common
+    scale; returns the right edge and the bottom of what was placed."""
+    from PIL import Image
+    nat = []
+    for f in files:
+        px_w, px_h = Image.open(os.path.join(FIGS, f)).size
+        nat.append((px_w / 300 * 914400, px_h / 300 * 914400))   # cropped at 300 dpi
+    n = len(nat)
+    if layout == "row":
+        scale = min((w - gap * (n - 1)) / sum(a for a, _ in nat), h / max(b for _, b in nat), max_up)
+    else:
+        scale = min(w / max(a for a, _ in nat), (h - gap * (n - 1)) / sum(b for _, b in nat), max_up)
+    cx, cy, right, bottom = x, y, x, y
+    for f, (a, b) in zip(files, nat):
+        pw, ph = int(a * scale), int(b * scale)
+        px = cx if layout == "row" else x
+        pic = slide.shapes.add_picture(os.path.join(FIGS, f), Emu(px), Emu(cy), Emu(pw), Emu(ph))
+        pic.line.color.rgb = RGBColor(0xBF, 0xBF, 0xBF)
+        pic.line.width = Pt(0.75)
+        pic.name = "Figure: " + f[:-4]
+        right, bottom = max(right, px + pw), max(bottom, cy + ph)
+        if layout == "row":
+            cx += pw + gap
+        else:
+            cy += ph + gap
+    return right, bottom
+
+
 def set_notes(slide, text):
-    slide.notes_slide.notes_text_frame.text = text
+    ns = slide.notes_slide
+    if ns.notes_text_frame is None:   # the template's notes master has no body placeholder: add one
+        from pptx.oxml import parse_xml
+        sp = parse_xml(
+            '<p:sp xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+            'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:nvSpPr>'
+            '<p:cNvPr id="3" name="Notes Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>'
+            '<p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="685800" '
+            'y="4400550"/><a:ext cx="5486400" cy="3600450"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/>'
+            '</a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p>'
+            '</p:txBody></p:sp>')
+        ns.shapes._spTree.append(sp)
+    ns.notes_text_frame.text = text
 
 
 def remove(slide, name):
@@ -280,13 +406,62 @@ def caption(slide, x, y, w, h, text, size=11):
     return cap
 
 
+def tex(t):
+    """Plain text to LaTeX (pdfLaTeX, utf8)."""
+    for a, b in (("&", "\\&"), ("%", "\\%"), ("$", "\\$"), ("#", "\\#"), ("_", "\\_"), ("{", "\\{"),
+                 ("}", "\\}"), ("~", "\\textasciitilde{}"), ("^", "\\textasciicircum{}")):
+        t = t.replace(a, b)
+    return t
+
+
+def speaking_points_pdf(notes, ask, path):
+    """The speaker notes as a short PDF: one section per slide with its time, then likely questions."""
+    import subprocess
+    import tempfile
+    secs = sum(float(t.split()[0]) * (60 if "min" in t else 1) for _, t, _ in notes)
+    body = [r"\documentclass[11pt,a4paper]{article}",
+            r"\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{mathptmx}",
+            r"\usepackage[scaled=0.92]{helvet}\renewcommand{\familydefault}{\sfdefault}",
+            r"\usepackage[margin=2cm]{geometry}\usepackage{enumitem}\usepackage{titlesec}",
+            r"\usepackage{xcolor}\definecolor{navy}{HTML}{1D2F82}",
+            r"\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}",
+            r"\titlespacing*{\section}{0pt}{10pt}{3pt}",
+            r"\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=2pt}",
+            r"\DeclareUnicodeCharacter{03C1}{$\rho$}\DeclareUnicodeCharacter{00D7}{$\times$}",
+            r"\DeclareUnicodeCharacter{03BA}{$\kappa$}\DeclareUnicodeCharacter{00B7}{$\cdot$}",
+            r"\DeclareUnicodeCharacter{2265}{$\geq$}\DeclareUnicodeCharacter{2212}{$-$}",
+            r"\setlength{\parindent}{0pt}\pagestyle{plain}\begin{document}",
+            r"{\LARGE\bfseries\color{navy} Review 0: Speaking Points}\par\smallskip",
+            "{\\small " + tex(TITLE) + r"\\ Amritha S (23BEC1368), Yugeshwaran P (23BEC1404). "
+            r"Guide: Dr. Sivakumar S, SENSE, VIT Chennai.\\ " +
+            tex(f"One section per slide, about {round(secs / 60)} minutes in all. The same text is in the speaker "
+                f"notes of Review0_LAQR-E.pptx; both are written by build_review0_deck.py from the result files.")
+            + "}\\par"]
+    for k, (title, time, lines) in enumerate(notes, 1):
+        body += [r"\section{" + f"{k}. {tex(title)} " + r"\normalfont\small\color{gray}(" + tex(time) + ")}",
+                 r"\begin{itemize}"] + [r"\item " + tex(x) for x in lines] + [r"\end{itemize}"]
+    body += [r"\section{If asked}", r"\begin{itemize}"]
+    body += [r"\item \textbf{" + tex(q) + "} " + tex(a) for q, a in ask]
+    body += [r"\end{itemize}", r"\end{document}"]
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "sp.tex"), "w", encoding="utf-8") as f:
+            f.write("\n".join(body) + "\n")
+        for _ in range(2):
+            r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "sp.tex"], cwd=d,
+                               capture_output=True, text=True)
+            assert r.returncode == 0, r.stdout[-2000:]
+        with open(os.path.join(d, "sp.pdf"), "rb") as f, open(path, "wb") as g:
+            g.write(f.read())
+
+
 # ---------------------------------------------------------------- slides
 def main():
     recs, idx, ng = load()
     prs = Presentation(SRC)
     S = list(prs.slides)
-    assert len(S) == 9, "the template's nine sections, one slide each"
-    s_title, s_intro, s_prob, s_obj, s_meth, s_out, s_tools, s_time, s_ref = S
+    assert len(S) == 15, "the template's nine sections; the Introduction has 5 paper slides and a novelty slide"
+    s_title, s_intro, *s_papers, s_nov, s_prob, s_obj, s_meth, s_out, s_tools, s_time, s_ref = S
+    assert len(s_papers) == len(TOP5)
     for n, s in enumerate(S, 1):
         set_text(shape(s, "Text 0"), str(n))
 
@@ -361,13 +536,86 @@ def main():
               f"as forwarders, each waits by rank, and the first one that got the packet forwards it."),
         ("-", f"Anypath routing: DBR {c('DBR')}, HydroCast {c('HydroCast')}. Q-learning routing: "
               f"QELAR {c('QELAR')}, CARMA {c('CARMA')}, LQ-T2OR {c('LQ-T2OR')} (2026)."),
-        ("-", f"How many forwarders a hop needs: BGOR {c('BGOR')}, CARMA {c('CARMA')}. "
-              f"Learning-based routing survey: {c('AI routing survey')}."),
+        ("-", f"How many forwarders a hop needs: BGOR {c('BGOR')}, CARMA {c('CARMA')}."),
         ("Literature survey:", "64 papers (2008–2026) from IEEE, Elsevier, Springer and ACM through the VIT "
                                "library; 62 read in full and annotated. The full table is in the report."),
     ], size=17, space=9)
 
-    # 3. Problem statement
+    # 3-7. Literature survey: the five closest papers, one slide each, with their own figures
+    for k, (s, pp) in enumerate(zip(s_papers, TOP5), 1):
+        set_text(shape(s, "Text 1"), f"Literature Survey {k} of 5: {pp['title']}")
+        sub = s.shapes.add_textbox(Emu(640080), Emu(960000), Emu(10500000), Emu(300000))
+        sub.text_frame.margin_left = Emu(0)
+        sub.text_frame.word_wrap = True
+        sub.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT
+        r = sub.text_frame.paragraphs[0].add_run()
+        r.text = f"{pp['who']} {c(pp['key'])}"
+        r.font.size, r.font.name, r.font.italic, r.font.color.rgb = Pt(13), "Calibri", True, GREY
+        fx, fy, fw, fh = 640080, 1370000, 6300000, 4720000
+        right, bottom = place_figures(s, pp["figs"], pp["layout"], fx, fy, fw, fh)
+        caption(s, fx, bottom + 50000, right - fx, 420000, f"From {c(pp['key'])}. {pp['fig_note']}", size=10.5)
+        body = shape(s, "Text 2")
+        body.left, body.top = Emu(right + 300000), Emu(1330000)
+        body.width, body.height = Emu(11550000 - right - 300000), Emu(5250000)
+        body.text_frame.margin_top = Emu(0)
+        items = [("What it does:", "")] + [("-", x) for x in pp["does"]]
+        items += [("Tested on:", pp["tested"]), ("Gap:", "")] + [("-", x) for x in pp["gap"]]
+        items += [("What we do differently:", "")] + [("-", x) for x in pp["ours"]]
+        wide = body.width > 5800000
+        set_bullets(body, items, size=15 if wide else 13.5, space=5 if wide else 3, sub_color=BLACK)
+
+    # 8. Gaps and novelty: what is ours, what it fixes, what it builds on, and the proof
+    import pandas as pd
+    est = [ln for ln in open(os.path.join(RESULTS, "ns3_summary_cb.md"), encoding="utf-8")
+           if re.match(r"\| (desync|sync) \| \d+ \| [\d,]+ \|", ln)]
+    assert len(est) == 10, "estimator-accuracy table: 2 traffic patterns x 5 sizes"
+    est_n = sum(int(ln.split("|")[3].replace(",", "")) for ln in est)
+    est_b = [float(re.search(r"\(([+-][\d.]+)\) \|\s*$", ln).group(1)) for ln in est]
+    cor = pd.read_csv(os.path.join(RESULTS, "ns3_correlation.csv")).groupby("sources")[["hopMiss", "hopPredTrue"]].mean()
+    cm = cor.hopMiss / cor.hopPredTrue
+    set_text(shape(s_nov, "Text 1"), "Literature Survey: Gaps and Our Novelty")
+    nb = shape(s_nov, "Text 2")
+    nb.height = Emu(420000)
+    set_bullets(nb, [("How we decided:", "we claim only what none of the 64 surveyed papers does, credit the "
+                                        "rest, and back each claim with a proof or a result file in our "
+                                        "repository.")], size=14)
+    rows = [["Our novelty", "Gap in the surveyed papers", "Why it is new (closest prior work)", "Evidence"],
+            [[("N1. Link estimate from the order of overheard forwards", True)],
+             "Link quality from formulas (RLOR, LQ-T2OR) or plain counts (CARMA, QELAR); none can tell which "
+             "listed nodes missed the packet",
+             f"Learning from overheard data is known {c('CARMA', 'QELAR')}; rank feedback comes from cascading "
+             f"bandits {c('Cascading')}. Using it in routing, with a proof of its bias, is in none of the 64 papers",
+             f"Theorem 1 (proof). Against ns-3 ground truth, {est_n / 1e6:.1f} million samples: within "
+             f"{min(est_b):+.2f} to {max(est_b):+.2f} of the true rate"],
+            [[("N2. Losses that hit every listed node at once", True)],
+             "QLFR, CARMA and BGOR size the list as if listed nodes lost packets independently",
+             f"Known in land networks (κ factor {c('kappa')}); first measured and modelled for underwater "
+             f"anypath routing",
+             f"Theorem 2. ns-3, 10 sources: hops fail {cm[10]:.1f}× as often as independent losses predict"],
+            [[("N4. Delivery notice from the buoy", True)],
+             "Copies keep flowing after delivery; cancelling them needs forwarders that hear each other "
+             "(QLFR, PCQR, RLOR)",
+             f"Stopping copies once delivered is known on land (MORE {c('MORE')}); a louder buoy notice for "
+             f"underwater anypath routing is in none of the 64 papers",
+             f"Held out, {sm['cases']} cases: sensor energy lower in all {sm['cases']}; delivery up in "
+             f"{sm['up']}, never down"],
+            [[("N5. Free sonar: ranges from the routing echoes", True)],
+             f"Underwater ranging needs anchor beacons, synchronised clocks or extra fields "
+             f"{c('UPS', 'Montanari')}",
+             "Uses the waiting time the protocol already imposes, so it needs no extra packet or byte",
+             f"Held out, 300 nodes: {so['ranges']:,.0f} ranges per run; median error "
+             f"{so['measured']['range_p50']:.1f} m on measured channels"]]
+    t = add_table(s_nov, 640080, 1900000, 10881360, rows, [22, 26, 30, 22], size=12, head_size=13,
+                  row_h=1000000, fills=[GREEN] * 4)
+    t.rows[0].height = Emu(400000)
+    for i in range(1, 5):
+        for j in (1, 2, 3):
+            t.cell(i, j).fill.fore_color.rgb = WHITE if i % 2 else ALT
+    caption(s_nov, 640080, 1900000 + 400000 + 4 * 1000000 + 100000, 10881360, 400000,
+            "Not claimed: learning link quality from overheard data in general, choosing the list length per "
+            "hop, and duplicate suppression; these are credited to the papers above.", size=11)
+
+    # 9. Problem statement
     set_bullets(shape(s_prob, "Text 2"), [
         ("Problem definition:", "in Q-learning anypath routing each hop must choose which neighbours to list "
                                 "as forwarders, and how many. For that a node needs to know how likely each "
@@ -405,21 +653,16 @@ def main():
               f"unseen seeds with 95% confidence intervals and on 7 measured sea channels; release all code."),
     ], size=17, space=9)
 
-    # 5. Proposed methodology: four lines, then QLFR and LAQR-E side by side
+    # 11. Proposed methodology: two lines, then QLFR and LAQR-E side by side
     body = shape(s_meth, "Text 2")
-    body.left, body.top, body.width, body.height = Emu(640080), Emu(1010000), Emu(10881360), Emu(900000)
+    body.left, body.top, body.width, body.height = Emu(640080), Emu(1010000), Emu(10881360), Emu(560000)
     body.text_frame.margin_top = body.text_frame.margin_bottom = Emu(0)
     set_bullets(body, [
         ("Approach:", "keep QLFR's Q-learning ranking and timed forwarding; change how each hop builds its "
                       "forwarder list, and let the buoys cancel spare copies."),
-        ("Modules:", "M1 reproduce QLFR · M2 link estimate from overheard forwards (N1) · M3 per-hop list + "
-                     "1 retry · M4 buoy notice (N4) · M5 free sonar (N5) · M6 ns-3 tests"),
-        ("Analysis:", "Theorem 1: the link estimate is never over-optimistic. Theorem 2: some losses hit all "
-                      "forwarders at once, so one retry beats extra forwarders."),
-        ("Built on:", f"rank feedback from cascading bandits {c('Cascading')}; cancelling delivered copies "
-                      f"(MORE {c('MORE')}, on land); underwater ranging that needs anchors or extra fields "
-                      f"{c('UPS', 'Montanari')}."),
-    ], size=12, space=2)
+        ("Modules:", "M1 reproduce QLFR · M2 link estimate from overheard forwards (N1) · M3 per-hop list "
+                     "+ retry (N2) · M4 buoy notice (N4) · M5 free sonar (N5) · M6 tests"),
+    ], size=12.5, space=2)
     remove(s_meth, "Diagram Area")
     a = diagrams.COMPARE_AREA
     assert body.top + body.height <= a["y0"] * 1e6, "text above the flowchart"
@@ -552,7 +795,7 @@ def main():
     order = number_citations(prs)
     refs = [f"[{k}] " + (ieee(recs[BIB[n]]) if isinstance(BIB[n], int) else BIB[n]) for k, n in enumerate(order, 1)]
     rb = shape(s_ref, "Text 2")
-    set_bullets(rb, refs, size=10, space=3)
+    set_bullets(rb, refs, size=9.5, space=2)
     for p in rb.text_frame.paragraphs:
         ppr = p._p.get_or_add_pPr()
         bu = ppr.find(qn("a:buChar"))
@@ -561,13 +804,14 @@ def main():
             ppr.insert(0, ppr.makeelement(qn("a:buNone"), {}))
         ppr.set("marL", "0")
         ppr.set("indent", "0")
-    rb.height = Emu(5200000)
-    set_text(shape(s_ref, "Text 3"), "Full survey (64 papers, IEEE format) in the Review 0 report and "
-                                     "literature_survey_v3.xlsx.")
+    rb.top, rb.height = Emu(1100000), Emu(5000000)
+    t3 = shape(s_ref, "Text 3")
+    set_text(t3, "Full survey (64 papers, IEEE format) in the Review 0 report and literature_survey_v3.xlsx.")
+    t3.top = Emu(6150000)
     leftover = [sh.name for s in prs.slides for sh in s.shapes if sh.has_text_frame and "⟦" in sh.text_frame.text]
     assert not leftover, leftover
 
-    # speaker notes: one block per slide, also written to Review0_speaking_points.md
+    # speaker notes: one block per slide, also written to Review0_speaking_points.pdf
     q_full = fr["qlfr"]["pdr_k9"]
     notes = [
         ("Title", "20 s", [
@@ -586,7 +830,58 @@ def main():
             "Our base paper, QLFR, uses Q-learning to decide the ranking and always lists the top N.",
             "What is not settled is how many forwarders each hop needs. BGOR and CARMA try, but they assume "
             "forwarders fail independently.",
-            "We surveyed 64 papers and read 62 of them in full.",
+            "We surveyed 64 papers and read 62 of them in full. The next five slides are the five closest to "
+            "our work, each with its own figure.",
+        ]),
+        ("Literature Survey 1: QLFR", "45 s", [
+            "QLFR is our base paper. On the left is its own forwarding algorithm: rank the shallower neighbours "
+            "by Q-value, list the top N, and each listed node waits k times its rank minus one.",
+            "On the right, Algorithm 1: N is one number for the whole network, and the sink moves it up or down "
+            "once per round from its delivery ratio.",
+            "What is missing: no link quality, no collisions in the tests, no retry, and the same N at every hop.",
+            "We keep its ranking and waiting, and change exactly those points: N1, N2 and N4.",
+        ]),
+        ("Literature Survey 2: CARMA", "45 s", [
+            "CARMA is the closest to our estimator. It also learns link quality from overheard traffic, and it "
+            "also picks how many relays to use, per retransmission attempt.",
+            "But it counts packets without knowing the relay's rank, it sends all its estimates in the header, "
+            "and it assumes relays fail independently. It was tested on at most 40 static nodes.",
+            "Our N1 reads the order of the first forward, so one forward updates several candidates, with no new "
+            "header field, and Theorem 1 proves the estimate is never too optimistic.",
+        ]),
+        ("Literature Survey 3: LQ-T2OR", "40 s", [
+            "LQ-T2OR is from 2026. It learns on two time scales: naive Bayes for the risk of a void, and "
+            "Q-learning for the long run. The figure is its network; the paper has no flowchart.",
+            "It never learns per-link delivery, link success comes from a formula, and there is no MAC, no retry "
+            "and no mobility in its tests.",
+            "We learn per-link delivery from real forwards. We also re-implemented LQ-T2OR in ns-3 and compare "
+            "against it later.",
+        ]),
+        ("Literature Survey 4: PCQR", "40 s", [
+            "PCQR is also from 2026. Top figure: a Pareto filter over energy, delay, noise and queue limits the "
+            "Q-learning choice. Bottom: always two forwarders, and the second cancels if it hears the first.",
+            "It has no per-link delivery estimate and always uses two forwarders, whatever the link quality.",
+            "With N1 we size the list to the links, N2 tells us when a backup or a retry pays off, and the buoy "
+            "notice cancels copies even where forwarders cannot hear each other.",
+        ]),
+        ("Literature Survey 5: RLOR", "40 s", [
+            "RLOR's flowchart: filter the candidates, compute Q from a reward, set a waiting time from Q, and "
+            "forward; a recovery mode handles voids.",
+            "Its link success is a formula from the Thorp and BPSK models, never learnt, and it adds a handshake "
+            "at every hop. The MAC is not described.",
+            "Ours learns link quality from the data traffic itself, with no extra packet, and is tested with a "
+            "real MAC.",
+        ]),
+        ("Gaps and Our Novelty", "1 min", [
+            "This slide is the summary: four things that are ours, the gap each one fills, what we credit to "
+            "others, and the proof.",
+            "N1, the rank-based link estimate: learning from overheard data is old, and the feedback model is "
+            "from cascading bandits. Using it in routing, with Theorem 1, is new. Checked against ns-3 ground "
+            "truth.",
+            "N2: losses that hit every listed node at once. Known on land, first measured here for underwater "
+            "anypath routing.",
+            "N4, the buoy notice, and N5, free sonar: both tested on seeds we never tuned on. Every number on "
+            "this slide comes from a result file in our repository.",
         ]),
         ("Problem Statement", "1 min", [
             "To list the right forwarders, a node has to know how likely each neighbour is to really receive "
@@ -620,8 +915,6 @@ def main():
             "That is N1: a link estimate for free, collisions included. If nothing is heard, one retry.",
             "Free sonar, N5, uses the same forward: the forwarder waits a known time, so the rest of the delay "
             "is travel time, which gives a range. No extra packet.",
-            "We credit what we build on: the rank feedback idea comes from cascading bandits, cancelling "
-            "delivered copies is known on land, and earlier underwater ranging needs anchors or extra fields.",
         ]),
         ("Expected Outcomes", "1.5 min", [
             "All numbers here are on seeds we never tuned on.",
@@ -671,14 +964,7 @@ def main():
          f"Median range error {so['measured']['range_p50']:.1f} m on measured channels. About 1 in "
          f"{1 / (1 - so['within10']):.0f} placed sensors is more than 10 m off, where few links exist."),
     ]
-    md = ["# Review 0: speaking points", "",
-          "One section per slide, about 7 minutes in all. The same text is in the speaker notes of "
-          "`Review0_LAQR-E.pptx`. Generated by `build_review0_deck.py` from the results files.", ""]
-    for k, (title, time, lines) in enumerate(notes, 1):
-        md += [f"## {k}. {title} ({time})", ""] + [f"- {x}" for x in lines] + [""]
-    md += ["## If asked", ""] + [f"- **{q}** {a_}" for q, a_ in ask] + [""]
-    with open(SPEAK, "w", encoding="utf-8") as f:
-        f.write("\n".join(md))
+    speaking_points_pdf(notes, ask, SPEAK)
 
     prs.save(OUT)
     print("wrote", OUT, "and", SPEAK, "| references:", len(order))
