@@ -21,7 +21,7 @@ NOTES = os.path.join(HERE, "paper_notes")
 OUT = os.path.join(HERE, "literature_survey_v3.xlsx")
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 
-# Links open the private GitHub repository (sign in to GitHub to open them).
+# Links open the files in the project's GitHub repository.
 REPO = "https://github.com/yugesh1111/laqr-underwater-routing"
 BRANCH = "main"
 SURVEY = "docs/literature_survey"
@@ -338,10 +338,9 @@ def notes_sheet(ws, ordered, pending):
             "30-49: MAC, cross-layer, energy, data collection touching routing",
             "<30: underwater work with little to do with routing",
         ])),
-        ("Annotated PDFs", "paper_downloads/pdfs/annotated/ (restricted library copies; keep the repo private)\n"
+        ("Annotated PDFs", "paper_downloads/pdfs/annotated/ (one highlighted copy per paper we read in full)\n"
                            "Yellow = method, Green = data source, Blue = results, Orange = gaps we exploit"),
-        ("Annotated PDF links", "Column B of the survey sheet opens the annotated PDF on GitHub. The repository is "
-                                "private: sign in to GitHub with an account that has access, or GitHub shows 404."),
+        ("Annotated PDF links", "Column B of the survey sheet opens that paper's annotated PDF on GitHub."),
         ("Public code found", "\n".join(code) or "none"),
         ("PDFs still pending", "\n".join(f"P{r['id']:02d}: {r['title']} ({bare_doi(r['doi'])})" for r in pending)),
         ("Source records", "paper_notes/P??.json (one per paper); rebuild with build_survey_xlsx.py"),
