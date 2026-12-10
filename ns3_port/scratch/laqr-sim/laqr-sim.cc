@@ -57,7 +57,10 @@ using namespace ns3;
  * the PHY uses that value both for the packet's own SINR and as interference at that receiver, so a
  * draw here is a per-packet, per-receiver block fade that collisions see consistently.
  *  - small-scale fading: power gain g with E[g] = 1, Rician with factor K (K = 0: Rayleigh), drawn
- *    independently for every packet and receiver;
+ *    independently for every packet and receiver; or, with --fadeCorrS = Tc > 0, time-correlated: each
+ *    (unordered) link keeps its scattered component, which evolves as a Gauss-Markov process with
+ *    correlation exp(-dt / Tc) between successive packets, so a fade lasts about Tc seconds and a retry
+ *    can meet the same fade. The marginal distribution is the same Rician K either way;
  *  - shadowing: log-normal, sigma dB, one value per (unordered) link and round, so it is shared by
  *    both directions and redrawn as the nodes move.
  * The draws come from a dedicated generator seeded by the run seed, so runs stay reproducible and
@@ -71,14 +74,16 @@ class UanPropModelThorpFading : public UanPropModelThorp
                             double roundS,
                             uint32_t seed,
                             const std::vector<std::vector<float>>* trace = nullptr,
-                            double traceFs = 0)
+                            double traceFs = 0,
+                            double corrS = 0)
         : m_k(k),
           m_shadowDb(shadowDb),
           m_roundS(roundS),
           m_seed(seed),
           m_rng(seed * 2654435761u + 97u),
           m_trace(trace),
-          m_traceFs(traceFs)
+          m_traceFs(traceFs),
+          m_corrS(corrS)
     {
     }
 
@@ -111,7 +116,35 @@ class UanPropModelThorpFading : public UanPropModelThorp
             std::normal_distribution<double> n01(0.0, 1.0);
             double los = std::sqrt(m_k / (m_k + 1.0));
             double sc = std::sqrt(1.0 / (2.0 * (m_k + 1.0)));
-            double re = los + sc * n01(m_rng), im = sc * n01(m_rng);
+            double re, im;
+            if (m_corrS > 0)
+            {
+                // time-correlated (--fadeCorrS): the link's scattered component follows a Gauss-Markov
+                // process; both directions share it, and a link starts from the stationary distribution
+                uint32_t i = a->GetObject<Node>()->GetId(), j = b->GetObject<Node>()->GetId();
+                uint64_t key = (uint64_t(std::min(i, j)) << 32) | std::max(i, j);
+                double now = Simulator::Now().GetSeconds();
+                auto it = m_fade.find(key);
+                if (it == m_fade.end())
+                {
+                    it = m_fade.emplace(key, LinkFade{sc * n01(m_rng), sc * n01(m_rng), now}).first;
+                }
+                else if (now > it->second.t)
+                {
+                    double r = std::exp(-(now - it->second.t) / m_corrS);
+                    double w = std::sqrt(1.0 - r * r) * sc;
+                    it->second.re = r * it->second.re + w * n01(m_rng);
+                    it->second.im = r * it->second.im + w * n01(m_rng);
+                    it->second.t = now;
+                }
+                re = los + it->second.re;
+                im = it->second.im;
+            }
+            else
+            {
+                re = los + sc * n01(m_rng);
+                im = sc * n01(m_rng);
+            }
             double g = std::max(re * re + im * im, 1e-12);
             loss -= 10.0 * std::log10(g);
         }
@@ -133,6 +166,14 @@ class UanPropModelThorpFading : public UanPropModelThorp
     std::mt19937 m_rng;
     const std::vector<std::vector<float>>* m_trace;
     double m_traceFs;
+    double m_corrS; // coherence time of the time-correlated Rician fading (0: independent per packet)
+
+    struct LinkFade
+    {
+        double re, im, t; // scattered component and the time it was last updated
+    };
+
+    std::unordered_map<uint64_t, LinkFade> m_fade;
     std::unordered_map<uint64_t, std::pair<uint64_t, uint64_t>> m_link; // link -> (hydrophone, offset)
 };
 
@@ -297,6 +338,7 @@ struct Params
     // Fading channel (off by default): Rician factor K (< 0: no small-scale fading; 0: Rayleigh)
     // and log-normal shadowing sigma in dB (0: none). See UanPropModelThorpFading.
     double fadingK{-1}, shadowDb{0};
+    double fadeCorrS{0}; // coherence time of the Rician fading, s (0: independent per packet)
     std::string fadeTrace{""}; // measured gain series replayed per link (overrides fadingK)
     // Data-driven beacon suppression (LAQR-E+S): > 0 makes a node skip a scheduled beacon if it has
     // sent a data packet within the last suppressHello rounds (1 = this round only), because that
@@ -485,7 +527,13 @@ MakePropModel(const Params& P)
     {
         return CreateObject<UanPropModelThorp>();
     }
-    return CreateObject<UanPropModelThorpFading>(P.fadingK, P.shadowDb, P.roundS, P.seed);
+    return CreateObject<UanPropModelThorpFading>(P.fadingK,
+                                                 P.shadowDb,
+                                                 P.roundS,
+                                                 P.seed,
+                                                 nullptr,
+                                                 0.0,
+                                                 P.fadeCorrS);
 }
 
 struct Nbr
@@ -3521,6 +3569,10 @@ main(int argc, char* argv[])
     cmd.AddValue("shadowDb",
                  "log-normal shadowing sigma, dB, per link and round (0: off)",
                  P.shadowDb);
+    cmd.AddValue("fadeCorrS",
+                 "coherence time of the Rician fading, s: each link's fade evolves as a Gauss-Markov "
+                 "process with correlation exp(-dt/Tc) (0: independent per packet)",
+                 P.fadeCorrS);
     cmd.AddValue("fadeTrace",
                  "replay a measured gain series (CSV: time_s, hydrophone columns) per link; overrides "
                  "--fadingK",

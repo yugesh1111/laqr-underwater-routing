@@ -37,6 +37,7 @@ This was checked against the 64-paper survey (62 read in full; [Review 0 report]
 | Duplicate suppression (retry suppression, audibility gating, progress memory) | Components adapted from DBR, HydroCast, VAPR, ORDT, LQ-T2OR |
 | Candidate N3 (in progress) | Anypath routing as a cascading bandit with a common shock, suppression-coupled missed observations and correlated retries. Not found anywhere ([doc 28](docs/28_cascading_bandit_direction.md)). |
 | Candidate N4 (held out on seeds 0–9, both tests) | **Dead copies and delivery notices.** 59–71% of LAQR-E's data transmissions carry packets that have already reached a sink, and they cause 52–78% of the collisions behind whole-list misses. A delivery notice from the receiving surface sink (+12 dB) cancels them. Frozen on development seeds, then run once on held-out seeds 0–9 ([summary](ns3_port/results/ns3_summary_notice.md)): less sensor energy in all 16 scenario × channel cases (0.70–0.93×), first-sensor lifetime 1.14–1.66×, delivery higher in 12 and lower in none (+6.1 and +7.6 points at 10 sources). It is the first configuration in this project to beat QLFR's best list length at equal energy: on held-out seeds, against the hull of 24 QLFR configurations, LAQR-E + notice is +6.2 to +13.3 points above it in all 6 load and channel settings with the same one-retry budget, and +6.5 to +18.6 with memory and 2 retries ([report](ns3_port/results/ns3_notice_frontier_eval.md)); plain LAQR-E lies on it. Cancelling copies once the destination has them is known on land (MORE, DTN immunity); the measurement, the surface-sink mechanism and the frontier result are ours ([doc 29](docs/29_dead_copies_and_delivery_notices.md)). |
+| Candidate N5 (held out on seeds 0–9) | **Free sonar: ranges from the routing traffic.** A listed candidate forwards after a wait fixed by its rank, so the forward the sender already waits for is a two-way range on the sender's own clock, with no extra packet or byte; the delivery notice gives a range to a GPS buoy the same way. Per run about 1,700 ranges (moored), median error 1.6 m with timing errors measured on sea recordings; 178 of 300 moored sensors placed, median 6.2 m ([doc 31](docs/31_free_sonar.md), paper Sec. VI-P). Simulation only. |
 | Open check | Read TSOR (IEEE TWC 2021) in full to confirm it does not infer receptions from forward order; read SurOpp (WUWNet 2016) and the 2021 COMST survey on reliable data collection before claiming N4 |
 
 **Explainer:** an animated, step-by-step page of the whole project is in [`docs/explainer/laqr_explained.html`](docs/explainer/laqr_explained.html) (open it in a browser).
@@ -45,15 +46,16 @@ This was checked against the 64-paper survey (62 read in full; [Review 0 report]
 
 - **Source:** Zenodo doi:[10.5281/zenodo.21287414](https://doi.org/10.5281/zenodo.21287414), CC BY 4.0; paper [arXiv:2609.03207](https://arxiv.org/abs/2609.03207); toolbox [github.com/uwa-channels](https://github.com/uwa-channels) (`pip install uwa-channels`).
 - **What it is:** measured, time-varying channel impulse responses and noise statistics from sea trials around the world, about 30 GB.
-- **What we used:** three recordings, from the Mariana Trench (8.7 km), Singapore (0.1–0.4 km) and the North Atlantic (3–7 km).
-- **What we found:** real fading is mild. Rician K is 9–75 at every hydrophone, and the deepest 1% fades are 2–3 dB, against 20 dB under Rayleigh fading. Our Rayleigh scenario is therefore a stress test, and we also run every protocol at the measured K = 9.
+- **What we used:** seven recordings: Mariana Trench (8.7 km), Singapore (0.1–0.4 km), Norway (0.27 km), Hawaii (7 km), Japan (14 km) and two North Atlantic sites (1 km, 3–7 km).
+- **What we found:** real fading is mild but slow. Median Rician K is 33–3,800 across sites (lowest single hydrophone: 9), the deepest 1% fades are 0.2–2.3 dB, against 20 dB under Rayleigh fading, and a fade lasts 0.65–11.6 s (1/e decorrelation time). Our Rayleigh scenario is therefore a stress test, and we also run every protocol at the measured K = 9.
+- **Replayed in ns-3:** `laqr-sim --fadeTrace` makes each link replay a recorded gain series, so fades last as long as they did at sea; `--fadeCorrS` gives K = 9 fades that last Tc seconds ([doc 32](docs/32_measured_channel_replay.md)).
 - **Sample in this repository:** [`data/uwa_channels_sample/`](data/uwa_channels_sample/README.md) holds:
-  - per-hydrophone gain-over-time CSVs for the three recordings;
+  - per-hydrophone gain-over-time CSVs for the seven recordings;
   - 2 s of raw impulse response;
   - the measured noise files;
   - a description of each.
 
-  Analysis: [`scripts/uwa_channel_stats.py`](scripts/uwa_channel_stats.py), [`docs/13_measured_channels.md`](docs/13_measured_channels.md).
+  Analysis: [`scripts/uwa_channel_stats.py`](scripts/uwa_channel_stats.py), [`scripts/uwa_gain_stats.py`](scripts/uwa_gain_stats.py), [`docs/13_measured_channels.md`](docs/13_measured_channels.md), [`docs/32_measured_channel_replay.md`](docs/32_measured_channel_replay.md).
 
 ## Key results (ns-3, final evaluation; [doc 14](docs/14_final_evaluation.md), [full tables](ns3_port/results/ns3_summary_v2.md))
 

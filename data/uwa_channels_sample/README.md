@@ -34,13 +34,17 @@ The files below are excerpts and derived quantities from seven recordings in tha
 
 ## What we measured from it
 
-Measured by `scripts/uwa_channel_stats.py`; full output in `ns3_port/results/uwa_channel_stats.json`.
+Measured from the gain series in this folder by `scripts/uwa_gain_stats.py` (output: `ns3_port/results/uwa_gain_stats.json`); medians over hydrophones. Decorrelation time: first lag where the autocorrelation of the gain falls below 1/e (below 0.5 in brackets, the threshold of `scripts/uwa_channel_stats.py`).
 
-| Recording | Rician K (median over hydrophones) | Deepest 1% fade | Decorrelation time |
+| Recording | Rician K (lowest hydrophone) | Deepest 1% fade | Decorrelation time |
 |---|---|---|---|
-| black | about 3800 (almost no fading) | −0.2 dB | 4–5 s |
-| red_1 | 35 (lowest hydrophone: 9) | −2.3 dB | 2.5–3.4 s |
-| blue_1 | 39 (range 25–75) | −2.3 dB | 1.1 s |
+| red_1 | 35 (9) | −2.3 dB | 4.3 s (3.4 s) |
+| green | 3,392 (1,574) | −0.5 dB | 2.7 s (2.0 s) |
+| purple_5 | 57 (43) | −1.8 dB | 0.65 s (0.49 s) |
+| blue_1 | 39 (25) | −2.3 dB | 1.6 s (1.1 s) |
+| yellow_4 | 33 (17) | −1.9 dB | 10.7 s (8.4 s) |
+| black | 3,842 (3,054) | −0.2 dB | 6.6 s (5.1 s) |
+| pink_3 | 868 (207) | −0.4 dB | 11.6 s (9.3 s) |
 
 For comparison, Rayleigh fading (K = 0) gives a 1% fade of −20 dB. Real channels in this sample are much milder than the "Rayleigh" stress test, so our main ns-3 fading run uses K = 9, the lowest value measured.
 
@@ -51,3 +55,5 @@ pip install uwa-channels
 # download black.mat, red_1.mat, blue_1.mat from https://doi.org/10.5281/zenodo.21287414
 python3 scripts/uwa_channel_stats.py black.mat red_1.mat blue_1.mat
 ```
+
+The table above needs no download: `python3 scripts/uwa_gain_stats.py` reads the gain CSVs in this folder.

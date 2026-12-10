@@ -24,16 +24,16 @@
    - The paper, cover letter and data-availability statement now say that code and data will be released on acceptance and are available to reviewers on request. The non-existent `github.com/Amritha902/underwater` link is gone.
    - **To do when a reviewer asks:** give access to `yugesh1111/laqr-underwater-routing`. Access to a private repository needs a GitHub account, so make an anonymised snapshot if the journal is double-blind.
    - **To do on acceptance:** make the repository public, or deposit a frozen snapshot on Zenodo (it gives a DOI), and put the link in the camera-ready version. Check point 4 first.
+   - **9 Dec 2026: the authors made `yugesh1111/laqr-underwater-routing` public** (so the survey Excel's PDF links open without a GitHub account). The paper's statements ("openly available on acceptance") are still true, but the code is now public before submission. Two consequences: points 4 and 7 below.
 2. **Authors.** Yugeshwaran P was added as second author on 24 Nov 2026 ("Amritha S and Yugeshwaran P"). Still missing: affiliations, e-mails, ORCIDs, the corresponding author, and any supervisor (`main.tex`, `\author{...}`).
 3. **Generative-AI declaration.** Elsevier and IEEE require authors to declare AI assistance. Large parts of the code, simulation scripts, analysis and text were produced with Claude (Anthropic). `declarations.md` has honest wording; edit it to match what you did yourselves.
-4. **Patent clock.** `docs/09_research_dossier.md` §7 assumes the work is already public, but the repository is private now.
-   - If it has never been public, publishing the paper or the code starts the disclosure.
+4. **Patent clock.** The repository has been public since 9 Dec 2026, so public disclosure of the method started on that date.
+   - Publishing the paper or the code starts the disclosure; the public repository has now done so.
    - In the US this opens a 12-month grace period; elsewhere it very likely ends patentability.
    - Decide before submitting or releasing anything. This is not legal advice: ask a patent attorney if a patent matters to you.
-5. **LQ-T2OR and LQARP (2026)** are not re-implemented. The paper says so. For IEEE IoTJ / TGCN they are required, and they need the full texts through the college IEEE login.
-   - Checked again on 24 Nov 2026: there is still no public full text (no arXiv, ResearchGate or institutional copy). Only the NWPU repository lists LQ-T2OR, with its abstract. Implementing either protocol from its abstract would misrepresent it, so this waits for the PDFs.
-   - 25 Nov 2026: neither author has IEEE Xplore access. Plan: submit to *Computer Networks*, which does not require these two baselines, and ask the corresponding authors for a copy of each paper. Authors are allowed to share their accepted versions on request. Implement both protocols if a reviewer asks, or before any IEEE IoTJ/TGCN submission.
+5. ~~**LQ-T2OR and LQARP (2026)** are not re-implemented.~~ **Done 5 Dec 2026.** Dr. Sivakumar sent both full texts on 2 Dec; reading notes in `docs/baselines/lqarp_lqt2or_notes.md`. Both are implemented in ns-3 and evaluated on held-out seeds 0–9 in all 8 scenarios (`ns3_port/results/ns3_eval_2026_heldout.csv`), and the paper reports them.
 6. **Suggested reviewers** (many journals ask for 3–5). `suggested_reviewers.md` has a shortlist of 9 people drawn from the cited work, with a suggested pick of five. Check their affiliations, e-mail addresses and any conflicts of interest yourselves before using it.
+7. **Publisher PDFs in a public repository.** `docs/literature_survey/paper_downloads/pdfs/` holds the surveyed papers and their annotated copies. Most came through VIT library access (myLOFT) for the authors' own reference (`PDF_INDEX.md`), and the repository is now public. Decide whether to keep them there; a link in the paper should not point to them.
 
 ## Checked on 24 Nov 2026
 

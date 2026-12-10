@@ -1,0 +1,72 @@
+{
+ "red_1": {
+  "hydrophones": 3,
+  "length_s": 47.7812,
+  "step_s": 0.010400000000000631,
+  "K_median": 35.20311191019112,
+  "K_min": 8.621573478230482,
+  "fade1pct_db_median": -2.2595972195767784,
+  "decor_1e_s_median": 4.316000000000262,
+  "decor_half_s_median": 3.4008000000002063
+ },
+ "green": {
+  "hydrophones": 64,
+  "length_s": 51.3333,
+  "step_s": 0.22220000000000084,
+  "K_median": 3391.646684281831,
+  "K_min": 1573.6060853380175,
+  "fade1pct_db_median": -0.49998346509412317,
+  "decor_1e_s_median": 2.66640000000001,
+  "decor_half_s_median": 1.9998000000000076
+ },
+ "purple_5": {
+  "hydrophones": 12,
+  "length_s": 53.3453,
+  "step_s": 0.015399999999999636,
+  "K_median": 57.37432323838284,
+  "K_min": 42.95137128988437,
+  "fade1pct_db_median": -1.8038749613240377,
+  "decor_1e_s_median": 0.6544999999999845,
+  "decor_half_s_median": 0.48509999999998854
+ },
+ "blue_1": {
+  "hydrophones": 12,
+  "length_s": 52.265,
+  "step_s": 0.02049999999999841,
+  "K_median": 38.74326301198718,
+  "K_min": 24.629702898941307,
+  "fade1pct_db_median": -2.3344201286469572,
+  "decor_1e_s_median": 1.6297499999998735,
+  "decor_half_s_median": 1.0864999999999156
+ },
+ "yellow_4": {
+  "hydrophones": 24,
+  "length_s": 52.08,
+  "step_s": 0.016000000000000014,
+  "K_median": 33.36080490256006,
+  "K_min": 17.257490697393546,
+  "fade1pct_db_median": -1.852087281436943,
+  "decor_1e_s_median": 10.728000000000009,
+  "decor_half_s_median": 8.384000000000007
+ },
+ "black": {
+  "hydrophones": 8,
+  "length_s": 36.544,
+  "step_s": 0.008000000000000007,
+  "K_median": 3841.466857395156,
+  "K_min": 3053.841574872414,
+  "fade1pct_db_median": -0.21144782752227104,
+  "decor_1e_s_median": 6.548000000000005,
+  "decor_half_s_median": 5.108000000000004
+ },
+ "pink_3": {
+  "hydrophones": 21,
+  "length_s": 57.225,
+  "step_s": 0.02499999999999858,
+  "K_median": 868.1504089133948,
+  "K_min": 207.0640677296398,
+  "fade1pct_db_median": -0.3559471639041816,
+  "decor_1e_s_median": 11.574999999999342,
+  "decor_half_s_median": 9.249999999999474
+ }
+}

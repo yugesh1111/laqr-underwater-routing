@@ -56,6 +56,10 @@ DOIS = {
     "huang2025delayaware": "10.1109/jiot.2025.3595133",
     "racamac2026": "10.3390/app162010033",
     "edorq2020": "10.3390/s20041025",
+    "walls2015cooperative": "10.1145/2831296.2831335",
+    "cheng2008silent": "10.1109/TVT.2007.912142",
+    "montanari2024ranging": "10.1016/j.comnet.2024.110430",
+    "niculescu2001aps": "10.1109/GLOCOM.2001.965964",
 }
 
 # Entries without a DOI (well-known references; details checked against the publishers' pages)
@@ -117,7 +121,7 @@ def fetch(doi):
 def main():
     entries = []
     for key, doi in DOIS.items():
-        bib = fetch(doi).strip()
+        bib = fetch(doi).strip().replace("&amp;", r"\&").replace("\u2032", "'")
         kind = re.match(r"^@(\w+)\{", bib).group(1)
         bib = re.sub(r"^@\w+\{[^,]*,", f"@{kind}{{{key},", bib, count=1)
         entries.append(bib)

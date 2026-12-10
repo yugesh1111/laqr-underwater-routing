@@ -1,0 +1,35 @@
+\subsection{Ranges from the routing traffic}\label{sec:sonar}
+In holding-time anypath a listed candidate of rank $n$ that decodes a packet forwards it after the fixed wait $\tau_n=kn$ (Section~\ref{sec:model}). The sender already listens for that forward, because it is the implicit acknowledgement of the hop. The time from the sender's own transmission at $t_0$ to its reception of the forward at $t_1$ is therefore a two-way travel time with a known turnaround:
+\begin{equation}
+d=\tfrac{c}{2}\,\bigl(t_1-t_0-kn-2T\bigr), \label{eq:sonar}
+\end{equation}
+where $T$ is the packet duration and $c$ the sound speed. Both times are read on the sender's clock, so no node keeps time for another, and nothing is added to any packet: the sender knows each candidate's rank from its own list, and the forward's header already carries its attempt number. The delivery notice of Section~\ref{sec:notice} gives the same echo from a buoy. It leaves a fixed 1~ms after the buoy decodes the copy and names the node whose copy it decoded (in the notice's unused sequence field), so the sender obtains a range to an anchor with GPS. A sender keeps the first echo from each listed candidate if it is the candidate's first transmission of the packet, arrives before the sender's own next attempt, and gives a range between 0 and the longest link it has decoded. It cannot tell whether the candidate forwarded its copy or another node's; that is the case for 4\% of the kept echoes, which the robust placement below removes.
+
+Ranging between acoustic modems is not new: two-way ranging needs a ping and a reply, and one-way ranging needs synchronised clocks~\cite{walls2015cooperative}. UPS~\cite{cheng2008silent} positions sensors silently from time differences of anchor beacons, and Montanari et al.~\cite{montanari2024ranging} piggyback ranging fields on data packets, which still adds bytes and timestamps. Here the routing protocol itself fixes the turnaround, so the range comes with the acknowledgement. We found no work that reads ranges from the holding-time forwards of DBR-style routing; the search covered IEEE, ACM and Elsevier and is not exhaustive.
+
+\emph{Timing errors.} ns-3 times every packet exactly, so we add the three errors a real modem makes. (i)~Detection lateness: a receiver that times a packet by its correlation peak locks onto the strongest arrival. We measured the strongest tap minus the first tap within 10~dB of it on the impulse responses of the channel library~\cite{li2026uwachannels}, and draw it twice per echo, once for each detection. (ii)~Turnaround jitter of the forwarder's modem. (iii)~One sound-speed error for the whole deployment. The \emph{measured} case draws lateness from the two recordings closest to our 50--300~m links (0.27 and 1~km), with 0.1~ms jitter and $\pm1\%$ sound speed. The \emph{pessimistic} case draws it from all five recordings, up to 14~km, where the 99th percentile reaches 18.5~ms, with 1~ms jitter and $\pm2\%$.
+
+\emph{Placement.} Each sensor knows its depth from a pressure sensor and the buoys know their positions by GPS, so only the two horizontal coordinates are unknown. Each pair of nodes is reduced to the median of its ranges. Nodes are placed one by one from three placed, non-collinear partners; nodes that never get three start from DV-distance~\cite{niculescu2001aps}. All positions are then refined together with a soft-L1 loss, ranges that disagree by more than 20~m are dropped, and the refinement is repeated. A sensor counts as placed only if it has at least four partners and a median residual below 5~m, a check that uses measured data only. These settings were fixed on development seeds 101--103.
+
+\emph{Held-out result.} Table~\ref{tab:sonar} shows LAQR-E+N with 300 nodes, 5 sources and $K=9$ on seeds 0--9. A sender keeps about 1,700 ranges per run when the sensors are moored and 2,000 when they move at 3~m/s, at no cost; obtaining the same ranges with separate two-way pings would add 83\% to the data transmissions. Without added errors the ranges are exact to below 1~$\mu$m, which confirms~\eqref{eq:sonar}. With the measured timing errors the median range error is 1.6~m, and 178 of the 300 moored sensors are placed, with a median error of 6.2~m (4.8--8.8~m across seeds). The tail is long: 25\% of placed sensors are more than 10~m off, from mirror flips in parts of the network that few ranged links hold together. Coverage follows the traffic, so a sensor that never sends or forwards gets no range (65 of 300 when moored), and moving sensors get ranges but no positions, which would need tracking over rounds. The result is from simulation with measured timing errors; real modems add their own timing behaviour, which our 0.1 and 1~ms jitter cases bracket but do not replace.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Ranges from the routing traffic: LAQR-E+N, 300 nodes, 5 sources, $K=9$, held-out seeds 0--9 (counts: means over seeds; errors: medians over seeds; placed sensors with their median position error).}\label{tab:sonar}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Moored & 3~m/s \\
+\midrule
+Ranges a sender keeps, per run & 1,666 & 2,023 \\
+\quad from forwards / notices & 1,443 / 223 & 1,807 / 216 \\
+Echoes from the sender's own copy & 96.0\% & 95.7\% \\
+Range error, measured (median/90\%) & 1.6/2.5~m & 1.6/2.4~m \\
+Range error, pessimistic (median/90\%) & 4.1/15.9~m & 4.0/16.0~m \\
+Sensors with a range (of 300) & 235 & 293 \\
+Sensors with a range to a buoy & 62 & 100 \\
+Sensors placed, measured & 178 (6.2~m) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

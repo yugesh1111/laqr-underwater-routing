@@ -82,6 +82,32 @@ def heldout_runs(sources):
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
+def qlfr_notice_pairs(f):
+    """QLFR fixed L + notice against the same QLFR without notices (same beacons), paired by seed."""
+    out = ["## QLFR with delivery notices against the same QLFR without", "",
+           "Same list length and beacons (every round, as published); paired by seed; ratios are means of per-seed "
+           "ratios; ΔPDR in points, mean ± 95% t interval over 10 seeds; **bold** = the interval excludes zero.", "",
+           "| Channel | Sources | L | Data tx per packet | Energy | ΔPDR (pts) |", "|---|---|---|---|---|---|"]
+    rows = 0
+    for k, kl in ((-1, "no fading"), (9, "K = 9")):
+        for src in sorted(f.sources.unique()):
+            for L in (2, 4, 8):
+                a = f[(f.variant == f"qlfr_L{L}_n1_126") & (f.fadingK == k) & (f.sources == src)]
+                b = f[(f.variant == f"qlfr_L{L}") & (f.fadingK == k) & (f.sources == src)]
+                m = a.merge(b, on="seed", suffixes=("", "_b"))
+                if len(m) < 2:
+                    continue
+                rows += 1
+                dp = m.pdr - m.pdr_b
+                c = ci95(dp)
+                cell = f"{100 * dp.mean():+.1f} ± {100 * c:.1f}"
+                if dp.mean() - c > 0 or dp.mean() + c < 0:
+                    cell = f"**{cell}**"
+                out.append(f"| {kl} | {src} | {L} | {(m.tx_per_pkt / m.tx_per_pkt_b).mean():.2f}× | "
+                           f"{(m.energy_used / m.energy_used_b).mean():.2f}× | {cell} |")
+    return out + [""] if rows else []
+
+
 def main(mode="dev"):
     if mode == "eval":
         f = pd.read_csv(R / "ns3_notice_frontier_eval.csv").dropna(subset=["pdr"])
@@ -146,6 +172,8 @@ def main(mode="dev"):
                 out.append(f"| {lab} | {rows.pdr.mean():.3f} | {rows.energy_used.mean():.0f} | {ge} | {re} | "
                            f"{beyond} of {n} |")
             out.append("")
+    if mode == "eval":
+        out += qlfr_notice_pairs(f)
     text = "\n".join(out)
     (R / md).write_text(text + "\n")
     print(text)
