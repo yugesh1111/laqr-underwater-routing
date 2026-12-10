@@ -1,0 +1,31 @@
+\subsection{Measured channels replayed in time}\label{sec:replay}
+Every fading run above draws a new, independent fade for every packet. At sea a fade lasts: on the seven recordings of the channel library~\cite{li2026uwachannels} that we use (Singapore, Norway, Hawaii, Japan, the Mariana Trench and two North Atlantic sites, 0.1--14~km), the wideband gain decorrelates (autocorrelation $1/e$) after 0.65--11.6~s, as long as or longer than the 0.5--1.5~s a sender waits before retrying. A retry may therefore meet the same fade. The same recordings fade shallowly: median $K$ is 33--3800 per site and the deepest 1\% of the gain is 0.2--2.3~dB below its mean. We test both properties in two ways, with the frozen held-out configurations (load scenario, 300 nodes, 3~m/s, seeds 0--9) and no tuning.
+
+\emph{Replay.} Each link, in both directions, replays the gain recorded at sea: one hydrophone and one start offset per link, then the recorded series as the simulation clock runs. Fades last exactly as long as they did at sea.
+
+\emph{Lasting fades at the worst measured level.} Rician $K=9$, the lowest $K$ at any hydrophone, but the scattered part of each link follows a Gauss-Markov process with correlation $e^{-\Delta t/T_c}$, $T_c=1$ and 5~s. Its distribution is unchanged; only the fade duration differs from the independent $K=9$ runs.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Replay of seven measured sea channels: delivery gain in points (range over sites) at the sensor-energy ratio shown, paired by seed (held-out seeds 0--9). Every cell is significant (95\% interval excludes zero) at all seven sites, except LAQR-E at 10 sources (5 of 7; none lower).}\label{tab:replay}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 2 sources & 5 sources & 10 sources \\
+\midrule
+LAQR-E+N vs QLFR & $+$4.8--7.3 & $+$9.4--13.5 & $+$25.3--28.6 \\
+ & 0.62--0.64$\times$ & 0.70--0.75$\times$ & 0.97--1.06$\times$ \\
+LAQR-E+N vs QLFR+R & $+$4.1--6.9 & $+$5.8--8.0 & $+$7.2--11.0 \\
+ & 0.56--0.70$\times$ & 0.63--0.71$\times$ & 0.66--0.72$\times$ \\
+LAQR-E vs QLFR+R & $+$5.0--8.0 & $+$3.6--5.7 & $+$0.1--2.5 \\
+ & 0.68--0.86$\times$ & 0.83--0.96$\times$ & 0.80--0.86$\times$ \\
+LAQR-E+M2+N vs QLFR+R & $+$6.1--7.1 & $+$7.4--9.0 & $+$13.2--16.5 \\
+ & 0.55--0.68$\times$ & 0.61--0.66$\times$ & 0.70--0.78$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Results.} Table~\ref{tab:replay} gives the replay over 1050 runs. Of the 84 site-by-load-by-comparison cells, our protocols deliver significantly more in 82 and significantly less in none; LAQR-E+N beats QLFR+R at every site and load by 4.1--11.0 points at 0.56--0.72$\times$ the sensor energy. The sites hardly differ: at any load, QLFR's delivery spans at most 1.6 points across the seven. Against the independent $K=9$ runs, the replay changes each protocol's delivery by $-1.4$ to $+1.9$ points: the recorded fades are long but too shallow to matter, and $K=9$ is already harsher than every hydrophone but one.
+
+Lasting fades at $K=9$ change delivery by at most 2 points against independent fades (300 runs; 26 of 30 protocol-by-load-by-$T_c$ cells within $\pm1.5$ points and not significant, the other four small gains). LAQR-E+N still beats QLFR+R in all nine channel-by-load cells, by 4.5--7.8 points at 0.56--0.66$\times$ the energy, and LAQR-E ties QLFR+R at 10 sources under all three channels at 0.78--0.79$\times$ the energy. What one retry buys QLFR shrinks slightly with $T_c=5$~s ($+4.4$ and $+17.0$ points at 5 and 10 sources, against $+5.3$ and $+19.0$ with independent fades; the intervals overlap). Under load, the losses a retry recovers are mainly interference events (the common-mode floor of Section~\ref{sec:retry}), not fades, so how long a fade lasts matters little. Independent per-packet fading therefore did not flatter any protocol in our evaluation.

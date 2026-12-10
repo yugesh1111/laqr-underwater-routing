@@ -216,6 +216,22 @@ Values are the delivery difference to the hull at equal energy (points, mean ± 
 - **At equal delivery**, LAQR-E + notice needs 0.83–0.86× the hull's energy at 2 sources and 0.65–0.67× at 5. At 10 sources no mix of QLFR list lengths reaches its delivery (0.865–0.889) at any energy.
 - **At 2 sources QLFR still reaches the highest delivery** (0.996–0.998 with L = 6–8 and a retry), at 1.7–2.1× the notice variant's energy. The notice moves the curve up; it does not extend it past QLFR's top point at light load.
 
+### 4.5 Held out: QLFR with notices ([report](../ns3_port/results/ns3_notice_frontier_eval.md), last table)
+
+The development test of Section 4.2 on seeds 0–9: QLFR with L = 2, 4, 8 plus notices (receiving sink, +12 dB, beacons every round as published), 180 runs, each paired with the same QLFR without notices.
+
+| QLFR list length | Data transmissions per packet | Energy | ΔPDR vs same QLFR (points) | vs QLFR's same-beacon hull (points) |
+|---|---|---|---|---|
+| L = 2 | 0.83–0.95× | 1.01–1.06× | −0.8 to +1.2, never significant | −3.7 to −16.4, all below |
+| L = 4 | 0.61–0.82× | 0.95–1.02× | +2.6 to +8.4, significant in 5 of 6 | −1.8 to +6.1 |
+| L = 8 | 0.44–0.72× | 0.80–0.93× | +0.2 to +9.5, significant in 5 of 6 | **+3.2 to +9.9 in 5 of 6** (2 sources, no fading: −0.3 ± 1.0) |
+
+Ranges are over 2/5/10 sources and both channels.
+
+- **The development result held.** Notices pay off only with long lists: with L = 2 there is almost nothing to recall, and the notices' receive energy is not paid back.
+- **Against QLFR's own hull** (same beacons, L = 1–8, without and with a retry), QLFR L = 8 + notice sits above it in 5 of 6 cells, as on development seeds (+1.7 to +9.3).
+- **Against the full hull**, which also contains the cheaper every-second-round beacons that LAQR-E uses, QLFR + notice is at best on it (L = 8: −1.9 to −0.3 points, not significant). LAQR-E + notice is above that same hull by +6.2 to +13.3 points (Section 4.4). So the notice alone does not explain LAQR-E + notice's gain: per-hop lists and the cheaper beacons are needed too.
+
 ## 5. Prior art: what is known and what is not
 
 **Known, and cited as such:**
@@ -241,7 +257,7 @@ Values are the delivery difference to the hull at equal energy (points, mean ± 
 
 ## 6. Risks and open checks
 
-- **Held out: both tests.** Section 4.3 repeats the protocol comparison and Section 4.4 the equal-energy test on seeds 0–9. One part is still on development seeds only: QLFR *with* notices (Section 4.2, 3 seeds), which shows that the notice needs long candidate lists to pay off. A reviewer may ask for it held out; it is 3 variants × 6 settings × 10 seeds = 180 runs.
+- **Held out: all three tests.** Section 4.3 repeats the protocol comparison, Section 4.4 the equal-energy test and Section 4.5 QLFR with notices on seeds 0–9. All three held.
 - **Two papers still unread in full:** SurOpp (WUWNet 2016) and the 2021 COMST survey on reliable data collection (open access on IEEE Xplore, which is blocked from the simulation machine). Read both before claiming novelty.
 - **Source level.** The +12 dB margin is what makes it work; at the sensors' own level it does nothing. A real buoy modem can usually transmit well above a battery sensor's level, but the paper should state the margin and show results against it (+0, +6, +12 dB are in the screen).
 - **Notice loss.** Notices are best effort. A node that misses one behaves exactly as without notices, so a lost notice cannot cause a loss; it only wastes the saving.
@@ -256,4 +272,5 @@ Values are the delivery difference to the hull at equal energy (points, mean ± 
    - ~~all 8 scenarios, both channel settings, against the existing LAQR-E, QLFR and 2026 baselines;~~ done, Section 4.3: it held;
    - ~~the equal-energy test, with the full QLFR hull, on 2/5/10 sources;~~ done, Section 4.4: it held.
 3. **Now that both held:** a paper section and a slide (the README row is done). Before calling it new, read SurOpp, the COMST 2021 survey and TSOR in full.
-4. **Optional, for reviewers:** QLFR + notice on the held-out seeds (180 runs).
+4. ~~**Optional, for reviewers:** QLFR + notice on the held-out seeds (180 runs).~~ Done, Section 4.5: it held.
+5. ~~**Fades that last:** check the notice result when fades last 1–5 s, as at sea.~~ Done ([doc 32](32_measured_channel_replay.md)): LAQR-E + notice beats QLFR + 1 retry at all seven replayed sea sites and with K = 9 fades lasting 1 s and 5 s.

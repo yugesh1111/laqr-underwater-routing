@@ -7,7 +7,13 @@
 
 Configurations are the frozen held-out ones (seeds 0–9). Nothing was tuned on these runs.
 
-**Status (10 Dec 2026):** 5 sources done at all seven sites; 10 and 2 sources and the lasting-fade runs are in progress. Sections 3–5 are filled in as they finish.
+**Result.** Nothing changes. Over 1,350 new runs:
+- **Replay, seven sites × 2/5/10 sources × 4 comparisons = 84 cells.** Our protocols deliver more in 82 and never less. LAQR-E + notice beats QLFR + 1 retry at every site and load: +4.1 to +11.0 points at 0.56–0.72× sensor energy.
+- **Replay delivers almost exactly what iid K = 9 delivers** (−1.4 to +1.9 points per protocol). The recorded fades are slow but shallow, and K = 9 is already harsher than all but one hydrophone.
+- **K = 9 fades lasting 1 s or 5 s** change delivery by at most 2 points against iid K = 9, and the ranking does not move. LAQR-E + notice beats QLFR + 1 retry in all 9 cells (3 channels × 3 loads): +4.5 to +7.8 points at 0.56–0.66× energy.
+- **What a retry buys shrinks a little when fades last.** For QLFR + 1 retry over QLFR at Tc = 5 s it is +4.4 and +17.0 points at 5 and 10 sources, against +5.3 and +19.0 with iid fades. The intervals overlap. Under load most losses are collisions, and a collision does not last.
+
+This closes weak point 3 of doc 17 ("fading is independent per packet").
 
 ## 1. What the seven recordings look like
 
@@ -45,22 +51,52 @@ Two things follow:
 
 Full tables: [`ns3_port/results/ns3_summary_trace.md`](../ns3_port/results/ns3_summary_trace.md). Run: `ns3_port/run_eval_trace.sh` (1,050 runs), report: `ns3_port/report_trace.py`.
 
-5 sources, all seven sites:
-- LAQR-E + notice vs QLFR: +9.4 to +13.5 points of delivery at 0.70–0.75× sensor energy; significant at 7 of 7 sites.
-- LAQR-E + notice vs QLFR + 1 retry: +5.8 to +8.0 points at 0.63–0.71× energy; 7 of 7.
-- Replay against iid K = 9: every protocol delivers 0.8–1.3 points more under replay. The recorded fades are shallower than K = 9, and their length does not hurt.
+Paired by seed per site; ΔPDR in points (range over the seven sites), energy = sensor energy ratio; "significant" = the 95% t interval excludes zero.
 
-10 and 2 sources: in progress.
+| Comparison | 2 sources | 5 sources | 10 sources |
+|---|---|---|---|
+| LAQR-E + notice vs QLFR | +4.8 to +7.3 at 0.62–0.64× (7/7) | +9.4 to +13.5 at 0.70–0.75× (7/7) | +25.3 to +28.6 at 0.97–1.06× (7/7) |
+| LAQR-E + notice vs QLFR + 1 retry | +4.1 to +6.9 at 0.56–0.70× (7/7) | +5.8 to +8.0 at 0.63–0.71× (7/7) | +7.2 to +11.0 at 0.66–0.72× (7/7) |
+| LAQR-E vs QLFR + 1 retry | +5.0 to +8.0 at 0.68–0.86× (7/7) | +3.6 to +5.7 at 0.83–0.96× (7/7) | +0.1 to +2.5 at 0.80–0.86× (5/7) |
+| LAQR-E + memory + 2 retries + notice vs QLFR + 1 retry | +6.1 to +7.1 at 0.55–0.68× (7/7) | +7.4 to +9.0 at 0.61–0.66× (7/7) | +13.2 to +16.5 at 0.70–0.78× (7/7) |
+
+(7/7) = significantly higher delivery at 7 of 7 sites. No cell has significantly lower delivery.
+
+**Replay against iid K = 9** (same scenario and seeds; mean over sites, points):
+
+| Protocol | 2 sources | 5 sources | 10 sources |
+|---|---|---|---|
+| QLFR | +0.2 | +1.1 | −0.2 |
+| QLFR + 1 retry | +0.1 | +0.8 | −1.4 |
+| LAQR-E | +0.8 | +1.3 | +0.3 |
+| LAQR-E + notice | +0.3 | +1.1 | +1.9 |
+| LAQR-E + memory + 2 retries + notice | +0.2 | +0.9 | +0.7 |
+
+- **Sites hardly differ.** QLFR delivers 0.891–0.901 (2 sources), 0.842–0.858 (5) and 0.607–0.620 (10) across all seven, from a shallow harbour at 0.27 km to 14 km off Japan.
+- **The weakest site is Singapore (red_1)**, which has the one hydrophone with K = 9. Even there every LAQR-E variant gains on QLFR + 1 retry except plain LAQR-E at 10 sources (+0.1 ± 1.2, a tie at 0.80× energy).
 
 ## 4. Lasting fades at K = 9
 
 Full tables: [`ns3_port/results/ns3_summary_corr.md`](../ns3_port/results/ns3_summary_corr.md). Run: `ns3_port/run_eval_corr.sh` (300 runs), report: `ns3_port/report_corr.py`. The iid K = 9 rows are the held-out runs already reported (`ns3_eval_measured.csv`, `ns3_eval_notice.csv`).
 
-In progress.
+| Comparison (ΔPDR points, energy) | iid | Tc = 1 s | Tc = 5 s |
+|---|---|---|---|
+| QLFR + 1 retry vs QLFR, 5 sources | +5.3 ± 1.2, 1.18× | +6.0 ± 1.8, 1.17× | +4.4 ± 1.7, 1.17× |
+| QLFR + 1 retry vs QLFR, 10 sources | +19.0 ± 2.0, 1.50× | +19.0 ± 1.7, 1.49× | +17.0 ± 1.6, 1.47× |
+| LAQR-E + notice vs QLFR + 1 retry, 2 / 5 / 10 sources | +5.8 / +6.4 / +6.1 at 0.59 / 0.63 / 0.66× | +4.5 / +5.1 / +6.3 at 0.57 / 0.62 / 0.64× | +4.7 / +5.1 / +7.8 at 0.56 / 0.60 / 0.65× |
+| LAQR-E vs QLFR + 1 retry, 2 / 5 / 10 sources | +6.1 / +4.2 / +0.0 | +5.2 / +4.0 / −1.0 | +6.6 / +3.2 / +0.5 |
+| LAQR-E + memory + 2 retries + notice vs QLFR + 1 retry, 2 / 5 / 10 sources | +6.5 / +8.1 / +13.4 | +5.9 / +8.1 / +13.0 | +5.7 / +7.7 / +14.0 |
+
+Every notice comparison is significant in every cell; plain LAQR-E vs QLFR + 1 retry at 10 sources is a tie under all three channels, at 0.78–0.79× energy.
+
+**Lasting fades against iid**, same protocol, paired by seed: 26 of 30 cells are within ±1.5 points and not significant. The four significant ones are all gains, all at Tc = 5 s: QLFR (+1.8 and +2.0 at 5 and 10 sources), QLFR + 1 retry at 5 sources (+0.8), LAQR-E + notice at 10 sources (+1.7). A lasting fade also means a lasting good link, which QLFR's learned link values can track.
 
 ## 5. What this changes in the paper
 
-To be written once Sections 3 and 4 are complete.
+- **Limitation removed:** "fading is drawn independently per packet" (Discussion). Replaced by the two checks above.
+- **New subsection** after free sonar: *Measured channels replayed in time*, with the summary table of Section 3 and the lasting-fade result.
+- **Calibration bullet** (Introduction): seven sites, replayed, not three recordings.
+- **Weak point 3 of doc 17:** closed.
 
 ## 6. Limits
 

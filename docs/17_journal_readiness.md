@@ -27,7 +27,7 @@ Written after re-checking everything on a second machine (macOS), before touchin
 |---|---|---|---|
 | 1 | **LQ-T2OR and LQARP (2026) not implemented.** Our novelty claim against them rests on their abstracts. | High for IEEE IoTJ / TGCN; medium for Computer Networks | Get the two PDFs (college IEEE login), confirm how they measure link quality, implement both in ns-3 |
 | 2 | **Per-hop sizing never beats the best fixed list length**; against QLFR-SR, LAQR-E buys 3–7 points of delivery with more energy in about half the scenarios | Medium | Frame the paper around the estimator, the measured floor and the retry mechanism (done in Sec. L); or turn the floor into a rule that stops adding candidates (next experiment, development seeds first) |
-| 3 | Fading is independent per packet, while the measured channels stay correlated for 1–5 s | Medium | Time-correlated fading in the propagation model, and re-run the fading sets |
+| 3 | ~~Fading is independent per packet, while the measured channels stay correlated for 1–5 s~~ **Closed 10 Dec 2026** | ~~Medium~~ | Done: seven sea channels replayed in time and K = 9 fades lasting 1 s and 5 s, held out; the ranking holds ([doc 32](32_measured_channel_replay.md)) |
 | 4 | Simulation only | Low (standard in this field) | Stated; measured channels used for calibration |
 | 5 | 63-byte packets; first-node lifetime under heavy load | Low | Stated; suppression already helps lifetime by up to 1.14× |
 
@@ -63,3 +63,11 @@ Theorem 2 derives the loss floor, the retry's ability to break it, and the retry
 ### Update, 24 Nov: submission package (`docs/submission/`)
 
 The paper now contains the reviewer-item results (Sec. VI-M: ablation, overhead, warm-up, failures, real modem power, mobility, density and holes) and updated limitations; it is 18 pages. Cover letter, highlights, declarations and a table-by-table reproduction map are drafted. **Six author decisions block submission** (`docs/submission/README.md`): the code link in the paper does not resolve and the repository is private; the author list; the generative-AI declaration; the patent clock; LQ-T2OR/LQARP for IEEE venues; suggested reviewers.
+
+### Update, 10 Dec: fades that last (`docs/32_measured_channel_replay.md`)
+
+Point 3 is closed. Each link now replays the gain recorded at sea at seven sites (1,050 runs), and K = 9 fades can last 1 s or 5 s (300 runs). Held-out seeds, frozen configurations:
+- our protocols deliver more in 82 of 84 replay cells and less in none;
+- LAQR-E + notice beats QLFR + 1 retry at every site and load, +4.1 to +11.0 points at 0.56–0.72× energy;
+- lasting fades change delivery by at most 2 points; what a retry buys QLFR shrinks slightly (+17.0 against +19.0 points at 10 sources, intervals overlap).
+

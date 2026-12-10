@@ -86,8 +86,12 @@ def qlfr_notice_pairs(f):
     """QLFR fixed L + notice against the same QLFR without notices (same beacons), paired by seed."""
     out = ["## QLFR with delivery notices against the same QLFR without", "",
            "Same list length and beacons (every round, as published); paired by seed; ratios are means of per-seed "
-           "ratios; ΔPDR in points, mean ± 95% t interval over 10 seeds; **bold** = the interval excludes zero.", "",
-           "| Channel | Sources | L | Data tx per packet | Energy | ΔPDR (pts) |", "|---|---|---|---|---|---|"]
+           "ratios; ΔPDR in points, mean ± 95% t interval over 10 seeds; **bold** = the interval excludes zero. "
+           "Last column: ΔPDR at equal energy against the hull of QLFR with the same beacons (L = 1-8, without and with "
+           "one retry, beacons every round; number of runs inside its energy range).", "",
+           "| Channel | Sources | L | Data tx per packet | Energy | ΔPDR (pts) | vs same-beacon hull (pts) |",
+           "|---|---|---|---|---|---|---|"]
+    same = f[f.variant.str.match(r"qlfr(_r)?_L\d+$")]
     rows = 0
     for k, kl in ((-1, "no fading"), (9, "K = 9")):
         for src in sorted(f.sources.unique()):
@@ -103,8 +107,19 @@ def qlfr_notice_pairs(f):
                 cell = f"{100 * dp.mean():+.1f} ± {100 * c:.1f}"
                 if dp.mean() - c > 0 or dp.mean() + c < 0:
                     cell = f"**{cell}**"
+                g = []
+                for _, r in a.iterrows():
+                    qs = same[(same.fadingK == k) & (same.sources == src) & (same.seed == r.seed)]
+                    he, hp = hull(qs.energy_used.to_numpy(), qs.pdr.to_numpy())
+                    if he[0] <= r.energy_used <= he[-1]:
+                        g.append(r.pdr - np.interp(r.energy_used, he, hp))
+                hc = "–"
+                if len(g) > 1:
+                    gm, gc = np.mean(g), ci95(g)
+                    hc = f"{100 * gm:+.1f} ± {100 * gc:.1f} ({len(g)})"
+                    hc = f"**{hc}**" if gm - gc > 0 or gm + gc < 0 else hc
                 out.append(f"| {kl} | {src} | {L} | {(m.tx_per_pkt / m.tx_per_pkt_b).mean():.2f}× | "
-                           f"{(m.energy_used / m.energy_used_b).mean():.2f}× | {cell} |")
+                           f"{(m.energy_used / m.energy_used_b).mean():.2f}× | {cell} | {hc} |")
     return out + [""] if rows else []
 
 
