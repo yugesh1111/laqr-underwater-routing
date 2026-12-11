@@ -259,7 +259,11 @@ Ranges are over 2/5/10 sources and both channels.
 
 - **Held out: all three tests.** Section 4.3 repeats the protocol comparison, Section 4.4 the equal-energy test and Section 4.5 QLFR with notices on seeds 0–9. All three held.
 - **Two papers still unread in full:** SurOpp (WUWNet 2016) and the 2021 COMST survey on reliable data collection (open access on IEEE Xplore, which is blocked from the simulation machine). Read both before claiming novelty.
-- **Source level.** The +12 dB margin is what makes it work; at the sensors' own level it does nothing. A real buoy modem can usually transmit well above a battery sensor's level, but the paper should state the margin and show results against it (+0, +6, +12 dB are in the screen).
+- **Source level, held out ([summary](../ns3_port/results/ns3_summary_notice_db.md)).** Frozen configuration at +0 and +6 dB on seeds 0–9, all 8 scenarios, K = 9 and no fading (1,280 runs), Holm over the 16 cases:
+  - +0 dB (sensors' level, about 150 m): no case differs from LAQR-E; energy 0.98–1.00×.
+  - +6 dB (about 300 m): LAQR-E + notice delivers more in 6 of 16 cases and keeps 46% of the +12 dB gain; energy 0.89–0.97×. With memory + 2 retries: no case.
+  - +12 dB (about 500 m): 11 of 16 cases; energy 0.70–0.93×.
+  - So the notice needs a sink about 12 dB louder than a sensor. Not yet tied to a named modem: check a datasheet (source level at the buoy's power setting) before the paper names one.
 - **Notice loss.** Notices are best effort. A node that misses one behaves exactly as without notices, so a lost notice cannot cause a loss; it only wastes the saving.
 - **MAC.** The implementation raises the PHY level only for ALOHA, where the packet goes to the PHY at once. A CSMA-style MAC needs a per-packet power field.
 - **Packet size.** We used the 30-byte protocol header. A real notice needs only the source and packet id (about 6 bytes), so our notice cost is an over-estimate.
