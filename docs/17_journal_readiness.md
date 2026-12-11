@@ -67,7 +67,7 @@ The paper now contains the reviewer-item results (Sec. VI-M: ablation, overhead,
 ### Update, 10 Dec: fades that last (`docs/32_measured_channel_replay.md`)
 
 Point 3 is closed. Each link now replays the gain recorded at sea at seven sites (1,050 runs), and K = 9 fades can last 1 s or 5 s (300 runs). Held-out seeds, frozen configurations:
-- our protocols deliver more in 82 of 84 replay cells and less in none;
+- our protocols deliver more in 82 of 84 replay cells (79 after Holm) and less in none;
 - LAQR-E + notice beats QLFR + 1 retry at every site and load, +4.1 to +11.0 points at 0.56–0.72× energy;
 - lasting fades change delivery by at most 2 points; what a retry buys QLFR shrinks slightly (+17.0 against +19.0 points at 10 sources, intervals overlap).
 

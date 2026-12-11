@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 from report_notice_eval import ci95, ratio_cell
+from holm import holm_counts
 
 R = Path(__file__).resolve().parent / "results"
 SITES = [("red_1", "Singapore, 0.1–0.4 km"), ("green", "Norway, 0.27 km"), ("purple_5", "N. Atlantic, 1 km"),
@@ -95,6 +96,22 @@ def main():
                 out.append(f"| {lab} | {'**' + cell + '**' if sig else cell} | {er[0]} |")
             out += ["", f"Delivery higher at {up}, lower at {down} of {len(cells)} sites; sensor energy lower at "
                     f"{less}.", ""]
+    if srcs:
+        out += ["## Holm check", "",
+                "Each comparison is one family over every complete (site, sources) cell; paired t-test on per-seed "
+                "ΔPDR, Holm-adjusted, 0.05.", "",
+                "| Comparison | Cells | Higher / lower (95% interval) | Higher / lower (after Holm) |", "|---|---|---|---|"]
+        for a, b in PAIRS:
+            diffs = []
+            for src in srcs:
+                g = d[d.sources == src]
+                for s, _ in SITES:
+                    if (s, src) in done:
+                        m = paired(g[g.site == s], a, b)
+                        diffs.append((m.pdr - m.pdr_b).values)
+            raw, cor, n = holm_counts(diffs)
+            out.append(f"| {LABEL[a]} vs {LABEL[b]} | {n} | {raw[0]} / {raw[1]} | {cor[0]} / {cor[1]} |")
+        out.append("")
     iid = load_iid()
     rows = []
     for src in srcs:

@@ -62,8 +62,10 @@ def seed_means(df, cols):
 
 
 def ci95(x):
+    """Half-width of the 95% t interval (n - 1 degrees of freedom; 2.262 for 10 seeds)."""
+    from scipy.stats import t
     x = np.asarray(x, float)
-    return 2.262 * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else 0.0
+    return t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else 0.0
 
 
 def fig_delivery_energy():
@@ -369,6 +371,86 @@ def fig_eval_er():
     plt.close(fig)
 
 
+def notice_frontier_data():
+    """QLFR fixed-length runs and the held-out LAQR runs of the equal-energy test, seeds 0-9 (and 10-19 once
+    ns3_notice_frontier_ext.csv and ns3_eval_ext.csv hold every run)."""
+    import sys
+    sys.path.insert(0, str(ROOT / "ns3_port"))
+    from report_notice_frontier import heldout_runs
+    q = read("ns3_notice_frontier_eval.csv")
+    q = q[q.variant.str.match(r"qlfr(_r|_h2|_h2r)?_L\d+$")]
+    laqr = heldout_runs([2, 5, 10])
+    qe, le = read("ns3_notice_frontier_ext.csv"), read("ns3_eval_ext.csv")
+    seeds = "0-9"
+    if qe is not None and le is not None and len(qe) >= 1440:
+        le = le[(le.experiment == "load") & le.sources.isin([2, 5, 10])
+                & le.variant.isin(["laqr_e", "laqr_e_n", "laqr_pm2_n"])]
+        if le.groupby("variant").size().min() >= 60:
+            le = le.assign(fadingK=np.where(le.seedset == "kmeas9_ext", 9, -1),
+                           variant=le.variant.map({"laqr_e": "e", "laqr_e_n": "e_n1c_126", "laqr_pm2_n": "pm2_n1c_126"}))
+            q, laqr, seeds = pd.concat([q, qe]), pd.concat([laqr, le]), "0-19"
+    return q, laqr, seeds
+
+
+def upper_hull(e, p):
+    """Upper concave hull of (energy, delivery) points, rising part only (as report_notice_frontier.hull)."""
+    pts = sorted(zip(e, p))
+    h = []
+    for x, y in pts:
+        while len(h) >= 2 and (h[-1][0] - h[-2][0]) * (y - h[-2][1]) - (h[-1][1] - h[-2][1]) * (x - h[-2][0]) >= 0:
+            h.pop()
+        h.append((x, y))
+    out = [h[0]]
+    for x, y in h[1:]:
+        if y > out[-1][1]:
+            out.append((x, y))
+    return np.array(out)
+
+
+def fig_notice_frontier():
+    """Main result: delivery against sensor energy. Grey: QLFR with every fixed list length (L = 1-8, with and
+    without one retry, beacons every round and every second round); line: the best mix of them (upper concave
+    hull of the per-configuration means). Coloured: LAQR-E, with delivery notices, and with progress memory,
+    two retries and notices; mean and 95% interval over the held-out seeds."""
+    q, laqr, seeds = notice_frontier_data()
+    ours = [("e", "LAQR-E", "#257de0", "o"), ("e_n1c_126", "LAQR-E + notice", "#f47230", "s"),
+            ("pm2_n1c_126", "LAQR-E + memory + 2 retries + notice", "#00b894", "^")]
+    chans = [(9, "Measured fading (K = 9)"), (-1, "No fading")]
+    fig, axes = plt.subplots(2, 3, figsize=(2 * COL_W + 0.2, 3.9))
+    for r, (k, kl) in enumerate(chans):
+        for c, src in enumerate((2, 5, 10)):
+            ax = axes[r, c]
+            g = q[(q.fadingK == k) & (q.sources == src)].groupby("variant")[["energy_used", "pdr"]].mean()
+            ax.scatter(g.energy_used / 1e3, g.pdr, s=7, color="#b4b4b4", zorder=2, linewidths=0,
+                       label="QLFR, one fixed list length")
+            h = upper_hull(g.energy_used.to_numpy(), g.pdr.to_numpy())
+            ax.plot(h[:, 0] / 1e3, h[:, 1], color="#444444", lw=1.2, zorder=3,
+                    label="QLFR, best mix of list lengths")
+            for v, lab, col, m in ours:
+                x = laqr[(laqr.variant == v) & (laqr.fadingK == k) & (laqr.sources == src)]
+                ax.errorbar(x.energy_used.mean() / 1e3, x.pdr.mean(), xerr=ci95(x.energy_used) / 1e3,
+                            yerr=ci95(x.pdr), fmt=m, ms=5, color=col, mec="white", mew=0.6, elinewidth=0.9,
+                            capsize=0, zorder=4, label=lab)
+            # zoom on delivery above 0.5, where the protocols differ; the hull continues below
+            vis = g[g.pdr >= 0.45]
+            lo = min(vis.energy_used.min(), laqr[(laqr.fadingK == k) & (laqr.sources == src)].energy_used.min())
+            ax.set_xlim(0.95 * lo / 1e3, 1.03 * g.energy_used.max() / 1e3)
+            ax.set_ylim(0.5, 1.01)
+            ax.set_title(f"{kl}, {src} sources")
+            if c == 0:
+                ax.set_ylabel("Delivery ratio")
+            if r == 1:
+                ax.set_xlabel("Sensor energy (kJ)")
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.035), handletextpad=0.3,
+               columnspacing=1.0)
+    fig.text(0.995, 0.005, f"held-out seeds {seeds}", ha="right", va="bottom", fontsize=6, color="#666666")
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.savefig(OUT / "notice_frontier.pdf")
+    fig.savefig(OUT.parent / "previews" / "notice_frontier.png", dpi=200)
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT.parent / "previews").mkdir(exist_ok=True)
@@ -380,10 +462,18 @@ def main():
     fig_frontier()
     fig_eval_e()
     fig_eval_er()
+    fig_notice_frontier()
     shutil.copy2(ROOT / "qlfr_repro" / "figures" / "paper_fig6_delay.png", OUT / "reproduction_delay.png")
     shutil.copy2(ROOT / "ns3_port" / "gui" / "viewer_screenshot.png", OUT / "snapshot.png")
     print("figures:", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if len(sys.argv) > 1:  # one figure, e.g. python3 make_figures.py notice_frontier
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT.parent / "previews").mkdir(exist_ok=True)
+        globals()[f"fig_{sys.argv[1]}"]()
+    else:
+        main()

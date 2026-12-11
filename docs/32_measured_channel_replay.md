@@ -8,7 +8,7 @@
 Configurations are the frozen held-out ones (seeds 0–9). Nothing was tuned on these runs.
 
 **Result.** Nothing changes. Over 1,350 new runs:
-- **Replay, seven sites × 2/5/10 sources × 4 comparisons = 84 cells.** Our protocols deliver more in 82 and never less. LAQR-E + notice beats QLFR + 1 retry at every site and load: +4.1 to +11.0 points at 0.56–0.72× sensor energy.
+- **Replay, seven sites × 2/5/10 sources × 4 comparisons = 84 cells.** Our protocols deliver more in 82 and never less (79 after Holm correction within each comparison; the three lost are LAQR-E vs QLFR + 1 retry at 10 sources). LAQR-E + notice beats QLFR + 1 retry at every site and load: +4.1 to +11.0 points at 0.56–0.72× sensor energy.
 - **Replay delivers almost exactly what iid K = 9 delivers** (−1.4 to +1.9 points per protocol). The recorded fades are slow but shallow, and K = 9 is already harsher than all but one hydrophone.
 - **K = 9 fades lasting 1 s or 5 s** change delivery by at most 2 points against iid K = 9, and the ranking does not move. LAQR-E + notice beats QLFR + 1 retry in all 9 cells (3 channels × 3 loads): +4.5 to +7.8 points at 0.56–0.66× energy.
 - **What a retry buys shrinks a little when fades last.** For QLFR + 1 retry over QLFR at Tc = 5 s it is +4.4 and +17.0 points at 5 and 10 sources, against +5.3 and +19.0 with iid fades. The intervals overlap. Under load most losses are collisions, and a collision does not last.

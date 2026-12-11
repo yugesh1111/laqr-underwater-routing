@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 from report_notice_eval import ci95, ratio_cell
+from holm import holm_counts
 from report_trace import LABEL, PAIRS, VARIANTS, load_iid
 
 R = Path(__file__).resolve().parent / "results"
@@ -90,6 +91,21 @@ def main():
                 g = d[(d.channel == c) & (d.sources == src)]
                 row.append(pdiff(by_seed(g, v).pdr, by_seed(base, v).pdr)[0])
             out.append(f"| {LABEL[v]} | " + " | ".join(row) + " |")
+        out.append("")
+    if srcs:
+        out += ["## Holm check", "",
+                "Each comparison is one family over every (channel, sources) cell; paired t-test on per-seed ΔPDR, "
+                "Holm-adjusted, 0.05.", "",
+                "| Comparison | Cells | Higher / lower (95% interval) | Higher / lower (after Holm) |", "|---|---|---|---|"]
+        for a, b in [("qlfr_r", "qlfr")] + PAIRS:
+            diffs = []
+            for src in srcs:
+                for c, _ in chans:
+                    g = d[(d.channel == c) & (d.sources == src)]
+                    x, y = by_seed(g, a), by_seed(g, b)
+                    diffs.append((x.pdr - y.pdr).dropna().values)
+            raw, cor, n = holm_counts(diffs)
+            out.append(f"| {LABEL[a]} vs {LABEL[b]} | {n} | {raw[0]} / {raw[1]} | {cor[0]} / {cor[1]} |")
         out.append("")
     text = "\n".join(out)
     (R / "ns3_summary_corr.md").write_text(text + "\n")

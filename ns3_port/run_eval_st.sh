@@ -20,7 +20,9 @@
 # Seed sets: kmeas9_eval (Rician K = 9, the lowest fading measured at sea, seeds 0-9) and eval (no
 # fading, seeds 0-9); SEEDSETS="kmeas9_eval 9 0" runs one. RESUME=1 runs only the missing jobs.
 # Writes the 16 standard columns, then diagnostic counters.
-# Usage: [SET=st|pm|y2026|notice] [RESUME=1] [SEEDSETS=...] [ONLY="experiment scenario"] ./run_eval_st.sh [ns3_dir] [jobs]
+#   SET=notice_db: the notice at +0 and +6 dB (step 7 of the journal plan) -> ns3_eval_notice_db.csv
+#   SET=ext: seeds 10-19 for the headline comparisons (notice variants, controls, QLFR baselines) -> ns3_eval_ext.csv
+# Usage: [SET=st|pm|y2026|notice|notice_db|ext] [RESUME=1] [SEEDSETS=...] [ONLY="experiment scenario"] ./run_eval_st.sh [ns3_dir] [jobs]
 set -euo pipefail
 NS3=${1:-/home/user/ns-3}
 JOBS=${2:-4}
@@ -56,6 +58,26 @@ notice)
   OUT=$R/ns3_eval_notice.csv
   NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
   VARIANTS=("laqr_e_n $E --retx=1 $NOTICE" "laqr_pm2_n $E --retx=2 $PM $NOTICE")
+  ;;
+notice_db)
+  # how much of the notice gain needs the buoy's +12 dB margin: the frozen configuration at +0 dB (114 dB, the
+  # sensors' own level) and +6 dB (120 dB); the +12 dB rows are SET=notice -> ns3_eval_notice_db.csv
+  OUT=$R/ns3_eval_notice_db.csv
+  N0="--notice=1 --noticeDb=114 --noticeCensor=1"
+  N6="--notice=1 --noticeDb=120 --noticeCensor=1"
+  VARIANTS=("laqr_e_n0 $E --retx=1 $N0" "laqr_e_n6 $E --retx=1 $N6"
+    "laqr_pm2_n0 $E --retx=2 $PM $N0" "laqr_pm2_n6 $E --retx=2 $PM $N6")
+  ;;
+ext)
+  # ten more held-out seeds (10-19, never used for tuning) for the headline comparisons, so they rest on
+  # 20 seeds: the notice variants, their controls and the QLFR baselines, same settings as the files above
+  OUT=$R/ns3_eval_ext.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  QB="--protocol=qlfr --pdrTh=0.90"
+  VARIANTS=("laqr_e $E --retx=1" "laqr_pm2 $E --retx=2 $PM" "laqr_e_n $E --retx=1 $NOTICE"
+    "laqr_pm2_n $E --retx=2 $PM $NOTICE" "qlfr $QB" "qlfr_r $QB --retx=1 --ackWait=0.5"
+    "qlfr_h2r $QB --retx=1 --ackWait=0.5 --helloEvery=2 --freshRounds=2")
+  SEEDSETS=${SEEDSETS:-"kmeas9_ext 9 10;eval_ext -1 10"}
   ;;
 *)
   echo "unknown SET=$SET" >&2

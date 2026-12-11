@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from holm import holm, holm_counts, paired_p, t95
 
 R = Path(__file__).resolve().parent / "results"
 KEY = ["fadingK", "sources", "seed"]
@@ -42,7 +43,7 @@ T95 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9:
 def ci95(x):
     """Half-width of the 95% t interval (n - 1 degrees of freedom)."""
     x = np.asarray(x, float)
-    return T95.get(len(x), 1.96) * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else float("nan")
+    return (T95.get(len(x)) or t95(len(x))) * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else float("nan")
 
 
 def hull(e, p):
@@ -150,6 +151,7 @@ def main(mode="dev"):
            "deliver more than the hull reaches at any energy, or more than QLFR's cheapest point with less energy "
            "than it. Energy is sensor energy.",
            ""]
+    fam = {}
     for k, kl in ((-1, "no fading"), (9, "measured fading, K = 9")):
         for src in sorted(f.sources.unique()):
             out += [f"## {kl}, {src} sources", "",
@@ -182,11 +184,23 @@ def main(mode="dev"):
                     beyond += r.energy_used < he[0] and r.pdr > hp[0]
                     beyond += r.pdr > hp[-1]
                 g = 100 * np.array(gains)
+                if len(g) >= 2:
+                    fam.setdefault(v, []).append(g)
                 ge = f"{g.mean():+.1f} ± {100 * ci95(gains):.1f} ({len(g)})" if len(g) else "–"
                 re = f"{np.mean(ratios):.2f} ({len(ratios)})" if ratios else "–"
                 out.append(f"| {lab} | {rows.pdr.mean():.3f} | {rows.energy_used.mean():.0f} | {ge} | {re} | "
                            f"{beyond} of {n} |")
             out.append("")
+    out += ["## Holm check", "",
+            "Each protocol is one family over the settings above; one-sample t-test of the per-seed ΔPDR at equal "
+            "energy against zero (runs inside the hull's energy range only), Holm-adjusted, 0.05.", "",
+            "| Protocol | Settings | Above / below the hull (95% interval) | Above / below (after Holm) |",
+            "|---|---|---|---|"]
+    for v, lab in SHOW.items():
+        if v in fam:
+            raw, cor, n = holm_counts(fam[v])
+            out.append(f"| {lab} | {n} | {raw[0]} / {raw[1]} | {cor[0]} / {cor[1]} |")
+    out.append("")
     if mode == "eval":
         out += qlfr_notice_pairs(f)
     text = "\n".join(out)

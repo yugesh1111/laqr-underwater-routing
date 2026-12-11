@@ -86,3 +86,15 @@ Rician K = 9 drawn afresh per packet (iid) or with fades lasting Tc (Gauss-Marko
 | LAQR-E + notice | +0.4 ± 1.3 | **+1.7 ± 1.0** |
 | LAQR-E + memory + 2 retries + notice | -0.1 ± 1.2 | +0.6 ± 0.8 |
 
+## Holm check
+
+Each comparison is one family over every (channel, sources) cell; paired t-test on per-seed ΔPDR, Holm-adjusted, 0.05.
+
+| Comparison | Cells | Higher / lower (95% interval) | Higher / lower (after Holm) |
+|---|---|---|---|
+| QLFR + 1 retry vs QLFR | 9 | 6 / 0 | 6 / 0 |
+| LAQR-E + notice vs QLFR | 9 | 9 / 0 | 9 / 0 |
+| LAQR-E + notice vs QLFR + 1 retry | 9 | 9 / 0 | 9 / 0 |
+| LAQR-E vs QLFR + 1 retry | 9 | 6 / 0 | 6 / 0 |
+| LAQR-E + memory + 2 retries + notice vs QLFR + 1 retry | 9 | 9 / 0 | 9 / 0 |
+

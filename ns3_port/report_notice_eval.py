@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from holm import holm, paired_p, t95
 
 R = Path(__file__).resolve().parent / "results"
 SETS = (("kmeas9_eval", "sea-measured fading (K = 9)"), ("eval", "no fading"))
@@ -60,7 +61,7 @@ T95 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9:
 def ci95(x):
     """Half-width of the 95% t interval (n - 1 degrees of freedom; 2.262 for the full 10 seeds)."""
     x = np.asarray(x, float)
-    return T95.get(len(x), 1.96) * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else float("nan")
+    return (T95.get(len(x)) or t95(len(x))) * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else float("nan")
 
 
 def ratio_cell(r):
@@ -87,16 +88,17 @@ def main():
            "Configuration frozen on development seeds 101-103 before these runs: the receiving surface sink "
            "broadcasts a delivery notice at +12 dB, with notice censoring. Paired by seed within each scenario; "
            "ΔPDR in points with its 95% t interval (n - 1 degrees of freedom; 9 with all 10 seeds); **bold** = the interval excludes zero. "
-           "Energy and lifetime are paired ratios with their 95% t interval, bold when it excludes 1 (sensor energy; first sensor death).", ""]
+           "Energy and lifetime are paired ratios with their 95% t interval, bold when it excludes 1 (sensor energy; first sensor death). Holm p: paired t-test on the per-seed ΔPDR, Holm-adjusted within each comparison over its 8 scenarios.", ""]
     for ss, sl in SETS:
         ds = d[d.seedset == ss]
         for a, b in PAIRS:
             if not (ds.variant == a).any() or not (ds.variant == b).any():
                 continue
             out += [f"## {LABEL[a]} vs {LABEL[b]}, {sl}", "",
-                    "| Scenario | Seeds | PDR | ΔPDR (pts) | Energy ratio | Lifetime ratio | Δdelay (s) |",
-                    "|---|---|---|---|---|---|---|"]
+                    "| Scenario | Seeds | PDR | ΔPDR (pts) | Holm p | Energy ratio | Lifetime ratio | Δdelay (s) |",
+                    "|---|---|---|---|---|---|---|---|"]
             wins = losses = e_less = l_more = 0
+            cells, ps = [], []
             for lab, g in scenarios(ds):
                 x, y, n = paired(g, a, b)
                 if n < 2:
@@ -110,9 +112,16 @@ def main():
                 er, lr = ratio_cell(x.energy_used / y.energy_used), ratio_cell(x.lifetime / y.lifetime)
                 e_less += er[1] < 0
                 l_more += lr[1] > 0
-                out.append(f"| {lab} | {n} | {x.pdr.mean():.3f} | {'**' + cell + '**' if sig else cell} | "
-                           f"{er[0]} | {lr[0]} | {(x.delay - y.delay).mean():+.2f} |")
-            out += ["", f"Delivery higher in {wins}, lower in {losses}; sensor energy lower in {e_less}; lifetime longer "
+                ps.append(paired_p(dp))
+                cells.append((lab, n, x.pdr.mean(), "**" + cell + "**" if sig else cell, er[0], lr[0],
+                              (x.delay - y.delay).mean(), dp.mean()))
+            adj = holm(ps)
+            hw = sum(1 for cl, q in zip(cells, adj) if q < 0.05 and cl[7] > 0)
+            hl = sum(1 for cl, q in zip(cells, adj) if q < 0.05 and cl[7] < 0)
+            for (lab, n, pdr, cell, er, lr, dd, _), q in zip(cells, adj):
+                out.append(f"| {lab} | {n} | {pdr:.3f} | {cell} | {q:.3f} | {er} | {lr} | {dd:+.2f} |")
+            out += ["", f"Delivery higher in {wins}, lower in {losses} (after Holm over the {len(cells)} scenarios: "
+                    f"higher in {hw}, lower in {hl}); sensor energy lower in {e_less}; lifetime longer "
                     f"in {l_more} of the scenarios shown.", ""]
     text = "\n".join(out)
     (R / "ns3_summary_notice.md").write_text(text + "\n")

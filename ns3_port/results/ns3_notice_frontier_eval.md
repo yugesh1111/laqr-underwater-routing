@@ -80,6 +80,20 @@ Baseline: per seed, the upper concave hull of QLFR with L = 1, 2, 3, 4, 6, 8, wi
 | QLFR L = 4 + notice | 0.455 | 3510 | -13.2 ± 0.9 (10) | 1.28 (10) | 0 of 10 |
 | QLFR L = 8 + notice | 0.703 | 4792 | -1.4 ± 1.5 (10) | 1.03 (10) | 0 of 10 |
 
+## Holm check
+
+Each protocol is one family over the settings above; one-sample t-test of the per-seed ΔPDR at equal energy against zero (runs inside the hull's energy range only), Holm-adjusted, 0.05.
+
+| Protocol | Settings | Above / below the hull (95% interval) | Above / below (after Holm) |
+|---|---|---|---|
+| LAQR-E | 6 | 0 / 1 | 0 / 0 |
+| LAQR-E + memory + 2 retries | 5 | 5 / 0 | 5 / 0 |
+| LAQR-E + notice (receiving sink) + notice censoring | 6 | 6 / 0 | 6 / 0 |
+| LAQR-E + memory + 2 retries + notice + notice censoring | 6 | 6 / 0 | 6 / 0 |
+| QLFR L = 2 + notice | 6 | 0 / 6 | 0 / 6 |
+| QLFR L = 4 + notice | 6 | 0 / 6 | 0 / 6 |
+| QLFR L = 8 + notice | 6 | 0 / 1 | 0 / 0 |
+
 ## QLFR with delivery notices against the same QLFR without
 
 Same list length and beacons (every round, as published); paired by seed; ratios are means of per-seed ratios; ΔPDR in points, mean ± 95% t interval over 10 seeds; **bold** = the interval excludes zero. Last column: ΔPDR at equal energy against the hull of QLFR with the same beacons (L = 1-8, without and with one retry, beacons every round; number of runs inside its energy range).

@@ -206,6 +206,17 @@ Delivery higher at 5, lower at 0 of 7 sites; sensor energy lower at 7.
 
 Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 7.
 
+## Holm check
+
+Each comparison is one family over every complete (site, sources) cell; paired t-test on per-seed ΔPDR, Holm-adjusted, 0.05.
+
+| Comparison | Cells | Higher / lower (95% interval) | Higher / lower (after Holm) |
+|---|---|---|---|
+| LAQR-E + notice vs QLFR | 21 | 21 / 0 | 21 / 0 |
+| LAQR-E + notice vs QLFR + 1 retry | 21 | 21 / 0 | 21 / 0 |
+| LAQR-E vs QLFR + 1 retry | 21 | 19 / 0 | 16 / 0 |
+| LAQR-E + memory + 2 retries + notice vs QLFR + 1 retry | 21 | 21 / 0 | 21 / 0 |
+
 ## Replay against independent per-packet fading (K = 9, same scenario and seeds)
 
 | Sources | Protocol | PDR, independent fading | PDR, replay (range over sites) | Replay − independent (pts, mean over sites) |
