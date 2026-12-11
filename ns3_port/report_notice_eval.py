@@ -88,7 +88,17 @@ def main():
            "Configuration frozen on development seeds 101-103 before these runs: the receiving surface sink "
            "broadcasts a delivery notice at +12 dB, with notice censoring. Paired by seed within each scenario; "
            "ΔPDR in points with its 95% t interval (n - 1 degrees of freedom; 9 with all 10 seeds); **bold** = the interval excludes zero. "
-           "Energy and lifetime are paired ratios with their 95% t interval, bold when it excludes 1 (sensor energy; first sensor death). Holm p: paired t-test on the per-seed ΔPDR, Holm-adjusted within each comparison over its 8 scenarios.", ""]
+           "Energy and lifetime are paired ratios with their 95% t interval, bold when it excludes 1 (sensor energy; first sensor death). Holm p: paired t-test on the per-seed ΔPDR, Holm-adjusted within each comparison over its 16 scenario-channel cases (8 scenarios × 2 channels).", ""]
+    fam = {}  # Holm family: one comparison over all 16 scenario-channel cases
+    for a, b in PAIRS:
+        keys, ps = [], []
+        for ss, _ in SETS:
+            for lab, g in scenarios(d[d.seedset == ss]):
+                x, y, n = paired(g, a, b)
+                if n >= 2:
+                    keys.append((ss, lab))
+                    ps.append(paired_p(100 * (x.pdr - y.pdr)))
+        fam[a, b] = dict(zip(keys, holm(ps)))
     for ss, sl in SETS:
         ds = d[d.seedset == ss]
         for a, b in PAIRS:
@@ -115,12 +125,12 @@ def main():
                 ps.append(paired_p(dp))
                 cells.append((lab, n, x.pdr.mean(), "**" + cell + "**" if sig else cell, er[0], lr[0],
                               (x.delay - y.delay).mean(), dp.mean()))
-            adj = holm(ps)
+            adj = [fam[a, b][ss, cl[0]] for cl in cells]
             hw = sum(1 for cl, q in zip(cells, adj) if q < 0.05 and cl[7] > 0)
             hl = sum(1 for cl, q in zip(cells, adj) if q < 0.05 and cl[7] < 0)
             for (lab, n, pdr, cell, er, lr, dd, _), q in zip(cells, adj):
                 out.append(f"| {lab} | {n} | {pdr:.3f} | {cell} | {q:.3f} | {er} | {lr} | {dd:+.2f} |")
-            out += ["", f"Delivery higher in {wins}, lower in {losses} (after Holm over the {len(cells)} scenarios: "
+            out += ["", f"Delivery higher in {wins}, lower in {losses} (after Holm over the 16 cases: "
                     f"higher in {hw}, lower in {hl}); sensor energy lower in {e_less}; lifetime longer "
                     f"in {l_more} of the scenarios shown.", ""]
     text = "\n".join(out)

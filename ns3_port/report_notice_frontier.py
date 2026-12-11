@@ -130,6 +130,21 @@ def main(mode="dev"):
         h2 = R / "ns3_notice_frontier_eval.csv"
         runs = pd.concat([f, heldout_runs(sorted(f.sources.unique()))], ignore_index=True)
         title, seeds, md = "held-out seeds 0-9", "10 seeds", "ns3_notice_frontier_eval.md"
+    elif mode == "eval20":
+        # seeds 0-19: QLFR configurations from both frontier files, LAQR runs from the stored held-out files and
+        # ns3_eval_ext.csv (seeds 10-19); QLFR + notice was run on seeds 0-9 only, so it is left out here
+        f = pd.concat([pd.read_csv(R / "ns3_notice_frontier_eval.csv"), pd.read_csv(R / "ns3_notice_frontier_ext.csv")],
+                      ignore_index=True).dropna(subset=["pdr"])
+        f = f[~f.variant.str.contains("_n1_")]
+        h2 = R / "ns3_notice_frontier_eval.csv"
+        e = pd.read_csv(R / "ns3_eval_ext.csv")
+        e = e[(e.experiment == "load") & e.sources.isin(f.sources.unique())
+              & e.variant.isin(["laqr_e", "laqr_e_n", "laqr_pm2", "laqr_pm2_n"])]
+        e = e.assign(fadingK=np.where(e.seedset == "kmeas9_ext", 9, -1),
+                     variant=e.variant.map({"laqr_e": "e", "laqr_e_n": "e_n1c_126", "laqr_pm2": "pm2",
+                                            "laqr_pm2_n": "pm2_n1c_126"}))
+        runs = pd.concat([f, heldout_runs(sorted(f.sources.unique())), e], ignore_index=True)
+        title, seeds, md = "held-out seeds 0-19", "20 seeds", "ns3_notice_frontier_eval20.md"
     else:
         f = pd.read_csv(R / "ns3_notice_frontier_dev.csv")
         h2 = R / "ns3_notice_frontier_h2_dev.csv"
