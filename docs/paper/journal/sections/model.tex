@@ -1,0 +1,13 @@
+\section{System Model and QLFR}\label{sec:model}
+\subsection{Network}
+$N$ sensors are placed uniformly in a $500\times500\times500$~m volume. Sources lie on the sea floor and five sinks float at the surface. The sinks are buoys with a radio link ashore and their own power supply, so their energy is not counted. Sensors drift in a three-dimensional random walk at speed $v$, and every node knows its own depth. Time is divided into rounds of 20~s. In each round a node may broadcast one beacon (its Q-value $V$, depth, residual energy and a transmission counter), and each source then generates one data packet.
+
+\subsection{Channel, MAC and energy}
+Links follow ns-3's UAN models: Thorp absorption with spreading factor 1.5, the default ambient-noise model, BPSK at 20~kbit/s on a 40~kHz carrier, a 114~dB source level, and a signal-to-interference-plus-noise (SINR) threshold of 10~dB. A packet is lost if interference from any concurrent transmission pushes its SINR below the threshold, so collisions are modelled. Fading, when used, multiplies each packet's gain at each receiver by a Rician power gain with factor $K$, applied to signal and interference alike. The MAC is pure ALOHA or carrier sensing with contention-window back-off (\texttt{UanMacCw}). Transmit and receive powers are 2~W and 0.5~W, and each sensor starts with 1000~J~\cite{zhou2021qlfr}.
+
+\subsection{QLFR in brief}
+Node $i$ keeps a value $Q(i,j)$ for each neighbour $j$, updated each round by
+\begin{equation}
+Q(i,j) \leftarrow \alpha\,[r(i,j) + \gamma V(j)] + (1-\alpha)\,Q(i,j), \label{eq:q}
+\end{equation}
+where $V(i)=\max_j Q(i,j)$ and the reward $r$ penalises low residual energy and small depth progress~\cite{zhou2021qlfr}. To forward a packet, $i$ ranks its shallower neighbours by $Q$ and lists the top $L$ in the header. Candidate $c_n$ (rank $n=0,1,\dots$) waits $\tau_n = kn$ and forwards unless it overhears a better-ranked candidate first. QLFR adapts one global $L$: it shortens the list when the end-to-end delivery ratio exceeds a threshold $P_{th}$ and lengthens it otherwise. Every node beacons every round, and a neighbour entry expires after one round.

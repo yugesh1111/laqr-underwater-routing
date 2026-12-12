@@ -1,0 +1,45 @@
+\section{Evaluation Setup}\label{sec:setup}
+\subsection{Simulator and validation}
+All protocols run in one ns-3.44 program over the UAN module (Table~\ref{tab:params}). Range calibration with two nodes gives a link cutoff between 150 and 175~m, matching QLFR's $R=150$~m. The holding-time step is $k=0.15$~s: QLFR's 0.05~s is shorter than the airtime plus the largest propagation difference between candidates (0.126~s), so a better-ranked forward would not always start first. Every data packet occupies 63 bytes on the air for every protocol, routing header included. A separate ns-3 program prints what ns-3 computes for path loss, propagation delay, noise, airtime, reception time, modem energy, two-node delivery against distance and Rician link probabilities, and a script compares every value with a calculation from the textbook formulas: all 54 checks pass.
+
+\subsection{Fading calibrated on sea recordings}
+We matched a Rician $K$ to the gain of measured, time-varying impulse responses from the Underwater Acoustic Channel Library~\cite{li2026uwachannels} (the impulse-response energy summed over delay, per hydrophone). The median $K$ was about 3800, 35 and 39 for the Mariana Trench, Singapore and North Atlantic recordings, and the smallest value at any hydrophone was 9. The 1\% fade depth was at most 3.1~dB, against 20~dB under Rayleigh fading. Every comparison is therefore run both without fading and at $K=9$, the harshest level measured. Section~\ref{sec:replay} also replays seven recordings in time.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Simulation parameters (ns-3)}\label{tab:params}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Volume, nodes & $500^3$~m$^3$, 100--500 sensors, 5 sinks \\
+Sources & 1, 2, 5 (default) or 10 on the sea floor \\
+PHY & BPSK, 20 kbit/s, 40 kHz, 114 dB re $\mu$Pa \\
+Propagation, noise & Thorp, spreading 1.5; ns-3 default noise \\
+MAC & ALOHA (default) or \texttt{UanMacCw} \\
+Energy & 2 W TX, 0.5 W RX, 1000 J initial \\
+Mobility & 3-D random walk, 3 m/s (1 and 5 m/s) \\
+Fading & none; Rician $K=9$ (measured); replayed \\
+Retransmission & timeout 0.5 s $+\,U(0,1)$ s, every protocol \\
+Rounds & 50 $\times$ 20 s; one 63-byte packet per source per round \\
+Notice & receiving sink only, once, 126 dB (+12 dB) \\
+Seeds & development 101--110; held out 0--19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scenarios}
+Eight scenarios cover the main stresses, all with 300 nodes unless varied: offered load (1, 2, 5 and 10 sources), node speed (1 and 5~m/s), and density (100--500 nodes) with sources starting within 3.5~s of each other or within 0.5~s. Each scenario is run without fading and at $K=9$, giving 16 scenario--channel \emph{cases}.
+
+\subsection{Protocols}
+\begin{itemize}
+\item \emph{QLFR}~\cite{zhou2021qlfr} as published, with $P_{th}=0.90$ (reproducing the base paper's lifetime trend);
+\item \emph{QLFR+R}: QLFR with LAQR-E's retransmission;
+\item \emph{QLFR-SR}: QLFR with LAQR-E's retransmission and sparse beacons, i.e.\ everything LAQR-E adds except the per-hop lists;
+\item \emph{QLAR}~\cite{li2025linkaware}, a 2025 Q-learning router with link-expiry prediction, with three retransmissions;
+\item \emph{LQ-T2OR+R}~\cite{xie2026lqt2or} and \emph{LQARP+R}~\cite{liu2026lqarp}, the newest protocols in this family, each with one retransmission;
+\item \emph{LAQR-E}, \emph{LAQR-E+N} (with notices, the proposed protocol) and \emph{LAQR-E+M2+N} (with progress memory and two retransmissions).
+\end{itemize}
+QLAR, LQ-T2OR and LQARP are our re-implementations from their full texts. Every parameter a paper leaves open was chosen once, in the protocol's favour where possible; LQ-T2OR and LQARP are given the true mean link quality of our channel, which they would otherwise have to model.
+
+\subsection{Statistics}
+Every setting of every protocol was fixed on development seeds (101--110) before any held-out seed was run. The held-out seeds are 0--19; seeds 10--19 were added after the first evaluation and run once with the frozen settings. Runs with the same seed share the initial placement, so differences are paired by seed. We report means with 95\% $t$ intervals, and test each comparison over its 16 cases with paired $t$-tests and a Holm correction. A regression test re-runs 13 configurations and reproduces the stored results exactly.

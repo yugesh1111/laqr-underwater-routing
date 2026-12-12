@@ -1,0 +1,38 @@
+\section{Related Work}\label{sec:related}
+\subsection{Reinforcement-learning routing for UASNs}
+QELAR~\cite{hu2010qelar} introduced Q-learning routing with residual-energy rewards. QLFR~\cite{zhou2021qlfr} combined Q-learning with anypath forwarding and holding times, and adapts a global candidate-list length from end-to-end delivery. Recent work adds service awareness~\cite{zhang2025serviceaware}, link awareness through link-expiry prediction~\cite{li2025linkaware}, tree structures~\cite{khoshvaght2025qtru}, game-theoretic cooperation~\cite{sqmcr2024,wang2025bargaining}, clustering~\cite{zhu2024reliablecluster}, link-quality layering~\cite{du2026lqslr}, void avoidance~\cite{evaor2025}, transmission-range control~\cite{efrl2026}, lightweight link-aware rewards~\cite{zradgui2025lightweight}, energy- and depth-based rewards~\cite{geng2026qder}, integrated power control~\cite{yang2026ir2p}, Pareto-constrained multi-objective learning~\cite{chen2026pareto}, virtual heat fields for void avoidance~\cite{tu2026dvhvor}, cross-layer time-reversal forwarding~\cite{zhao2026hrttcor}, network coding~\cite{ren2026orenc} and trust~\cite{he2025trustor}. Closest to our work are two 2026 protocols. LQARP~\cite{liu2026lqarp} drives Q-learning routing with link-quality estimates, and LQ-T2OR~\cite{xie2026lqt2or} combines slow Q-learning with a fast learner that uses two-hop common-neighbour evidence to set opportunistic candidate sets. Both learn link quality from beacons, control exchanges or channel models; neither extracts per-candidate reception from the order of overheard data forwards, nor handles the censoring this creates. Most of these protocols add terms to the reward; few address the number of forwarders per hop, and most are evaluated without a MAC layer, so transmissions never collide. Table~\ref{tab:related} compares the protocols closest to ours, from their full texts.
+
+\begin{table*}[t]
+\centering
+\caption{Protocols closest to LAQR-E, from their full texts: where each gets per-link delivery, how many forwarders it uses per hop, and how it was evaluated.}\label{tab:related}
+\small
+\begin{tabular}{@{}p{2.7cm}p{1.9cm}p{3.6cm}p{3.4cm}p{4.2cm}@{}}
+\toprule
+Protocol & Forwarding & Per-link delivery from & Forwarders per hop & Evaluation \\
+\midrule
+QELAR~\cite{hu2010qelar} (2010) & one next hop & the named next hop's forward, overheard & 1 & Aqua-Sim (ns-2); i.i.d.\ error rate \\
+CARMA~\cite{divalerio2019carma} (2019) & relay set & counts of overheard packets & set and size chosen by RL per retry & SUNSET with Bellhop, CSMA; 6-node sea trial \\
+QLFR~\cite{zhou2021qlfr} (2021) & anypath list & not estimated (reward from energy and depth) & one global length, set from sink PDR & MATLAB; no MAC, no collisions \\
+BGOR~\cite{wang2025bargaining} (2025) & relay list & Thorp/Urick model & added until $1-\prod(1-p)\ge0.9$ & MATLAB; CSMA \\
+QLAR~\cite{li2025linkaware} (2025) & one next hop & link expiry time (mobility), not delivery & 1 & ns-3; binary range, overlap is a collision \\
+IR2P~\cite{yang2026ir2p} (2026) & one next hop & the named next hop's forward, overheard & 1 & MATLAB; MAC not described \\
+LQARP~\cite{liu2026lqarp} (2026) & one next hop & offline Bellhop table & 1 & Aqua-Sim NG; ALOHA, collisions left to future work \\
+LQ-T2OR~\cite{xie2026lqt2or} (2026) & opportunistic, forwarding intent beacon & channel model (learns void risk only) & all qualifying neighbours, random holding time & MATLAB; no MAC described \\
+\midrule
+LAQR-E with notices (ours) & anypath list & order of overheard data forwards, censoring corrected & per hop, to a delivery target & ns-3 UAN, ALOHA and UanMacCw; fading calibrated to and replayed from measured channels \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\subsection{Candidate-set selection}
+Candidate selection for opportunistic routing has been modelled and optimised extensively~\cite{darehshoorzadeh2011candidate,cacciapuoti2010candidate}. In vehicular networks, PRO~\cite{li2018pro} chooses the smallest candidate set that meets a delivery target, and Naderi \emph{et al.}~\cite{naderi2026candidates} tune the set size with Q-learning. For UASNs, the effect of candidate-set size on path reliability was analysed in~\cite{pathdiversity2018}. Redundancy-aware candidate coordination is studied in~\cite{wcnc2026redundancy}.
+
+\subsection{Link estimation and correlated loss}
+ETX~\cite{decouto2003etx} estimates delivery from beacon loss; data-driven estimation is biased by how traffic samples links~\cite{zhang2008biased}; and correlated losses break the independence assumption behind candidate-set reliability~\cite{basalamah2012correlation}. Anypath routing with bandit-based link estimation is proposed in~\cite{nourzad2024dsee}: link delivery probabilities are learned online through scheduled exploration. Our estimator instead extracts them without exploration from the order that holding times impose, and handles the censoring of suppressed candidates explicitly. In our setting, exploration by re-ranking was costly: a Thompson-sampling variant lost up to 25 points of delivery in our extended report. Underwater MAC design increasingly accounts for collisions and propagation delay~\cite{upncmac2025,zhu2025interference,huang2025delayaware,racamac2026}; our estimator is the routing-layer counterpart: a MAC-aware routing metric.
+
+\subsection{Stopping copies after delivery}
+Terrestrial opportunistic routing ends forwarding once the destination holds the data: ExOR's batch map~\cite{biswas2005exor} and MORE's batch acknowledgement~\cite{chachulski2007more} are carried back through the network. Delay-tolerant networks spread ``delivered'' records to purge buffered copies~\cite{mundur2008immunity}. In UASNs, DBR~\cite{yan2008dbr} cancels a held copy on overhearing a shallower forward, and SurOpp~\cite{liu2016suropp} uses the surface buoys' radio link to coordinate forwarding among surface candidates. To our knowledge, none of these measures how much underwater anypath traffic is spent after delivery, and none sends a per-packet acoustic notice from the sink into the network.
+
+\subsection{Evaluation practice}
+ns-3~\cite{riley2010ns3} with its UAN framework~\cite{ns3uan} and Aqua-Sim FG~\cite{guo2025aquasimfg} are the main open simulators. Channel realism is increasingly addressed with measured data, either replayed directly~\cite{li2026uwachannels} or learned by generative models~\cite{zhou2026uwagan}. Routing studies, however, typically use binary-range or Rayleigh channels without calibrating them. We evaluate in ns-3, calibrate the fading against measured channels, and release everything needed to reproduce the results.

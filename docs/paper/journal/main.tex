@@ -1,0 +1,45 @@
+% Journal version (about 12 pages). The extended version with every experiment is docs/paper/overleaf/.
+% Build: latexmk -pdf main.tex   (tables in sections/tab_*.tex are written by make_tables.py from the result files)
+\documentclass[journal]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\newtheorem{theorem}{Theorem}
+\newcommand{\rhat}{\hat{p}}
+\newcommand{\pend}[1]{\textcolor{red}{[#1]}}  % numbers still waiting for runs; none may remain at submission
+
+\begin{document}
+
+\title{Delivery Notices and Rank-Attributed Feedback for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks}
+
+\author{Amritha~S and Yugeshwaran~P% <-- affiliations, e-mails and supervisor to be added by the authors
+\thanks{Code, data, simulation scripts and a regression test that reproduces every number are available at https://github.com/yugesh1111/laqr-underwater-routing.}}
+
+\markboth{Manuscript draft}{Amritha S and Yugeshwaran P: Delivery Notices and Rank-Attributed Feedback for Anypath Routing in UASNs}
+
+\maketitle
+\input{sections/abstract}
+
+\begin{IEEEkeywords}
+Underwater acoustic sensor networks, opportunistic routing, anypath routing, Q-learning, link estimation, ns-3.
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/model}
+\input{sections/protocol}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

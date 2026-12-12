@@ -1,0 +1,81 @@
+\section{LAQR-E with Delivery Notices}\label{sec:protocol}
+LAQR-E keeps QLFR's Q-learning and holding times. It changes how long each hop's list is (Sections~\ref{sec:list}--\ref{sec:rank}), how routing state is spread (Section~\ref{sec:state}), and, with notices, what happens after delivery (Section~\ref{sec:notice}). Fig.~\ref{fig:arch} shows where each part sits.
+
+\begin{figure*}[t]
+\centering
+\includegraphics{figures/architecture.pdf}
+\caption{LAQR-E in a sensor node and a surface buoy. Shaded: new in this paper, the rank-attributed link estimator (Section~\ref{sec:rank}) and the delivery notice with its handler (Section~\ref{sec:notice}). The other parts come from QLFR~\cite{zhou2021qlfr} or from known duplicate-suppression ideas. The dashed arrow is a notice sent over the acoustic channel.}\label{fig:arch}
+\end{figure*}
+
+\subsection{Per-hop list size}\label{sec:list}
+LAQR-E adds a link term $-w_{lq}(1-\rhat_{ij})$ to QLFR's reward and replaces the global list length with a per-hop rule: node $i$ names the shortest prefix of its Q-ranked candidates such that
+\begin{equation}
+1-\prod_{n=0}^{L-1}\bigl(1-\rhat_{i,c_n}\bigr) \ \ge\ \rho, \label{eq:list}
+\end{equation}
+capped at $L_{\max}=8$, with $\rho=0.95$. Everything depends on the estimates $\rhat$. Learned from gaps in neighbours' beacon counters, in the style of ETX~\cite{decouto2003etx}, they miss data-time collisions: beacons are spread over 6~s and rarely collide, so the estimates sit near 0.9 and lists hold about two candidates, while under load the top-ranked candidate is heard re-forwarding in only 30--65\% of hops. Such a router delivers 23--45 points fewer packets than QLFR in ns-3.
+
+\subsection{Rank-attributed implicit acknowledgements}\label{sec:rank}
+Holding times create an order that reveals which candidates received a packet. After broadcasting with list $(c_0,\dots,c_{L-1})$, sender $i$ listens for $k(L-1)+W$ seconds ($W=0.5$~s covers two propagation delays and the airtime). Let $c_m$ be the first candidate heard forwarding. A candidate is suppressed only by a better-ranked forward, so $c_0,\dots,c_{m-1}$ cannot have received the packet (otherwise one of them would have forwarded first); $c_m$ did; and $c_{m+1},\dots$ are \emph{censored}, since suppression hides their outcome (Fig.~\ref{fig:rank}). This is the observation structure of the cascade model in learning to rank, where a user scans a ranked list and clicks the first attractive item~\cite{kveton2015cascading,kveton2015combcascade}. What differs is the observation of the ``click'': the sender can miss a forward that has nevertheless suppressed every lower-ranked candidate. If no forward is heard, all candidates are recorded as failures. Each record $y\in\{0,1\}$ updates an exponentially weighted estimate $\bar y_{ij}$ (weight $\beta_d=0.2$). Sinks never forward and get no records. No extra packet is needed.
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/rank_attribution.pdf}
+\caption{Rank attribution, with holding times $\tau_n=kn$. The first candidate that sender $i$ hears forwarding ($c_2$) received the packet; better-ranked candidates ($c_0,c_1$) cannot have, or they would have forwarded earlier; worse-ranked candidates are censored by suppression.}
+\label{fig:rank}
+\end{figure}
+
+A success is recorded only if the candidate received the packet, forwarded it, and the sender overheard the forward. Call candidate $c_r$ \emph{active} if it receives the packet and is willing to forward it, with probability $a_r=p_rf_r$, and let $q_r$ be the probability that $i$ overhears $c_r$'s forward.
+\begin{theorem}\label{thm:est}
+Assume that candidates are active independently, that the first active candidate forwards and suppresses all others, and that overhearing is independent of activity. Let $P_r=\prod_{s<r}(1-a_s)$ and let $h_{<r}=\sum_{s<r}a_sq_sP_s$ be the probability that $i$ hears a forward from a better-ranked candidate. Then the long-run mean of $c_r$'s records is
+\begin{equation}
+\mathbb{E}[\bar y_r]=\frac{a_r\,q_r\,P_r}{1-h_{<r}}. \label{eq:thm}
+\end{equation}
+In particular, (i) with perfect overhearing ($q\equiv1$) the estimate is unbiased, $\mathbb{E}[\bar y_r]=a_r$, at every rank: censoring is ignorable; and (ii) in general $a_rq_rP_r\le\mathbb{E}[\bar y_r]\le a_rq_r\le a_r$, so the bias is never positive.
+\end{theorem}
+\begin{proof}
+$c_r$ is recorded as a success exactly when $c_0,\dots,c_{r-1}$ are inactive, $c_r$ is active and its forward is heard: probability $a_rq_rP_r$. It receives a record unless a forward from a better-ranked candidate is heard (then $c_r$ is censored): probability $1-h_{<r}$. An exponentially weighted mean of the records converges to the ratio of the two rates, which is~\eqref{eq:thm}. If $q\equiv1$, $1-h_{<r}=1-\sum_{s<r}a_sP_s=P_r$, so the ratio is $a_r$. Since $h_{<r}\le1-P_r$, $1-h_{<r}\ge P_r$, which gives the upper bound $a_rq_r$; $1-h_{<r}\le1$ gives the lower bound.
+\end{proof}
+The \emph{naive} estimator, which records every candidate other than the first as a failure, has mean $a_rq_rP_r$: it is biased by the factor $P_r$ even with perfect overhearing, increasingly so down the list. Rank attribution removes this factor. What remains is overhearing loss, $q_r<1$. It can be removed with beacon counters: each beacon carries the node's transmission counter, so a neighbour can count how many of $j$'s data packets between two beacons it decoded, estimate $q_{ij}$, and divide it out. Section~\ref{sec:acc} checks both estimates against ground truth. LAQR-E uses the raw estimate: it errs low, which lengthens lists, and under load this compensates for the correlated losses that the product in~\eqref{eq:list} ignores (Section~\ref{sec:where}). A Monte Carlo check of~\eqref{eq:thm} over 200 random configurations agrees to within 3.4 standard errors.
+
+\subsection{Routing state at lower cost}\label{sec:state}
+In QLFR every node beacons every round. In our ns-3 runs these beacons are 45--53\% of all network energy. LAQR-E spreads routing state differently:
+\begin{itemize}
+\item \emph{State in data headers.} Every data packet already carries the sender's $V$, depth, residual energy and transmission counter; a node that overhears it refreshes the sender's entry as a beacon would.
+\item \emph{Sparse beacons.} Each node beacons every second round, and a neighbour entry lives for two rounds.
+\item \emph{Learned link survival.} A neighbour last heard $a$ rounds ago may have drifted out of range (about 60~m per round against a 150~m range). Each sender learns $g(a)=\bar y(a)/\bar y(0)$, the success rate of candidates of age $a$ relative to fresh ones, from the same rank-attributed records, and uses $\rhat_{ij}\,g(a_j)$ in~\eqref{eq:list}.
+\item \emph{One retransmission.} If no forward is heard by the deadline and the list named no sink, the sender rebuilds the list and broadcasts once more, after $0.5+U(0,1)$~s. The random part keeps two senders whose packets collided from colliding again; every retransmitting baseline gets the same timeout.
+\end{itemize}
+A variant, LAQR-E+M2, adds \emph{progress memory} (a candidate ignores a copy of a packet it has already heard forwarded from further ahead, adapted from duplicate suppression in DBR~\cite{yan2008dbr}) and allows a second retransmission.
+
+\subsection{Delivery notices}\label{sec:notice}
+When a sink first decodes a packet, it broadcasts a header-only notice carrying the packet's source and sequence number. A sensor that decodes the notice marks the packet as delivered. It then cancels a held copy, drops later copies on arrival, does not retry the packet, and drops a copy still waiting for the MAC. The sinks are powered buoys, so the notice is sent 12~dB above the sensors' level (126~dB re~1~$\mu$Pa), which reaches about 506~m in our channel, the depth of the network. Under \texttt{UanMacCw}, a notice that waits for a free channel keeps its level until it is transmitted. Only the receiving sink sends a notice, and only once per packet.
+
+The notice silences candidates, which the estimator would read as failures. A hop with no forward heard, whose packet a notice reported as delivered before the acknowledgement deadline, is therefore \emph{censored}: it gives the estimator no records. The notice occupies the channel and can collide, and sensors pay for receiving it; both are simulated. It is 30 bytes in our implementation, although source and sequence number need only about 6.
+
+Algorithm~\ref{alg:laqre} gives the complete per-packet procedure.
+
+\begin{algorithm}[t]
+\caption{LAQR-E with notices at sensor $i$, per data packet $p$.}\label{alg:laqre}
+\begin{algorithmic}[1]
+\State \textbf{if} a notice for $p$ has been heard \textbf{then} drop $p$ and stop
+\State Rank shallower neighbours by $Q(i,\cdot)$; take the shortest prefix satisfying~\eqref{eq:list} with $\rhat_{ij}\,g(a_j)$, at most $L_{\max}$
+\State Broadcast $p$ with list $(c_0,\dots,c_{L-1})$; listen for $k(L-1)+W$
+\If{the first forward heard is from $c_m$}
+  \State Record $y=1$ for $c_m$ and $y=0$ for $c_0,\dots,c_{m-1}$
+\ElsIf{a notice for $p$ was heard before the deadline}
+  \State Stop; no records (censored)
+\Else
+  \State Record $y=0$ for every listed candidate
+  \If{no retransmission used yet and no sink listed}
+    \State Wait $0.5+U(0,1)$~s, then go to line 1
+  \Else\ give up $p$
+  \EndIf
+\EndIf
+\Statex \textbf{At candidate $c_n$ on receiving $p$:} drop $p$ if a notice for it was heard; else hold it for $\tau_n=kn$, cancel on overhearing a better-ranked forward or a notice, else forward (line 1)
+\Statex \textbf{At a sink, on the first copy of $p$:} send it ashore; broadcast a notice for $p$, 12~dB louder
+\Statex \textbf{Every round:} update $Q$ as in QLFR; beacon every second round; refresh entries from overheard headers
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Overhead}
+No packet type is added for sensors, and beacons are halved. Per neighbour a sensor stores $\bar y$ and a sample count; per node, one survival table of at most 16 entries and the identifiers of recently delivered packets; per packet, one timer. Each record costs $O(1)$ work.

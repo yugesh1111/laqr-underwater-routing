@@ -1,0 +1,69 @@
+\section{Results}\label{sec:results}
+
+\subsection{Estimator accuracy against ground truth}\label{sec:acc}
+For every record the estimator makes, ns-3 also logs whether that candidate really decoded the packet. Over 2.6~million records of the raw estimator, the estimate is 0.17--0.22 below the true reception rate at every density and with both traffic patterns (Fig.~\ref{fig:est}). Most of the records that are failures although the candidate did receive the packet (16--23\% of all records) are forwards that happened but that the sender did not overhear; candidates that received but never forwarded account for only 5--7\%. This is the bias Theorem~\ref{thm:est} predicts: missed forwards ($q<1$) dominate. Dividing out the overhearing rate learned from beacon counters leaves $+0.016$ to $+0.095$ over 4.7~million records. We are not aware of earlier work that validates a link estimator for underwater opportunistic routing against per-packet ground truth.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/estimator_accuracy.pdf}
+\caption{Candidate reception probability on the records the estimator makes, against ns-3 ground truth (ALOHA, 100--500 nodes). The raw rank-attributed estimate errs low by 0.17--0.22; dividing out the overhearing rate leaves $+0.02$ to $+0.10$.}
+\label{fig:est}
+\end{figure}
+
+Accurate estimates do not by themselves buy delivery. Against the whole delivery--energy curve that QLFR traces with its list length fixed to $L=1,\dots,8$, no hop-local list rule we tried lies above the curve. Sized from rank-attributed estimates, however, per-hop lists \emph{reach} it at both light and heavy load without being told $L$, whereas QLFR's own end-to-end adaptation falls $3.1\pm2.2$ points short at light load.
+
+\subsection{Where the transmissions go}\label{sec:where}
+To see what limits delivery, we traced every transmission of LAQR-E (300 nodes, no fading, development seeds) and, at every hop where all listed candidates missed the packet, recorded the transmissions that interfered.
+
+\emph{Correlated candidate losses.} For every packet sent to a list without a sink, ns-3 records whether no listed candidate decoded it and compares this with $\prod(1-p_j)$ from each link's true reception rate. With one source, hops fail no more often than independence predicts (ratio $0.77\pm0.09$). The ratio rises to $1.22\pm0.11$ with 2 sources, $2.01\pm0.14$ with 5 and $2.42\pm0.16$ with 10: one interfering transmission near the sender wipes out several candidates at once. Extra candidates therefore buy less than~\eqref{eq:list} assumes, which is why no list rule beats the best global length.
+
+\emph{Dead copies.} With 2, 5 and 10 sources, 69--71\%, 64--70\% and 59--62\% of all data transmissions start after the packet first reached a sink. These dead copies are 75--78\%, 63--69\% and 52--55\% of the interferers behind whole-list misses. They are sent a median 1.6--2.7~s after the delivery. Of the dead copies, 16--33\% are retries, 22--36\% are first sends of copies held when the packet arrived, and 43--50\% are copies received only after the delivery, bred by other dead copies. Measured over their end-to-end delays, packets rise at an effective 110--460~m/s, because each hop adds a holding time and, with a retry, an acknowledgement wait. A notice travels at 1500~m/s. A trace counterfactual predicted that a +12~dB notice reaches 92--95\% of the dead copies before they are sent.
+
+\subsection{Main comparison}\label{sec:main}
+Table~\ref{tab:main} compares LAQR-E+N with every baseline on the held-out seeds. \pend{Against QLFR, QLFR+R and QLFR-SR it delivers more in 15, 15 and 16 of the 16 cases and less in none, at 0.58--1.08$\times$ the sensor energy, and with longer first-node lifetime except under the heaviest load (0.92--0.98$\times$ QLFR's with 10 sources and with synchronised sources).} The margin over QLFR-SR, which has LAQR-E's retransmission and sparse beacons but QLFR's global list length, isolates what the per-hop lists and the notice add together: \pend{$+2.6$ to $+8.8$ points at 0.73--0.91$\times$ the energy}. QLAR and LQARP deliver 16--61 points less in every case. LQ-T2OR+R is the strongest baseline: LAQR-E+N delivers more in 12 cases, up to 25 points under load, and less in 3, all at light load (about $-4$ points with one source), while using 0.23--0.57$\times$ LQ-T2OR's energy and giving 1.8--4.7$\times$ its first-node lifetime. Against LAQR-E, the notice alone raises delivery in 12 cases and lowers it in none, while cutting sensor energy to 0.70--0.94$\times$ in all 16. With progress memory and a second retransmission, LAQR-E+M2+N adds a further \pend{2--5} points under load.
+
+\input{sections/tab_main}
+
+The cost is delay. A retransmitting protocol waits for an acknowledgement before it retries, and LAQR-E's mean delay is \pend{0.2--2.2~s (mean 0.9~s)} longer than that of QLFR, which never retries. The notice takes back about half of it: LAQR-E+N is \pend{0.45~s} faster than LAQR-E on average, \pend{0.4~s} slower than QLFR, and on average faster than QLFR+R and QLFR-SR, which retry as it does. LAQR-E also needs 10--15 rounds to learn its estimates.
+
+\subsection{Equal energy against every QLFR list length}\label{sec:front}
+A protocol can deliver more simply by spending more. We therefore compare at equal energy against the strongest version of QLFR we could build: for every seed, load and channel, the upper concave hull of 24 QLFR configurations ($L=1,2,3,4,6,8$; without and with one retry; beacons every round and every second round). A point on this hull is reachable by alternating two list lengths. Fig.~\ref{fig:noticefront} shows the result, and each protocol is tested by its delivery difference to the hull of its own seed at the energy it used. Plain LAQR-E lies on the hull: its per-hop lists reach QLFR's best mix but do not pass it. LAQR-E+N lies above it in all six settings, by 6.2--13.3 points \pend{(seeds 0--9; 0--19 pending)}, with the same one-retry budget as the hull's best configuration. Read at equal delivery, it needs 0.83--0.86$\times$ the hull's energy with 2 sources and 0.65--0.67$\times$ with 5; with 10 sources no mix of QLFR list lengths reaches its delivery at any energy. With 2 sources QLFR still reaches the highest delivery (0.996--0.998), at 1.7--2.1$\times$ the energy of LAQR-E+N.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/notice_frontier.pdf}
+\caption{Delivery against sensor energy, held-out seeds (300 nodes, 3~m/s). Grey: QLFR with one fixed list length ($L=1$--8, with and without one retry, beacons every round and every second round; 24 configurations). Line: the best mix of them (upper concave hull), reachable by alternating two list lengths. Coloured: mean and 95\% interval. LAQR-E lies on QLFR's line; with delivery notices it lies above it in every setting.}\label{fig:noticefront}
+\end{figure*}
+
+Notices also help QLFR: with $L=8$ they cut its data transmissions to 0.47--0.73$\times$ and lift it 1.7--9.3 points above its own curve with the same beacons, but not above the 24-configuration hull (development seeds). The two savings, per-hop lists with sparse beacons and notices, add up only in LAQR-E. The notice also explains part of the correlated-loss floor: with 2 sources, hop failure over the independent prediction falls from 1.37 to 1.06, so the light-load correlation was almost entirely caused by dead copies. With 5 and 10 sources hop failure still falls, but the ratio stays near 2 and 2.5: under load the correlation comes from concurrent live traffic.
+
+\subsection{How much power the notice needs}\label{sec:power}
+We reran the frozen configuration on held-out seeds 0--9 with the notice at the sensors' own level ($+0$~dB, reaching about 150~m) and at $+6$~dB (about 300~m; 1280 runs). At $+0$~dB the notice does nothing: delivery differs from LAQR-E in none of the 16 cases after Holm correction, at 0.98--1.00$\times$ the energy. At $+6$~dB, LAQR-E+N delivers more in 6 of the 16 cases and keeps 46\% of the $+12$~dB delivery gain, at 0.89--0.97$\times$ the energy. At $+12$~dB it delivers more in 11. The notice works only if it reaches most of the network's depth in one hop. A sink on a moored buoy can afford this: commercial acoustic modems are specified with source levels up to about 185--192~dB re~1~$\mu$Pa~\pend{(datasheets to be cited)}, well above the 126~dB used here.
+
+\subsection{Measured sea channels replayed in time}\label{sec:replay}
+Independent per-packet fading draws a new fade for every packet; at sea a fade lasts. On seven recordings of the channel library~\cite{li2026uwachannels} (Singapore, Norway, Hawaii, Japan, the Mariana Trench and two North Atlantic sites, 0.1--14~km) the wideband gain decorrelates after 0.65--11.6~s, as long as or longer than the time a sender waits before retrying. We replayed them: each link, in both directions, follows the gain recorded at one hydrophone from one start offset as the simulation clock runs (load scenario, 300 nodes, seeds 0--9, 1050 runs, no tuning). Of the 84 site-by-load-by-comparison cells in Table~\ref{tab:replay}, our protocols deliver significantly more in 82 and less in none (79 after Holm correction over the 21 cells of each comparison). LAQR-E+N beats QLFR+R at every site and load, by 4.1--11.0 points at 0.56--0.72$\times$ the energy. The sites hardly differ: QLFR's delivery spans at most 1.6 points across the seven. The recorded fades are long but shallow, and $K=9$ is already harsher than every hydrophone but one. Fades at $K=9$ that last 1 or 5~s change delivery by at most 2 points against independent fades.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Replay of seven measured sea channels: delivery gain in points (range over sites), with the sensor-energy ratio below, paired by seed (held-out seeds 0--9). Every cell is significant at all seven sites, except LAQR-E at 10 sources (5 of 7, 2 after Holm correction; none lower).}\label{tab:replay}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 2 sources & 5 sources & 10 sources \\
+\midrule
+LAQR-E+N vs QLFR & $+$4.8--7.3 & $+$9.4--13.5 & $+$25.3--28.6 \\
+ & 0.62--0.64$\times$ & 0.70--0.75$\times$ & 0.97--1.06$\times$ \\
+LAQR-E+N vs QLFR+R & $+$4.1--6.9 & $+$5.8--8.0 & $+$7.2--11.0 \\
+ & 0.56--0.70$\times$ & 0.63--0.71$\times$ & 0.66--0.72$\times$ \\
+LAQR-E vs QLFR+R & $+$5.0--8.0 & $+$3.6--5.7 & $+$0.1--2.5 \\
+ & 0.68--0.86$\times$ & 0.83--0.96$\times$ & 0.80--0.86$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Carrier-sensing MAC}\label{sec:cw}
+\pend{UanMacCw results (journal step 8): LAQR-E+N against LAQR-E and the QLFR family under carrier sensing, held-out seeds 0--9, 16 cases.}
+
+\subsection{Larger networks and more sinks}\label{sec:scale}
+\pend{Scale results (journal step 11): 1000 nodes in a 750~m cube with 11 sinks; 300 nodes with 1, 3 and 10 sinks.}
