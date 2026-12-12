@@ -105,6 +105,7 @@ The gain belongs to the rules, not to LAQR. QLFR given the same rule comes withi
 | Item | Link |
 |---|---|
 | Paper draft (PDF) | [`docs/paper/laqr_paper.pdf`](docs/paper/laqr_paper.pdf) (Overleaf zip: [`laqr_paper_overleaf.zip`](docs/paper/laqr_paper_overleaf.zip)) |
+| Journal version (draft, 10 pages) | [`docs/paper/journal/main.pdf`](docs/paper/journal/main.pdf): LAQR-E with delivery notices as the protocol; numbers still waiting on runs are in red. Plan and status: [doc 33](docs/33_journal_plan.md) |
 | Review 0 deck and report | [`Review0_LAQR-E.pptx`](docs/reviews/review0/Review0_LAQR-E.pptx), [`Review0_Literature_Survey_Report.pdf`](docs/reviews/review0/Review0_Literature_Survey_Report.pdf) (Overleaf zip: [`Review0_Report_overleaf.zip`](docs/reviews/review0/Review0_Report_overleaf.zip)) |
 | Literature survey master workbook | [`literature_survey_IF5plus.xlsx`](docs/literature_survey/literature_survey_IF5plus.xlsx) (sheet "PDFs to download" lists every paper we need, with DOI links) |
 | Competitor survey 2025–26 | [`competitors_2026.md`](docs/literature_survey/competitors_2026.md) |

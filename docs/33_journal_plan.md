@@ -1,0 +1,47 @@
+# 33. Journal plan: 20 steps and where each stands
+
+Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEtran, 10 pages). The long version stays in `docs/paper/overleaf/`. Numbers still waiting on runs are printed in red in the journal PDF (`\pend{}`).
+
+## A. One story
+
+| # | Step | Status |
+|---|---|---|
+| 1 | Main claim: LAQR-E + delivery notices | Drafted that way in the journal version. Needs your and the guide's OK. |
+| 2 | Free sonar (N5) to its own short paper | Left out of the journal version; still in the long version. Short paper not written. |
+| 3 | Cut to about 12 pages | Journal version: 10 pages, about 6,500 words. |
+| 4 | New title | Drafted: "Delivery Notices and Rank-Attributed Feedback for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks". You pick. |
+| 5 | LAQR-E + notice as the protocol, main tables rerun | Main table (`sections/tab_main.tex`) is generated from the 20-seed report by `make_tables.py`. Waits on step 12. |
+
+## B. Reviewer gaps
+
+| # | Step | Status |
+|---|---|---|
+| 6 | Read TSOR, SurOpp, 2021 COMST survey in full | Blocked: needs the PDFs (library access). |
+| 7 | Notice power +0/+6/+12 dB; a real modem | Runs done (`ns3_port/results/ns3_summary_notice_db.md`). Modem source levels (185–192 dB re 1 µPa) need datasheets you can check. |
+| 8 | Notices under carrier sensing (`UanMacCw`) | Runs queued (stage `cw`, dev build). |
+| 9 | Rerun the macOS sections (VI-L, VI-M) on Linux | Runs queued (stages `linux_*`). |
+| 10 | Second simulator | Not started. |
+| 11 | 1,000 nodes, more or fewer sinks | Runs queued (stage `scale`, dev build). |
+| 12 | Holm correction and 20 seeds for the headline | Seeds 10–19 running (stage `ext`, then `ext2026` for LQ-T2OR+R, LQARP+R and QLAR, then `frontier_ext`). Report: `ns3_port/report_headline20.py`. |
+
+## C. Presentation
+
+| # | Step | Status |
+|---|---|---|
+| 13 | One main figure (delivery vs energy with QLFR's hull) | Done: `figures/notice_frontier.pdf`. |
+| 14 | Abstract and intro around the contributions | Drafted in the journal version (four contributions). |
+| 15 | Related work as a comparison table | Done: Table I in both versions, from the full texts. |
+| 16 | Language pass and number check | Journal draft in plain wording. Every number in it matches the long version, except those still marked red. |
+
+## D. Your decisions
+
+| # | Step | Status |
+|---|---|---|
+| 17 | Remove the publisher PDFs from the public repo | Waiting on you. 127 files under `docs/literature_survey/paper_downloads/pdfs/` are still on the public `main`. |
+| 18 | Patent decision | Waiting on you. Repo public since 9 Dec 2026. |
+| 19 | Authors and declarations | Waiting on you. |
+| 20 | Guide review, then submit | After the above. |
+
+## Order of the remaining runs
+
+`/home/user/rerun_linux/run_all.sh` (resumable) runs: notice_db, ext, ext2026, frontier_ext, cw, scale, then the `linux_*` stages. Progress: `/home/user/rerun_linux/progress.log`.

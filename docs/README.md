@@ -29,6 +29,7 @@
 | 08c | [Model development and ns-3 validation](08c_model_development_and_validation.md) | ns-3 checked against first principles (40/40); three further list rules screened |
 | 09 | [Research dossier](09_research_dossier.md) | State of the art, novelty, publication and patent position |
 | 10 | [Runbook](10_runbook.md) | Set up, verify, reproduce, demo, extend |
+| 33 | [Journal plan](33_journal_plan.md) | The 20 steps toward a journal article and where each stands |
 
 ## Folder map
 
@@ -45,6 +46,7 @@ docs/
 │   ├── overleaf/              main.tex, sections/, refs.bib, figures/  ← upload to Overleaf or compile locally
 │   ├── laqr_paper_overleaf.zip   the same project, zipped for Overleaf
 │   ├── laqr_paper.pdf         compiled manuscript
+│   ├── journal/               journal version (IEEEtran, 10 pages): main.tex, sections/, make_tables.py, main.pdf
 │   ├── make_figures.py, build_bib.py
 │   └── 00_paper_outline.md, 02_related_work.md
 └── reviews/                   week-by-week progress posts and the seven-review plan
