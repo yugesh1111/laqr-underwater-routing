@@ -71,5 +71,5 @@ for s in $(seq 0 9); do
     for n in 100 200 300 400 500; do echo "density desync $v $n 5 3 $s 3.5 $a"; echo "density sync $v $n 5 3 $s 0.5 $a"; done
   done
 done
-} | skip_done | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
+} | skip_done | xargs -r -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
 echo "wrote $OUT"

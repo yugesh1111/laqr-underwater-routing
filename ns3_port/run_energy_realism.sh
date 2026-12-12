@@ -56,5 +56,5 @@ for s in $(seq 0 9); do
   done
  done
 done
-} | skip_done | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
+} | skip_done | xargs -r -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
 echo "wrote $OUT"

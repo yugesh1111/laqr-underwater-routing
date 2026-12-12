@@ -41,5 +41,5 @@ H="--helloEvery=2 --freshRounds=2"
     for L in 2 4 8; do echo "qlfr_L${L}_n1_126 $k $src $s --protocol=qlfr --fixedL=$L --notice=1 --noticeDb=126"; done
   fi
 done; done; done; } | awk -v done="$DONE" 'BEGIN {n = split(done, a, "\n"); for (i = 1; i <= n; i++) d[a[i]] = 1}
-  {if (!(($1" "$2" "$3" "$4) in d)) print}' | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
+  {if (!(($1" "$2" "$3" "$4) in d)) print}' | xargs -r -P "$JOBS" -L 1 bash -c 'run "$@"' _ >> "$OUT"
 echo "wrote $OUT"

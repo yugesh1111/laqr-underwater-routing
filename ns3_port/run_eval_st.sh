@@ -141,5 +141,5 @@ IFS=';' read -ra CFGS <<<"$SEEDSETS"
       done
     done
   done
-} | skip_done | only | xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >>"$OUT"
+} | skip_done | only | xargs -r -P "$JOBS" -L 1 bash -c 'run "$@"' _ >>"$OUT"
 echo "wrote $OUT"
