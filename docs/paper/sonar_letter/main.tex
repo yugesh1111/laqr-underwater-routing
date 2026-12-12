@@ -1,0 +1,109 @@
+% Free sonar: ranges from holding-time anypath routing (journal plan, step 2). Draft letter, about 4 pages.
+% Every number comes from docs/31_free_sonar.md and ns3_port/results/free_sonar_eval.csv (held-out seeds 0-9).
+\documentclass[journal]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\begin{document}
+
+\title{Two-Way Ranges for Free from Holding-Time Forwarding in Underwater Acoustic Sensor Networks}
+
+\author{Amritha~S and Yugeshwaran~P%
+\thanks{The authors are with the School of Electronics Engineering, Vellore Institute of Technology, Chennai, India. Code and data: \url{https://github.com/yugesh1111/laqr-underwater-routing}.}}
+
+\markboth{Manuscript draft}{}
+\maketitle
+
+\begin{abstract}
+In holding-time anypath routing for underwater acoustic sensor networks, a listed candidate that decodes a packet forwards it after a wait fixed by its rank, and the sender already listens for that forward as the hop's acknowledgement. The time from the sender's transmission to the forward it hears is therefore a two-way travel time with a known turnaround, read on the sender's own clock. This gives ranges with no extra packet, no extra byte and no clock synchronisation. A delivery notice sent by the receiving surface buoy at a fixed delay gives, in the same way, a range to an anchor with GPS. In ns-3, with 300 nodes on held-out seeds and timing errors drawn from measured sea-channel impulse responses, a sender keeps about 1,700 ranges per run when the sensors are moored, with a median error of 1.6~m. From these ranges, sensor depths and buoy positions alone, 178 of 300 moored sensors are placed with a median position error of 6.2~m. Obtaining the same ranges with separate two-way pings would add 83\% to the data transmissions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Underwater acoustic sensor networks, ranging, localization, opportunistic routing, ns-3.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{n} underwater sensor reading is of little use without the place it was taken, and many routing protocols need positions too. GPS does not reach below the surface, so sensors are placed from acoustic ranges to buoys and to each other. Ranging costs energy and channel time: two-way ranging needs a ping and a reply, and one-way ranging needs clocks kept in step~\cite{walls2015cooperative}. On a channel that carries a few kilobits per second and where every collision costs a retransmission, these extra packets compete with the data.
+
+Holding-time anypath routing, used by depth-based routing (DBR)~\cite{yan2008dbr} and by Q-learning routers such as QLFR~\cite{zhou2021qlfr}, already times its packets. A sender lists candidate forwarders in order. A candidate of rank $n$ that decodes the packet waits a fixed time before it forwards, and it stays silent if it hears a better-ranked candidate first. The sender listens for the forward, because hearing it is how the sender learns that the hop worked.
+
+This letter points out that the forward is an echo. Its turnaround is set by the protocol and known to the sender, so the delay between the sender's transmission and the forward it hears is a two-way travel time. We make three contributions:
+\begin{enumerate}
+\item the observation and the range equation, with the rules a sender uses to keep only echoes caused by its own copy (Section~\ref{sec:echo});
+\item the same echo from a surface buoy, using a delivery notice that the buoy sends at a fixed delay, which gives ranges to anchors with GPS (Section~\ref{sec:echo});
+\item an evaluation in ns-3 on held-out seeds, with timing errors drawn from impulse responses measured at sea, and a placement of the sensors from these ranges alone (Sections~\ref{sec:errors} and~\ref{sec:results}).
+\end{enumerate}
+
+\emph{Related work.} Ranging between acoustic modems is old. UPS~\cite{cheng2008silent} positions sensors silently from time differences of anchor beacons. Montanari et al.~\cite{montanari2024ranging} insert ranging entries into data packets to reduce the overhead of ranging, which still adds bytes and timestamps. Here the routing protocol fixes the turnaround, so the range comes with the acknowledgement. We found no work that reads ranges from the holding-time forwards of DBR-style routing; our search covered IEEE, ACM and Elsevier and is not exhaustive.
+
+\section{Ranges from forwards and notices}\label{sec:echo}
+A sender transmits a data packet at time $t_0$ (start of transmission) with an ordered candidate list. A candidate of rank $n$ ($n=0$ for the best) that decodes the packet forwards it after $\tau_n=kn$, unless it hears a better-ranked forward first. If the sender finishes decoding that forward at time $t_1$, then
+\begin{equation}
+t_1-t_0 = \frac{2d}{c}+2T+kn \quad\Rightarrow\quad d=\frac{c}{2}\bigl(t_1-t_0-kn-2T\bigr), \label{eq:sonar}
+\end{equation}
+where $T$ is the packet duration (the sender's own packet and the forward have the same length), $c$ the sound speed and $d$ the distance to the candidate. Both times are read on the sender's clock, so no node keeps time for another. Nothing is added to any packet: the sender knows each candidate's rank from its own list, and the forward's header already carries the attempt number of the forwarded copy.
+
+\emph{Which echoes to keep.} A forward is an echo of the sender's packet only if the candidate forwarded the sender's own copy. A sender keeps the first forward it hears from each listed candidate if it is that candidate's first transmission of the packet, arrives before the sender's own next attempt, and gives a range between 0 and the longest link the sender has decoded. A candidate may still have forwarded a copy it got from another sender; in our runs this is the case for about 4\% of the kept echoes, and the robust placement below removes most of them.
+
+\emph{Echoes from buoys.} With delivery notices, the surface buoy that first decodes a packet broadcasts a short notice so that sensors stop forwarding copies of a delivered packet. The notice leaves a fixed 1~ms after the buoy decodes the copy, and it names the node whose copy it decoded, in a header field the notice does not otherwise use. Equation~\eqref{eq:sonar} then holds with $T+T_\mathrm{N}$ in place of $2T$, where $T_\mathrm{N}$ is the notice's duration, and the 1~ms turnaround in place of $kn$, and the sender obtains a range to an anchor whose position is known by GPS.
+
+\section{Timing errors and placement}\label{sec:errors}
+ns-3 times every packet exactly, so we add the three errors a real modem makes.
+\begin{enumerate}
+\item \emph{Detection lateness.} A receiver that times a packet by its correlation peak locks onto the strongest arrival, which can come after the first. We measured the delay from the first tap within 10~dB of the strongest tap to the strongest tap on the impulse responses of a public channel library~\cite{li2026uwachannels}, and draw it twice per echo, once for each detection.
+\item \emph{Turnaround jitter} of the forwarder's modem.
+\item \emph{One sound-speed error} for the whole deployment.
+\end{enumerate}
+The \emph{measured} case draws lateness from the two recordings closest to our 50--300~m links (0.27 and 1~km), with 0.1~ms jitter and a $\pm1\%$ sound-speed error. The \emph{pessimistic} case draws it from all five recordings, up to 14~km, where the 99th percentile reaches 18.5~ms, with 1~ms jitter and $\pm2\%$.
+
+\emph{Placement.} Each sensor knows its depth from a pressure sensor, and the buoys know their positions by GPS, so only the two horizontal coordinates of each sensor are unknown. The ranges of each pair of nodes are reduced to their median. Nodes are placed one by one from three placed, non-collinear partners; nodes that never get three start from DV-distance~\cite{niculescu2001aps}. All positions are then refined together with a soft-L1 loss, ranges that disagree with the solution by more than 20~m are dropped, and the refinement is repeated. A sensor counts as placed only if it has at least four partners and a median residual below 5~m; this check uses measured quantities only. These settings were fixed on development seeds 101--103 and not changed afterwards.
+
+\section{Results}\label{sec:results}
+\emph{Setup.} We use LAQR-E with delivery notices, a Q-learning anypath router with holding times of $k=0.15$~s per rank, in ns-3.44 with its UAN module: 300 sensors and 5 surface buoys in a $500\times500\times500$~m volume, 5 sources on the sea floor, ALOHA, 20~kbit/s BPSK at 40~kHz, Rician fading with $K=9$ (the minimum factor fitted to sea recordings), 50 rounds of 20~s, with the sensors either moored or moving at 3~m/s. Every run is traced, and the echoes are extracted from the sender's own receptions. Table~\ref{tab:sonar} and Fig.~\ref{fig:sonar} report the held-out seeds 0--9.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Ranges from the routing traffic, held-out seeds 0--9 (counts: means over seeds; errors: medians over seeds).}\label{tab:sonar}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Moored & 3~m/s \\
+\midrule
+Ranges a sender keeps, per run & 1,666 & 2,023 \\
+\quad from forwards / notices & 1,443 / 223 & 1,807 / 216 \\
+Echoes caused by the sender's own copy & 96.0\% & 95.7\% \\
+Range error, measured (median/90\%) & 1.6/2.5~m & 1.6/2.4~m \\
+Range error, pessimistic (median/90\%) & 4.1/15.9~m & 4.0/16.0~m \\
+Sensors with a range (of 300) & 235 & 293 \\
+Sensors with a range to a buoy & 62 & 100 \\
+Sensors placed, measured (median error) & 178 (6.2~m) & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/free_sonar.pdf}
+\caption{(a) Range error of the echoes a sender keeps; (b) position error of the placed moored sensors. Pooled over the held-out seeds 0--9.}\label{fig:sonar}
+\end{figure}
+
+\emph{Ranges.} Without added errors the ranges are exact to below 1~$\mu$m, which confirms~\eqref{eq:sonar} inside the simulator. A sender keeps about 1,700 ranges per run when the sensors are moored and 2,000 when they move, at no cost in packets or bytes; obtaining the same ranges with separate two-way pings would add 83\% to the data transmissions. With the measured timing errors the median range error is 1.6~m (90th percentile 2.5~m). In the pessimistic case the median rises to about 4~m and the 90th percentile to 16~m, driven by the long multipath of the 14~km recordings.
+
+\emph{Positions.} With the measured errors, 178 of the 300 moored sensors are placed, with a median position error of 6.2~m (4.8--8.8~m across seeds); pooled over seeds, 75\% of placed sensors are within 10~m. The tail is long: the 90th percentile is 33--56~m. It comes from mirror flips in parts of the network that few ranged links hold together, which the self-check does not always catch. With exact timing the pooled median is 1.5~m and 86\% are within 10~m: the timing errors raise the median from 1.5 to 6.3~m, and part of the tail remains even with exact timing.
+
+\emph{Coverage.} Ranges follow the traffic. A sensor that never sends or forwards gets no range, which is the case for 65 of 300 moored sensors. Moving sensors get ranges but no positions here, because placing them would need tracking over rounds.
+
+\section{Limits and conclusion}
+The results come from simulation. Real modems add their own timing behaviour, such as signal-processing queues and wake-up delays; our 0.1 and 1~ms jitter cases bracket it but do not replace a sea test. The sound speed must be known to about 1\%, which one CTD cast or a common scale factor in the placement provides. The echo needs holding-time forwarding with a fixed turnaround; a router that randomises its holding times would have to send the wait it drew.
+
+Holding-time anypath routing already contains a two-way ranging protocol: the forward a sender waits for is an echo with a known turnaround, and a buoy's delivery notice is an echo from an anchor. Read on the sender's own clock, these echoes give ranges with no extra packet, byte or synchronisation. In our held-out runs they place 178 of 300 moored sensors to a median of 6.2~m. Tracking moving sensors from these ranges and a sea test are the next steps.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
