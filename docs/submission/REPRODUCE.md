@@ -28,10 +28,12 @@
 | Theorem 1 check | Monte Carlo of the estimator's mean | — | — | `scripts/check_estimator_theorem.py` |
 | Theorem 2 check | Monte Carlo + held-out ns-3 test | — | `ns3_retry_dev.csv` | `scripts/check_floor_theorem.py` |
 | Validation (54 checks) | ns-3 physics against first principles | — | `ns3_validation_raw.csv` | `validate_ns3.py` → `ns3_validation.md` |
+| 20-seed headline (journal `tab:main`) | LAQR-E+N against every baseline, seeds 0–19, Holm over 16 cases | `run_eval_st.sh` (`SET=ext`, `SET=ext2026`; seeds 0–9 are the stored runs) | `ns3_eval_ext.csv`, `ns3_eval_ext2026.csv` + stored seed 0–9 files | `report_headline20.py` → `ns3_summary_headline20.md`; `docs/paper/journal/make_tables.py` → `sections/tab_main.tex` |
+| Second simulator (journal step 10) | Key comparison in an independent simulator | `second_sim/run.sh` | `second_sim/results/sim2_eval.csv` | `second_sim/report.py` → `second_sim/results/sim2_summary_eval.md` |
 
 **Seeds:**
 - Development: 101–110 (all settings chosen here).
-- Evaluation: 0–9. Fresh: 200–209.
+- Evaluation: 0–9; extended to 0–19 for the headline comparisons. Fresh: 200–209.
 - Learning curves and heavy failures: 0–19.
 
 **Platforms:** the sections up to VI-K were run on Linux; VI-L and VI-M on macOS.

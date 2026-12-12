@@ -1,20 +1,52 @@
 [
-  {"card": ["What the traces showed",
-    "59–71% of data transmissions carry packets that have already reached a sink.",
-    "They cause most of the collisions behind failed hops.",
-    "Fix: the surface buoy that receives a packet sends one short notice (+12 dB); copies still climbing are dropped."], "secs": 8},
-  {"slide": "docs/paper/overleaf/previews/notice_frontier.png",
-    "caption": "Main result (held-out seeds): grey dots = QLFR at one fixed list length; line = QLFR's best mix. Above the line = more delivery for the same energy.", "secs": 9},
-  {"card": ["How much power the notice needs",
-    "Sink notice at the sensors' own level (+0 dB): no effect in any of 16 cases.",
-    "+6 dB: more delivery in 6 of 16 cases, 46% of the full gain.",
-    "+12 dB: more delivery in 11 of 16, never less, at 0.70–0.93× the sensor energy (Holm-corrected)."], "secs": 8},
-  {"card": ["Seven measured sea channels, replayed in time",
-    "Singapore, Norway, two North Atlantic sites, Hawaii, the Mariana Trench, Japan (0.1–14 km).",
-    "Our protocols deliver significantly more in 82 of 84 cells, less in none (79 after Holm).",
-    "LAQR-E + notices beats QLFR + retry at every site and load: +4.1 to +11.0 points at 0.56–0.72× the energy."], "secs": 9},
-  {"card": ["What it costs",
-    "About 1 s more delay than QLFR without retransmission.",
-    "The sink must transmit about 12 dB above a sensor (a powered surface buoy).",
-    "All results are simulations (ns-3); no sea trial yet."], "secs": 7}
+ {
+  "card": [
+   "What the traces showed",
+   "59–71% of data transmissions carry packets that have already reached a sink.",
+   "They cause most of the collisions behind failed hops.",
+   "Fix: the surface buoy that receives a packet sends one short notice (+12 dB); copies still climbing are dropped."
+  ],
+  "secs": 8
+ },
+ {
+  "slide": "docs/paper/overleaf/previews/notice_frontier.png",
+  "caption": "Main result (held-out seeds): grey dots = QLFR at one fixed list length; line = QLFR's best mix. Above the line = more delivery for the same energy.",
+  "secs": 9
+ },
+ {
+  "card": [
+   "Twenty held-out seeds, Holm-corrected",
+   "8 scenarios × 2 channels = 16 cases per comparison; seeds 0–19 never used for tuning.",
+   "LAQR-E + notices delivers more than QLFR, QLFR + retry and QLFR + retry + sparse beacons in 15, 15 and 16 of 16 cases, less in none.",
+   "Sensor energy: 0.58–0.91× the two retrying variants, 0.61–1.08× plain QLFR."
+  ],
+  "secs": 9
+ },
+ {
+  "card": [
+   "How much power the notice needs",
+   "Sink notice at the sensors' own level (+0 dB): no effect in any of 16 cases.",
+   "+6 dB: more delivery in 6 of 16 cases, 46% of the full gain.",
+   "+12 dB: more delivery in 11 of 16, never less, at 0.70–0.93× the sensor energy (Holm-corrected)."
+  ],
+  "secs": 8
+ },
+ {
+  "card": [
+   "Seven measured sea channels, replayed in time",
+   "Singapore, Norway, two North Atlantic sites, Hawaii, the Mariana Trench, Japan (0.1–14 km).",
+   "Our protocols deliver significantly more in 82 of 84 cells, less in none (79 after Holm).",
+   "LAQR-E + notices beats QLFR + retry at every site and load: +4.1 to +11.0 points at 0.56–0.72× the energy."
+  ],
+  "secs": 9
+ },
+ {
+  "card": [
+   "What it costs",
+   "About 1 s more delay than QLFR without retransmission.",
+   "The sink must transmit about 12 dB above a sensor (a powered surface buoy).",
+   "All results are simulations (ns-3); no sea trial yet."
+  ],
+  "secs": 7
+ }
 ]
