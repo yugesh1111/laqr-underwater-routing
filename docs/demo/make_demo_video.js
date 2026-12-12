@@ -14,13 +14,17 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const TR = path.join(__dirname, 'transcripts');
 // a transcript: first line "$ command", then the output, last line "rc=.. elapsed=..s"
 const T = (f) => {
-  const l = fs.readFileSync(path.join(TR, f), 'utf8').replace(/\s+$/, '').split('\n');
+  // a carriage return overwrites the line, as in a terminal (git's progress counters)
+  const l = fs.readFileSync(path.join(TR, f), 'utf8').replace(/\s+$/, '').split('\n').map((x) => x.split('\r').filter((y) => y.trim()).pop() || '');
   return { cmd: l[0].replace(/^\$ /, ''), out: l.slice(1, -1), tail: l[l.length - 1] };
 };
 const NOTE = (s) => ({ note: s });
 const PROMPT = 'user@cloud-ubuntu:~/laqr-underwater-routing$ ';
 const short = (c) => c.replace(/LD_LIBRARY_PATH=\S+ /, '').replace(/\/home\/user\/demo_fresh\//g, '~/');
 const secs = (t) => parseInt(t.tail.match(/elapsed=(\d+)s/)[1], 10);
+// the flags of the three captured runs (docs/demo/capture.sh, variables C and E)
+const COMMON = '--rounds=50 --rateBps=20000 --fcHz=40000 --bwHz=20000 --txPowerDb=114 --k=0.15 --roundS=20 --cutHolds=0 --retxJitter=1 --fadingK=9 --nodes=300 --sources=10 --speed=3 --seed=0 --dataJitter=3.5';
+const LAQR_E = '--protocol=laqr --ackMode=3 --ackWait=0.5 --ageModel=1 --helloEvery=2 --freshRounds=2 --rho=0.95 --retx=1';
 const RESULTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'results_slides.json'), 'utf8'));
 
 function intro() {
@@ -40,7 +44,8 @@ function intro() {
     ] },
     { title: 'Step 2 · Build ns-3.44 and the simulator from scratch',
       caption: `Fresh build on this machine took ${Math.round(secs(build) / 60)} min (it shared the CPU with other runs)`, steps: [
-      { cmd: short(build.cmd), out: [...build.out.slice(0, 3), '...', ...build.out.slice(-3)] },
+      { cmd: short(build.cmd), out: [build.out[0], ...pick(build.out, /^Build profile/), '...',
+        ...pick(build.out, /^\[(1|442|882|883)\/883\]/).map(short), '...', ...build.out.slice(-2).map(short)] },
     ] },
     { title: 'Step 3 · Check that the results reproduce exactly',
       caption: '13 reference ns-3 runs compared number for number with the committed result files', steps: [
@@ -49,11 +54,13 @@ function intro() {
     { title: 'Step 4 · Run the three protocols on the same network',
       caption: '300 nodes, 10 sources, sea-measured fading (K = 9), seed 0, 50 rounds of 20 s', steps: [
       { cmd: 'export LD_LIBRARY_PATH=~/ns-3/build/lib; B=~/ns-3/build/scratch/laqr-sim/ns3.44-laqr-sim', out: [] },
+      { cmd: `COMMON="${COMMON}"`, out: [] },
+      { cmd: `LAQR_E="${LAQR_E}"`, out: [] },
       { cmd: '$B $COMMON --protocol=qlfr --pdrTh=0.90', out: [q.out[0], NOTE('QLFR, the base paper')] },
       { cmd: '$B $COMMON $LAQR_E', out: [e.out[0], NOTE('LAQR-E: learned per-hop lists')] },
       { cmd: '$B $COMMON $LAQR_E --notice=1 --noticeDb=126 --noticeCensor=1', out: [n.out[0],
         NOTE('LAQR-E + delivery notices (sink notice at +12 dB, censoring on)'),
-        NOTE('fields: protocol, nodes, seed, speed, delivery ratio, delay (s), sensor energy (J), lifetime (s), transmissions/packet, beacons, MAC refusals')] },
+        NOTE('fields: protocol, nodes, seed, speed, delivery ratio, delay (s), sensor energy (J), first-node lifetime (s), data transmissions per packet, beacons, failed MAC sends')] },
     ] },
     { card: ['Next: watch the three runs', 'A replay of the ns-3 traces of these same three runs, drawn transmission by transmission.',
       'ns3_port/gui/viewer.html opens the same replay in a browser; ns3_port/gui/live.py runs it live.'], secs: 5 },

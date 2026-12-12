@@ -111,12 +111,12 @@ Source: `ns3_port/gui/viewer_screenshot.png`
 ![Browser replay of three ns-3 runs on the same network (QLFR, LAQR v1, LAQR-CA).](ns3_port__gui__viewer_screenshot.png)
 
 **Building and running the simulator (frame from the demo video).**  
-Source: `docs/demo/demo_terminal.png`
+Source: `docs/demo/old/demo_terminal.png`
 
 ![Building and running the simulator (frame from the demo video).](docs__demo__demo_terminal.png)
 
 **Live mode: ns-3 running in real time, drawn in the browser (frame from the demo video).**  
-Source: `docs/demo/demo_live.png`
+Source: `docs/demo/old/demo_live.png`
 
 ![Live mode: ns-3 running in real time, drawn in the browser (frame from the demo video).](docs__demo__demo_live.png)
 

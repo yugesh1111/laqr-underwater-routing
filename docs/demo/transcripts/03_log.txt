@@ -1,0 +1,5 @@
+$ git log -3 --format='%h %an  %s'
+a2ef172 Amritha S  Notices under UanMacCw and a deployment-size option (journal steps 8 and 11)
+cca749d Amritha S  Batch checkpoint (manual): results so far
+1ca4579 Amritha S  Batch scripts: no empty job when a resumed stage is already complete (xargs -r)
+rc=0 elapsed=0s

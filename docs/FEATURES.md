@@ -63,7 +63,7 @@ No protocol dominates QLFR on both delivery and energy in the collision-bound ns
 |---|---|
 | `ns3_port/gui/live.py` | **Live**: ns-3 runs in real time; the browser draws every transmission as a ring expanding at 1,500 m/s |
 | `ns3_port/gui/viewer.html` | Replay with play/pause, speed, depth or top view, time scrubber and live counters |
-| `ns3_port/gui/ns3_simulation.mp4` | 68-second video of the replay |
+| `docs/demo/laqr_demo.mp4`, `docs/demo/laqr_simulation.mp4` | 3-minute walk-through video and the 85 s replay of QLFR, LAQR-E and LAQR-E + notices (`ns3_port/gui/ns3_simulation.mp4`: the older 68 s replay) |
 | `ns3_port/gui/laqr_ca_netanim.xml` | ns-3's official NetAnim animation |
 | `docs/vision_board.html` | The project on one page |
 

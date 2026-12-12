@@ -4,7 +4,7 @@
 |---|---|
 | Understand the project in 5 minutes | [`00_vision_board.md`](00_vision_board.md) ([illustrated version](vision_board.html)) |
 | Install and run it on my laptop | [`INSTALL.md`](INSTALL.md) |
-| Watch how it was installed, built and run | [`demo/`](demo/README.md): **`ns3_demo.mp4`** |
+| Watch how it was installed, built and run | [`demo/`](demo/README.md): **`laqr_demo.mp4`** (3 min: fresh clone, build, regression, runs, replay, results) |
 | See every figure | [`images/`](images/README.md): gallery with captions |
 | Read or edit the paper | [`paper/`](paper/README.md): Overleaf project, zip, compiled PDF |
 | Use the literature survey | [`literature_survey/`](literature_survey/): **`literature_survey_IF5plus.xlsx`** and the verified scan |
