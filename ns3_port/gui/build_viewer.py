@@ -1,7 +1,7 @@
 """Build a self-contained interactive HTML viewer from laqr-sim traces (--trace=...).
 
 Usage: python3 ns3_port/gui/build_viewer.py [trace.csv ...] -o ns3_port/gui/viewer.html
-Default: the three traces in ns3_port/gui/traces/ (QLFR, LAQR, LAQR-CA) side by side.
+Default: the three traces in ns3_port/gui/traces/ (QLFR, LAQR-E, LAQR-E + delivery notices) side by side.
 """
 
 import argparse
@@ -11,6 +11,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LABELS = {
     "qlfr": "QLFR — base paper (Zhou et al., IEEE IoTJ 2021)",
+    "laqr_e": "LAQR-E — ours (learned per-hop lists)",
+    "laqr_e_n": "LAQR-E + delivery notices — OUR PROTOCOL",
     "laqr": "LAQR v1 — ours, first version (beacon estimator)",
     "laqr_ca": "LAQR-CA — OUR PROTOCOL (collision-aware)",
 }
@@ -27,6 +29,7 @@ def load(path):
         "gen": [],
         "dlv": [],
         "energy": [],
+        "notice": [],
     }
     for line in p.read_text().splitlines():
         if line.startswith("# laqr-sim trace:"):
@@ -50,6 +53,8 @@ def load(path):
             d["dlv"].append([round(float(f[1]), 5), int(f[2]), int(f[3]), int(f[4]), round(float(f[5]), 4)])
         elif k == "E":
             d["energy"].append([round(float(f[1]), 3), int(f[2]), round(float(f[3]), 3)])
+        elif k == "K":
+            d["notice"].append([round(float(f[1]), 5), int(f[2])])
     return d
 
 
@@ -78,7 +83,7 @@ select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--lin
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:14px 16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .card h2{font-size:15px;margin:0 0 6px}canvas{width:100%;height:auto;display:block;border-radius:8px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .stat{border:1px solid var(--line);border-radius:8px;padding:5px 6px}.stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
 .stat span{color:var(--muted);font-size:11.5px}.legend{display:flex;flex-wrap:wrap;gap:14px;padding:0 16px 16px;color:var(--muted);font-size:13px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -89,7 +94,8 @@ select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--lin
 <header>
 <h1 id="title">Underwater acoustic routing in ns-3: replay</h1>
 <p><b>Idea:</b> every node forwards packets toward the surface through a ranked list of neighbours (Q-learning, from the base paper QLFR).
-<b>Ours (LAQR-CA)</b> decides how many neighbours each hop needs by learning how often each one really receives data, from which neighbour it hears re-forwarding first, so lists stay just long enough even when packets collide.</p>
+<b>LAQR-E (ours)</b> learns how often each neighbour really receives data from the order in which it hears them forward, and sizes each list to a delivery target.
+<b>Delivery notices (ours):</b> the surface sink that first decodes a packet broadcasts a short notice, louder than a sensor (a powered buoy), so copies still climbing are cancelled instead of sent.</p>
 <p id="sub">Each panel replays an ns-3 (UAN module) run on the <em>same</em> network, seed and traffic. Rings are acoustic transmissions expanding at 1,500 m/s; coloured rings are data packets, grey rings are routing beacons. Sources sit on the sea floor and sinks at the surface.</p>
 </header>
 <div class="controls">
@@ -107,13 +113,13 @@ select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--lin
 <span><i class="dot" style="background:var(--source)"></i>source (sea floor)</span>
 <span><i class="dot" style="background:var(--sink)"></i>sink (surface)</span>
 <span><i class="dot" style="background:var(--sensor)"></i>sensor (shade = residual energy)</span>
-<span>◯ data transmission (colour = source flow)</span><span>◯ beacon</span><span>✦ delivery at a sink</span>
+<span>◯ data transmission (colour = source flow)</span><span>◯ beacon</span><span>✦ delivery at a sink</span><span style="color:#c98a00">◌ delivery notice from a sink</span>
 </div>
 <p class="note" id="meta"></p>
 <script>
 const RUNS = __DATA__;
 const LIVE = __LIVE__;   // true when served by live.py: events stream in while ns-3 runs in real time
-const AREA = 500, C = 1500, RANGE = 165;
+const AREA = 500, C = 1500, RANGE = 165, NOTICE_RANGE = 506;  // notice: +12 dB, reaches about 506 m
 // rings stay visible a little longer when watching at 1x live speed
 const RING = LIVE ? 0.8 : 0.35;
 // live view runs this many seconds behind ns-3, so every event has arrived before its moment is drawn
@@ -127,6 +133,7 @@ computeEnd();
 let t = 0, playing = false, last = null;
 
 function prep(r){
+  r.notice = r.notice || [];
   r.idx = {}; r.nodes.forEach(n => r.idx[n[0]] = n);
   r.posT = [...new Set(r.pos.map(p => p[0]))].sort((a,b)=>a-b);
   r.posAt = r.posT.map(tt => { const m = {}; r.pos.filter(p => p[0] === tt).forEach(p => m[p[1]] = [p[2],p[3],p[4]]); return m; });
@@ -155,7 +162,8 @@ RUNS.forEach((r, i) => {
   <div class="stats"><div class="stat"><b id="pdr${i}">–</b><span>delivered / generated</span></div>
   <div class="stat"><b id="dtx${i}">0</b><span>data transmissions</span></div>
   <div class="stat"><b id="dly${i}">–</b><span>mean delay (s)</span></div>
-  <div class="stat"><b id="en${i}">1000</b><span>min energy left (J)</span></div></div>`;
+  <div class="stat"><b id="en${i}">0</b><span>sensor energy used (J)</span></div>
+  <div class="stat"><b id="nt${i}">0</b><span>delivery notices</span></div></div>`;
   grid.appendChild(card);
 });
 document.getElementById('meta').textContent = 'Runs: ' + RUNS.map(r => r.name + ' [' + r.meta + ']').join('  ·  ') +
@@ -188,6 +196,12 @@ function draw(){
       g.stroke(); g.globalAlpha = 1;
       if (x[2] === 1) { g.beginPath(); g.arc(cx, cy, 11, 0, 2*Math.PI); g.fillStyle = `hsla(${flowHue(x[3])},85%,50%,${a})`; g.fill(); }
     }
+    // delivery notices: a dashed gold ring from the sink, reaching about 506 m (+12 dB)
+    r.notice.forEach(x => { const age = t - x[0]; if (age < 0 || age > RING) return;
+      const pos = position(r, x[1], x[0]); if (!pos) return;
+      const [cx, cy] = P(pos), a = 1 - age / RING;
+      g.beginPath(); g.setLineDash([14, 10]); g.arc(cx, cy, Math.max(Math.min(C * age, NOTICE_RANGE) * scale, 2), 0, 2*Math.PI);
+      g.strokeStyle = `rgba(214,150,0,${0.85*a})`; g.lineWidth = 3; g.stroke(); g.setLineDash([]); });
     // nodes
     r.nodes.forEach(n => {
       const [x, y] = P(position(r, n[0], t) || [n[2], n[3], n[4]]);
@@ -205,7 +219,9 @@ function draw(){
     document.getElementById('pdr' + i).textContent = gen ? `${del.length}/${gen} (${(del.length / gen * 100).toFixed(0)}%)` : '–';
     document.getElementById('dtx' + i).textContent = r.dataTx.filter(x => x[0] <= t).length;
     document.getElementById('dly' + i).textContent = del.length ? (del.reduce((s, x) => s + x[4], 0) / del.length).toFixed(2) : '–';
-    const k = lastIdx(r.eT, t); document.getElementById('en' + i).textContent = k < 0 ? '1000.0' : Math.min(...Object.values(r.eAt[k])).toFixed(1);
+    const k = lastIdx(r.eT, t);
+    document.getElementById('en' + i).textContent = k < 0 ? '0' : Object.entries(r.eAt[k]).reduce((s, [id, v]) => s + ((r.idx[id] && r.idx[id][1] !== 'sink') ? 1000 - v : 0), 0).toFixed(0);
+    document.getElementById('nt' + i).textContent = r.notice.filter(x => x[0] <= t).length;
   });
   document.getElementById('clock').textContent = (LIVE ? 'LIVE (1 s buffer) · ' : '') + `t = ${t.toFixed(2)} s · round ${Math.floor(t / 20) + 1}`;
   document.getElementById('tslider').value = Math.round(t / T_END * 1000);
@@ -242,6 +258,7 @@ function ingest(r, line){
   else if (k === 'G') r.gen.push([num(1), int(2), int(3)]);
   else if (k === 'D') r.dlv.push([num(1), int(2), int(3), int(4), num(5)]);
   else if (k === 'E') r.energy.push([num(1), int(2), num(3)]);
+  else if (k === 'K') (r.notice = r.notice || []).push([num(1), int(2)]);
 }
 if (LIVE) {
   document.getElementById('title').textContent = 'Underwater acoustic routing in ns-3: LIVE';
@@ -281,7 +298,7 @@ if (LIVE) {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "traces", nargs="*", default=[str(HERE / "traces" / f) for f in ("qlfr.csv", "laqr.csv", "laqr_ca.csv")]
+        "traces", nargs="*", default=[str(HERE / "traces" / "full" / f) for f in ("qlfr.csv", "laqr_e.csv", "laqr_e_n.csv")]
     )
     ap.add_argument("-o", "--out", default=str(HERE / "viewer.html"))
     a = ap.parse_args()

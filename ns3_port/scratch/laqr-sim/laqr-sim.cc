@@ -1147,7 +1147,8 @@ LaqrSim::Build()
         }
         tr << "# laqr-sim trace: protocol=" << P.protocol << " nodes=" << P.nSensors
            << " seed=" << P.seed << " area=" << P.area << " R=" << P.R << " roundS=" << P.roundS
-           << " ackMode=" << P.ackMode << " rho=" << P.rho << " retx=" << P.retx << "\n";
+           << " ackMode=" << P.ackMode << " rho=" << P.rho << " retx=" << P.retx << " sources=" << P.nSources
+           << " fadingK=" << P.fadingK << " notice=" << P.notice << " noticeDb=" << P.noticeDb << "\n";
         tr << "# N,id,role,x,y,z | P,t,id,x,y,z | T,t,id,isData,src,pktId,listLen | G,t,src,pktId "
               "| D,t,sink,src,pktId,delay | L,t,id,src,pktId,cand1;cand2;... | R,t,rx,tx,src,pktId,attempt"
               " | E,t,id,joulesLeft | K,t,sink,src,pktId | Q,t,rx,sink,src,pktId,via\n";

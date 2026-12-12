@@ -1,10 +1,10 @@
 """Watch the ns-3 simulation live in a browser.
 
-Starts QLFR, LAQR and LAQR-CA side by side in ns-3's real-time scheduler (simulated time runs at wall-clock speed),
+Starts QLFR, LAQR-E and LAQR-E with delivery notices side by side in ns-3's real-time scheduler (simulated time runs at wall-clock speed),
 serves the viewer and streams every transmission, delivery and position update to it while ns-3 runs.
 
 Usage:
-    python3 ns3_port/gui/live.py --ns3 /path/to/ns-3 [--nodes 100] [--rounds 6] [--seed 0] [--port 8765]
+    python3 ns3_port/gui/live.py --ns3 /path/to/ns-3 [--nodes 100] [--sources 5] [--fadingK -1] [--rounds 6] [--seed 0] [--port 8765]
 Then open http://localhost:8765 (opened automatically when possible). Ctrl+C stops everything.
 """
 
@@ -25,11 +25,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from build_viewer import LABELS, TEMPLATE  # noqa: E402  (same page as the replay viewer, in live mode)
 
+LAQR_E = ["--protocol=laqr", "--ackMode=3", "--ackWait=0.5", "--ageModel=1", "--helloEvery=2", "--freshRounds=2",
+          "--rho=0.95", "--retx=1", "--retxJitter=1"]
 PROTOCOLS = {
-    "qlfr": ["--protocol=qlfr"],
+    "qlfr": ["--protocol=qlfr", "--pdrTh=0.90"],
+    "laqr_e": LAQR_E,
+    "laqr_e_n": [*LAQR_E, "--notice=1", "--noticeDb=126", "--noticeCensor=1"],
+    # earlier versions, still runnable
     "laqr": ["--protocol=laqr"],
     "laqr_ca": ["--protocol=laqr", "--ackMode=3", "--ackWait=0.5", "--rho=0.9999"],
 }
+DEFAULT = ["qlfr", "laqr_e", "laqr_e_n"]
 
 
 def main():
@@ -39,7 +45,9 @@ def main():
     ap.add_argument("--rounds", type=int, default=6)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--protocols", nargs="+", default=list(PROTOCOLS), choices=list(PROTOCOLS))
+    ap.add_argument("--protocols", nargs="+", default=DEFAULT, choices=list(PROTOCOLS))
+    ap.add_argument("--sources", type=int, default=5)
+    ap.add_argument("--fadingK", type=float, default=-1, help="Rician K of per-packet fading (-1 = none; 9 = sea-measured)")
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
 
@@ -60,6 +68,8 @@ def main():
             f"--nodes={a.nodes}",
             f"--rounds={a.rounds}",
             f"--seed={a.seed}",
+            f"--sources={a.sources}",
+            f"--fadingK={a.fadingK}",
             "--realtime=1",
             f"--trace={f}",
         ]
