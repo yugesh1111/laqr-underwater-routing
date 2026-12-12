@@ -11,7 +11,8 @@
 
 | Paper table | What it shows | Run script | Raw data (`ns3_port/results/`) | Report → summary |
 |---|---|---|---|---|
-| Params (Table I) | Simulation parameters | — (constants in `laqr-sim.cc` and `run_eval.sh`) | — | — |
+| `tab:params` | Simulation parameters | — (constants in `laqr-sim.cc` and `run_eval.sh`) | — | — |
+| `tab:related` | Comparison with the closest protocols | — (from the full texts; notes in `docs/literature_survey/paper_notes/P01–P15.json`, `docs/baselines/lqarp_lqt2or_notes.md`) | — | — |
 | `tab:main` | ns-3 baselines and LAQR-CA/CB, 100–500 nodes | `run_eval.sh` (tags `ca`, `cb`, `cw`, ...), `run_cb_eval.sh` | `ns3_eval*.csv` | `report.py`, `report_ca.py`, `report_cb.py` → `ns3_summary.md`, `_ca`, `_cb` |
 | `tab:corr` | Hop failure vs independent prediction | `run_correlation.sh` | `ns3_correlation.csv` | `report_frontier.py` → `ns3_summary_frontier.md` |
 | `tab:frontier` | Against QLFR's fixed-length curve | `run_frontier.sh`, `run_load_sweep.sh` | `ns3_frontier.csv`, `ns3_load_sweep.csv` | `report_frontier.py` → `ns3_summary_frontier.md` |
