@@ -126,7 +126,7 @@ const RING = LIVE ? 0.8 : 0.35;
 const LIVE_DELAY = 1.0;
 const cs = getComputedStyle(document.documentElement);
 const col = v => cs.getPropertyValue(v).trim();
-const flowHue = s => [8, 140, 210, 280, 40][s % 5];
+const flowHue = s => [0, 125, 205, 275, 320][s % 5];  // no yellow/orange: gold is reserved for notices
 let T_END = 1;
 const computeEnd = () => { T_END = Math.max(1, ...RUNS.map(r => Math.max(r.tx.length ? r.tx[r.tx.length-1][0] : 0, ...r.energy.map(e => e[0]), 0))); };
 computeEnd();
@@ -197,11 +197,14 @@ function draw(){
       if (x[2] === 1) { g.beginPath(); g.arc(cx, cy, 11, 0, 2*Math.PI); g.fillStyle = `hsla(${flowHue(x[3])},85%,50%,${a})`; g.fill(); }
     }
     // delivery notices: a dashed gold ring from the sink, reaching about 506 m (+12 dB)
-    r.notice.forEach(x => { const age = t - x[0]; if (age < 0 || age > RING) return;
+    // drawn for 0.6 s: it reaches its full range (506 m) after 0.34 s, then stays there while it fades
+    r.notice.forEach(x => { const age = t - x[0]; if (age < 0 || age > 0.6) return;
       const pos = position(r, x[1], x[0]); if (!pos) return;
-      const [cx, cy] = P(pos), a = 1 - age / RING;
-      g.beginPath(); g.setLineDash([14, 10]); g.arc(cx, cy, Math.max(Math.min(C * age, NOTICE_RANGE) * scale, 2), 0, 2*Math.PI);
-      g.strokeStyle = `rgba(214,150,0,${0.85*a})`; g.lineWidth = 3; g.stroke(); g.setLineDash([]); });
+      const [cx, cy] = P(pos), a = 1 - Math.pow(age / 0.6, 2);
+      const nr = Math.max(Math.min(C * age, NOTICE_RANGE) * scale, 2);
+      g.beginPath(); g.arc(cx, cy, nr, 0, 2*Math.PI); g.fillStyle = `rgba(255,196,0,${0.16*a})`; g.fill();
+      g.setLineDash([18, 9]); g.strokeStyle = `rgba(120,80,0,${0.55*a})`; g.lineWidth = 9; g.stroke();
+      g.strokeStyle = `rgba(255,190,0,${a})`; g.lineWidth = 5; g.stroke(); g.setLineDash([]); });
     // nodes
     r.nodes.forEach(n => {
       const [x, y] = P(position(r, n[0], t) || [n[2], n[3], n[4]]);
