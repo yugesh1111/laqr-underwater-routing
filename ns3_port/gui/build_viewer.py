@@ -1,7 +1,7 @@
 """Build a self-contained interactive HTML viewer from laqr-sim traces (--trace=...).
 
 Usage: python3 ns3_port/gui/build_viewer.py [trace.csv ...] -o ns3_port/gui/viewer.html
-Default: the three traces in ns3_port/gui/traces/ (QLFR, LAQR-E, LAQR-E + delivery notices) side by side.
+Default: the three traces in ns3_port/gui/traces/full/ (QLFR, LAQR-E, LAQR-E + delivery notices) side by side.
 """
 
 import argparse
