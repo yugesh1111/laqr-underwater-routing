@@ -79,6 +79,17 @@ ext)
     "qlfr_h2r $QB --retx=1 --ackWait=0.5 --helloEvery=2 --freshRounds=2")
   SEEDSETS=${SEEDSETS:-"kmeas9_ext 9 10;eval_ext -1 10"}
   ;;
+cw)
+  # delivery notices under carrier sensing (UanMacCw, single-packet MAC buffer): the notice keeps its +12 dB
+  # level while it waits in the buffer (laqr-sim.cc TxStarted). Same frozen configurations, no retuning.
+  OUT=$R/ns3_eval_cw.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  CW="--mac=cw --maxAttempts=400"
+  QB="--protocol=qlfr --pdrTh=0.90"
+  VARIANTS=("laqr_e $E --retx=1 $CW" "laqr_e_n $E --retx=1 $NOTICE $CW" "laqr_pm2 $E --retx=2 $PM $CW"
+    "laqr_pm2_n $E --retx=2 $PM $NOTICE $CW" "qlfr $QB $CW" "qlfr_r $QB --retx=1 --ackWait=0.5 $CW"
+    "qlfr_h2r $QB --retx=1 --ackWait=0.5 --helloEvery=2 --freshRounds=2 $CW")
+  ;;
 *)
   echo "unknown SET=$SET" >&2
   exit 2

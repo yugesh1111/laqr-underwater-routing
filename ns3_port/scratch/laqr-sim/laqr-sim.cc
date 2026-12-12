@@ -624,6 +624,11 @@ struct NodeState
     std::set<uint64_t> fibSent;                             // sinks: packets already answered
     double vbar{0};
     bool vbarInit{false};
+    // --mac=cw with louder notices: the notice may wait in the MAC's one-packet buffer, so the PHY stays at
+    // the notice level until that transmission starts (no other packet can enter the buffer meanwhile)
+    bool noticeHigh{false};
+    double normalDb{0};
+    uint64_t txStarts{0};
 };
 
 // ------------------------------------------------------------------------------------------
@@ -934,6 +939,7 @@ class LaqrSim
     void T2Fire(uint32_t j, uint64_t key, uint32_t s);
     void T2SendFib(uint32_t j, uint64_t key, uint32_t hopSender);
     void SendNotice(uint32_t k, uint64_t key, uint32_t via);
+    void TxStarted(uint32_t k);
     bool Gone(uint32_t i, uint64_t key);
     uint32_t noticeTx{0}, noticeRx{0}, goneDrops{0}, noticeCensored{0};
     void T2Check(uint32_t i, uint64_t key);
@@ -1119,6 +1125,16 @@ LaqrSim::Build()
         S[i].src = DynamicCast<energy::BasicEnergySource>(sources.Get(i));
         devIndex[devs.Get(i)] = i;
         devs.Get(i)->SetReceiveCallback(MakeCallback(&LaqrSim::Receive, this));
+    }
+    if (P.mac == "cw" && P.notice && P.noticeDb > 0)
+    {
+        for (uint32_t i = 0; i < N; ++i)
+        {
+            S[i].normalDb = S[i].dev->GetPhy()->GetTxPowerDb();
+            Callback<void, Ptr<const Packet>, double, UanTxMode> started(
+                [this, i](Ptr<const Packet>, double, UanTxMode) { TxStarted(i); });
+            S[i].dev->GetPhy()->TraceConnectWithoutContext("Tx", started);
+        }
     }
 
     if (!P.trace.empty())
@@ -3217,12 +3233,15 @@ LaqrSim::SendNotice(uint32_t k, uint64_t key, uint32_t via)
     Ptr<Packet> out = Create<Packet>(0);
     out->AddHeader(h);
     Ptr<UanPhy> phy = S[k].dev->GetPhy();
-    double normal = phy->GetTxPowerDb();
+    bool cw = P.mac == "cw" && P.noticeDb > 0;
+    double normal = cw ? S[k].normalDb : phy->GetTxPowerDb();
+    uint64_t before = S[k].txStarts;
     if (P.noticeDb > 0)
     {
         phy->SetTxPowerDb(P.noticeDb); // ALOHA hands the packet to the PHY at once, so this applies
     }
-    if (S[k].dev->Send(out, S[k].dev->GetBroadcast(), 0))
+    bool sent = S[k].dev->Send(out, S[k].dev->GetBroadcast(), 0);
+    if (sent)
     {
         noticeTx++;
         if (tr.is_open())
@@ -3230,7 +3249,26 @@ LaqrSim::SendNotice(uint32_t k, uint64_t key, uint32_t via)
             tr << "K," << Now() << "," << k << "," << h.src << "," << h.pktId << "\n";
         }
     }
-    phy->SetTxPowerDb(normal);
+    if (cw && sent && S[k].txStarts == before)
+    {
+        S[k].noticeHigh = true; // queued behind carrier sense: restored when its transmission starts
+        return;
+    }
+    if (!(cw && S[k].noticeHigh))
+    {
+        phy->SetTxPowerDb(normal);
+    }
+}
+
+void
+LaqrSim::TxStarted(uint32_t k)
+{
+    S[k].txStarts++;
+    if (S[k].noticeHigh)
+    {
+        S[k].dev->GetPhy()->SetTxPowerDb(S[k].normalDb);
+        S[k].noticeHigh = false;
+    }
 }
 
 void
@@ -3582,6 +3620,7 @@ main(int argc, char* argv[])
     cmd.AddValue("wLq", "LAQR link-quality weight", P.wLq);
     cmd.AddValue("prior", "LAQR prior link success", P.prior);
     cmd.AddValue("nSinks", "number of surface sinks", P.nSinks);
+    cmd.AddValue("area", "side of the deployment cube (m); sources at its floor, sinks on its surface", P.area);
     cmd.AddValue("cutHolds", "cancel pending forwards at round end", P.cutHolds);
     cmd.AddValue(
         "mac",
