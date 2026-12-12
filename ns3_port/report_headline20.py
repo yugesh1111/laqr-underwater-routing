@@ -21,12 +21,19 @@ OLD = {  # variant -> {seed set: file} for seeds 0-9
     "qlfr": {"kmeas9_eval": "ns3_eval_measured.csv", "eval": "ns3_eval_er.csv"},
     "qlfr_r": {"kmeas9_eval": "ns3_eval_measured.csv", "eval": "ns3_eval_v2.csv"},
     "qlfr_h2r": {"kmeas9_eval": "ns3_eval_measured.csv", "eval": "ns3_eval_v2.csv"},
+    "lqt2or_r": dict.fromkeys(("kmeas9_eval", "eval"), "ns3_eval_2026_heldout.csv"),
+    "lqarp_r": dict.fromkeys(("kmeas9_eval", "eval"), "ns3_eval_2026_heldout.csv"),
+    "qlar": {"kmeas9_eval": "ns3_eval_measured.csv", "eval": "ns3_eval_v2.csv"},
 }
 LABEL = {"laqr_e": "LAQR-E", "laqr_pm2": "LAQR-E+M2", "laqr_e_n": "LAQR-E+N", "laqr_pm2_n": "LAQR-E+M2+N",
-         "qlfr": "QLFR", "qlfr_r": "QLFR+R", "qlfr_h2r": "QLFR-SR"}
+         "qlfr": "QLFR", "qlfr_r": "QLFR+R", "qlfr_h2r": "QLFR-SR", "lqt2or_r": "LQ-T2OR+R", "lqarp_r": "LQARP+R",
+         "qlar": "QLAR"}
 PAIRS = [("laqr_e_n", "laqr_e"), ("laqr_pm2_n", "laqr_e"), ("laqr_pm2_n", "laqr_pm2"), ("laqr_e", "qlfr"),
          ("laqr_e", "qlfr_r"), ("laqr_e", "qlfr_h2r"), ("laqr_e_n", "qlfr"), ("laqr_e_n", "qlfr_r"),
-         ("laqr_e_n", "qlfr_h2r"), ("laqr_pm2_n", "qlfr_r"), ("laqr_pm2_n", "qlfr_h2r")]
+         ("laqr_e_n", "qlfr_h2r"), ("laqr_pm2_n", "qlfr_r"), ("laqr_pm2_n", "qlfr_h2r"),
+         ("laqr_e_n", "lqt2or_r"), ("laqr_e_n", "lqarp_r"), ("laqr_e_n", "qlar"), ("laqr_pm2_n", "lqt2or_r")]
+# seeds 10-19 of the three other baselines (run_eval_st.sh SET=ext2026); a pair is reported once both sides have them
+EXT_FILES = ("ns3_eval_ext.csv", "ns3_eval_ext2026.csv")
 EXT = {"kmeas9_ext": "kmeas9_eval", "eval_ext": "eval"}
 
 
@@ -38,10 +45,11 @@ def load():
                 cache[f] = pd.read_csv(R / f)[COLS]
             d = cache[f]
             parts.append(d[(d.seedset == ss) & (d.variant == v)])
-    p = R / "ns3_eval_ext.csv"
-    if p.exists():
-        e = pd.read_csv(p)[COLS]
-        parts.append(e[e.seedset.isin(EXT)].assign(seedset=lambda x: x.seedset.map(EXT)))
+    for f in EXT_FILES:
+        p = R / f
+        if p.exists():
+            e = pd.read_csv(p)[COLS]
+            parts.append(e[e.seedset.isin(EXT)].assign(seedset=lambda x: x.seedset.map(EXT)))
     return pd.concat(parts, ignore_index=True).dropna(subset=["pdr"])
 
 
@@ -74,8 +82,8 @@ def main():
            "Energy and lifetime: paired ratio range over the 16 cases. Seeds per variant: "
            + ", ".join(f"{LABEL[v]} {nseed.get(v, 0)}" for v in OLD) + ".", "",
            "## Summary", "",
-           "| Comparison | Delivery higher / lower, seeds 0-9 (95%) | Seeds 0-19 (95%) | Seeds 0-19 (Holm) "
-           "| ΔPDR range (pts) | Energy ratio | Lifetime ratio |", "|---|---|---|---|---|---|---|"]
+           "| Comparison | Seeds | Delivery higher / lower, seeds 0-9 (95%) | All seeds (95%) | All seeds (Holm) "
+           "| ΔPDR range (pts) | Energy ratio | Lifetime ratio |", "|---|---|---|---|---|---|---|---|"]
     detail = []
     for a, b in PAIRS:
         fam = family(d, a, b)
@@ -87,7 +95,8 @@ def main():
         er = [(x.energy_used / y.energy_used).mean() for _, x, y in fam]
         lr = [(x.lifetime / y.lifetime).mean() for _, x, y in fam]
         mm = [dp.mean() for dp in dps]
-        out.append(f"| {LABEL[a]} vs {LABEL[b]} | {raw10[0]} / {raw10[1]} | {raw[0]} / {raw[1]} | "
+        ns = min(len(dp) for dp in dps)
+        out.append(f"| {LABEL[a]} vs {LABEL[b]} | {ns} | {raw10[0]} / {raw10[1]} | {raw[0]} / {raw[1]} | "
                    f"**{cor[0]} / {cor[1]}** | {min(mm):+.1f} to {max(mm):+.1f} | {min(er):.2f}–{max(er):.2f} | "
                    f"{min(lr):.2f}–{max(lr):.2f} |")
         detail += [f"## {LABEL[a]} vs {LABEL[b]}", "",

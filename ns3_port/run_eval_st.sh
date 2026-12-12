@@ -79,6 +79,14 @@ ext)
     "qlfr_h2r $QB --retx=1 --ackWait=0.5 --helloEvery=2 --freshRounds=2")
   SEEDSETS=${SEEDSETS:-"kmeas9_ext 9 10;eval_ext -1 10"}
   ;;
+ext2026)
+  # the other baselines of the main table on the same ten extra held-out seeds (10-19): LQ-T2OR and LQARP with
+  # one retry (as in SET=y2026) and QLAR as frozen on development seeds (run_eval_v2.sh, run_eval_measured.sh)
+  OUT=$R/ns3_eval_ext2026.csv
+  QLAR="--protocol=qlar --ackWait=0.5 --retx=3 --qlarReselect=1 --qlarRange=150 --qlarHmin=20 --qlarHmax=160"
+  VARIANTS=("lqt2or_r --protocol=lqt2or --retx=1" "lqarp_r --protocol=lqarp --retx=1 --ackWait=0.5" "qlar $QLAR")
+  SEEDSETS=${SEEDSETS:-"kmeas9_ext 9 10;eval_ext -1 10"}
+  ;;
 cw)
   # delivery notices under carrier sensing (UanMacCw, single-packet MAC buffer): the notice keeps its +12 dB
   # level while it waits in the buffer (laqr-sim.cc TxStarted). Same frozen configurations, no retuning.
