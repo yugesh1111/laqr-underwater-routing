@@ -10,7 +10,7 @@ Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEt
 | 2 | Free sonar (N5) to its own short paper | Left out of the journal version; still in the long version. Letter draft (3 pages): `docs/paper/sonar_letter/main.pdf`. Needs your OK to submit it separately. |
 | 3 | Cut to about 12 pages | Journal version: 10 pages, about 6,500 words. |
 | 4 | New title | Drafted: "Delivery Notices and Rank-Attributed Feedback for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks". You pick. |
-| 5 | LAQR-E + notice as the protocol, main tables rerun | Main table (`sections/tab_main.tex`) is generated from the 20-seed report by `make_tables.py`. Waits on step 12. |
+| 5 | LAQR-E + notice as the protocol, main tables rerun | Main table (`sections/tab_main.tex`) is generated from the 20-seed report by `make_tables.py`. QLFR rows final; the LQ-T2OR, LQARP and QLAR rows still have 10 seeds. |
 
 ## B. Reviewer gaps
 
@@ -22,7 +22,7 @@ Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEt
 | 9 | Rerun the macOS sections (VI-L, VI-M) on Linux | Runs queued (stages `linux_*`). |
 | 10 | Second simulator | Our own independent simulator (`second_sim/`, no shared code with the ns-3 port, different interference rule and MAC queueing). 240 held-out runs in progress. Not DESERT or Aqua-Sim. |
 | 11 | 1,000 nodes, more or fewer sinks | Runs queued (stage `scale`, dev build). |
-| 12 | Holm correction and 20 seeds for the headline | Seeds 10–19 running (stage `ext`, then `ext2026` for LQ-T2OR+R, LQARP+R and QLAR, then `frontier_ext`). Report: `ns3_port/report_headline20.py`. |
+| 12 | Holm correction and 20 seeds for the headline | QLFR family done on seeds 0–19: LAQR-E+N beats QLFR, QLFR+R and QLFR-SR in 15, 15 and 16 of 16 cases after Holm, loses in none (`ns3_port/results/ns3_summary_headline20.md`). Running: seeds 10–19 for LQ-T2OR+R, LQARP+R and QLAR (`ext2026`), then the equal-energy test (`frontier_ext`). |
 
 ## C. Presentation
 
