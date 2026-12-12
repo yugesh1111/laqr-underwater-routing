@@ -1,0 +1,2 @@
+protocol,sources,fading,seed,pdr,delay,energy_used,lifetime,data_tx_per_packet,beacons,notices
+qlfr,2,K9,0,0.8800,1.5150,2824.44,67250.3,34.240,15250,0
