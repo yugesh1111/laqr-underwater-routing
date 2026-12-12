@@ -20,7 +20,7 @@ Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEt
 | 7 | Notice power +0/+6/+12 dB; a real modem | Runs done (`ns3_port/results/ns3_summary_notice_db.md`). Modem source levels (185–192 dB re 1 µPa) need datasheets you can check. |
 | 8 | Notices under carrier sensing (`UanMacCw`) | Runs queued (stage `cw`, dev build). |
 | 9 | Rerun the macOS sections (VI-L, VI-M) on Linux | Runs queued (stages `linux_*`). |
-| 10 | Second simulator | Our own independent simulator (`second_sim/`, no shared code with the ns-3 port, different interference rule and MAC queueing). 240 held-out runs in progress. Not DESERT or Aqua-Sim. |
+| 10 | Second simulator | Done with our own independent simulator (`second_sim/`, no shared code with the ns-3 port): 480 held-out runs, same ranking as ns-3 with either interference rule (`second_sim/results/sim2_summary_eval.md`, `_permin.md`). A third-party simulator (DESERT, Aqua-Sim) is still open. |
 | 11 | 1,000 nodes, more or fewer sinks | Runs queued (stage `scale`, dev build). |
 | 12 | Holm correction and 20 seeds for the headline | QLFR family done on seeds 0–19: LAQR-E+N beats QLFR, QLFR+R and QLFR-SR in 15, 15 and 16 of 16 cases after Holm, loses in none (`ns3_port/results/ns3_summary_headline20.md`). Running: seeds 10–19 for LQ-T2OR+R, LQARP+R and QLAR (`ext2026`), then the equal-energy test (`frontier_ext`). |
 
