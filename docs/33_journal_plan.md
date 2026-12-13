@@ -10,7 +10,7 @@ Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEt
 | 2 | Free sonar (N5) to its own short paper | Left out of the journal version; still in the long version. Letter draft (3 pages): `docs/paper/sonar_letter/main.pdf`. Needs your OK to submit it separately. |
 | 3 | Cut to about 12 pages | Journal version: 10 pages, about 6,500 words. |
 | 4 | New title | Drafted: "Delivery Notices and Rank-Attributed Feedback for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks". You pick. |
-| 5 | LAQR-E + notice as the protocol, main tables rerun | Main table (`sections/tab_main.tex`) is generated from the 20-seed report by `make_tables.py`. QLFR rows final; the LQ-T2OR, LQARP and QLAR rows still have 10 seeds. |
+| 5 | LAQR-E + notice as the protocol, main tables rerun | Main table (`sections/tab_main.tex`) is generated from the 20-seed report by `make_tables.py`. All rows on seeds 0–19. |
 
 ## B. Reviewer gaps
 
@@ -22,7 +22,7 @@ Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEt
 | 9 | Rerun the macOS sections (VI-L, VI-M) on Linux | Runs queued (stages `linux_*`). |
 | 10 | Second simulator | Done with our own independent simulator (`second_sim/`, no shared code with the ns-3 port): 480 held-out runs, same ranking as ns-3 with either interference rule (`second_sim/results/sim2_summary_eval.md`, `_permin.md`). A third-party simulator (DESERT, Aqua-Sim) is still open. |
 | 11 | 1,000 nodes, more or fewer sinks | Runs queued (stage `scale`, dev build). |
-| 12 | Holm correction and 20 seeds for the headline | QLFR family done on seeds 0–19: LAQR-E+N beats QLFR, QLFR+R and QLFR-SR in 15, 15 and 16 of 16 cases after Holm, loses in none (`ns3_port/results/ns3_summary_headline20.md`). Running: seeds 10–19 for LQ-T2OR+R, LQARP+R and QLAR (`ext2026`), then the equal-energy test (`frontier_ext`). |
+| 12 | Holm correction and 20 seeds for the headline | Done on seeds 0–19 for every baseline (`ns3_port/results/ns3_summary_headline20.md`): LAQR-E+N beats QLFR, QLFR+R and QLFR-SR in 15, 15 and 16 of 16 cases after Holm and loses in none; LQARP+R and QLAR in 16; LQ-T2OR+R in 12, losing 3 at one or two sources (3.7–5.2 points) at 0.23–0.58× its energy. Running: the equal-energy test on seeds 10–19 (`frontier_ext`). |
 
 ## C. Presentation
 
