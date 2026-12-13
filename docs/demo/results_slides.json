@@ -10,7 +10,7 @@
  },
  {
   "slide": "docs/paper/overleaf/previews/notice_frontier.png",
-  "caption": "Main result (held-out seeds): grey dots = QLFR at one fixed list length; line = QLFR's best mix. Above the line = more delivery for the same energy.",
+  "caption": "Main result (held-out seeds 0–19): grey dots = QLFR at one fixed list length; line = QLFR's best mix. Above the line = more delivery for the same energy: LAQR-E + notices is 6.9–13.2 points above it in all 6 settings.",
   "secs": 9
  },
  {
@@ -18,7 +18,8 @@
    "Twenty held-out seeds, Holm-corrected",
    "8 scenarios × 2 channels = 16 cases per comparison; seeds 0–19 never used for tuning.",
    "LAQR-E + notices delivers more than QLFR, QLFR + retry and QLFR + retry + sparse beacons in 15, 15 and 16 of 16 cases, less in none.",
-   "Sensor energy: 0.58–0.91× the two retrying variants, 0.61–1.08× plain QLFR."
+   "Sensor energy: 0.58–0.91× the two retrying variants, 0.61–1.08× plain QLFR.",
+   "Against LQ-T2OR + retry: more in 12 cases, less in 3 (one or two sources), at 0.23–0.58× its energy. LQARP and QLAR: more in all 16."
   ],
   "secs": 9
  },
