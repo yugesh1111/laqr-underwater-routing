@@ -14,8 +14,8 @@ import importlib.util
 import sys
 
 HERE = Path(__file__).resolve().parent
-R = Path(os.environ.get("LAQR_RESULTS", HERE / "results"))  # LAQR_RESULTS=results/linux reads the Linux reruns
-PLAT = "Linux" if "linux" in R.parts else "macOS"
+R = Path(os.environ.get("LAQR_RESULTS", HERE / "results"))  # LAQR_RESULTS=results/macos reads the earlier macOS runs
+PLAT = "macOS" if "macos" in R.parts else "Linux"
 spec = importlib.util.spec_from_file_location("res", HERE / "report_eval_suppress.py")
 res = importlib.util.module_from_spec(spec)
 sys.argv = [sys.argv[0], str(R / "ns3_eval_suppress.csv")]

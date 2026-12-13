@@ -19,6 +19,7 @@
 | `tab:laqre`, `tab:laqres` | LAQR-E / LAQR-E+S against QLFR and QLFR+R | `run_eval_er.sh`, `run_eval_er_cw.sh`, `run_stress_er.sh`, `run_eval_es.sh` | `ns3_eval_er*.csv`, `ns3_stress_er.csv`, `ns3_eval_es.csv` | `report_er.py`, `report_es.py` → `ns3_summary_er.md`, `_es` |
 | `tab:final` | Final evaluation: QLAR, QLFR-SR, fading, measured channels | `run_eval_er.sh`, `run_eval_h2r.sh`, `run_eval_fading.sh`, `run_eval_measured.sh` | `ns3_eval_er.csv`, `ns3_eval_h2r.csv`, `ns3_eval_fading.csv`, `ns3_eval_measured.csv` | `report_er.py`, `report_fading.py` → `ns3_summary_er.md`, `_fading` |
 | `tab:floor` | Common-mode floor by list length | `run_mixture.sh` | `ns3_mixture_dev.csv` | `report_mixture.py` |
+| Sec. VI-L A (conditional rates) | Rank-attributed records against conditional and marginal ground truth | `run_conditional.sh` | `ns3_conditional_dev.csv` | `report_conditional.py` |
 | `tab:retry` | Retry after a truly failed first attempt | `run_retry.sh` | `ns3_retry_dev.csv` | `report_retry.py` |
 | `tab:supp` | Frozen evaluation of retry suppression | `run_suppress_dev.sh` (development), `run_eval_suppress.sh` | `ns3_suppress_dev.csv`, `ns3_eval_suppress.csv` | `report_suppress.py`, `report_eval_suppress.py` → `ns3_summary_suppress.md` |
 | `tab:ablation` (+ Sec. VI-M B) | Ablation, delay percentiles, half-node lifetime, Jain fairness | `run_ablation_final.sh` | `ns3_ablation_final.csv` | `report_ablation.py` → `ns3_summary_ablation.md`; overhead: `docs/18_overhead_and_complexity.md` |
@@ -39,6 +40,6 @@
 - Evaluation: 0–9; extended to 0–19 for the headline comparisons. Fresh: 200–209.
 - Learning curves and heavy failures: 0–19.
 
-**Platforms:** the sections up to VI-K were run on Linux; VI-L and VI-M on macOS.
+**Platforms:** every section was run on Linux (GCC, libstdc++). Sections VI-L and VI-M were first run on macOS (Clang, libc++); those runs are kept in `results/macos/`. To report them, pass the macOS CSV to the reports that take a file name (`report_eval_suppress.py`, `report_suppress.py`, `report_mixture.py`, `report_retry.py`, `report_conditional.py`), and set `LAQR_RESULTS=<repo>/ns3_port/results/macos` for the others (`report_ablation.py`, `report_energy_realism.py`, `report_mobility_sparse.py`, `report_learning.py`, `scripts/check_floor_theorem.py`). On Linux, the 1,440 runs without suppression in `ns3_eval_suppress.csv` are bit-identical to the matching rows of `ns3_eval_v2.csv`.
 
 The rows for `tab:main` to `tab:final` were compiled from docs 08b–14 and the report scripts' headers. Run them once on a clean machine before the artefact is published.

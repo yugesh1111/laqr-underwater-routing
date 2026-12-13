@@ -16,8 +16,8 @@ import math
 import statistics as st
 from pathlib import Path
 
-R = Path(os.environ.get("LAQR_RESULTS", Path(__file__).resolve().parent / "results"))  # LAQR_RESULTS=results/linux reads the Linux reruns
-PLAT = "Linux" if "linux" in R.parts else "macOS"
+R = Path(os.environ.get("LAQR_RESULTS", Path(__file__).resolve().parent / "results"))  # LAQR_RESULTS=results/macos reads the earlier macOS runs
+PLAT = "macOS" if "macos" in R.parts else "Linux"
 rows = [r for r in csv.DictReader(open(R / "ns3_learning.csv")) if r["pdr"] and r["curve"]]
 NAMES = {"qlfr": "QLFR", "qlfr_r": "QLFR+R", "qlfr_h2r": "QLFR-SR", "qlar": "QLAR", "laqr_e": "LAQR-E", "laqr_e_s": "LAQR-E + suppression"}
 EVENTS = ["none", "kill10", "killsink"]
@@ -56,7 +56,21 @@ def ci(x):
 out = ["# Learning curves and reaction to change", "",
        "300 nodes, 5 sources, 3 m/s, ALOHA, Rician K = 9, 50 rounds of 20 s, seeds 0–19 (100 packets per round per point). "
        "Events at round 25: 10% of non-source sensors fail (kill10), or one surface sink fails (killsink).", ""]
-out += ["## Cold start (no event)", "", "| Protocol | Settled delivery (rounds 15–24) | Round reaching 97% of it | Delivery, rounds 0–4 |", "|---|---|---|---|"]
+def smooth5(c):
+    return [nanmean(c[max(0, i - 2):i + 3]) for i in range(len(c))]
+
+
+def ahead_from(v):
+    """First round from which v's 5-round centred mean stays above both QLFR+R and QLFR-SR in every later round."""
+    c, bs = smooth5(avg("none", v)), [smooth5(avg("none", b)) for b in ("qlfr_r", "qlfr_h2r")]
+    if not c or not all(bs):
+        return None
+    return next((r0 for r0 in range(len(c)) if all(c[r] > max(b[r] for b in bs) for r in range(r0, len(c)))), None)
+
+
+out += ["## Cold start (no event)", "",
+        "Ahead from: first round from which the 5-round centred mean stays above both QLFR+R and QLFR-SR in every later round (0–49).", "",
+        "| Protocol | Settled delivery (rounds 15–24) | Round reaching 97% of it | Delivery, rounds 0–4 | Ahead from |", "|---|---|---|---|---|"]
 for v in NAMES:
     c = avg("none", v)
     if not c:
@@ -64,7 +78,8 @@ for v in NAMES:
     settled = nanmean(c[15:25])
     s = smooth(c)
     conv = next((i for i, x in enumerate(s) if x >= 0.97 * settled), None)
-    out.append(f"| {NAMES[v]} | {settled:.3f} | {conv} | {nanmean(c[0:5]):.3f} |")
+    lead = ahead_from(v) if v.startswith("laqr") else "–"
+    out.append(f"| {NAMES[v]} | {settled:.3f} | {conv} | {nanmean(c[0:5]):.3f} | {lead} |")
 out.append("")
 for ev, title in [("kill10", "10% of sensors fail at round 25"), ("killsink", "one sink fails at round 25")]:
     out += [f"## {title}", "", "| Protocol | Before (20–24) | Dip (25–29) | Settled after (40–49) | Recovery round | Loss vs no event, rounds 25–49 (points) |", "|---|---|---|---|---|---|"]

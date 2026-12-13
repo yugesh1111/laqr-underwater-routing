@@ -1,5 +1,7 @@
 # Sparse networks, routing holes and heavy failures (24 Nov 2026; reviewer item 6, and the stronger test planned in doc 20)
 
+> **Linux rerun (13 Dec 2026).** The numbers below are from the first run, on macOS; that data is now in `ns3_port/results/macos/`. The paper uses the Linux rerun of the same scripts (`ns3_port/results/`). On Linux two results change. With a 200 m hole at 100 nodes, LAQR-E is 2.9 points below QLFR-SR (significant; LAQR-E+S is level). After half the sensors fail, LAQR-E is 4.2 points below QLFR-SR (3.5 with suppression, both significant); after 30% of the sensors or 3 sinks fail it stays level. Every protocol loses 11–52 points; LAQR-E stays 18–29 points ahead of QLFR and 24–50 ahead of QLAR. The hole costs 7–15 points at 60–100 nodes.
+
 Raw data: `ns3_port/results/ns3_sparse.csv` (840 runs, `run_sparse.sh`). Tables: `ns3_port/results/ns3_summary_sparse.md` (`report_mobility_sparse.py`).
 
 ## Setup

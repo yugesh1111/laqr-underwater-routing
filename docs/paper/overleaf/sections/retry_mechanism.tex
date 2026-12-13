@@ -1,11 +1,11 @@
 \subsection{Why the retransmission carries the gain, and suppressing spurious retries}\label{sec:retry}
-Against QLFR-SR, which copies LAQR-E's beacon saving and retransmission, LAQR-E's margin is much smaller than against QLFR (Table~\ref{tab:final}). Most of the delivery gain under load therefore comes from the single retransmission rather than from per-hop sizing. This subsection measures why, and uses the measurement to remove an energy cost. Parts A and B are diagnostics on development seeds (101--110), read from ns-3 ground truth with counters that draw no random numbers and change no protocol decision: on all 13 regression configurations the output is identical to that of the binary without them. Part C is a frozen evaluation on the evaluation, fresh and $K=5$ seed sets. All runs in this subsection were produced on one platform (macOS, libc++), whose standard-library random distributions differ from those of the Linux runs elsewhere in the paper; every comparison here therefore uses baselines re-run on the same platform, and no number is mixed with the tables above.
+Against QLFR-SR, which copies LAQR-E's beacon saving and retransmission, LAQR-E's margin is much smaller than against QLFR (Table~\ref{tab:final}). Most of the delivery gain under load therefore comes from the single retransmission rather than from per-hop sizing. This subsection measures why, and uses the measurement to remove an energy cost. Parts A and B are diagnostics on development seeds (101--110), read from ns-3 ground truth with counters that draw no random numbers and change no protocol decision: on all 13 regression configurations the output is identical to that of the binary without them. Part C is a frozen evaluation on the evaluation, fresh and $K=5$ seed sets. All runs come from the same Linux build as the rest of the paper; in Part C, the 1{,}440 runs without suppression are bit-identical to the corresponding runs of the final evaluation.
 
 \emph{A. Spatial diversity saturates at a common-mode floor.} For every hop of LAQR-CB ($\rho=0.999$, 300 nodes, ALOHA) we record whether any listed candidate decoded the packet, bucketed by list length $L$. Independent losses predict that failure falls geometrically with $L$. Instead it levels off (Table~\ref{tab:floor}). A one-parameter mixture,
 \begin{equation}
 P(\text{hop fails}) = \pi + (1-\pi)\prod_{j=1}^{L}\bigl(1-p_j\bigr), \label{eq:mix}
 \end{equation}
-in which $\pi$ is the probability that a single interference event corrupts the copy at every candidate, fitted on seeds 101--105 with the true per-link reception rates, predicts the held-out seeds 106--110 within 0.02--0.03 for $L\ge3$, where the independent prediction is off by up to a factor of twelve. The floor grows with load: $\pi=0$, 0.023, 0.084 and 0.130 for 1, 2, 5 and 10 sources. Correlated and bursty receptions are well documented in terrestrial networks~\cite{srinivasan2010kappa,srinivasan2008beta,wang2014linkcorrelation}; to our knowledge this is their first measurement in underwater anypath routing. This is the mechanism behind the correlation of Table~\ref{tab:corr} and the limit of Section~\ref{sec:frontier}: above five or six candidates an extra candidate buys almost nothing under load. Two further observations bound what a list rule can do with this. First, with perfect overhearing the rank-attributed records of Theorem~\ref{thm:est} converge, without the independence assumption, to $P(c_r\text{ receives}\mid c_0,\dots,c_{r-1}\text{ failed})$, which lies 0.06--0.20 below the marginal rate under load; but these per-link conditional rates still under-predict hop failure by a factor of 2.0--2.3, because conditioning deepens down the list. Second, $\pi$ cannot be learned online by comparing the observed failure rate with the independent prediction built from the estimates: the estimates are pessimistic enough to hide the floor, and such a learner settles at $\pi\approx0$ (as the exponent of LAQR-CC did in Section~\ref{sec:negative}).
+in which $\pi$ is the probability that a single interference event corrupts the copy at every candidate, fitted on seeds 101--105 with the true per-link reception rates, predicts the held-out seeds 106--110 within 0.02 for $L\ge3$, where the independent prediction is off by up to a factor of twelve. The floor grows with load: $\pi=0$, 0.026, 0.086 and 0.132 for 1, 2, 5 and 10 sources. Correlated and bursty receptions are well documented in terrestrial networks~\cite{srinivasan2010kappa,srinivasan2008beta,wang2014linkcorrelation}; to our knowledge this is their first measurement in underwater anypath routing. This is the mechanism behind the correlation of Table~\ref{tab:corr} and the limit of Section~\ref{sec:frontier}: above five or six candidates an extra candidate buys almost nothing under load. Two further observations bound what a list rule can do with this. First, with perfect overhearing the rank-attributed records of Theorem~\ref{thm:est} converge, without the independence assumption, to $P(c_r\text{ receives}\mid c_0,\dots,c_{r-1}\text{ failed})$, which lies 0.07--0.21 below the marginal rate; but these per-link conditional rates still under-predict hop failure by a factor of 2.0--2.3, because conditioning deepens down the list. Second, $\pi$ cannot be learned online by comparing the observed failure rate with the independent prediction built from the estimates: the estimates are pessimistic enough to hide the floor, and such a learner settles at $\pi\approx0$ (as the exponent of LAQR-CC did in Section~\ref{sec:negative}).
 
 \begin{table}[t]
 \centering
@@ -13,22 +13,22 @@ in which $\pi$ is the probability that a single interference event corrupts the 
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}rccccccc@{}}
 \toprule
- & \multicolumn{3}{c}{5 sources ($\pi=0.084$)} & & \multicolumn{3}{c}{10 sources ($\pi=0.130$)} \\
+ & \multicolumn{3}{c}{5 sources ($\pi=0.086$)} & & \multicolumn{3}{c}{10 sources ($\pi=0.132$)} \\
 \cmidrule{2-4}\cmidrule{6-8}
 $L$ & Observed & Indep. & Mixture & & Observed & Indep. & Mixture \\
 \midrule
-1 & 0.458 & 0.476 & 0.520 & & 0.482 & 0.502 & 0.566 \\
-2 & 0.295 & 0.248 & 0.312 & & 0.345 & 0.274 & 0.368 \\
-3 & 0.219 & 0.127 & 0.201 & & 0.283 & 0.148 & 0.259 \\
-4 & 0.179 & 0.071 & 0.149 & & 0.224 & 0.093 & 0.210 \\
-5 & 0.142 & 0.039 & 0.120 & & 0.183 & 0.053 & 0.176 \\
-6 & 0.123 & 0.022 & 0.105 & & 0.155 & 0.032 & 0.157 \\
-8 & 0.106 & 0.008 & 0.092 & & 0.151 & 0.013 & 0.141 \\
+1 & 0.423 & 0.457 & 0.504 & & 0.491 & 0.498 & 0.564 \\
+2 & 0.268 & 0.234 & 0.300 & & 0.336 & 0.275 & 0.370 \\
+3 & 0.224 & 0.128 & 0.203 & & 0.276 & 0.146 & 0.258 \\
+4 & 0.161 & 0.068 & 0.148 & & 0.221 & 0.093 & 0.212 \\
+5 & 0.138 & 0.039 & 0.121 & & 0.184 & 0.052 & 0.177 \\
+6 & 0.117 & 0.021 & 0.104 & & 0.151 & 0.032 & 0.159 \\
+8 & 0.099 & 0.008 & 0.093 & & 0.141 & 0.013 & 0.143 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\emph{B. A retry is a partly independent second draw.} For every first attempt that \emph{truly} failed (no listed candidate decoded it) and was retried, we record whether the retry truly failed, counting only receivers that had not already decoded the packet. Under load the retry fails 1.25--1.54 times as often as a first attempt with the same list length, so the interference partly persists over the 1--2~s retry delay, and the hop does not fall to $\pi^2$. One retry nevertheless halves hop failure (Table~\ref{tab:retry}), and it breaks through the floor that more candidates cannot: with eight candidates and five sources, the first attempt fails 18\% of the time and its retry 31\%, so both fail 5.6\% of the time, against the 10.6\% floor without retransmission. At light load (1--2 sources) the picture reverses: failures are mostly geometric (no candidate in reach after drift), and a retry to a similar list fails 2--10 times as often as an independent draw would. Spatial and temporal diversity are therefore not interchangeable, which is why LAQR-E's retransmission, and QLFR-SR's copy of it, carry most of the delivery gain under load.
+\emph{B. A retry is a partly independent second draw.} For every first attempt that \emph{truly} failed (no listed candidate decoded it) and was retried, we record whether the retry truly failed, counting only receivers that had not already decoded the packet. Under load the retry fails 1.24--1.52 times as often as a first attempt with the same list length, so the interference partly persists over the 1--2~s retry delay, and the hop does not fall to $\pi^2$. One retry nevertheless halves hop failure (Table~\ref{tab:retry}), and it breaks through the floor that more candidates cannot: with eight candidates and five sources, the first attempt fails 17\% of the time and its retry 29\%, so both fail 4.9\% of the time, against the 9.9\% floor without retransmission. At light load (1--2 sources) the picture reverses: failures are mostly geometric (no candidate in reach after drift), and a retry to a similar list fails 2--13 times as often as an independent draw would. Spatial and temporal diversity are therefore not interchangeable, which is why LAQR-E's retransmission, and QLFR-SR's copy of it, carry most of the delivery gain under load.
 
 \begin{table}[t]
 \centering
@@ -38,10 +38,10 @@ $L$ & Observed & Indep. & Mixture & & Observed & Indep. & Mixture \\
 \toprule
 Protocol & Src. & First & Retry & Indep. & Both & Unneeded \\
 \midrule
-CB+R & 5 & 0.241 & 0.449 & 0.292 & 0.108 & 57\% \\
-CB+R & 10 & 0.324 & 0.504 & 0.364 & 0.163 & 50\% \\
-LAQR-E & 5 & 0.223 & 0.360 & 0.243 & 0.080 & 57\% \\
-LAQR-E & 10 & 0.338 & 0.439 & 0.352 & 0.148 & 47\% \\
+CB+R & 5 & 0.237 & 0.443 & 0.291 & 0.105 & 58\% \\
+CB+R & 10 & 0.320 & 0.502 & 0.359 & 0.161 & 50\% \\
+LAQR-E & 5 & 0.217 & 0.344 & 0.234 & 0.075 & 57\% \\
+LAQR-E & 10 & 0.335 & 0.433 & 0.348 & 0.145 & 47\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -58,11 +58,11 @@ Let $Q=\prod_{c}(1-p_c)$ over the list, $F_1$ the probability that an attempt fa
 \begin{proof}
 (1) The attempt fails if the state is blocked, or if it is clear and every candidate misses; adding a candidate multiplies $Q$ by $1-p_{L+1}$, so $F_1$ falls by $(1-\pi)Q\,p_{L+1}=p_{L+1}(F_1-\pi)$. (2) By stationarity of the state, $P(\text{blocked},\text{clear})=P(\text{clear},\text{blocked})=\pi(1-\kappa)$ and $P(\text{clear},\text{clear})=1-2\pi+\pi\kappa$; given the states, the two attempts fail with probability $1$, $Q$ or $Q^2$, and summing gives $F_2$. (3) Expanding $F_1^2=\pi^2+2\pi(1-\pi)Q+(1-\pi)^2Q^2$ and subtracting it from $F_2$ term by term leaves $\pi(\kappa-\pi)(1-2Q+Q^2)$.
 \end{proof}
-Part (1) is the floor of Table~\ref{tab:floor}: the gain of a candidate is proportional to the distance above $\pi$, so once $F_1$ is near $\pi$ no candidate is worth its cost, and a target $\rho$ is infeasible by list length alone whenever $\pi\ge1-\rho$. Part (2) is why a retry breaks the floor, and part (3) why it fails more often than an independent draw: both follow from one persistence parameter, with no need for the interference to be independent in time. A Monte Carlo check over 200 random configurations agrees to within 3.1 standard errors (\texttt{scripts/check\_floor\_theorem.py}). In ns-3, fitting $\kappa$ on seeds 101--105, with $\pi$ from Table~\ref{tab:floor}, gives $\kappa=0.43$--$0.50$ in all four load and protocol cells (LAQR-CB and LAQR-E, 5 and 10 sources), a stable property of the channel. On seeds 106--110 the fitted model predicts $P(\text{retry fails}\mid\text{first failed})$ per list length with a weighted mean absolute error of 0.03--0.08, against 0.09--0.16 for an independent retry ($\kappa=\pi$) and 0.12--0.18 for fully persistent blocking ($\kappa=1$). It is within 0.02 for $L\ge7$ with LAQR-CB. It under-predicts at $L\le3$ by up to 0.15, where failures are dominated by weak or drifting links that the model, which makes only the shared state persistent, does not represent; and it over-predicts by up to 0.11 at $L=5$--7 with LAQR-E, whose lists are re-ranked between attempts. Under load, the floor after one retry is therefore about $\pi\kappa\approx0.04$ (5 sources) and $0.06$ (10 sources), half the floor without it.
+Part (1) is the floor of Table~\ref{tab:floor}: the gain of a candidate is proportional to the distance above $\pi$, so once $F_1$ is near $\pi$ no candidate is worth its cost, and a target $\rho$ is infeasible by list length alone whenever $\pi\ge1-\rho$. Part (2) is why a retry breaks the floor, and part (3) why it fails more often than an independent draw: both follow from one persistence parameter, with no need for the interference to be independent in time. A Monte Carlo check over 200 random configurations agrees to within 3.1 standard errors (\texttt{scripts/check\_floor\_theorem.py}). In ns-3, fitting $\kappa$ on seeds 101--105, with $\pi$ from Table~\ref{tab:floor}, gives $\kappa=0.38$--$0.48$ in all four load and protocol cells (LAQR-CB and LAQR-E, 5 and 10 sources), a stable property of the channel. On seeds 106--110 the fitted model predicts $P(\text{retry fails}\mid\text{first failed})$ per list length with a weighted mean absolute error of 0.03--0.08, against 0.08--0.15 for an independent retry ($\kappa=\pi$) and 0.12--0.20 for fully persistent blocking ($\kappa=1$). It is within 0.02 for $L\ge7$ with LAQR-CB. It under-predicts at $L\le3$ by up to 0.16, where failures are dominated by weak or drifting links that the model, which makes only the shared state persistent, does not represent; and it over-predicts by up to 0.09 at $L=5$--7 with LAQR-E, whose lists are re-ranked between attempts. Under load, the floor after one retry is therefore about $\pi\kappa\approx0.03$ (5 sources) and $0.06$ (10 sources), less than half the floor without it.
 
-\emph{C. Half the retries are unnecessary; cancelling them is safe.} In 47--74\% of retransmissions (all loads), a listed candidate had in fact decoded the first attempt; the sender simply missed its forward (overhearing rate $q<1$). Each such retry is a duplicate that costs energy and adds collisions for everyone. We therefore cancel a pending retransmission when the sender has overheard a \emph{shallower} node transmit the same packet. Every data header already carries its transmitter's depth, so the rule needs no extra bytes or packets, and it cannot cancel the only copy below the sender: a shallower node sending the packet proves that it has already progressed toward the sinks. Transmissions from deeper nodes, such as the sender's own upstream retrying, are ignored. To leave time for such a transmission to be overheard, the retry decision is deferred by 0.5~s. This setting was chosen on development seeds 101--110, over the 16 scenario rows of the final evaluation, against deciding at the usual retry time and against a 1.0~s deferral (which gained delivery but gave back energy and delay at 100 nodes and at 10 sources), and then frozen.
+\emph{C. Half the retries are unnecessary; cancelling them is safe.} In 47--76\% of retransmissions (all loads), a listed candidate had in fact decoded the first attempt; the sender simply missed its forward (overhearing rate $q<1$). Each such retry is a duplicate that costs energy and adds collisions for everyone. We therefore cancel a pending retransmission when the sender has overheard a \emph{shallower} node transmit the same packet. Every data header already carries its transmitter's depth, so the rule needs no extra bytes or packets, and it cannot cancel the only copy below the sender: a shallower node sending the packet proves that it has already progressed toward the sinks. Transmissions from deeper nodes, such as the sender's own upstream retrying, are ignored. To leave time for such a transmission to be overheard, the retry decision is deferred by 0.5~s. This setting was chosen on development seeds 101--110, over the 16 scenario rows of the final evaluation, against deciding at the usual retry time and against a 1.0~s deferral (which gained delivery but gave back energy and delay at 100 nodes and at 10 sources), and then frozen.
 
-The rule is protocol-agnostic, so the frozen evaluation (2{,}880 runs: the 8 scenarios on evaluation seeds 0--9, fresh seeds 200--209 and $K=5$) runs LAQR-E, QLFR+R and QLFR-SR each with and without it, and Holm-corrects every family of delivery comparisons (Table~\ref{tab:supp}). It never lowers delivery for any protocol, cancels about 37\% of all retries, and lowers LAQR-E's energy in all 24 of its comparisons, by 2--10\%, with up to 1.14$\times$ the first-node lifetime and +4.9$\pm$1.1 points of delivery at 10 sources (fresh seeds). The baselines gain about as much, so the rule is an improvement to implicit-acknowledgement retransmission in general rather than an advantage of LAQR-E: with it on both sides, LAQR-E against QLFR-SR delivers more in 16 of 24 comparisons and less in none, while spending more energy in 11, the same pattern as without it. It must also be given to all protocols or to none: given only to QLFR-SR, it would make LAQR-E lose 4.5--4.6 points at 10 sources.
+The rule is protocol-agnostic, so the frozen evaluation (2{,}880 runs: the 8 scenarios on evaluation seeds 0--9, fresh seeds 200--209 and $K=5$) runs LAQR-E, QLFR+R and QLFR-SR each with and without it, and Holm-corrects every family of delivery comparisons (Table~\ref{tab:supp}). It never lowers delivery for any protocol, cancels about 37\% of all retries, and lowers LAQR-E's energy in all 24 of its comparisons, by 3--10\%, with up to 1.15$\times$ the first-node lifetime and +4.6$\pm$1.9 points of delivery at 10 sources (evaluation seeds). The baselines gain about as much, so the rule is an improvement to implicit-acknowledgement retransmission in general rather than an advantage of LAQR-E: with it on both sides, LAQR-E against QLFR-SR delivers more in 13 of 24 comparisons and less in none, while spending more energy in 10, the same pattern as without it (14 and 10). It must also be given to all protocols or to none: given only to QLFR-SR, it would make LAQR-E lose 3.7--5.1 points at 10 sources.
 
 \begin{table}[t]
 \centering
@@ -72,13 +72,13 @@ The rule is protocol-agnostic, so the frozen evaluation (2{,}880 runs: the 8 sce
 \toprule
 Comparison & PDR & Energy & Energy ratio \\
 \midrule
-LAQR-E & 2 / 0 & 24 / 0 & 0.90--0.98 \\
-QLFR+R & 4 / 0 & 18 / 0 & 0.87--1.00 \\
-QLFR-SR & 4 / 0 & 21 / 0 & 0.86--0.98 \\
+LAQR-E & 4 / 0 & 24 / 0 & 0.90--0.97 \\
+QLFR+R & 3 / 0 & 16 / 0 & 0.89--1.01 \\
+QLFR-SR & 3 / 0 & 21 / 0 & 0.89--1.00 \\
 \midrule
-Neither has it & 17 / 0 & 6 / 11 & -- \\
-Both have it & 16 / 0 & 8 / 11 & -- \\
-Only QLFR-SR has it & 15 / 2 & 2 / 17 & -- \\
+Neither has it & 14 / 0 & 7 / 10 & -- \\
+Both have it & 13 / 0 & 10 / 10 & -- \\
+Only QLFR-SR has it & 14 / 3 & 2 / 17 & -- \\
 \bottomrule
 \end{tabular}
 \end{table}

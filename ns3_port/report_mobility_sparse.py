@@ -12,8 +12,8 @@ import math
 import statistics as st
 from pathlib import Path
 
-R = Path(os.environ.get("LAQR_RESULTS", Path(__file__).resolve().parent / "results"))  # LAQR_RESULTS=results/linux reads the Linux reruns
-PLAT = "Linux" if "linux" in R.parts else "macOS"
+R = Path(os.environ.get("LAQR_RESULTS", Path(__file__).resolve().parent / "results"))  # LAQR_RESULTS=results/macos reads the earlier macOS runs
+PLAT = "macOS" if "macos" in R.parts else "Linux"
 NAMES = {"qlfr": "QLFR", "qlfr_r": "QLFR+R", "qlfr_h2r": "QLFR-SR", "qlar": "QLAR", "laqr_e": "LAQR-E", "laqr_e_s": "LAQR-E + supp."}
 TT = {9: 2.262, 19: 2.093}
 

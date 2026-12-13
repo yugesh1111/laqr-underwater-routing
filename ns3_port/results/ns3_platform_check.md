@@ -1,6 +1,6 @@
 # Cross-platform reproduction check (Linux/GCC vs macOS/Clang)
 
-Linux rows: `ns3_eval_v2.csv` (the paper's final evaluation). macOS rows: the variants without suppression in `ns3_eval_suppress.csv`. Same scenarios, seeds, settings and randomised ACK timeout; the standard libraries draw different random numbers, so runs differ individually.
+Linux rows: `ns3_eval_v2.csv` (the paper's final evaluation). macOS rows: the variants without suppression in `macos/ns3_eval_suppress.csv`. Same scenarios, seeds, settings and randomised ACK timeout; the standard libraries draw different random numbers, so runs differ individually.
 
 ## 1. Mean delivery (PDR) and energy, both platforms
 

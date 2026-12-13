@@ -1,5 +1,7 @@
 # Conditional-estimator test (23 Nov 2026)
 
+> **Linux rerun (13 Dec 2026).** The numbers below are from the first run, on macOS; that data is now in `ns3_port/results/macos/`. The paper uses the Linux rerun of the same scripts (`ns3_port/results/`). On Linux: common-mode floor π = 0, 0.026, 0.086, 0.132 for 1/2/5/10 sources; 47–76% of retries unneeded; a retry under load fails 1.24–1.52× as often as an independent attempt. Conditional table: `python3 ns3_port/report_conditional.py` (marginal − conditional gap 0.07–0.21; observed/conditional still 2.0–2.3 for CA under load). Frozen suppression evaluation: suppression never lowers delivery (LAQR-E 4/0, QLFR+R 3/0, QLFR-SR 3/0), LAQR-E's energy falls in 24/24 comparisons (0.90–0.97×); LAQR-E vs QLFR-SR is 14/0 without it, 13/0 with it on both sides, 14/3 if only QLFR-SR has it.
+
 Raw data: `ns3_port/results/ns3_conditional_dev.csv` (`ns3_port/run_conditional.sh`). Development seeds 101–105 only; no evaluation seed was used and nothing was tuned.
 
 ## Question

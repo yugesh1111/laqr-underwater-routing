@@ -3,7 +3,7 @@
 Usage: python3 report_platform.py   (writes results/ns3_platform_check.md)
 
 The paper's final evaluation (results/ns3_eval_v2.csv) was run on Linux (GCC, libstdc++). The retry-suppression
-evaluation (results/ns3_eval_suppress.csv) re-ran LAQR-E, QLFR+R and QLFR-SR without suppression on macOS
+evaluation (now results/macos/ns3_eval_suppress.csv) re-ran LAQR-E, QLFR+R and QLFR-SR without suppression on macOS
 (Clang, libc++) with the same scenarios, seeds and settings. The two standard libraries draw different random
 numbers from the same seed, so individual runs differ; the question is whether the conclusions do.
 
@@ -35,7 +35,7 @@ def load(path):
     return [r for r in csv.DictReader(open(path)) if r["pdr"] and r["variant"] in VARS and r["seedset"] in SETS]
 
 
-mac = load(R / "ns3_eval_suppress.csv")
+mac = load(R / "macos" / "ns3_eval_suppress.csv")
 lin = load(R / "ns3_eval_v2.csv")
 
 
@@ -71,7 +71,7 @@ def mean_of(rows, ss, pred, v, k):
 
 out = ["# Cross-platform reproduction check (Linux/GCC vs macOS/Clang)", "",
        "Linux rows: `ns3_eval_v2.csv` (the paper's final evaluation). macOS rows: the variants without suppression in "
-       "`ns3_eval_suppress.csv`. Same scenarios, seeds, settings and randomised ACK timeout; the standard libraries "
+       "`macos/ns3_eval_suppress.csv`. Same scenarios, seeds, settings and randomised ACK timeout; the standard libraries "
        "draw different random numbers, so runs differ individually.", ""]
 
 # (1) absolute means

@@ -1,5 +1,7 @@
 # Ocean-current mobility (24 Nov 2026; reviewer item 5)
 
+> **Linux rerun (13 Dec 2026).** The numbers below are from the first run, on macOS; that data is now in `ns3_port/results/macos/`. The paper uses the Linux rerun of the same scripts (`ns3_port/results/`). On Linux: LAQR-E leads QLFR-SR by 3.3–6.0 points at 300 nodes in every mobility model (all significant) and is within 1.4 points (not significant) at 100 nodes; QLAR trails LAQR-E by 20–51 points.
+
 Raw data: `ns3_port/results/ns3_mobility.csv` (720 runs, `run_mobility.sh`). Tables: `ns3_port/results/ns3_summary_mobility.md` (`report_mobility_sparse.py`).
 
 ## Question

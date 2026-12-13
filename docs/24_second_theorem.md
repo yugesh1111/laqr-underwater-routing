@@ -1,5 +1,7 @@
 # Theorem 2: loss floor and partial time diversity (24 Nov 2026; reviewer item 7)
 
+> **Linux rerun (13 Dec 2026).** The numbers below are from the first run, on macOS; that data is now in `ns3_port/results/macos/`. The paper uses the Linux rerun of the same scripts (`ns3_port/results/`). On Linux (π = 0.086 and 0.132): κ = 0.38–0.48; held-out weighted error 0.03–0.08 against 0.08–0.15 (independent retry) and 0.12–0.20 (persistent); within 0.02 for L ≥ 7 with LAQR-CB; under-predicts by up to 0.16 at L ≤ 3 and over-predicts by up to 0.09 at L = 5–7 with LAQR-E; floor after one retry about 0.03 (5 sources) and 0.06 (10 sources). `scripts/check_floor_theorem.py` now prints the per-L residuals.
+
 Check: `scripts/check_floor_theorem.py` (Monte Carlo + ns-3 held-out test). Paper: Sec. L (`docs/paper/overleaf/sections/retry_mechanism.tex`), between parts B and C; one sentence added to contribution 6 in the introduction.
 
 ## Why a second theorem

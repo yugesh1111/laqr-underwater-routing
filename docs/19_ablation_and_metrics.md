@@ -1,5 +1,7 @@
 # Ablation of LAQR-E and richer metrics (23 Nov 2026; reviewer items 1 and 8)
 
+> **Linux rerun (13 Dec 2026).** The numbers below are from the first run, on macOS; that data is now in `ns3_port/results/macos/`. The paper uses the Linux rerun of the same scripts (`ns3_port/results/`). On Linux the ablation keeps every conclusion: lists on beacon estimates collapse (0.265), removing the estimator costs 47 points and the retry 31, per-hop lists beat QLFR-SR by 2.9 points (5 of 8 significant) at 0.99× energy, and sparse beacons save about 26% energy. Two differences: the link-survival model is significant in one scenario (−1.0 points, density with simultaneous traffic), and sparse beacons cost 5.4 points at 5 m/s.
+
 Raw data: `ns3_port/results/ns3_ablation_final.csv` (2,240 runs, `run_ablation_final.sh`). Tables: `ns3_port/results/ns3_summary_ablation.md` (`report_ablation.py`).
 
 ## Setup

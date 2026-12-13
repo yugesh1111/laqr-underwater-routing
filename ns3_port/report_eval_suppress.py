@@ -158,7 +158,7 @@ def table(items, title, out):
 def main():
     out = ["# Frozen evaluation: spurious-retry suppression (--retxSuppress=2 --suppressWait=0.5)", "",
            "Setting frozen on development seeds 101–110. All rows from one binary on one platform "
-           f"({'Linux, libstdc++' if 'linux' in path.parts else 'macOS, libc++'}). "
+           f"({'macOS, libc++' if 'macos' in path.parts else 'Linux, libstdc++'}). "
            "Ratios are ours / against; mean ± 95% CI over 10 paired seeds.", ""]
     retries = []
     for v in ["laqr_e", "qlfr_r", "qlfr_h2r"]:

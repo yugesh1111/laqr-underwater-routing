@@ -17,6 +17,7 @@ P(retry fails | first truly failed)); the fitted model then predicts P(retry fai
 106-110, compared with the independent-retry model (kappa = pi) and the fully persistent one (kappa = 1).
 """
 import csv
+import os
 from pathlib import Path
 
 import numpy as np
@@ -47,9 +48,11 @@ for trial in range(200):
 print(f"Part A: 200 configurations, worst deviation {worst:.2f} standard errors -> {'PASS' if worst < 4.5 else 'FAIL'}")
 
 # ---------- Part B ----------
-R = Path(__file__).resolve().parents[1] / "ns3_port" / "results" / "ns3_retry_dev.csv"
+D = Path(os.environ.get("LAQR_RESULTS", Path(__file__).resolve().parents[1] / "ns3_port" / "results"))
+R = D / "ns3_retry_dev.csv"
 rows = list(csv.DictReader(open(R)))
-PI = {"5": 0.084, "10": 0.130}
+# pi: the mixture fit of ns3_port/report_mixture.py on seeds 101-105 of the same platform's ns3_mixture_dev.csv
+PI = {"5": 0.084, "10": 0.130} if "macos" in D.parts else {"5": 0.086, "10": 0.132}
 
 
 def bins(cfg, src, seeds):
@@ -68,6 +71,7 @@ def cond(pi, kappa, F1):
 
 print("\nPart B: P(retry fails | first truly failed), held-out seeds 106-110, weighted mean absolute error")
 print("config sources | pi | fitted kappa (101-105) | fitted model | independent (kappa = pi) | persistent (kappa = 1) | observed overall")
+per_l = []
 for cfg in ("cb", "e"):
     for src in ("5", "10"):
         pi = PI[src]
@@ -84,3 +88,10 @@ for cfg in ("cb", "e"):
         k = grid[int(np.argmin([err(dev, g) for g in grid]))]
         obs = ev[:, 3].sum() / ev[:, 2].sum()
         print(f"{cfg:>2} {src:>2} | {pi:.3f} | {k:.2f} | {err(ev, k):.3f} | {err(ev, pi):.3f} | {err(ev, 1.0):.3f} | {obs:.3f}")
+        m = (ev[:, 0] > 30) & (ev[:, 2] > 10)
+        L = np.arange(1, 9)[m]
+        res = cond(pi, k, np.clip(ev[m, 1] / ev[m, 0], pi + 1e-6, 1)) - ev[m, 3] / ev[m, 2]
+        per_l.append((cfg, src, " ".join(f"L{l}:{r:+.2f}" for l, r in zip(L, res))))
+print("\nFitted model minus observed, per list length (held-out seeds 106-110):")
+for cfg, src, txt in per_l:
+    print(f"{cfg:>2} {src:>2} | {txt}")

@@ -1,5 +1,7 @@
 # Learning curves and reaction to change (23 Nov 2026; reviewer item 3)
 
+> **Linux rerun (13 Dec 2026).** The numbers below are from the first run, on macOS; that data is now in `ns3_port/results/macos/`. The paper uses the Linux rerun of the same scripts (`ns3_port/results/`). On Linux: LAQR-E settles at 0.939 (round 10), LAQR-E+S at 0.959 (round 15); in rounds 0–4 LAQR-E delivers 0.82 against 0.79–0.85 for QLFR-SR and QLFR+R. With an explicit rule (5-round centred mean above both QLFR+R and QLFR-SR in every later round, now in `report_learning.py`), LAQR-E leads for good from round 21 and LAQR-E+S from round 14. The "round 15 (11 with suppression)" stated below could not be reproduced from the stored curves; the same rule gives 14 and 12 on the macOS data.
+
 Raw data: `ns3_port/results/ns3_learning.csv` (360 runs, `run_learning.sh`). Tables: `ns3_port/results/ns3_summary_learning.md`. Seed-averaged curves: `ns3_port/results/ns3_learning_curves.csv` (`report_learning.py`).
 
 ## Setup

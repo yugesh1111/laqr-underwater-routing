@@ -38,11 +38,10 @@
 ## Checked on 24 Nov 2026
 
 - The paper compiles with no errors, no undefined references and no overfull boxes. Abstract: 250 words.
-- Every number in Sections VI-L and VI-M was checked against the result files: `ns3_summary_*.md` and docs 18–24.
+- Every number in Sections VI-L and VI-M was checked against the Linux result files: `ns3_summary_*.md`, `report_mixture.py`, `report_retry.py`, `report_conditional.py` and `scripts/check_floor_theorem.py`.
 - Both theorems have reproducible checks: `scripts/check_estimator_theorem.py` and `scripts/check_floor_theorem.py` (both PASS).
 - 75/75 cited DOIs resolved on 23 Nov (`docs/literature_survey/link_check_2026-11-23.md`). The two references added today (Caruso et al. 2008, and the EvoLogics S2CM-HS product sheet) were checked against Crossref and the sheet itself.
 
 ## Still open, not blocking
 
 - **Retry suppression as default:** with realistic packets, LAQR-E's lead over QLFR-SR depends on it (Sec. VI-M D). The paper presents it as an option that a deployment should enable. Making LAQR-E+S *the* protocol would mean re-running the main tables with it; decide before acceptance, not before submission.
-- **Two platforms:** Sections VI-L and VI-M were run on macOS, the rest on Linux. The paper says so, and conclusions reproduce across the two (`ns3_port/results/ns3_platform_check.md`).

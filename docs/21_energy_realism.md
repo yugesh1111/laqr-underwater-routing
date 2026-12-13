@@ -1,5 +1,7 @@
 # Realistic modem energy and payload (23 Nov 2026; reviewer item 4)
 
+> **Linux rerun (13 Dec 2026).** The numbers below are from the first run, on macOS; that data is now in `ns3_port/results/macos/`. The paper uses the Linux rerun of the same scripts (`ns3_port/results/`). On Linux: against QLFR the ranking holds in every profile (+11 to +19 points, 0.76–0.89× energy per delivered packet). Against QLFR-SR with 64-byte payloads, plain LAQR-E's lead is under one point (always-awake receiver: 1 scenario higher, 1 lower), and LAQR-E+S keeps +3.4 to +3.6 points at 0.86–0.96×. Idle listening is still about 96% of the energy with an always-on receiver.
+
 Raw data: `ns3_port/results/ns3_energy_realism.csv` (2,400 runs, `run_energy_realism.sh`). Tables: `ns3_port/results/ns3_summary_energy_realism.md` (`report_energy_realism.py`). The paper-model reference rows are the ablation runs (`ns3_ablation_final.csv`), with the same seeds, scenarios and platform.
 
 ## Question
