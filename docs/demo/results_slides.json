@@ -24,6 +24,15 @@
  },
  {
   "card": [
+   "Same result in a second simulator",
+   "A separate simulator written from scratch in C++, not ns-3: its own PHY, fading, ALOHA queue and energy model.",
+   "Seeds 0–9, 6 cases: LAQR-E + notices delivers more than QLFR in 6 of 6 (+5.0 to +23.9 points) and than QLFR + retry in 6 of 6 (+4.4 to +8.3), Holm-corrected.",
+   "Energy 0.62–1.04× QLFR and 0.56–0.74× QLFR + retry. ns-3 gave 0.65–1.07× and 0.59–0.73×."
+  ],
+  "secs": 9
+ },
+ {
+  "card": [
    "How much power the notice needs",
    "Sink notice at the sensors' own level (+0 dB): no effect in any of 16 cases.",
    "+6 dB: more delivery in 6 of 16 cases, 46% of the full gain.",
