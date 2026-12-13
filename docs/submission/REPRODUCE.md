@@ -29,6 +29,7 @@
 | Theorem 2 check | Monte Carlo + held-out ns-3 test | — | `ns3_retry_dev.csv` | `scripts/check_floor_theorem.py` |
 | Validation (54 checks) | ns-3 physics against first principles | — | `ns3_validation_raw.csv` | `validate_ns3.py` → `ns3_validation.md` |
 | 20-seed headline (journal `tab:main`) | LAQR-E+N against every baseline, seeds 0–19, Holm over 16 cases | `run_eval_st.sh` (`SET=ext`, `SET=ext2026`; seeds 0–9 are the stored runs) | `ns3_eval_ext.csv`, `ns3_eval_ext2026.csv` + stored seed 0–9 files | `report_headline20.py` → `ns3_summary_headline20.md`; `docs/paper/journal/make_tables.py` → `sections/tab_main.tex` |
+| Equal energy, 20 seeds (`fig:noticefront`) | LAQR-E+N against the hull of 24 QLFR configurations, seeds 0–19 | `run_notice_frontier_eval.sh` (`OUT=results/ns3_notice_frontier_ext.csv SEEDS="10 19" QLFR_NOTICE=0`) | `ns3_notice_frontier_eval.csv`, `ns3_notice_frontier_ext.csv`, `ns3_eval_ext.csv` | `report_notice_frontier.py eval20` → `ns3_notice_frontier_eval20.md`; `make_figures.py notice_frontier` |
 | Second simulator (journal step 10) | Key comparison in an independent simulator | `second_sim/run.sh` | `second_sim/results/sim2_eval.csv` | `second_sim/report.py` → `second_sim/results/sim2_summary_eval.md` |
 
 **Seeds:**
