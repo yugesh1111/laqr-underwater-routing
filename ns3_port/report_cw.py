@@ -1,6 +1,6 @@
 """Delivery notices under carrier sensing (journal plan, step 8): the held-out grid with UanMacCw.
 
-results/ns3_eval_cw.csv (run_eval_st.sh SET=cw): the frozen configurations of the ALOHA evaluation, unchanged, with
+results/ns3_eval_notice_cw.csv (run_eval_st.sh SET=cw): the frozen configurations of the ALOHA evaluation, unchanged, with
 the ns-3 UanMacCw MAC (carrier sense, contention-window backoff, one-packet buffer). Under this MAC a notice can wait
 in the buffer; the simulator keeps it at +12 dB until its transmission starts. Seeds 0-9, 8 scenarios, K = 9 and no
 fading: 16 cases per comparison, each comparison one Holm family. Energy is sensor energy.
@@ -17,7 +17,7 @@ PAIRS = [("laqr_e_n", "laqr_e"), ("laqr_pm2_n", "laqr_pm2"), ("laqr_pm2_n", "laq
 
 
 def main():
-    d = pd.read_csv(R / "ns3_eval_cw.csv")[COLS].dropna(subset=["pdr"])
+    d = pd.read_csv(R / "ns3_eval_notice_cw.csv")[COLS].dropna(subset=["pdr"])
     n = d.groupby("variant").size()
     out = ["# Delivery notices under carrier sensing (UanMacCw), held-out seeds 0-9", "",
            "Frozen ALOHA configurations, unchanged; MAC = ns-3 UanMacCw. 8 scenarios × {K = 9, no fading} = 16 cases "

@@ -90,7 +90,7 @@ ext2026)
 cw)
   # delivery notices under carrier sensing (UanMacCw, single-packet MAC buffer): the notice keeps its +12 dB
   # level while it waits in the buffer (laqr-sim.cc TxStarted). Same frozen configurations, no retuning.
-  OUT=$R/ns3_eval_cw.csv
+  OUT=$R/ns3_eval_notice_cw.csv  # ns3_eval_cw.csv is the older LAQR-vs-QLFR CW check (regression_test.sh)
   NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
   CW="--mac=cw --maxAttempts=400"
   QB="--protocol=qlfr --pdrTh=0.90"
