@@ -1,6 +1,6 @@
 # Frozen evaluation: spurious-retry suppression (--retxSuppress=2 --suppressWait=0.5)
 
-Setting frozen on development seeds 101–110. All rows from one binary on one platform (macOS, libc++). Ratios are ours / against; mean ± 95% CI over 10 paired seeds.
+Setting frozen on development seeds 101–110. All rows from one binary on one platform (Linux, libstdc++). Ratios are ours / against; mean ± 95% CI over 10 paired seeds.
 
 | Protocol | Retries sent, without | with suppression | Ratio | Retries cancelled |
 |---|---|---|---|---|
