@@ -63,7 +63,7 @@ LAQR-E vs QLFR+R & $+$5.0--8.0 & $+$3.6--5.7 & $+$0.1--2.5 \\
 \end{table}
 
 \subsection{Carrier-sensing MAC}\label{sec:cw}
-\pend{UanMacCw results (journal step 8): LAQR-E+N against LAQR-E and the QLFR family under carrier sensing, held-out seeds 0--9, 16 cases.}
+The results above use ALOHA. We reran the frozen configurations of all seven protocols, unchanged, with ns-3's \texttt{UanMacCw}: carrier sense, contention-window backoff and a one-packet buffer, in which a waiting notice keeps its $+12$~dB level. On held-out seeds 0--9, in all 8 scenarios and both channels (2240 runs), LAQR-E+N delivers more than QLFR, QLFR+R and QLFR-SR in 15, 15 and 16 of the 16 cases after Holm correction and less in none, at 0.60--1.02$\times$, 0.57--0.73$\times$ and 0.71--0.93$\times$ their sensor energy. The one case without a significant difference to QLFR and QLFR+R is one source without fading ($+0.8$ and $+0.6$ points). LAQR-E+M2+N delivers more than QLFR+R and QLFR-SR in 15 cases each and less in none. Against LAQR-E, the notice delivers more in 7 cases and less in none (11 with ALOHA on the same seeds), cuts data transmissions per packet by 39--63\%, and uses 0.68--0.95$\times$ the energy. Carrier sensing thus makes the notice's delivery gain over LAQR-E significant in fewer cases, but leaves its energy saving and the ranking against QLFR unchanged.
 
 \subsection{Larger networks and more sinks}\label{sec:scale}
 \pend{Scale results (journal step 11): 1000 nodes in a 750~m cube with 11 sinks; 300 nodes with 1, 3 and 10 sinks.}
