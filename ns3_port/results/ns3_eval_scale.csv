@@ -1,0 +1,4 @@
+seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails,gen,fwdNodes,retxTx,retrySuppressed,gatedOut,gateReleased,gateCleared,delayP90
+kmeas9_eval,scale,n1000_a750,laqr_pm2_n,5,laqr,1000,0,3,0.984,4.28874,9775.26,59655.3,73.828,25275,35,250,11479,7172,1361,0,0,0,7.33789
+kmeas9_eval,scale,n1000_a750,laqr_e_n,5,laqr,1000,0,3,0.928,4.43757,10353.8,56748.1,87.132,25275,31,250,15714,6337,0,0,0,0,7.34539
+kmeas9_eval,scale,n1000_a750,laqr_e,5,laqr,1000,0,3,0.912,5.04754,11255,48666.7,124.792,25275,47,250,22787,9101,0,0,0,0,8.49594
