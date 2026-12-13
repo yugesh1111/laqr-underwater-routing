@@ -2,7 +2,7 @@
 
 | Video | Length | What it shows |
 |---|---|---|
-| [`laqr_demo.mp4`](laqr_demo.mp4) | 3 min | The full walk-through: fresh clone of the public repository → build → regression test → the three protocols run → replay of those runs → results |
+| [`laqr_demo.mp4`](laqr_demo.mp4) | 3 min 36 s | The full walk-through: fresh clone of the public repository → build → regression test → the three protocols run → replay of those runs → results |
 | [`laqr_simulation.mp4`](laqr_simulation.mp4) | 85 s | The replay part alone: QLFR, LAQR-E and LAQR-E + delivery notices on the same network, transmission by transmission |
 
 Both are 1280×720.
@@ -46,7 +46,7 @@ node ns3_port/gui/render_video.js /tmp/frames && ffmpeg -framerate 30 -i /tmp/fr
 ```
 
 ```bash
-ffmpeg -i /tmp/intro.mp4 -i /tmp/sim.mp4 -i /tmp/results.mp4 -filter_complex "[0:v][1:v][2:v]concat=n=3:v=1:a=0,scale=1280:720,format=yuv420p[v]" -map "[v]" -c:v libx264 -crf 26 docs/demo/laqr_demo.mp4
+ffmpeg -i /tmp/intro.mp4 -i /tmp/sim.mp4 -i /tmp/results.mp4 -filter_complex "[0:v]scale=1280:720,setsar=1,fps=30[a];[1:v]scale=1280:720,setsar=1,fps=30[b];[2:v]scale=1280:720,setsar=1,fps=30[c];[a][b][c]concat=n=3:v=1:a=0,format=yuv420p[v]" -map "[v]" -c:v libx264 -crf 26 docs/demo/laqr_demo.mp4
 ```
 
 ## Older material
