@@ -6,6 +6,7 @@ each scenario's densities, mean over the 8 scenarios, with the number of scenari
 (delivery: Holm within the profile; ratios: 95% CI excludes 1).
 """
 import csv
+import os
 import math
 import statistics as st
 from pathlib import Path
@@ -13,7 +14,8 @@ import importlib.util
 import sys
 
 HERE = Path(__file__).resolve().parent
-R = HERE / "results"
+R = Path(os.environ.get("LAQR_RESULTS", HERE / "results"))  # LAQR_RESULTS=results/linux reads the Linux reruns
+PLAT = "Linux" if "linux" in R.parts else "macOS"
 spec = importlib.util.spec_from_file_location("res", HERE / "report_eval_suppress.py")
 res = importlib.util.module_from_spec(spec)
 sys.argv = [sys.argv[0], str(R / "ns3_eval_suppress.csv")]
@@ -51,7 +53,7 @@ def ci(x):
 
 
 out = ["# Realistic modem energy and payload: does the ranking hold?", "",
-       "K = 9, seeds 0–9, 8 scenarios, macOS. Power: EvoLogics S2CM-HS product information (Dec 2016). Ratios are LAQR-E / baseline.", ""]
+       f"K = 9, seeds 0–9, 8 scenarios, {PLAT}. Power: EvoLogics S2CM-HS product information (Dec 2016). Ratios are LAQR-E / baseline.", ""]
 for pr, title in PROFILES:
     items = []
     for lab, pred in res.SCEN:

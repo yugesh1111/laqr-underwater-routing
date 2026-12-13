@@ -7,11 +7,13 @@ LAQR-E (and LAQR-E + suppression) minus each baseline, paired by seed, mean +/- 
 excludes 0 (delivery) or 1 (ratios). Failure events: loss = event minus no event over rounds 25-49, paired by seed.
 """
 import csv
+import os
 import math
 import statistics as st
 from pathlib import Path
 
-R = Path(__file__).resolve().parent / "results"
+R = Path(os.environ.get("LAQR_RESULTS", Path(__file__).resolve().parent / "results"))  # LAQR_RESULTS=results/linux reads the Linux reruns
+PLAT = "Linux" if "linux" in R.parts else "macOS"
 NAMES = {"qlfr": "QLFR", "qlfr_r": "QLFR+R", "qlfr_h2r": "QLFR-SR", "qlar": "QLAR", "laqr_e": "LAQR-E", "laqr_e_s": "LAQR-E + supp."}
 TT = {9: 2.262, 19: 2.093}
 

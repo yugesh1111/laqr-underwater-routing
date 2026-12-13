@@ -6,6 +6,7 @@ Per seed, metrics are averaged over each scenario's densities (as in report_er.p
 by seed; mean +/- 95% CI (t, 9 d.o.f.). Delivery verdicts: two-sided paired t-test, Holm-corrected within each table.
 """
 import csv
+import os
 import math
 import statistics as st
 from pathlib import Path
@@ -13,7 +14,8 @@ import importlib.util
 import sys
 
 HERE = Path(__file__).resolve().parent
-R = HERE / "results"
+R = Path(os.environ.get("LAQR_RESULTS", HERE / "results"))  # LAQR_RESULTS=results/linux reads the Linux reruns
+PLAT = "Linux" if "linux" in R.parts else "macOS"
 spec = importlib.util.spec_from_file_location("res", HERE / "report_eval_suppress.py")
 res = importlib.util.module_from_spec(spec)
 sys.argv = [sys.argv[0], str(R / "ns3_eval_suppress.csv")]
@@ -106,7 +108,7 @@ def summarise(items, pairs, title, out):
 
 def main():
     out = ["# Ablation of LAQR-E at the measured fading level (Rician K = 9)", "",
-           "Evaluation seeds 0–9, 8 scenarios, ALOHA, macOS build (all variants on one platform). Ratios are the later step / the earlier "
+           f"Evaluation seeds 0–9, 8 scenarios, ALOHA, {PLAT} build (all variants on one platform). Ratios are the later step / the earlier "
            "(cumulative) or the variant / full LAQR-E (leave-one-out). Bold Δ = significant after Holm.", ""]
     out += ["## Absolute means (all 8 scenarios pooled)", "", "| Variant | PDR | Energy (J) | J per packet | First-node life (s) | Half-node life (s) | Delay p50 (s) | Delay p99 (s) | Energy fairness (Jain) |", "|---|---|---|---|---|---|---|---|---|"]
     for v in NAMES:

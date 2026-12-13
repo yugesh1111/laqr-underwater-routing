@@ -11,11 +11,13 @@ so 100 packets per point). Smoothed = 3-round moving average.
   in delivery over rounds 25-49, per seed, mean +/- 95% CI (t, 19 d.o.f.).
 """
 import csv
+import os
 import math
 import statistics as st
 from pathlib import Path
 
-R = Path(__file__).resolve().parent / "results"
+R = Path(os.environ.get("LAQR_RESULTS", Path(__file__).resolve().parent / "results"))  # LAQR_RESULTS=results/linux reads the Linux reruns
+PLAT = "Linux" if "linux" in R.parts else "macOS"
 rows = [r for r in csv.DictReader(open(R / "ns3_learning.csv")) if r["pdr"] and r["curve"]]
 NAMES = {"qlfr": "QLFR", "qlfr_r": "QLFR+R", "qlfr_h2r": "QLFR-SR", "qlar": "QLAR", "laqr_e": "LAQR-E", "laqr_e_s": "LAQR-E + suppression"}
 EVENTS = ["none", "kill10", "killsink"]
