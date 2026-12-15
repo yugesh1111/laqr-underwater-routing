@@ -7,7 +7,7 @@ The Editor-in-Chief
 
 Dear Editor,
 
-We submit our manuscript, **"Adaptive Forwarder-Set Sizing: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks"**, for consideration as a regular research article.
+We submit our manuscript, **"Rank-Attributed Link Learning and Delivery Notices: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks"**, for consideration as a regular research article.
 
 **The problem.** Q-learning anypath routers for underwater acoustic sensor networks decide how many candidate forwarders to name at each hop, from each candidate's reception probability. We show in ns-3 with real acoustic MAC protocols that the usual estimates, learned from beacons, miss the collisions that data packets suffer. A reliability-targeted router built on them therefore delivers 23–45 percentage points fewer packets than its base protocol.
 

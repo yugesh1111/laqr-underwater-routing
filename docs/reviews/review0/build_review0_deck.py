@@ -47,7 +47,7 @@ GREY = RGBColor(0x59, 0x59, 0x59)
 BLACK = RGBColor(0, 0, 0)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
-TITLE = ("Adaptive Forwarder-Set Sizing: Collision-Aware Candidate Sets "
+TITLE = ("Rank-Attributed Link Learning and Delivery Notices: Collision-Aware Candidate Sets "
          "for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks")
 
 # Works the slides may cite: survey id (IEEE entry built from the survey record) or a fixed IEEE string.

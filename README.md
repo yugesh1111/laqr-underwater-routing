@@ -2,7 +2,7 @@
 
 **Authors:** Amritha S ([@Amritha902](https://github.com/Amritha902), 23BEC1368) and Yugeshwaran P (23BEC1404). Guide: Dr. Sivakumar S, SENSE, VIT Chennai. Final-year capstone project (Project-II, 2026–27), being prepared for journal submission.
 
-**Title:** Adaptive Forwarder-Set Sizing: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks
+**Title:** Rank-Attributed Link Learning and Delivery Notices: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks
 
 ## What this project is
 

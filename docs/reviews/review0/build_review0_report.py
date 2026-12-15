@@ -22,7 +22,7 @@ NOTES = os.path.join(ROOT, "docs", "literature_survey", "paper_notes")
 sys.path.insert(0, os.path.join(ROOT, "docs", "literature_survey"))
 from build_survey_xlsx import CLUSTERS, PENDING_CLUSTER  # noqa: E402
 
-TITLE = ("Adaptive Forwarder-Set Sizing: Collision-Aware Candidate Sets "
+TITLE = ("Rank-Attributed Link Learning and Delivery Notices: Collision-Aware Candidate Sets "
          "for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks")
 
 UNI = {
