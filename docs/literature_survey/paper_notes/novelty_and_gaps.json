@@ -56,7 +56,48 @@
     "Correlated and bursty losses are known in terrestrial networks (kappa and beta factors, link-correlation-aware OR); what is new is measuring them in underwater anypath under real MAC collisions, the persistence model for the retry, and using it to explain why hop-local list sizing saturates"
    ],
    "not_claimed": "Per-hop candidate-set sizing itself."
-  }
+  },
+ {
+  "id": "N4",
+  "name": "Delivery notice from the surface buoys",
+  "verdict": "KEPT (narrowed; SurOpp, TSOR and the 2021 COMST survey still to be read in full)",
+  "claim": [
+   "Measured: 59-71% of all data transmissions in holding-time anypath are copies of packets a buoy already has",
+   "A per-packet acoustic notice from the buoys, sent 12 dB louder, cancels those copies even at nodes that cannot hear the forwarder",
+   "The link estimator treats a notice-silenced hop as unobserved, so N1 stays unbiased",
+   "Held out (16 cases, seeds 0-19, Holm): sensor energy 0.70-0.93x of LAQR-E without it; delivery up in 12, down in none"
+  ],
+  "prior": [
+   ["MORE (SIGCOMM 2007) and ExOR; outside survey", "Terrestrial: a batch acknowledgement from the destination stops the forwarders"],
+   ["Epidemic routing with immunity (MILCOM 2008); outside survey", "Delay-tolerant networks: a 'delivered' record purges buffered copies"],
+   ["SurOpp (WUWNet 2016); outside survey, not yet read in full", "Buoys as a radio-linked receive tier that coordinates forwarding"],
+   ["P31 DBR, P27 HydroCast, VAPR, P01 LQ-T2OR", "Duplicate suppression by overhearing a better-ranked forward; needs forwarders that hear each other"]
+  ],
+  "why_new": [
+   "None of the 62 surveyed papers measures the copies of already-delivered packets or sends a delivery notice down from the buoys",
+   "Uses two underwater facts: the copy flood is slower than sound, and a powered buoy can afford a louder notice"
+  ],
+  "not_claimed": "Cancelling redundant copies in general, and duplicate suppression by overhearing."
+ },
+ {
+  "id": "N5",
+  "name": "Free sonar: node-to-node ranges from the routing echoes",
+  "verdict": "KEPT (new as a mechanism; simulation only)",
+  "claim": [
+   "A listed node forwards after a wait fixed by its rank, so the forward the sender already listens for is a two-way range with a known turnaround",
+   "No extra packet, byte or clock synchronisation; the buoy notice gives ranges to GPS anchors",
+   "Held out, 300 nodes: about 1,666 ranges per run; median range error 1.6 m on measured sea channels"
+  ],
+  "prior": [
+   ["Cheng et al., UPS (IEEE TVT 2008); outside survey", "Positioning from anchor beacons and time differences"],
+   ["Montanari, Campagnaro and Zorzi (Computer Networks 2024); outside survey", "Ranging fields inserted into data packets: still adds bytes and timestamps"],
+   ["Walls and Eustice (WUWNet 2015); outside survey", "One-way ranging with synchronised clocks"]
+  ],
+  "why_new": [
+   "No paper found that reads ranges from the holding-time forwards of DBR-style routing (IEEE, ACM, Elsevier search, Dec 2026; not exhaustive)"
+  ],
+  "not_claimed": "Acoustic ranging and anchor-based positioning in general; positions for moving nodes (not done yet)."
+ }
  ],
  "dropped": [
   {

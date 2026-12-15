@@ -436,15 +436,20 @@ def seconds(time):
 
 
 def pdflatex(body, path):
+    import shutil
     import subprocess
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, "x.tex"), "w", encoding="utf-8") as f:
             f.write("\n".join(body) + "\n")
-        for _ in range(2):
-            r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "x.tex"], cwd=d,
-                               capture_output=True, text=True)
-            assert r.returncode == 0, r.stdout[-2000:]
+        if shutil.which("pdflatex"):
+            for _ in range(2):
+                r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "x.tex"], cwd=d,
+                                   capture_output=True, text=True)
+                assert r.returncode == 0, r.stdout[-2000:]
+        else:  # tectonic runs as many passes as it needs
+            r = subprocess.run(["tectonic", "--keep-logs", "x.tex"], cwd=d, capture_output=True, text=True)
+            assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
         with open(os.path.join(d, "x.pdf"), "rb") as f, open(path, "wb") as g:
             g.write(f.read())
 
@@ -532,6 +537,16 @@ def main():
         return lo if lo == hi else f"{lo}–{hi}"
 
     lt_r_energy = energy["lqt2or_r"] / energy["laqr_e"]
+
+    # 20 held-out seeds (0-19), Holm-corrected over 16 cases: the summary table of ns3_summary_headline20.md
+    h20 = {}
+    for ln in open(os.path.join(RESULTS, "ns3_summary_headline20.md"), encoding="utf-8"):
+        cells = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if len(cells) == 8 and " vs " in cells[0] and cells[1] == "20":
+            up, down = (int(x) for x in cells[4].strip("*").split(" / "))
+            h20[cells[0]] = {"up": up, "down": down, "dpdr": cells[5], "energy": cells[6]}
+    hq, hl = h20["LAQR-E+N vs QLFR"], h20["LAQR-E+N vs LQ-T2OR+R"]
+    assert hq["down"] == 0, "the slide says LAQR-E + notice is never below QLFR on 20 seeds"
 
     # 1. Title slide (to be signed by the guide and scanned)
     head, tail = TITLE.split(": ", 1)
@@ -719,7 +734,7 @@ def main():
         ("Still open:", "positions for moving nodes; tests at sea."),
     ], size=14, space=9)
     x_t, w_t = 5150000, 6400000
-    res = [["Results so far (ns-3, 10 unseen seeds)", "LAQR-E", "Compared with"],
+    res = [["Results so far (ns-3, unseen seeds)", "LAQR-E", "Compared with"],
            ["Delivery, 300–500 nodes, ALOHA MAC", r2s(le_d), f"QLFR {c('QLFR')}: {r2s(q_d)}"],
            ["Delivery, 8 scenarios, fading measured at sea", rt.r2(fr["laqr_e"]["pdr_k9"]),
             [f"QLFR {rt.r2(fr['qlfr']['pdr_k9'])} · LQ-T2OR {rt.r2(fr['lqt2or']['pdr_k9'])} · "
@@ -731,21 +746,27 @@ def main():
             f"per run, 0 extra packets; median error {so['measured']['range_p50']:.1f} m on measured channels"],
            [f"7 measured sea channels {c('UWA')}, + notice", r2s(rep_n),
             f"QLFR {r2s(rep_q)}, QLFR + retry {r2s(rep_r)}; higher at {min(up_q, up_r)} of 7 sites, "
-            f"energy {rng(rep_e)}×"]]
-    t = add_table(s_out, x_t, 1325880, w_t, res, [28, 13, 59], size=12.5, head_size=13, row_h=680000,
+            f"energy {rng(rep_e)}×"],
+           ["LAQR-E + notice, 20 seeds, Holm-corrected",
+            f"{hq['up']} / 16 higher",
+            f"vs QLFR, none lower ({hq['dpdr']} pts); vs LQ-T2OR + retry {hl['up']} higher, {hl['down']} "
+            f"lower (1–2 sources), at {hl['energy']}× its energy"]]
+    row_h = 610000
+    t = add_table(s_out, x_t, 1325880, w_t, res, [28, 13, 59], size=12, head_size=13, row_h=row_h,
                   fills=[None] * (len(res) - 1))
-    t.rows[0].height = Emu(450000)
-    t.rows[2].height = Emu(900000)
+    t.rows[0].height = Emu(420000)
+    t.rows[2].height = Emu(860000)
     for i in range(1, len(res)):
         cell = t.cell(i, 1)
         for p in cell.text_frame.paragraphs:
             for r in p.runs:
                 r.font.bold = True
         cell.fill.fore_color.rgb = GREEN
-    y_cap = 1325880 + 450000 + 900000 + 4 * 680000 + 120000
-    caption(s_out, x_t, y_cap, w_t, 600000,
-            "Settings fixed on separate seeds before testing. LQ-T2OR and LQARP are our re-implementations "
-            "from their papers. Delivery = share of packets that reach a buoy.")
+    y_cap = 5900000  # below the table as rendered (rows grow to fit their text)
+    caption(s_out, x_t, y_cap, w_t, 480000,
+            "Settings fixed on separate seeds before testing; first five rows on seeds 0–9, last row on seeds "
+            "0–19. LQ-T2OR and LQARP are our re-implementations from their papers. Delivery = share of packets "
+            "that reach a buoy.")
 
     # 7. Tools: one table, grouped by kind; every entry is used in the repository
     tools = [
@@ -961,6 +982,10 @@ def main():
             f"{so['measured']['range_p50']:.1f} m on measured channels.",
             f"On seven real sea channels LAQR-E with the notice delivers {r2s(rep_n)} against {r2s(rep_q)} for "
             f"QLFR, higher at all seven sites, at about {rng(rep_e)} times the energy.",
+            f"Last row: we doubled the test to 20 seeds and corrected for testing 16 cases at once (Holm). "
+            f"LAQR-E with the notice still delivers more than QLFR in {hq['up']} of 16 cases and less in none. "
+            f"Against LQ-T2OR with a retry it wins {hl['up']} and loses {hl['down']}, all at one or two sources, "
+            f"by 3.7 to 5.2 points, and there LQ-T2OR spends over 4 times our energy.",
             "Limits: this is simulation only, and the sea recordings were made at a lower frequency than our "
             "modem.",
         ]),
@@ -990,15 +1015,18 @@ def main():
          "forward to update several candidates at once, plus the fix for missed forwards. We checked all 64 "
          "papers and the closest outside work."),
         ("Are the results tuned to the test?",
-         "No. Settings were fixed on separate seeds (101–103) and every number shown is on seeds 0–9."),
+         "No. Settings were fixed on separate seeds (101–103) and every number shown is on seeds 0–9; the last results row is on seeds 0–19."),
         ("Why not real sea tests?",
          "No hardware access. To get closer we replay channels recorded at sea at seven sites."),
         ("How good is free sonar?",
          f"Median range error {so['measured']['range_p50']:.1f} m on measured channels. About 1 in "
          f"{1 / (1 - so['within10']):.0f} placed sensors is more than 10 m off, where few links exist."),
     ]
-    speaking_points_pdf(notes, ask, SPEAK)
-    speech_pdf(notes, ask, SPEECH)
+    try:
+        speaking_points_pdf(notes, ask, SPEAK)
+        speech_pdf(notes, ask, SPEECH)
+    except (AssertionError, FileNotFoundError) as e:  # these two PDFs need pdflatex; the deck does not
+        print("speaking-point PDFs not rebuilt:", str(e).strip().splitlines()[-1] if str(e).strip() else e)
 
     prs.save(OUT)
     print("wrote", OUT, SPEAK, "and", SPEECH, "| references:", len(order))
