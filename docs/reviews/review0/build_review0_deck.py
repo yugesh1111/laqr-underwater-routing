@@ -773,7 +773,10 @@ def main():
               "are copies of packets a buoy already has."),
         ("-", "Most papers test without a MAC layer, on small fixed networks; 2 of 62 share their code."),
         ("Scope:", "the routing layer of a 3-D network in ns-3 (UAN module), ALOHA and CW MAC, fading measured "
-                   "at sea, moving nodes, 100 to 500 nodes. Simulation only, no hardware."),
+                   "at sea, moving nodes. Simulation only, no hardware."),
+        ("Target size:", "100 to 500 nodes, more than the 100 most papers stop at, and 5 to 6 hops from the "
+                         "sea floor to a buoy; a 150 to 200 node run is kept for the NetAnim view so every node "
+                         "stays visible."),
     ], size=17, space=9)
 
     # 4. Objectives
@@ -1142,6 +1145,8 @@ def main():
             "And most papers test without a MAC layer and do not share code.",
             "Our scope is the routing layer only, in ns-3, with a real MAC, sea-measured fading and moving nodes. "
             "No hardware.",
+            "Our target size is 100 to 500 nodes, more than the usual 100, with 5 to 6 hops from the floor to a buoy. "
+            "For the visual demo in NetAnim we use 150 to 200 nodes so each node can be seen.",
         ]),
         ("Objectives", "45 s", [
             "The main objective is LAQR-E: learn each neighbour's reliability from data packets we already "
