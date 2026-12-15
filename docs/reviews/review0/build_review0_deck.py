@@ -901,8 +901,8 @@ def main():
         ("Literature Survey 1: QLFR", "45 s", [
             "QLFR is our base paper. On the left is its own forwarding algorithm: rank the shallower neighbours "
             "by Q-value, list the top N, and each listed node waits k times its rank minus one.",
-            "On the right, Algorithm 1: N is one number for the whole network, and the sink moves it up or down "
-            "once per round from its delivery ratio.",
+            "On the right, Algorithm 1: N is one number for the whole network. It starts at 3; after each round "
+            "the sink lowers it by 1 if more than 90% of packets arrived, otherwise raises it by 1 (from 1 to 8).",
             "What is missing: no link quality, no collisions in the tests, no retry, and the same N at every hop.",
             "We keep its ranking and waiting, and change exactly those points: N1, N2 and N4.",
         ]),
