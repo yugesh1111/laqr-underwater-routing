@@ -293,6 +293,97 @@ def drawio_picture(slide, key, alt):
     return pic
 
 
+def new_slide(prs, like, title, index):
+    """A new slide framed like `like` (title, slide number, VIT logo), moved to position `index` (0-based)."""
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+    s = prs.slides.add_slide(like.slide_layout)
+    for sh in list(s.shapes):
+        sh._element.getparent().remove(sh._element)
+    for name in ("Text 0", "Text 1", "Image 0"):
+        el = copy.deepcopy(shape(like, name)._element)
+        if name == "Image 0":
+            blip = el.find(".//" + qn("a:blip"))
+            part = like.part.related_part(blip.get(qn("r:embed")))
+            blip.set(qn("r:embed"), s.part.relate_to(part, RT.IMAGE))
+        s.shapes._spTree.append(el)
+    set_text(shape(s, "Text 1"), title)
+    lst = prs.slides._sldIdLst
+    el = lst[-1]
+    lst.remove(el)
+    lst.insert(index, el)
+    return s
+
+
+def text_box(slide, x, y, w, h, items, size=13, space=6):
+    """Bulleted text box: items are (bold lead, text) pairs."""
+    tb = slide.shapes.add_textbox(Emu(x), Emu(y), Emu(w), Emu(h))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    for k, (lead, body) in enumerate(items):
+        p = tf.paragraphs[0] if k == 0 else tf.add_paragraph()
+        p.space_after = Pt(space)
+        for txt, bold, col in ((lead, True, NAVY), (body, False, BLACK)):
+            if not txt:
+                continue
+            r = p.add_run()
+            r.text = txt + (" " if bold else "")
+            r.font.size = Pt(size)
+            r.font.name = "Calibri"
+            r.font.bold = bold
+            r.font.color.rgb = col
+    return tb
+
+
+def methods_chart(slide, x, y, w, h):
+    """Stacked bar chart: the 64 papers by methodology family, split by implementation platform."""
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
+    mp = json.load(open(os.path.join(NOTES, "methods_platforms.json")))
+    fam, plat = mp["families"], mp["platforms"]
+    short_f = ["Tabular Q-learning / RL routing", "Deep / multi-agent RL", "Rule-based / geometric / game theory",
+               "Optimisation & metaheuristics", "Deep learning (physical layer)", "Surveys & architectures"]
+    short_p = ["ns-2 / ns-3 / Aqua-Sim / QualNet (with MAC)", "Custom MATLAB", "Custom Python / DL",
+               "Custom, tool not named", "No experiments (survey)", "Not read yet"]
+    assert len(short_f) == len(fam) and len(short_p) == len(plat)
+    pf = {i: k for k, v in plat.items() for i in v}
+    cd = CategoryChartData()
+    cd.categories = list(reversed(short_f))
+    for sp, pk in zip(short_p, plat):
+        cd.add_series(sp, [sum(1 for i in ids if pf[i] == pk) for ids in reversed(list(fam.values()))])
+    gf = slide.shapes.add_chart(XL_CHART_TYPE.BAR_STACKED, Emu(x), Emu(y), Emu(w), Emu(h), cd)
+    ch = gf.chart
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(10)
+    ch.font.name = "Calibri"
+    ch.category_axis.tick_labels.font.size = Pt(11)
+    ch.value_axis.tick_labels.font.size = Pt(10)
+    ch.value_axis.has_major_gridlines = True
+    ch.value_axis.major_gridlines.format.line.color.rgb = RGBColor(0xD9, 0xD9, 0xD9)
+    ch.plots[0].gap_width = 60
+    cols = [NAVY, RGBColor(0xC0, 0x50, 0x4D), RGBColor(0x4B, 0xAC, 0xC6), RGBColor(0xA6, 0xA6, 0xA6),
+            RGBColor(0xF7, 0x96, 0x46), RGBColor(0xD9, 0xD9, 0xD9)]
+    for ser, col in zip(ch.series, cols):
+        ser.format.fill.solid()
+        ser.format.fill.fore_color.rgb = col
+    for ser in ch.series:  # value labels on the non-zero segments only
+        for k, v in enumerate(ser.values):
+            if v:
+                dlab = ser.points[k].data_label
+                dlab.position = XL_LABEL_POSITION.CENTER
+                tf = dlab.text_frame
+                tf.text = str(int(v))
+                f = tf.paragraphs[0].runs[0].font
+                f.size = Pt(11)
+                f.bold = True
+                f.color.rgb = WHITE if ser.name != "Not read yet" else BLACK
+    gf.name = "Chart: methodology families"
+    fams = {f: len(ids) for f, ids in fam.items()}
+    sim = len(plat[list(plat)[0]])
+    return fams, sim, len(mp["real_water_data"]["ids"]), fam, plat, pf
+
+
 # ---------------------------------------------------------------- data
 def load():
     recs = {}
@@ -570,6 +661,7 @@ def main():
     t5.top, t5.height = Emu(2990000), Emu(440000)
     set_text(shape(s_title, "Text 8"), "Dr. Sivakumar S, SENSE")
     set_text(shape(s_title, "Text 11"), "B.Tech, SENSE, VIT Chennai")
+    set_text(shape(s_title, "Text 14"), "Zeroth Review  ·  16.12.2026 (Wednesday)")
 
     # 2. Introduction
     set_bullets(shape(s_intro, "Text 2"), [
@@ -721,6 +813,9 @@ def main():
                    "the first N, broadcast, hop done with no check or retry. Right, LAQR-E: the same steps plus a "
                    "notice check, a list sized per hop to reach rho, a check for the overheard forward that updates "
                    "the link estimate, a notice check, a miss count and one retry.")
+    caption(s_meth, 540000, 6470000, 9000000, 280000,
+            "Flowchart drawn in draw.io; editable source: plan_flowchart.drawio (page “QLFR and LAQR-E side by side”).",
+            size=9)
 
     # 6. Expected outcomes: deliverables and targets on the left, held-out results so far on the right
     body = shape(s_out, "Text 2")
@@ -847,6 +942,94 @@ def main():
     lr.font.bold = True
     lr.font.color.rgb = NAVY
     drawio_picture(s_time, "plan", "How the work will run: survey, reproduce, design, tune, test, write")
+
+
+    # Extra slides asked for at Review 0: methodology clusters, more-than-feedback novelty, implementable + journal
+    s_mc = new_slide(prs, s_nov, "Literature Survey: Methods and Implementation (64 Papers)", 2)
+    fams, n_sim, n_sea, fam, plat, pf = methods_chart(s_mc, 500000, 1150000, 7300000, 5150000)
+    custom = sum(len(v) for k, v in plat.items() if k.startswith("Custom"))
+    read = 64 - len(plat["PDF not yet read"])
+    qfam = fam["Tabular Q-learning / RL routing"]
+    q_sim = sum(1 for i in qfam if pf[i].startswith("Packet-level"))
+    text_box(s_mc, 7950000, 1250000, 3750000, 5000000, [
+        ("Main methods:", f"tabular Q-learning ({fams['Tabular Q-learning / RL routing']}), deep RL "
+                          f"({fams['Deep / multi-agent RL']}), rule-based or game-theoretic forwarding "
+                          f"({fams['Rule-based, geometric or game-theoretic forwarding']}), optimisation "
+                          f"({fams['Optimisation and metaheuristics (ACO, PSO, Lyapunov, GA, scheduling)']})."),
+        ("Implementation:", f"only {n_sim} of {read} papers use a packet-level network simulator with a real MAC; "
+                            f"{custom} use custom MATLAB, Python or unnamed code, where collisions are rarely "
+                            f"modelled."),
+        ("Real water data:", f"only {n_sea} papers use a sea, lake or pool test or measured channels."),
+        ("Our cluster:", f"Q-learning routing, {q_sim} of {len(qfam)} in a network simulator. We use ns-3 with "
+                         f"collisions plus measured sea channels."),
+    ], size=13, space=8)
+    caption(s_mc, 500000, 6330000, 11000000, 300000,
+            "Per-paper classification: Excel sheets “Methods and implementation” and “Methods by family”.", size=10)
+
+    s_mf = new_slide(prs, s_nov, "Literature Survey: Methodology Families", 3)
+    import sys
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "literature_survey"))
+    import build_survey_xlsx as bsx
+    rows = [["Methodology family", "Papers", "What it does", "How it is implemented", "What it misses"]]
+    for f, ids in fam.items():
+        what, how, miss = bsx.FAMILY_INFO[f]
+        rows.append([(f, True), str(len(ids)), what, how, miss])
+    add_table(s_mf, 500000, 1150000, 11200000, rows, [17, 6.5, 27, 24.5, 25], size=12.5, head_size=13.5)
+
+    s_nb = new_slide(prs, s_nov, "Why This Is More Than Adding a Feedback Mechanism",
+                     [x.slide_id for x in prs.slides].index(s_nov.slide_id) + 1)
+    nb_rows = [["Kind of contribution", "What we contribute", "Why it is new"],
+               [("Theory (N1)", True),
+                "Theorem 1: the order of overheard forwards is a censored observation of several candidates at "
+                "once; proved unbiased when the forward is heard and never over-optimistic otherwise; checked "
+                "against 7.3 million ns-3 ground-truth samples.",
+                "Overhearing as feedback exists (CARMA, QELAR, IR2P). None reads the rank order, treats "
+                "suppressed candidates as censored, or proves the bias."],
+               [("Measurement + model (N2)", True),
+                "First measurement of correlated losses in underwater anypath: a hop fails up to 2.4× more often "
+                "than independence predicts. Theorem 2 (persistence 0.43–0.50) explains why more forwarders stop "
+                "helping and one retry does.",
+                "Every reliability formula in the survey, BGOR's included, assumes independent losses; we show "
+                "where that breaks."],
+               [("Protocol mechanism (N4)", True),
+                "59–71% of transmissions carry packets a buoy already has. The buoy's notice, 12 dB louder, "
+                f"stops them: sensor energy {rng(sm['energy'])}× with no delivery loss.",
+                "Duplicate suppression is local; no surveyed paper measures post-delivery copies or stops them "
+                "from the sink."],
+               [("New capability (N5)", True),
+                f"Free sonar: about {so['ranges']:,.0f} node-to-node ranges per run from the routing echoes, zero "
+                f"extra packets; median error {so['measured']['range_p50']:.1f} m on measured channels.",
+                "No paper found reads ranges from holding-time forwards."],
+               [("Evaluation", True),
+                "ns-3 with real collisions, 7 baselines, 20 held-out seeds with Holm correction, a second "
+                "independent simulator, up to 1000 nodes, 7 measured sea channels.",
+                f"{n_sim} of {read} surveyed papers use a network simulator with MAC; 2 share code."]]
+    add_table(s_nb, 500000, 1150000, 11200000, nb_rows, [16, 46, 38], size=13, head_size=14)
+    caption(s_nb, 500000, 6250000, 11200000, 350000,
+            "Not claimed: per-hop sizing (BGOR, CARMA), duplicate suppression (DBR, HydroCast), learning from "
+            "overheard data in general (CARMA, QELAR).", size=10.5)
+
+    s_ij = new_slide(prs, s_nov, "Is It Implementable? Is There Journal Scope?", [x.slide_id for x in prs.slides].index(s_out.slide_id) + 1)
+    ij_rows = [["Implementable: yes, already running", "Journal scope: yes"],
+               [["• Full protocol in ns-3.44 (C++, about 3,800 lines); QLFR re-implemented from its paper "
+                 "(delay within 0.005–0.022 s of it).",
+                 "• 7 baselines in the same code: QLFR, QLFR + retry, QLFR sparse beacons, LQ-T2OR, LQARP, "
+                 "QLAR, DBR.",
+                 "• Results on 20 held-out seeds, Holm-corrected; confirmed in a second, independently written "
+                 "simulator and at 1000 nodes.",
+                 "• Needs only what a modem already does: overhear, wait, one header field. No extra packets.",
+                 "• Limit: simulation only; no modem hardware."],
+                ["• A 28-page journal draft already exists: 2 theorems, held-out statistics, ablation and "
+                 "stress tests.",
+                 "• Targets: Computer Networks, Ad Hoc Networks, IEEE Sensors Journal (base paper: IEEE "
+                 "IoT Journal).",
+                 "• What reviewers look for and we have: theory, held-out results, open reproducible code (only 2 "
+                 "of 62 surveyed papers share code).",
+                 "• Second output: free sonar as a short letter (3-page draft).",
+                 "• Stated openly: longer delay tail, 10–15-round warm-up, gain over LQ-T2OR needs dense networks."]]]
+    add_table(s_ij, 500000, 1200000, 11200000, ij_rows, [50, 50], size=18, head_size=19)
+    for s_ in prs.slides:
+        set_text(shape(s_, "Text 0"), str([x.slide_id for x in prs.slides].index(s_.slide_id) + 1))
 
     # 9. References (IEEE), numbered in order of first citation; only cited works are listed
     order = number_citations(prs)
@@ -1014,6 +1197,39 @@ def main():
             "we are happy to take questions.",
         ]),
     ]
+    S = list(prs.slides)
+    extra = {
+        s_mc.slide_id: ("Literature survey: methods and implementation", "1 min", [
+            "Sir, this is the whole survey by method. Each bar is a family of methods; the colours show how the "
+            "papers were implemented.",
+            "The biggest families are tabular Q-learning, deep RL and rule-based forwarding.",
+            "Only a quarter of the papers use a real network simulator with a MAC layer; most use their own MATLAB "
+            "or Python code, where packet collisions are not simulated. Very few use any real water data.",
+            "That is why we use ns-3 with collisions and replay measured sea channels.",
+        ]),
+        s_mf.slide_id: ("Literature survey: methodology families", "45 s", [
+            "For each family: what the method is, how it is implemented and what it misses. Our work is in the "
+            "first family, Q-learning routing; the full per-paper list is in the Excel sheet.",
+        ]),
+        s_nb.slide_id: ("More than a feedback mechanism", "1 min", [
+            "Sir, overhearing a forward as feedback is not new, and we do not claim it.",
+            "What is new is the theory around it: Theorem 1 shows how to read several neighbours from one "
+            "forward, and when that estimate is unbiased, checked on 7.3 million ground-truth samples.",
+            "Second, we measured that losses at one hop come together and modelled it in Theorem 2. This breaks "
+            "the independence assumption of every reliability formula in the survey, BGOR's included.",
+            "Third, the buoy's delivery notice and fourth, free sonar, which no paper does.",
+        ]),
+        s_ij.slide_id: ("Implementable and journal scope", "1 min", [
+            "It is already implemented: the full protocol and seven baselines run in ns-3, and the results hold "
+            "on unseen seeds, in a second simulator and at 1000 nodes.",
+            "For a journal we already have a 28-page draft with two theorems and held-out statistics, aimed at "
+            "Computer Networks, Ad Hoc Networks or IEEE Sensors Journal, plus a short letter on free sonar.",
+            "The limit is that it is simulation only.",
+        ]),
+    }
+    ids = [x.slide_id for x in S]
+    for sid in sorted(extra, key=ids.index):
+        notes.insert(ids.index(sid), extra[sid])
     assert len(notes) == len(S)
     for s, (_, _, lines) in zip(S, notes):
         set_notes(s, "\n".join(lines))

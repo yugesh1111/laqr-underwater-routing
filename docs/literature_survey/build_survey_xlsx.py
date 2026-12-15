@@ -318,6 +318,124 @@ def cluster_summary_sheet(ws, ordered):
            [40, 8, 10, 55, 55, 80], rows)
 
 
+# Methodology families: what the method is, how the papers in it are implemented, what they miss.
+FAMILY_INFO = {
+    "Tabular Q-learning / RL routing": (
+        "A Q-table per node; reward from energy, depth and link terms; picks one next hop or ranks a candidate list.",
+        "Half run a packet-level simulator (ns-2/ns-3/Aqua-Sim); the rest custom MATLAB or Python.",
+        "Link success from formulas or beacons; losses independent; one fixed or global list length."),
+    "Deep / multi-agent RL": (
+        "Neural-network RL (DQN, PPO, SAC, MADDPG, QMIX) for AUV paths, MAC slots, power or sensor fusion.",
+        "Custom Python/PyTorch or Gym environments; channel often ideal; a few lake or pool tests.",
+        "Not multi-hop routing; heavy training; no packet-level MAC or collisions."),
+    "Rule-based, geometric or game-theoretic forwarding": (
+        "Depth, pressure, hop count, geometry, fuzzy scores or bargaining games choose the forwarders (DBR, HydroCast, BGOR).",
+        "Mix of QualNet/ns-2/ns-3 and custom MATLAB; many do not name the simulator.",
+        "Fixed rules do not learn; link probability from physics formulas; duplicate copies from hidden candidates."),
+    "Optimisation and metaheuristics (ACO, PSO, Lyapunov, GA, scheduling)": (
+        "Ant colony, particle swarm, Lyapunov drift, genetic or graph algorithms solve routing, AUV paths or slot schedules.",
+        "Mostly custom MATLAB or unnamed numerical simulation; one Aqua-Sim study.",
+        "Central or offline solvers; small static networks; no online learning from traffic."),
+    "Deep learning for the physical layer (DNN, CNN, federated)": (
+        "Neural receivers and modulation classifiers trained on measured or simulated channels.",
+        "PyTorch/TensorFlow link-level tests on sea and reservoir recordings.",
+        "Physical layer only; no routing."),
+    "Surveys, architectures and analytical models": (
+        "Surveys, network architectures (SDN, digital twin), simulators and stochastic-geometry models.",
+        "No experiments, or simulators and analytical Monte Carlo; Aqua-Sim FG has lake and sea trials.",
+        "Map of the field; no new protocol to compare against."),
+}
+
+
+def methods_sheet(ws, ws2, ordered):
+    """Methodology families x implementation platform, with a stacked bar chart."""
+    from openpyxl.chart import BarChart, Reference
+    mp = json.load(open(os.path.join(NOTES, "methods_platforms.json")))
+    fam, plat = mp["families"], mp["platforms"]
+    sea = set(mp["real_water_data"]["ids"])
+    names = {r["id"]: (r.get("method_name") or "").strip() for r in ordered}
+    pf = {i: k for k, v in plat.items() for i in v}
+    short = ["Network simulator with MAC", "MATLAB", "Python / DL", "Unnamed custom", "Survey (none)", "Not read"]
+    bold = Font(bold=True)
+    ws["A1"] = "How the 64 papers work (methodology) and how they were implemented (simulator / platform)"
+    ws["A1"].font = Font(bold=True, size=13)
+    # cross-tab
+    r0 = 3
+    head = ["Methodology family", "Papers"] + short + ["Real water data"]
+    for c, h in enumerate(head, 1):
+        cell = ws.cell(row=r0, column=c, value=h)
+        cell.font = bold
+        cell.fill = HEAD_FILL
+        cell.border = BORDER
+        cell.alignment = WRAP
+    for n, (f, ids) in enumerate(fam.items(), r0 + 1):
+        vals = [f, len(ids)] + [sum(1 for i in ids if pf[i] == k) for k in plat] + [sum(1 for i in ids if i in sea)]
+        for c, v in enumerate(vals, 1):
+            cell = ws.cell(row=n, column=c, value=v)
+            cell.border = BORDER
+            cell.alignment = WRAP
+    tot = r0 + 1 + len(fam)
+    ws.cell(row=tot, column=1, value="Total").font = bold
+    for c in range(2, len(head) + 1):
+        L = get_column_letter(c)
+        cell = ws.cell(row=tot, column=c, value=f"=SUM({L}{r0 + 1}:{L}{tot - 1})")
+        cell.font = bold
+        cell.border = BORDER
+    widths = [44, 8, 14, 10, 11, 12, 10, 9, 11]
+    for c, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(c)].width = w
+    # stacked bar chart: one bar per family, stacked by platform
+    ch = BarChart()
+    ch.type = "bar"
+    ch.grouping = "stacked"
+    ch.overlap = 100
+    ch.title = "64 papers by methodology and implementation"
+    ch.y_axis.title = "Papers"
+    data = Reference(ws, min_col=3, max_col=3 + len(plat) - 1, min_row=r0, max_row=tot - 1)
+    cats = Reference(ws, min_col=1, min_row=r0 + 1, max_row=tot - 1)
+    ch.add_data(data, titles_from_data=True)
+    ch.set_categories(cats)
+    ch.height, ch.width = 11, 30
+    ch.legend.position = "b"
+    ws.add_chart(ch, f"A{tot + 2}")
+    # family descriptions (second sheet, so the wide text columns do not stretch the table above)
+    ws = ws2
+    r1 = 3
+    ws.cell(row=r1 - 1, column=1, value="What each family does, how it is implemented, what it misses").font = Font(bold=True, size=12)
+    dh = ["Methodology family", "What the method is", "How it is implemented", "What it typically misses", "Papers"]
+    dw = [44, 60, 50, 50, 70]
+    for c, h in enumerate(dh, 1):
+        cell = ws.cell(row=r1, column=c, value=h)
+        cell.font = bold
+        cell.fill = HEAD_FILL
+        cell.border = BORDER
+        cell.alignment = WRAP
+    for n, (f, ids) in enumerate(fam.items(), r1 + 1):
+        what, how, miss = FAMILY_INFO[f]
+        papers = ", ".join(f"P{i:02d} {names.get(i, '')}".strip() for i in ids)
+        for c, v in enumerate([f, what, how, miss, papers], 1):
+            cell = ws.cell(row=n, column=c, value=v)
+            cell.border = BORDER
+            cell.alignment = WRAP
+    for c, w in enumerate(dw, 1):
+        cur = ws.column_dimensions[get_column_letter(c)].width or 0
+        ws.column_dimensions[get_column_letter(c)].width = max(cur, w)
+    # per-paper list
+    r2 = r1 + len(fam) + 3
+    ws.cell(row=r2 - 1, column=1, value="Every paper").font = Font(bold=True, size=12)
+    ff = {i: k for k, v in fam.items() for i in v}
+    for c, h in enumerate(["Paper", "Method", "Methodology family", "Implementation", "Real water data"], 1):
+        cell = ws.cell(row=r2, column=c, value=h)
+        cell.font = bold
+        cell.fill = HEAD_FILL
+        cell.border = BORDER
+    for n, i in enumerate(range(1, 65), r2 + 1):
+        for c, v in enumerate([f"P{i:02d}", names.get(i, ""), ff[i], pf[i], "yes" if i in sea else ""], 1):
+            cell = ws.cell(row=n, column=c, value=v)
+            cell.border = BORDER
+            cell.alignment = WRAP
+
+
 def notes_sheet(ws, ordered, pending):
     ws.column_dimensions["A"].width = 28
     ws.column_dimensions["B"].width = 110
@@ -362,6 +480,7 @@ def main():
     ng = json.load(open(os.path.join(NOTES, "novelty_and_gaps.json")))
     cluster_summary_sheet(wb.create_sheet("Cluster summary"), ordered)
     cluster_sheet(wb.create_sheet("By cluster"), ordered)
+    methods_sheet(wb.create_sheet("Methods and implementation"), wb.create_sheet("Methods by family"), ordered)
     gaps_sheet(wb.create_sheet("Gaps we target"), ng, recs)
     novelty_sheet(wb.create_sheet("Novelty check"), ng)
     base_sheet(wb.create_sheet("Base paper (QLFR)"), recs)
