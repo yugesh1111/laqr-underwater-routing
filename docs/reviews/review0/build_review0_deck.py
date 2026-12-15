@@ -47,7 +47,7 @@ GREY = RGBColor(0x59, 0x59, 0x59)
 BLACK = RGBColor(0, 0, 0)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
-TITLE = ("Learning How Many Forwarders Each Hop Needs: Collision-Aware Candidate Sets "
+TITLE = ("Adaptive Forwarder-Set Sizing: Collision-Aware Candidate Sets "
          "for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks")
 
 # Works the slides may cite: survey id (IEEE entry built from the survey record) or a fixed IEEE string.
@@ -424,9 +424,11 @@ PREAMBLE = [r"\documentclass[11pt,a4paper]{article}",
             r"\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}",
             r"\titlespacing*{\section}{0pt}{10pt}{3pt}",
             r"\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=2pt}",
+            r"\ifdefined\DeclareUnicodeCharacter",  # pdfLaTeX; XeTeX (tectonic) is Unicode already
             r"\DeclareUnicodeCharacter{03C1}{$\rho$}\DeclareUnicodeCharacter{00D7}{$\times$}",
             r"\DeclareUnicodeCharacter{03BA}{$\kappa$}\DeclareUnicodeCharacter{00B7}{$\cdot$}",
             r"\DeclareUnicodeCharacter{2265}{$\geq$}\DeclareUnicodeCharacter{2212}{$-$}",
+            r"\fi",
             r"\setlength{\parindent}{0pt}\pagestyle{plain}"]
 BYLINE = (r"Amritha S (23BEC1368), Yugeshwaran P (23BEC1404). Guide: Dr. Sivakumar S, SENSE, VIT Chennai.")
 
@@ -571,12 +573,13 @@ def main():
 
     # 2. Introduction
     set_bullets(shape(s_intro, "Text 2"), [
-        ("Background:", "underwater sensor networks carry readings from the seabed to buoys at the surface. "
-                        "Radio does not travel through water, so the nodes talk by sound and relay each packet "
-                        "hop by hop."),
+        ("Background:", "sensors in the sea measure the water (temperature, pressure, salinity, oil leaks) "
+                        "and send each reading as a small packet to floating buoys, which radio it to shore. "
+                        "Radio does not travel through water, so sensors use sound and relay each packet "
+                        "sensor to sensor: one hop is up to about 150 m."),
         ("-", "Sound is slow (about 1,500 m/s), links carry a few kbit/s, packets collide, nodes drift with "
               "the currents, and batteries are hard to replace."),
-        ("Motivation:", "at every hop a node must choose which neighbours forward the packet, and how many. "
+        ("Motivation:", "at every hop a node must choose which neighbours (nodes within hearing range) forward the packet, and how many. "
                         "Each lost or duplicated packet drains several batteries. Uses: ocean and climate "
                         "monitoring, offshore pipelines, tsunami warning, harbour security."),
         ("Existing work:", ""),
@@ -870,12 +873,20 @@ def main():
     notes = [
         ("Title", "20 s", [
             "Good morning. We are Amritha S and Yugeshwaran P; our guide is Dr. Sivakumar S.",
-            "Our project is about routing in underwater sensor networks: at every hop, which neighbours should "
-            "forward a packet, and how many of them.",
+            "Our project is about routing in underwater sensor networks: sensors on the sea floor measure the "
+            "water and send each reading to buoys at the surface, relayed sensor to sensor. At every hop, which "
+            "neighbours should pass the packet on, and how many of them?",
             "Everything is done in simulation, in ns-3.",
         ]),
         ("Introduction", "1 min", [
-            "Sensors on the seabed send readings up to buoys. Radio dies in water, so they use sound.",
+            "Sensors in the sea measure temperature, pressure, salinity, or oil and pollution levels near "
+            "offshore pipelines. Each reading is a small packet; in our simulation, 63 bytes. We do not simulate "
+            "the values, only whether the packet reaches a buoy, how late, and at what battery cost.",
+            "A buoy floats on the surface; it hears the sensors by sound and sends the readings to shore by radio "
+            "or satellite. Radio dies in water, so the sensors use sound.",
+            "A sensor is heard only up to about 150 m, and the floor is 500 m down, so the packet is relayed: "
+            "each relay step is one hop, about 5 to 6 hops in our runs. A node's neighbours are the nodes within "
+            "that range; each round they say hello with their depth and energy.",
             "Sound is slow, the links are a few kbit/s, packets collide and batteries are hard to replace. "
             "So every wasted transmission costs network lifetime.",
             "The usual answer is anypath routing: the sender names several possible forwarders in rank order. "

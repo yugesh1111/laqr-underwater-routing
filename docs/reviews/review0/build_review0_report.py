@@ -22,7 +22,7 @@ NOTES = os.path.join(ROOT, "docs", "literature_survey", "paper_notes")
 sys.path.insert(0, os.path.join(ROOT, "docs", "literature_survey"))
 from build_survey_xlsx import CLUSTERS, PENDING_CLUSTER  # noqa: E402
 
-TITLE = ("Learning How Many Forwarders Each Hop Needs: Collision-Aware Candidate Sets "
+TITLE = ("Adaptive Forwarder-Set Sizing: Collision-Aware Candidate Sets "
          "for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks")
 
 UNI = {
@@ -390,7 +390,7 @@ Clusters & """ + str(len(CLUSTERS)) + r""" \\
 
     # 1. Problem
     A(r"""\section{The problem we work on}
-Sensors on the sea floor send readings to buoys at the surface. Radio does not travel underwater, so nodes use sound: links run at a few kbit/s, sound travels at about 1{,}500\,m/s, packets collide easily, nodes drift with currents and batteries are rarely replaced. Packets therefore hop sensor to sensor, and at every hop the network must decide \emph{which neighbours should forward the packet}.
+Sensors in the sea measure the water around them (temperature, pressure, salinity, dissolved oxygen, or oil and pollution levels near offshore pipelines, as in P38 and P53) and send each reading as a small packet to buoys floating at the surface, which forward it to shore by radio or satellite. A node's \emph{neighbours} are the nodes close enough to hear it (about 150\,m in our set-up), and each relay step from one node to the next is one \emph{hop}. Radio does not travel underwater, so nodes use sound: links run at a few kbit/s, sound travels at about 1{,}500\,m/s, packets collide easily, nodes drift with currents and batteries are rarely replaced. Packets therefore hop sensor to sensor, and at every hop the network must decide \emph{which neighbours should forward the packet}.
 
 \emph{Opportunistic} (anypath) routing lets several neighbours act as candidate forwarders: the sender lists them in the header, each waits a holding time set by its rank, and the best one that received the packet forwards first while the others overhear it and cancel. Q-learning anypath routers such as QLFR (our base paper) learn the ranking. Two questions decide how well this works: \textbf{how likely is each candidate to receive the packet}, and \textbf{how many candidates does each hop need}. Both need per-candidate reception probabilities that remain correct when real MAC collisions happen. This survey asks what the literature already does about these two questions and what it leaves open.
 
@@ -588,9 +588,12 @@ Figure~\ref{fig:plan} shows how the work runs: settings are tuned on development
     open(texf, "w").write(head + "\n".join(L) + "\n")
     pdf = os.path.join(HERE, "Review0_Literature_Survey_Report.pdf")
     with tempfile.TemporaryDirectory() as tmp:
-        for _ in range(3):  # contents, longtables and cross-references settle in three runs
-            subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory", tmp,
-                            "main.tex"], cwd=proj, check=True, stdout=subprocess.DEVNULL)
+        if shutil.which("pdflatex"):
+            for _ in range(3):  # contents, longtables and cross-references settle in three runs
+                subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory", tmp,
+                                "main.tex"], cwd=proj, check=True, stdout=subprocess.DEVNULL)
+        else:  # tectonic runs as many passes as it needs
+            subprocess.run(["tectonic", "-o", tmp, "main.tex"], cwd=proj, check=True, capture_output=True)
         shutil.copy(os.path.join(tmp, "main.pdf"), pdf)
     with zipfile.ZipFile(os.path.join(HERE, "Review0_Report_overleaf.zip"), "w", zipfile.ZIP_DEFLATED) as z:
         z.write(texf, "main.tex")
