@@ -1,0 +1,126 @@
+{
+ "basis": "The 29 routing-protocol papers of the survey (clusters: RL anypath, RL single/multi-path, other routing, non-learning opportunistic/depth routing). Classified from each paper's own evaluation section, as recorded in paper_notes/P<id>.json (data_source, eval_setup, gaps).",
+ "classes": [
+  "Collisions simulated under a named MAC",
+  "MAC named, but collisions not modelled or not described",
+  "No MAC / collision-free / not reported"
+ ],
+ "papers": {
+  "1": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Custom MATLAB; no MAC or collision model described"
+  },
+  "2": {
+   "class": "MAC named, but collisions not modelled or not described",
+   "evidence": "Aqua-Sim NG, ALOHA named, but 'ALOHA collisions left to future work' (paper's footnote 1)"
+  },
+  "3": {
+   "class": "MAC named, but collisions not modelled or not described",
+   "evidence": "NS2 with IEEE 802.11 (radio) MAC; link success analytic, ignores collisions"
+  },
+  "4": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Custom MATLAB; no MAC, no collisions, no interference modelled (our base paper)"
+  },
+  "5": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "ns-3; binary range channel in which overlapping packets collide"
+  },
+  "6": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Simulator not stated; MAC and collisions not modelled"
+  },
+  "7": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Aqua-Sim, but MAC not modelled; losses are an i.i.d. error rate"
+  },
+  "9": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "SUNSET SDCS with WOSS/Bellhop, CSMA MAC; 6-40 static nodes, plus a sea trial"
+  },
+  "10": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "Aqua-Sim-tg (ns-3 based), ALOHA MAC"
+  },
+  "11": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Custom Python; MAC not described; link quality from an SNR formula"
+  },
+  "12": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Custom MATLAB; no MAC model; sink assumed collision-free"
+  },
+  "13": {
+   "class": "MAC named, but collisions not modelled or not described",
+   "evidence": "Reservation TR-MAC; control packets assumed loss-free; one source, so contention barely exercised"
+  },
+  "14": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "ns-3, ALOHA MAC"
+  },
+  "15": {
+   "class": "MAC named, but collisions not modelled or not described",
+   "evidence": "Custom MATLAB, CSMA named; collision model under CSMA not described"
+  },
+  "16": {
+   "class": "MAC named, but collisions not modelled or not described",
+   "evidence": "Mininet + ns-3 UWN; MAC, area and range unreported; collisions never measured"
+  },
+  "17": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Simulator, MAC and channel model not reported"
+  },
+  "18": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "NS2 with its built-in underwater acoustic MAC"
+  },
+  "19": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "Aqua-Sim-FG (ns-3), AquaSimCsma MAC; Thorp, Urick noise, SINR with interference"
+  },
+  "20": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Simulator not named; collisions and MAC not modelled"
+  },
+  "21": {
+   "class": "MAC named, but collisions not modelled or not described",
+   "evidence": "ns-3.30.1, broadcast-only MAC; MAC type and channel model unspecified"
+  },
+  "22": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Unnamed custom simulation; no MAC or collision model"
+  },
+  "24": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Custom Python; TDMA with Zigzag decoding assumed collision-free"
+  },
+  "25": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Simulator not named; no channel-loss or collision model stated"
+  },
+  "26": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Custom Python (optical network); no MAC modelled"
+  },
+  "27": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "QualNet, CSMA MAC with MAC broadcast"
+  },
+  "28": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Simulator not named; interference treated as noise; no MAC"
+  },
+  "29": {
+   "class": "No MAC / collision-free / not reported",
+   "evidence": "Monte Carlo (tool unnamed); no MAC collisions; acoustic control assumed reliable"
+  },
+  "30": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "QualNet, CSMA MAC with routing ARQ"
+  },
+  "31": {
+   "class": "Collisions simulated under a named MAC",
+   "evidence": "ns-2 with Aqua-Sim, broadcast carrier-sense MAC with backoff"
+  }
+ }
+}

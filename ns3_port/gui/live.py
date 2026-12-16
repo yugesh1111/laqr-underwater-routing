@@ -54,7 +54,8 @@ def main():
     binary = Path(a.ns3) / "build" / "scratch" / "laqr-sim" / "ns3.44-laqr-sim"
     if not binary.exists():
         sys.exit(f"simulator not found: {binary}\nBuild it first: bash ns3_port/build_ns3.sh {a.ns3}")
-    env = dict(os.environ, LD_LIBRARY_PATH=str(Path(a.ns3) / "build" / "lib"))
+    lib = str(Path(a.ns3) / "build" / "lib")
+    env = dict(os.environ, LD_LIBRARY_PATH=lib, DYLD_LIBRARY_PATH=lib)  # Linux and macOS
     workdir = Path(tempfile.mkdtemp(prefix="laqr-live-"))
     traces = [workdir / f"{p}.csv" for p in a.protocols]
     for f in traces:

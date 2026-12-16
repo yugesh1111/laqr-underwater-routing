@@ -471,6 +471,46 @@ def notes_sheet(ws, ordered, pending):
             cell.border = BORDER
 
 
+def mac_sheet(ws, ordered):
+    """Which of the 29 routing papers simulate MAC collisions, with the evidence from each paper."""
+    mc = json.load(open(os.path.join(NOTES, "mac_check.json")))
+    rec = {r["id"]: r for r in ordered}
+    bold = Font(bold=True)
+    ws["A1"] = "Do the routing papers simulate the MAC layer (packet collisions)? Checked paper by paper"
+    ws["A1"].font = Font(bold=True, size=13)
+    ws["A2"] = mc["basis"]
+    ws["A2"].alignment = WRAP
+    ws.merge_cells("A2:E2")
+    ws.row_dimensions[2].height = 45
+    r = 4
+    for c, h in enumerate(["Class", "Papers", "Share"], 1):
+        cell = ws.cell(row=r, column=c, value=h)
+        cell.font = bold
+        cell.fill = HEAD_FILL
+        cell.border = BORDER
+    papers = mc["papers"]
+    for k, cl in enumerate(mc["classes"], r + 1):
+        n = sum(1 for v in papers.values() if v["class"] == cl)
+        for c, v in enumerate([cl, n, f"{n}/{len(papers)} ({100 * n / len(papers):.0f}%)"], 1):
+            cell = ws.cell(row=k, column=c, value=v)
+            cell.border = BORDER
+    r = r + len(mc["classes"]) + 3
+    for c, h in enumerate(["ID", "Protocol", "Title", "Class", "Evidence (from the paper's evaluation section)"], 1):
+        cell = ws.cell(row=r, column=c, value=h)
+        cell.font = bold
+        cell.fill = HEAD_FILL
+        cell.border = BORDER
+    order = {cl: i for i, cl in enumerate(mc["classes"])}
+    for k, (pid, v) in enumerate(sorted(papers.items(), key=lambda kv: (order[kv[1]["class"]], int(kv[0]))), r + 1):
+        rr = rec.get(int(pid), {})
+        for c, val in enumerate([f"P{int(pid):02d}", (rr.get("method_name") or "").strip(), rr.get("title", ""), v["class"], v["evidence"]], 1):
+            cell = ws.cell(row=k, column=c, value=val)
+            cell.border = BORDER
+            cell.alignment = WRAP
+    for col, w in zip("ABCDE", (7, 16, 60, 34, 80)):
+        ws.column_dimensions[col].width = w
+
+
 def main():
     recs, pending = load()
     wb = Workbook()
@@ -481,6 +521,7 @@ def main():
     cluster_summary_sheet(wb.create_sheet("Cluster summary"), ordered)
     cluster_sheet(wb.create_sheet("By cluster"), ordered)
     methods_sheet(wb.create_sheet("Methods and implementation"), wb.create_sheet("Methods by family"), ordered)
+    mac_sheet(wb.create_sheet("MAC check (routing papers)"), ordered)
     gaps_sheet(wb.create_sheet("Gaps we target"), ng, recs)
     novelty_sheet(wb.create_sheet("Novelty check"), ng)
     base_sheet(wb.create_sheet("Base paper (QLFR)"), recs)

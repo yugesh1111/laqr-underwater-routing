@@ -4,7 +4,7 @@
 set -uo pipefail
 NS3=${1:-/home/user/ns-3}
 R=$(cd "$(dirname "$0")" && pwd)/results
-export LD_LIBRARY_PATH=$NS3/build/lib
+export LD_LIBRARY_PATH=$NS3/build/lib DYLD_LIBRARY_PATH=$NS3/build/lib
 BIN=${LAQR_BIN:-$NS3/build/scratch/laqr-sim/ns3.44-laqr-sim}
 COMMON="--rounds=50 --rateBps=20000 --fcHz=40000 --bwHz=20000 --txPowerDb=114 --helloEvery=1 --freshRounds=1 --k=0.15 --roundS=20 --cutHolds=0"
 CA="--protocol=laqr --ackMode=3 --ackWait=0.5"

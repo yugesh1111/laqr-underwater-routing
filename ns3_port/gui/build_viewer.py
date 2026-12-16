@@ -21,7 +21,8 @@ LABELS = {
 def load(path):
     p = Path(path)
     d = {
-        "name": LABELS.get(p.stem, p.stem),
+        # file names like n300_qlfr.csv (run_demo_sizes.sh) use the label of the part after the size
+        "name": LABELS.get(p.stem, LABELS.get(p.stem.split("_", 1)[-1], p.stem)),
         "meta": "",
         "nodes": [],
         "pos": [],

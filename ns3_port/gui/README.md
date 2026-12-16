@@ -10,6 +10,44 @@ ns-3 itself has no graphical interface: it runs in a terminal and writes results
 
 The idea in two lines: every node forwards packets toward the surface through a ranked list of neighbours (Q-learning, from QLFR). LAQR-E decides how many neighbours each hop needs from what it overhears; the delivery notice stops the copies that are still on their way after the packet has already arrived.
 
+## 0. Demo for the review: 100 to 500 sensor nodes (16 Dec 2026)
+
+QLFR (base paper) and LAQR-E + delivery notices (ours) on the same network, seed and traffic, at 100, 200, 300, 400 and 500 sensor nodes: 10 sources on the sea floor, 5 buoys, sea-measured fading K = 9, drift up to 3 m/s, ALOHA MAC with collisions, 50 rounds of 20 s.
+
+| What | Where |
+|---|---|
+| **Video**, 4 min 45 s, 1920×1080 | [`docs/demo/laqr_demo_100-500_nodes.mp4`](../../docs/demo/laqr_demo_100-500_nodes.mp4) |
+| Replay in the browser, one page per size (no installation) | `viewers/viewer_<N>_nodes.html` |
+| Live: ns-3 running in real time, drawn in the browser | double-click `run_live_demo.command` (macOS) or `python3 live.py --nodes 300 --sources 10 --fadingK 9 --protocols qlfr laqr_e_n` |
+| NetAnim files | `netanim/n<N>_<protocol>.xml` (written by the script below; 6–80 MB each, not committed) |
+| Delivery against size, seeds 0–9 | [`traces/demo_scale.csv`](traces/demo_scale.csv) |
+
+Delivery over seeds 0–9 (Mac build of 16 Dec 2026; mean of 10 runs):
+
+| Nodes | QLFR | LAQR-E + notices | Points | Energy (ours ÷ QLFR) | Mean delay (s), QLFR → ours |
+|---|---|---|---|---|---|
+| 100 | 35.4% | 69.0% | +33.6 | 1.39× | 1.9 → 3.9 |
+| 200 | 57.6% | 85.4% | +27.8 | 1.09× | 2.7 → 4.0 |
+| 300 | 61.0% | 86.2% | +25.2 | 0.96× | 3.0 → 4.0 |
+| 400 | 64.0% | 86.2% | +22.3 | 0.95× | 3.2 → 3.9 |
+| 500 | 63.2% | 85.3% | +22.1 | 0.94× | 3.4 → 4.0 |
+
+Ours delivers more in all 50 paired runs. Sensor energy per delivered packet (ratio of the means) is 0.68–0.74× QLFR's at every size. These are runs on macOS; the committed result tables come from the Linux build, and single runs differ between the two builds by up to 2 points (`regression_test.sh` reports the differences).
+
+To rebuild everything (about 10 minutes on a laptop; Playwright with Chromium and ffmpeg):
+
+```bash
+bash ns3_port/gui/run_demo_sizes.sh /path/to/ns-3
+bash ns3_port/gui/run_demo_scale.sh /path/to/ns-3
+for n in 100 200 300 400 500; do python3 ns3_port/gui/build_viewer.py ns3_port/gui/traces/sizes/n${n}_qlfr.csv ns3_port/gui/traces/sizes/n${n}_laqr_e_n.csv -o ns3_port/gui/viewers/viewer_${n}_nodes.html; done
+for n in 100 200 300 400 500; do node ns3_port/gui/render_sizes.js $n /tmp/frames/n$n && ffmpeg -framerate 30 -i /tmp/frames/n$n/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf 22 /tmp/n$n.mp4; done
+node ns3_port/gui/render_cards.js /tmp/cards
+```
+
+Then turn the cards into clips (`ffmpeg -loop 1 -t 5 -framerate 30 -i /tmp/cards/intro.png ...`) and join intro, how, n100–n500, chart and end with ffmpeg's concat demuxer.
+
+On macOS with a recent Python, ns-3's `./ns3` script fails (argparse change in Python 3.15); build with `ninja scratch_laqr-sim_laqr-sim` inside `ns-3/cmake-cache` instead.
+
 ## 1. Live (ns-3 running in real time)
 
 ```bash
