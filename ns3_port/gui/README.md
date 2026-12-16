@@ -1,6 +1,6 @@
 # Watching the ns-3 simulations
 
-ns-3 itself has no graphical interface: it runs in a terminal and writes results. This folder gives four ways to see what it does. The panels compare:
+ns-3 itself has no graphical interface: it runs in a terminal and writes results. This folder gives it one: **`live.py` + `live.html`**, a browser GUI that starts ns-3, draws every event while it runs, and shows delivery ratio, trends, delay and energy computed from ns-3's own event log (section 1). The panels compare:
 
 | Panel | What it is |
 |---|---|
@@ -17,8 +17,8 @@ QLFR (base paper) and LAQR-E + delivery notices (ours) on the same network, seed
 | What | Where |
 |---|---|
 | **Video**, 4 min 45 s, 1920×1080 | [`docs/demo/laqr_demo_100-500_nodes.mp4`](../../docs/demo/laqr_demo_100-500_nodes.mp4) |
-| Replay in the browser, one page per size (no installation) | `viewers/viewer_<N>_nodes.html` |
-| Live: ns-3 running in real time, drawn in the browser | double-click `run_live_demo.command` (macOS) or `python3 live.py --nodes 300 --sources 10 --fadingK 9 --protocols qlfr laqr_e_n` |
+| **Live GUI**: start ns-3 from the browser and watch it run (section 1) | double-click `run_live_demo.command` (macOS) or `python3 ns3_port/gui/live.py` |
+| Replay in the browser, one page per size (same GUI, no installation) | `viewers/viewer_<N>_nodes.html` |
 | NetAnim files | `netanim/n<N>_<protocol>.xml` (written by the script below; 6–80 MB each, not committed) |
 | Delivery against size, seeds 0–9 | [`traces/demo_scale.csv`](traces/demo_scale.csv) |
 
@@ -39,7 +39,7 @@ To rebuild everything (about 10 minutes on a laptop; Playwright with Chromium an
 ```bash
 bash ns3_port/gui/run_demo_sizes.sh /path/to/ns-3
 bash ns3_port/gui/run_demo_scale.sh /path/to/ns-3
-for n in 100 200 300 400 500; do python3 ns3_port/gui/build_viewer.py ns3_port/gui/traces/sizes/n${n}_qlfr.csv ns3_port/gui/traces/sizes/n${n}_laqr_e_n.csv -o ns3_port/gui/viewers/viewer_${n}_nodes.html; done
+python3 ns3_port/gui/build_viewer.py      # all five viewers/viewer_<N>_nodes.html from traces/sizes
 for n in 100 200 300 400 500; do node ns3_port/gui/render_sizes.js $n /tmp/frames/n$n && ffmpeg -framerate 30 -i /tmp/frames/n$n/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf 22 /tmp/n$n.mp4; done
 node ns3_port/gui/render_cards.js /tmp/cards
 ```
@@ -48,18 +48,26 @@ Then turn the cards into clips (`ffmpeg -loop 1 -t 5 -framerate 30 -i /tmp/cards
 
 On macOS with a recent Python, ns-3's `./ns3` script fails (argparse change in Python 3.15); build with `ninja scratch_laqr-sim_laqr-sim` inside `ns-3/cmake-cache` instead.
 
-## 1. Live (ns-3 running in real time)
+## 1. The ns-3 GUI: start ns-3 and watch it run
 
 ```bash
 bash ns3_port/build_ns3.sh /path/to/ns-3        # once: builds ns-3.44 and the simulator
-python3 ns3_port/gui/live.py --ns3 /path/to/ns-3
+python3 ns3_port/gui/live.py --ns3 /path/to/ns-3 # or double-click run_live_demo.command on macOS
 ```
 
-1. `live.py` starts QLFR, LAQR-E and LAQR-E + notices in ns-3's real-time scheduler (`RealtimeSimulatorImpl`), so one simulated second takes one real second.
-2. It opens <http://localhost:8765>, where the three runs are drawn **while ns-3 computes them**.
-3. Defaults: 100 nodes, 5 sources, no fading, 6 rounds (2 minutes). Options: `--rounds 1` for a 20-second demo; `--nodes 300 --sources 10 --fadingK 9` for the setting of the paper's main figure; `--protocols laqr_e_n` to show only ours. The earlier versions (`laqr`, `laqr_ca`) can still be chosen with `--protocols`.
+The page opens at <http://localhost:8765> (the next free port if that one is busy). Keep the terminal window open; closing it stops ns-3.
 
-It needs only Python 3 (standard library) and a browser.
+1. **Choose** the number of sensor nodes (100–500), the protocols (QLFR, LAQR-E, LAQR-E + notices), the length (3–50 rounds of 20 s) and how to run:
+   - **Live, real time**: ns-3's `RealtimeSimulatorImpl`, one simulated second per second; you watch ns-3 as it runs. You can pause, rewind and press "Go live" to return.
+   - **Fast, then play back**: ns-3 finishes in seconds (500 nodes, 10 rounds: about 2 s); you play it at 0.1× to 20×, pause and drag the time slider.
+
+   "More settings" has the number of sources, drift speed, fading (Rician K = 9 or none), MAC (ALOHA or carrier sense, `UanMacCw`) and seed. The exact ns-3 command lines are shown on the page.
+2. **Press ▶ Start ns-3.** Each protocol runs as its own ns-3 process on the same network, seed and traffic, with the evaluation's settings (`run_eval_st.sh`, `SET=notice`).
+3. **What is drawn** (the legend is on the page): sources (red triangles), sensors (grey dots), surface sinks (blue squares); data transmissions as rings spreading at 1,500 m/s; for every data transmission, a line to each ranked candidate: green when it decoded the copy, red dashed when it did not; deliveries; delivery notices (gold rings); and the listed nodes that held a copy of a delivered packet and heard its notice (gold circles). Hover a node for its depth, energy left and packets sent; click to pin it.
+4. **Numbers**: per protocol, the delivery ratio (finished rounds), its change from the previous round (▲/▼), delivered/generated, mean delay, copies transmitted per packet, sensor energy and energy per delivered packet; a banner comparing each of ours with QLFR; charts of delivery per round, overall delivery and energy; an event log in words.
+5. **Check**: when ns-3 finishes, the table "ns-3's own numbers vs this GUI" compares the GUI's values with ns-3's printout (delivery ratio, mean delay, energy, per-round delivery, transmissions). On every run tested they match. The one possible difference is explained on the page: ns-3 counts a *send decision*, the event log a copy handed to the modem, and very rarely a copy waits for a busy modem and is then cancelled (by a notice) or the run ends first (1 of 12,500 in the 400-node recorded run).
+
+"Or open a recorded run" loads the 50-round runs of section 0 instantly. Command-line start without the page: `python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --pacing realtime`. It needs only Python 3 (standard library) and a browser.
 
 ## 2. Video
 
@@ -91,14 +99,9 @@ ffmpeg -framerate 30 -i /tmp/frames/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf
 
 ## 3. Replay in the browser (no installation)
 
-Open **`viewer.html`**. It replays the three recorded runs above on the same network.
+**`viewers/viewer_<N>_nodes.html`** (section 0) are the GUI of section 1 in playback mode, with the recorded run inside: double-click to open, then Play. Build one from any traces with `python3 ns3_port/gui/build_viewer.py a.csv b.csv -o page.html` (a `a.out` file next to a trace, holding ns-3's printout, turns on the check table).
 
-- **What you see:**
-  - Rings are acoustic transmissions expanding at 1,500 m/s. Coloured rings are data packets (one colour per source flow); grey rings are beacons; gold dashed rings are the sink's delivery notices.
-  - Triangles are sources on the sea floor and squares are surface sinks. Dots are sensors; fainter dots have less residual energy.
-  - A star marks a delivery.
-- **Controls:** play/pause, speed, "skip quiet periods", show or hide beacons, side (depth) or top view, and a time scrubber.
-- **Counters per panel:** delivered/generated, data transmissions, mean delay, sensor energy used (J) and notices sent. The energy counter equals the simulator's own energy total.
+`viewer.html` is the older replay page (three 300-node runs, previous layout), kept because `render_video.js` uses it.
 
 To rebuild it from new runs (writing the trace does not change the simulation; the traces are about 25 MB, so they are not committed):
 
@@ -113,7 +116,7 @@ mkdir -p ns3_port/gui/traces/full
 $B $C --protocol=qlfr --pdrTh=0.90 --trace=ns3_port/gui/traces/full/qlfr.csv > /dev/null
 $B $C $E --trace=ns3_port/gui/traces/full/laqr_e.csv > /dev/null
 $B $C $E --notice=1 --noticeDb=126 --noticeCensor=1 --trace=ns3_port/gui/traces/full/laqr_e_n.csv > /dev/null
-python3 ns3_port/gui/build_viewer.py
+python3 ns3_port/gui/build_viewer.py ns3_port/gui/traces/full/qlfr.csv ns3_port/gui/traces/full/laqr_e.csv ns3_port/gui/traces/full/laqr_e_n.csv -o ns3_port/gui/viewer3.html
 ```
 
 Redirect the simulator's output to a file or `/dev/null`, not into `head`: closing the pipe early stops the run before the trace is complete.

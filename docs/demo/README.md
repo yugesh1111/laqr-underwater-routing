@@ -3,7 +3,7 @@
 | Video | Length | What it shows |
 |---|---|---|
 | [`laqr_demo.mp4`](laqr_demo.mp4) | 3 min 36 s | The full walk-through: fresh clone of the public repository → build → regression test → the three protocols run → replay of those runs → results |
-| [`laqr_demo_100-500_nodes.mp4`](laqr_demo_100-500_nodes.mp4) | 4 min 45 s | **For the review (16 Dec 2026):** QLFR against LAQR-E + delivery notices at 100, 200, 300, 400 and 500 sensor nodes, then delivery against size over 10 seeds. 1920×1080. How it is made: [`ns3_port/gui/README.md`](../../ns3_port/gui/README.md), section 0 |
+| [`laqr_demo_100-500_nodes.mp4`](laqr_demo_100-500_nodes.mp4) | 4 min 45 s | **For the review (16 Dec 2026):** recorded from the ns-3 GUI (`ns3_port/gui/live.html`): QLFR against LAQR-E + delivery notices at 100, 200, 300, 400 and 500 sensor nodes, with the legend, delivery ratio and its trend, energy and per-round charts; then delivery against size over 10 seeds. 1920×1080. How it is made: [`ns3_port/gui/README.md`](../../ns3_port/gui/README.md), section 0 |
 | [`laqr_simulation.mp4`](laqr_simulation.mp4) | 85 s | The replay part alone: QLFR, LAQR-E and LAQR-E + delivery notices on the same network, transmission by transmission |
 
 The two older videos are 1280×720.

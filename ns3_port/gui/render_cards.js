@@ -68,14 +68,16 @@ function chartSvg(rows) {
       <div class="sub" style="margin-top:40px">Amritha S (23BEC1368) · Yugeshwaran P (23BEC1404) · Guide: Dr. Sivakumar S</div></div></body>`,
     how: `<body><div class="wrap"><h2>What you will see</h2>
       <div class="row"><div class="box"><b>The network</b><ul>
-        <li>Sensor nodes (green dots) spread through a 500 m deep, 500 m wide sea, drifting with the current</li>
+        <li>Sensor nodes (grey dots) spread through a 500 m deep, 500 m wide sea (side view: surface at the top), drifting with the current</li>
         <li>10 sources on the sea floor (red triangles) send a reading every 20 s</li>
         <li>5 buoys at the surface (blue squares) collect them</li>
         <li>Sound reaches about 150 m, so packets hop 5 to 6 times</li></ul></div>
       <div class="box"><b>The two protocols, same network, seed and traffic</b><ul>
         <li><b>Left: QLFR</b>, the base paper: neighbours ranked by Q-value, the same list length at every hop</li>
         <li><b>Right: LAQR-E + delivery notices</b>, ours: learns each link from the forwards it overhears, lists just enough neighbours, one retry, and the buoy's notice (gold ring) stops leftover copies</li></ul></div></div>
-      <div class="row"><div class="box"><b>Rings</b> are sound transmissions spreading at 1,500 m/s: coloured = data (one colour per source), grey = routing beacons, gold dashed = delivery notice. <b>✦</b> marks a packet reaching a buoy. Fainter dots have less battery left.</div></div>
+      <div class="row"><div class="box"><b>Rings</b>: sound spreading at 1,500 m/s (coloured = data, one colour per source; grey = routing beacon; gold dashed = delivery notice).
+        <b>Lines</b> from a sender to its ranked candidates: green = that candidate decoded the copy, red dashed = it missed it (collision, fading or distance).
+        <b>Numbers</b> above each panel: delivery ratio with its round-to-round trend, delay, copies sent, energy; the charts below show delivery per round and energy over the run.</div></div>
       <div class="small">Everything shown is replayed from ns-3.44 (UAN module) traces: real acoustic propagation, ALOHA MAC with collisions, sea-measured fading (K = 9), random-walk mobility. We run 100, 200, 300, 400 and 500 sensor nodes.</div></div></body>`,
     chart: `<body><div class="wrap" style="padding-top:50px"><h2>Delivery against network size · 10 seeds per bar (seeds 0–9), 95% confidence interval</h2>
       <div style="display:flex;gap:50px;align-items:flex-start">${chartSvg(rows)}

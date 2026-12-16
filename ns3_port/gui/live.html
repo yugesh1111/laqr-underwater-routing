@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ns-3 underwater routing GUI · QLFR vs LAQR-E</title>
+<style>
+:root{--bg:#eef2f6;--panel:#ffffff;--ink:#14202b;--muted:#566473;--line:#d3dbe4;--accent:#0b7285;
+--sensor:#7d8b99;--source:#e03131;--sink:#1c64d9;--notice:#f2b300;--good:#2b8a3e;--bad:#c92a2a;--pend:#868e96}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:16px 16px 30px;height:100vh;overflow-y:auto;position:sticky;top:0}
+main{padding:12px 18px 40px;min-width:0}
+h1{font-size:18px;margin:0 0 4px;line-height:1.25}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 6px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+.field{margin:0 0 10px}.field>.lab{font-weight:600;font-size:13px;margin:0 0 4px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{flex:1 1 0;min-width:48px}
+button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);cursor:pointer}
+button:hover{border-color:#9fb0c0}button:disabled{opacity:.45;cursor:default}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.big{font-size:15px;font-weight:700;padding:10px 12px;width:100%}
+button.go{background:#2b8a3e;border-color:#2b8a3e;color:#fff}button.stop{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer}.chk input{margin-top:3px}
+.chk small{display:block;color:var(--muted)}
+select,input[type=number]{font:inherit;padding:5px 6px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}.grid2 label{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+pre.cmd{white-space:pre-wrap;word-break:break-all;font:11px/1.35 ui-monospace,Menlo,monospace;background:#f3f6f9;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0;max-height:220px;overflow:auto}
+.msg{font-size:12.5px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fff4e6;border:1px solid #ffd8a8;display:none}
+.msg.show{display:block}.msg.err{background:#fff5f5;border-color:#ffc9c9;color:#a51111}
+/* legend */
+.lg{display:grid;grid-template-columns:30px 1fr;gap:7px 8px;align-items:center;font-size:12.5px}
+.lg svg{display:block}.lg b{font-weight:600}
+.gloss{font-size:12.5px;color:var(--ink)}.gloss p{margin:0 0 7px}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;border-bottom:1px solid var(--line)}
+.clockrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.pill{font-weight:800;font-size:12px;letter-spacing:.05em;padding:4px 10px;border-radius:999px;background:#dee2e6;color:#343a40}
+.pill.live{background:#c92a2a;color:#fff}.pill.live::before{content:"● "}
+.pill.done{background:#2b8a3e;color:#fff}.pill.rep{background:#1c64d9;color:#fff}
+.clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.round{font-size:15px;font-weight:700}.phase{color:var(--muted);font-size:13px;flex:1 1 300px}
+.prog{display:flex;align-items:center;gap:10px;margin:6px 0 4px;font-size:12.5px;color:var(--muted)}
+.bar{flex:0 0 260px;height:9px;background:#dfe5ec;border-radius:9px;overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);width:0}
+.bar em{position:absolute;top:-3px;bottom:-3px;width:3px;background:#14202b;left:0}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
+.ctrl label{display:flex;align-items:center;gap:5px;color:var(--muted)}.ctrl select{width:auto}
+#tslider{flex:1 1 240px;min-width:200px;accent-color:var(--accent)}
+/* compare banner */
+#compare{margin:10px 0 0;display:grid;gap:8px}
+.cmp{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--good);border-radius:10px;padding:8px 12px;font-size:14px}
+.cmp b.g{color:var(--good)}.cmp b.r{color:var(--bad)}.cmp .k{color:var(--muted);font-size:12.5px}
+/* panels */
+#panels{display:grid;gap:12px;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.card h2{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
+.chip{width:12px;height:12px;border-radius:3px;display:inline-block;flex:0 0 12px}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#e9ecef;color:#495057}.tag.ours{background:#d3f9d8;color:#1e6b2e}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 6px;flex-wrap:wrap}
+.pdr{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.pdrl{font-size:12px;color:var(--muted);max-width:250px}
+.trend{font-size:13px;font-weight:700;padding:4px 9px;border-radius:8px;background:#f1f3f5;color:#495057;text-align:right}
+.trend.up{background:#ebfbee;color:#2b8a3e}.trend.down{background:#fff5f5;color:#c92a2a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
+.stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{color:var(--muted);font-size:11.5px;display:block}
+canvas.net{width:100%;display:block;border-radius:8px;cursor:crosshair}
+/* charts */
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.charts .card h4{margin:0 0 2px;font-size:14px}.charts .card p{margin:0 0 6px;color:var(--muted);font-size:12px}
+canvas.ch{width:100%;height:230px;display:block}
+.lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.log{height:330px;overflow-y:auto;font-size:12.5px;border-top:1px solid var(--line);margin-top:6px}
+.log div{padding:3px 2px;border-bottom:1px solid #eef1f4;display:grid;grid-template-columns:62px 18px 1fr;gap:4px}
+.log .tm{color:var(--muted);font-variant-numeric:tabular-nums}
+.check{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.check th,.check td{border-bottom:1px solid var(--line);padding:4px 5px;text-align:right}.check th:first-child,.check td:first-child{text-align:left}
+.ok{color:var(--good);font-weight:800}.no{color:var(--bad);font-weight:800}
+.empty{background:var(--panel);border:2px dashed #b8c4d0;border-radius:14px;padding:40px;text-align:center;margin-top:16px}
+.empty h2{margin:0 0 8px;font-size:22px}.empty p{color:var(--muted);margin:4px 0;font-size:15px}
+#tip{position:fixed;pointer-events:none;z-index:20;background:#14202b;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:300px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#tip b{color:#fff}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+@media (max-width:1300px){.charts{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}}
+@media (max-width:900px){#app{grid-template-columns:1fr}aside{position:static;height:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+  <h1>ns-3 underwater routing: live</h1>
+  <p class="sub" id="lede">Runs the real ns-3 simulator (ns-3.44, UAN acoustic module) on this computer and draws every event it produces.</p>
+
+  <div id="setup">
+    <h3>1 · Choose the network</h3>
+    <div class="field"><span class="lab">Number of sensor nodes</span>
+      <div class="seg" id="nodesSeg"></div></div>
+    <div class="field"><span class="lab">Protocols to compare (same network, same seed)</span>
+      <label class="chk"><input type="checkbox" value="qlfr" class="proto" checked><span><b>QLFR</b> (base paper)<small>Zhou et al., IEEE IoT-J 2021</small></span></label>
+      <label class="chk"><input type="checkbox" value="laqr_e" class="proto"><span><b>LAQR-E</b> (ours, without notices)<small>learned candidate lists only</small></span></label>
+      <label class="chk"><input type="checkbox" value="laqr_e_n" class="proto" checked><span><b>LAQR-E + notices</b> (ours, full protocol)<small>lists + sink delivery notices</small></span></label>
+    </div>
+    <div class="field"><span class="lab">Length</span>
+      <select id="rounds"><option value="3">3 rounds (60 s simulated)</option><option value="5" selected>5 rounds (100 s)</option><option value="10">10 rounds (200 s)</option><option value="20">20 rounds (400 s)</option><option value="50">50 rounds (1,000 s, as in the evaluation)</option></select></div>
+    <div class="field"><span class="lab">How to run</span>
+      <label class="chk"><input type="radio" name="pacing" value="realtime" checked><span><b>Live, real time</b><small>ns-3's real-time scheduler: 1 simulated second = 1 second on the clock. You watch ns-3 as it runs.</small></span></label>
+      <label class="chk"><input type="radio" name="pacing" value="fast"><span><b>Fast, then play back</b><small>ns-3 finishes in a few seconds; you then play it at any speed, pause and rewind.</small></span></label></div>
+    <details><summary>More settings</summary>
+      <div class="grid2">
+        <label>Sources on the sea floor<select id="sources"><option>1</option><option>2</option><option>5</option><option selected>10</option></select></label>
+        <label>Drift speed of nodes<select id="speed"><option value="1">1 m/s</option><option value="3" selected>3 m/s</option><option value="5">5 m/s</option></select></label>
+        <label>Channel fading<select id="fadingK"><option value="9" selected>Rician K = 9 (sea-measured)</option><option value="-1">none</option></select></label>
+        <label>MAC layer<select id="mac"><option value="aloha" selected>ALOHA (UanMacAloha)</option><option value="cw">Carrier sense (UanMacCw)</option></select></label>
+        <label>Random seed<input type="number" id="seed" value="0" min="0" max="999"></label>
+      </div></details>
+    <div class="row" style="margin-top:10px"><button class="big go" id="startBtn">▶ Start ns-3</button><button class="big stop" id="stopBtn" disabled>■ Stop</button></div>
+    <div class="msg" id="msg"></div>
+    <details id="cmdBox"><summary>Exact ns-3 commands being run</summary><pre class="cmd" id="cmds">Nothing running yet.</pre></details>
+    <div id="recBox" style="display:none">
+      <h3>Or open a recorded run</h3>
+      <div class="row"><select id="recSel"></select><button id="recBtn" style="flex:0 0 auto">Open</button></div>
+      <p class="hint">50-round runs recorded with ns-3 earlier (ns3_port/gui/run_demo_sizes.sh): open instantly, then play.</p>
+    </div>
+  </div>
+  <div id="repInfo" style="display:none"></div>
+
+  <h3>Legend: what you see in the network</h3>
+  <div class="lg">
+    <svg width="26" height="22"><polygon points="13,3 3,19 23,19" fill="#e03131"/></svg><span><b>Source</b>: sensor on the sea floor; it creates one data packet every round</span>
+    <svg width="26" height="22"><circle cx="13" cy="11" r="5" fill="#7d8b99"/></svg><span><b>Sensor (relay)</b>: forwards packets upward. Hover any node for its details; click to pin it</span>
+    <svg width="26" height="22"><rect x="5" y="3" width="16" height="16" fill="#1c64d9"/></svg><span><b>Sink</b>: buoy at the surface. A packet is delivered when any sink decodes it</span>
+    <svg width="26" height="22"><circle cx="13" cy="11" r="9" fill="none" stroke="#7048e8" stroke-width="3"/><circle cx="13" cy="11" r="3" fill="#7048e8"/></svg><span><b>Data transmission</b>: the sound wave spreading at 1,500 m/s (drawn to the 150 m nominal range). Colour = which source's packet</span>
+    <svg width="26" height="22"><circle cx="13" cy="11" r="9" fill="none" stroke="#adb5bd" stroke-width="1.5"/></svg><span><b>Routing beacon (hello)</b>: nodes tell neighbours their depth and Q-value</span>
+    <svg width="26" height="22"><line x1="2" y1="16" x2="24" y2="6" stroke="#2b8a3e" stroke-width="3"/></svg><span><b>Candidate decoded it</b>: a node on the sender's ranked list received this copy</span>
+    <svg width="26" height="22"><line x1="2" y1="16" x2="24" y2="6" stroke="#e03131" stroke-width="2.5" stroke-dasharray="5 3"/></svg><span><b>Candidate missed it</b>: listed node did not decode the copy (collision, fading or too far)</span>
+    <svg width="26" height="22"><line x1="2" y1="16" x2="24" y2="6" stroke="#868e96" stroke-width="2" stroke-dasharray="2 3"/></svg><span><b>On its way</b>: the wave has not reached that candidate yet</span>
+    <svg width="26" height="22"><g stroke="#1c64d9" stroke-width="2.5"><line x1="13" y1="1" x2="13" y2="21"/><line x1="3" y1="11" x2="23" y2="11"/><line x1="6" y1="4" x2="20" y2="18"/><line x1="20" y1="4" x2="6" y2="18"/></g></svg><span><b>Delivered</b>: a sink decoded the packet (counted once, by the first sink)</span>
+    <svg width="26" height="22"><circle cx="13" cy="11" r="9" fill="rgba(242,179,0,.18)" stroke="#f2b300" stroke-width="3" stroke-dasharray="4 3"/></svg><span><b>Delivery notice</b> (ours): the sink announces "delivered" more loudly (+12 dB, about 500 m), so nodes still holding a copy drop it</span>
+    <svg width="26" height="22"><circle cx="13" cy="11" r="4" fill="#7d8b99"/><circle cx="13" cy="11" r="8" fill="none" stroke="#f2b300" stroke-width="2.5"/></svg><span><b>Copy cancelled by a notice</b>: a listed node that held a copy of the delivered packet heard the notice, so it will not send it</span>
+  </div>
+  <h3>How to read the numbers</h3>
+  <div class="gloss">
+    <p><b>Delivery ratio</b> = packets delivered to a sink ÷ packets generated. This is ns-3's PDR. The big number counts finished rounds only, so packets still in the water do not pull it down.</p>
+    <p><b>Trend arrow</b>: last finished round's delivery ratio compared with the round before.</p>
+    <p><b>Energy</b>: energy drawn by the acoustic modems of all sensors (ns-3 energy model), read by ns-3 at the end of each round.</p>
+    <p><b>Picture</b>: side view by default. Surface at the top, sea floor (500 m) at the bottom. ns-3 moves the nodes with the current once per 20 s round.</p>
+    <p>Every number is computed from ns-3's own event log. When a run ends, the table "ns-3's own numbers" checks them against what ns-3 prints.</p>
+  </div>
+</aside>
+
+<main>
+  <div class="top">
+    <div class="clockrow">
+      <span class="pill" id="pill">IDLE</span>
+      <span class="clock" id="clock">t = 0.0 s</span>
+      <span class="round" id="round"></span>
+      <span class="phase" id="phase"></span>
+    </div>
+    <div class="prog" id="progRow" style="display:none"><span>ns-3 progress</span><span class="bar"><i id="progBar"></i><em id="progHead"></em></span><span id="progTxt"></span></div>
+    <div class="ctrl">
+      <button id="playBtn">▶ Play</button>
+      <button id="liveBtn" style="display:none">● Go live</button>
+      <button id="restartBtn">⟲ Start of run</button>
+      <label>Speed <select id="speedSel"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option></select></label>
+      <label><input type="checkbox" id="skipChk" checked> skip beacon-only gaps</label>
+      <input type="range" id="tslider" min="0" max="1000" value="0" aria-label="simulated time">
+      <label>View <select id="viewSel"><option value="side" selected>Side (depth)</option><option value="top">Top (x–y)</option></select></label>
+      <label><input type="checkbox" id="beaconChk" checked> beacons</label>
+      <label><input type="checkbox" id="lineChk" checked> candidate lines</label>
+    </div>
+  </div>
+  <div id="compare"></div>
+  <div id="empty" class="empty"><h2>Nothing is running yet</h2>
+    <p>On the left, choose the number of nodes and press <b>▶ Start ns-3</b>.</p>
+    <p>ns-3 simulates QLFR and our protocol on the same network, and you watch every packet move here.</p></div>
+  <div id="panels"></div>
+  <div class="charts" id="chartsRow" style="display:none">
+    <div class="card"><h4>Delivery ratio in each round</h4><p>Packets generated in that round that reached a sink. The open bar is the round still running.</p><canvas class="ch" id="chRound"></canvas></div>
+    <div class="card"><h4>Overall delivery ratio so far</h4><p>All finished rounds together. The last point equals ns-3's final PDR.</p><canvas class="ch" id="chCum"></canvas></div>
+    <div class="card"><h4>Energy used by all sensors</h4><p>Joules drawn by all sensor modems, as ns-3 reads them at each round's end. Lower is better.</p><canvas class="ch" id="chEn"></canvas></div>
+  </div>
+  <div class="lower" id="lowerRow" style="display:none">
+    <div class="card"><h4 style="margin:0;font-size:14px;display:flex;gap:10px;align-items:center">What is happening <select id="logSel" style="width:auto"></select></h4>
+      <p class="hint">Newest first. Data packets, deliveries and notices (beacons are not listed).</p><div class="log" id="log"></div></div>
+    <div class="card"><h4 style="margin:0;font-size:14px">ns-3's own numbers vs this GUI</h4>
+      <p class="hint" id="checkHint">When a run finishes, ns-3 prints its results. This table checks that the GUI's numbers match them.</p><div id="check"></div></div>
+  </div>
+</main>
+</div>
+<div id="tip"></div>
+<script>const BOOT = /*__BOOT__*/{"mode":"app"}/*__END__*/;</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const PROTO = {
+  qlfr:     {name: 'QLFR', long: 'QLFR (base paper)', color: '#d6336c', ours: false},
+  laqr_e:   {name: 'LAQR-E', long: 'LAQR-E (ours, without notices)', color: '#1971c2', ours: true},
+  laqr_e_n: {name: 'LAQR-E + notices', long: 'LAQR-E + delivery notices (ours, full)', color: '#2b8a3e', ours: true},
+};
+const FLOW = ['#7048e8', '#e64980', '#1098ad', '#d9480f', '#5c940d', '#ae3ec9', '#1864ab', '#c2255c', '#0ca678', '#495057'];
+const SOUND = 1500, RING_LIFE = 0.8, LINE_LIFE = 1.2, MATCH_WIN = 0.3, NOTICE_RANGE = 506, NOTICE_LIFE = 0.8, E_INI = 1000;
+const fmt = (v, d = 1) => Number.isFinite(v) ? v.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}) : '–';
+const fmtInt = v => Number.isFinite(v) ? Math.round(v).toLocaleString('en-US') : '–';
+const pct = v => Number.isFinite(v) ? (v * 100).toFixed(1) + '%' : '–';
+
+let RUNS = [];        // one per protocol being shown
+let SESSION = null;   // {source: 'live'|'recorded'|'replay', pacing, rounds, roundS, rid, finished}
+let t = 0, playing = false, followLive = false, lastFrame = null;
+let hover = null, pin = null;   // node ids
+let liveClock = {offset: Infinity, serverNow: 0, wall: 0};
+
+// ---------------------------------------------------------------- trace parsing
+function newRun(key) {
+  return {key, p: PROTO[key] || {name: key, long: key, color: '#555', ours: false},
+    meta: '', area: 500, R: 150, roundS: 20, nodes: new Map(), order: [], nSensors: 0,
+    pos: [], tx: [], dataT: [], lastTx: new Map(), nodeTx: new Map(), gen: [], dlv: [], dlvAt: new Map(), dCum: [],
+    en: [], notice: [], heard: [], holders: new Map(), told: [], progressT: 0, buf: '', offset: 0, done: false, out: '', rc: null};
+}
+function ub(arr, v) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].t <= v) lo = m + 1; else hi = m; } return lo; }
+function ubn(arr, v) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= v) lo = m + 1; else hi = m; } return lo; }
+const NEED = {N: 6, P: 6, T: 7, L: 6, R: 7, G: 4, D: 6, E: 4, K: 5, Q: 7};
+function ingest(r, line) {
+  if (!line) return;
+  if (line[0] === '#') {
+    if (line.startsWith('# laqr-sim trace:')) {
+      r.meta = line.split(':')[1].trim();
+      const g = k => { const m = r.meta.match(new RegExp('(?:^|\\s)' + k + '=([-\\d.]+)')); return m ? parseFloat(m[1]) : null; };
+      r.area = g('area') ?? 500; r.R = g('R') ?? 150; r.roundS = g('roundS') ?? 20;
+    }
+    return;
+  }
+  const f = line.split(','), k = f[0], tt = parseFloat(f[1]);
+  if (f.length < (NEED[k] || 99) || !Number.isFinite(tt) && k !== 'N') return;   // ignore a cut-off last line
+  switch (k) {
+    case 'N': { const id = +f[1]; r.nodes.set(id, {id, role: f[2], x: +f[3], y: +f[4], z: +f[5]}); r.order.push(id); if (f[2] !== 'sink') r.nSensors++; return; }
+    case 'P': { const id = +f[2], last = r.pos[r.pos.length - 1], p = [+f[3], +f[4], +f[5]];
+      if (last && last.t === tt) last.m.set(id, p); else r.pos.push({t: tt, m: new Map([[id, p]])}); break; }
+    case 'T': { const n = +f[2], data = f[3] === '1', e = {t: tt, n, data, src: +f[4], pkt: +f[5], cands: null, got: null};
+      r.tx.push(e);
+      if (data) { r.dataT.push(tt); r.lastTx.set(n + '|' + f[4] + '|' + f[5], e); (r.nodeTx.get(n) || r.nodeTx.set(n, []).get(n)).push(tt); }
+      break; }
+    case 'L': { const e = r.tx[r.tx.length - 1];
+      if (e && e.n === +f[2] && e.t === tt) { e.cands = f[5] ? f[5].split(';').map(Number) : []; e.got = new Map(); } break; }
+    case 'R': { const e = r.lastTx.get(f[3] + '|' + f[4] + '|' + f[5]);
+      if (e && e.got && tt - e.t <= MATCH_WIN) { const rx = +f[2]; e.got.set(rx, tt);
+        if (e.cands.includes(rx)) (r.holders.get(e.pkt) || r.holders.set(e.pkt, new Set()).get(e.pkt)).add(rx); } break; }
+    case 'G': { const g = {t: tt, src: +f[2], pkt: +f[3]}; let i = r.gen.length;
+      while (i > 0 && r.gen[i - 1].t > tt) i--; r.gen.splice(i, 0, g); return; }
+    case 'D': { const d = {t: tt, sink: +f[2], src: +f[3], pkt: +f[4], delay: +f[5]};
+      r.dlv.push(d); r.dlvAt.set(d.pkt, tt); r.dCum.push((r.dCum.length ? r.dCum[r.dCum.length - 1] : 0) + d.delay); break; }
+    case 'E': { const id = +f[2], left = +f[3], last = r.en[r.en.length - 1];
+      if (last && last.t === tt) { last.m.set(id, left); last.used += E_INI - left; }
+      else r.en.push({t: tt, m: new Map([[id, left]]), used: E_INI - left}); break; }
+    case 'K': r.notice.push({t: tt, sink: +f[2], src: +f[3], pkt: +f[4], hq: [], hk: []}); break;
+    case 'Q': { const q = {t: tt, rx: +f[2], sink: +f[3], pkt: +f[5]}; r.heard.push(q);
+      const had = r.holders.has(q.pkt) && r.holders.get(q.pkt).has(q.rx); if (had) r.told.push(q);
+      for (let i = r.notice.length - 1; i >= 0 && i >= r.notice.length - 50; i--) { const n = r.notice[i]; if (n.pkt === q.pkt && n.sink === q.sink) { n.hq.push(tt); if (had) n.hk.push(tt); break; } }
+      break; }
+    default: return;
+  }
+  if (tt > r.progressT) r.progressT = tt;
+}
+function ingestText(r, text, final) {
+  const s = r.buf + text, lines = s.split('\n');
+  r.buf = final ? '' : lines.pop();
+  for (const l of lines) ingest(r, l);
+}
+
+// ---------------------------------------------------------------- metrics (all from the trace)
+function enSnap(r, tt) {   // last COMPLETE energy snapshot at or before tt
+  for (let k = ub(r.en, tt) - 1; k >= 0; k--) if (r.en[k].m.size >= r.nSensors) return r.en[k];
+  return null;
+}
+function metrics(r, tt) {
+  const R = r.roundS, nRounds = SESSION ? SESSION.rounds : 0;
+  const nG = ub(r.gen, tt), nD = ub(r.dlv, tt);
+  const cur = Math.min(Math.floor(tt / R), Math.max(0, nRounds - 1)), done = Math.min(Math.floor((tt + 1e-9) / R), nRounds);
+  const gr = new Array(nRounds).fill(0), dr = new Array(nRounds).fill(0);
+  for (let i = 0; i < nG; i++) {
+    const g = r.gen[i], k = Math.min(Math.floor(g.t / R), nRounds - 1); gr[k]++;
+    const td = r.dlvAt.get(g.pkt); if (td !== undefined && td <= tt) dr[k]++;
+  }
+  let cg = 0, cd = 0; for (let k = 0; k < done; k++) { cg += gr[k]; cd += dr[k]; }
+  const cum = []; { let a = 0, b = 0; for (let k = 0; k < done; k++) { a += gr[k]; b += dr[k]; cum.push(a ? b / a : NaN); } }
+  const es = enSnap(r, tt), enUsed = es ? es.used : 0, dAtSnap = es ? ub(r.dlv, es.t) : 0;
+  const enRound = []; for (const s of r.en) { if (s.t > tt) break; if (s.m.size >= r.nSensors) enRound.push(s.used); }
+  return {nG, nD, cur, done, gr, dr, cg, cd, cum, enRound,
+    pdrDone: cg ? cd / cg : NaN, pdrAll: nG ? nD / nG : NaN,
+    delay: nD ? r.dCum[nD - 1] / nD : NaN, nTx: ubn(r.dataT, tt),
+    enUsed, enT: es ? es.t : null, ePerPkt: dAtSnap ? enUsed / dAtSnap : NaN,
+    nK: ub(r.notice, tt), nQ: ub(r.heard, tt), nTold: ub(r.told, tt),
+    last: done >= 1 && gr[done - 1] ? dr[done - 1] / gr[done - 1] : NaN,
+    prev: done >= 2 && gr[done - 2] ? dr[done - 2] / gr[done - 2] : NaN};
+}
+function position(r, id, tt) {
+  const n = r.nodes.get(id); if (!n) return null;
+  for (let k = ub(r.pos, tt) - 1; k >= 0; k--) { const p = r.pos[k].m.get(id); if (p) return p; }
+  return [n.x, n.y, n.z];
+}
+
+// ---------------------------------------------------------------- layout
+function buildPanels() {
+  const box = $('panels'); box.innerHTML = '';
+  box.style.gridTemplateColumns = `repeat(${Math.max(1, RUNS.length)}, minmax(0, 1fr))`;
+  RUNS.forEach((r, i) => {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<h2><span class="chip" style="background:${r.p.color}"></span>${r.p.long}<span class="tag ${r.p.ours ? 'ours' : ''}">${r.p.ours ? 'OURS' : 'BASELINE'}</span></h2>
+      <div class="head"><div><div class="pdr" id="pdr${i}" style="color:${r.p.color}">–</div><div class="pdrl" id="pdrl${i}">delivery ratio</div></div><div class="trend" id="tr${i}">–</div></div>
+      <div class="stats">
+        <div class="stat"><b id="s_dg${i}">–</b><span>delivered / generated (all so far)</span></div>
+        <div class="stat"><b id="s_dl${i}">–</b><span>mean end-to-end delay</span></div>
+        <div class="stat"><b id="s_tx${i}">–</b><span>copies transmitted (per packet)</span></div>
+        <div class="stat"><b id="s_en${i}">–</b><span id="s_enl${i}">energy used, all sensors</span></div>
+        <div class="stat"><b id="s_ep${i}">–</b><span>energy per delivered packet</span></div>
+        <div class="stat"><b id="s_nt${i}">–</b><span>notices sent · copy-holders told</span></div>
+      </div>
+      <canvas class="net" id="cv${i}"></canvas>`;
+    box.appendChild(c);
+    const cv = c.querySelector('canvas');
+    cv.addEventListener('mousemove', e => onHover(e, i));
+    cv.addEventListener('mouseleave', () => { hover = null; $('tip').style.display = 'none'; });
+    cv.addEventListener('click', () => { pin = hover === pin ? null : hover; });
+  });
+  $('empty').style.display = RUNS.length ? 'none' : '';
+  $('chartsRow').style.display = RUNS.length ? '' : 'none';
+  $('lowerRow').style.display = RUNS.length ? '' : 'none';
+  $('logSel').innerHTML = RUNS.map((r, i) => `<option value="${i}">${r.p.name}</option>`).join('');
+  $('logSel').value = String(Math.max(0, RUNS.findIndex(r => r.p.ours)));
+  sizeCanvases();
+}
+function sizeCanvases() {
+  const dpr = window.devicePixelRatio || 1;
+  RUNS.forEach((r, i) => {
+    const cv = $('cv' + i); if (!cv) return;
+    const w = cv.clientWidth, h = Math.min(w * 0.92, window.innerHeight * 0.62);
+    cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv._dpr = dpr;
+  });
+  for (const id of ['chRound', 'chCum', 'chEn']) { const cv = $(id); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); cv._dpr = dpr; }
+}
+window.addEventListener('resize', () => { sizeCanvases(); });
+
+// ---------------------------------------------------------------- drawing the network
+function frameOf(cv, r) {
+  const dpr = cv._dpr || 1, W = cv.width / dpr, H = cv.height / dpr;
+  const L = 52, Rm = 12, T = 22, B = 28, view = $('viewSel').value, A = r.area;
+  const s = Math.min((W - L - Rm) / A, (H - T - B) / A), ox = L + ((W - L - Rm) - s * A) / 2, oy = T;
+  const P = p => view === 'side' ? [ox + p[0] * s, oy + p[2] * s] : [ox + p[0] * s, oy + p[1] * s];
+  return {dpr, W, H, s, ox, oy, A, P, view};
+}
+function drawNet(i) {
+  const r = RUNS[i], cv = $('cv' + i); if (!cv || !cv.width) return;
+  const g = cv.getContext('2d'), F = frameOf(cv, r), {s, ox, oy, A, P} = F;
+  g.setTransform(F.dpr, 0, 0, F.dpr, 0, 0);
+  g.clearRect(0, 0, F.W, F.H);
+  // water and axes
+  const grd = g.createLinearGradient(0, oy, 0, oy + A * s);
+  grd.addColorStop(0, '#e3f2fd'); grd.addColorStop(1, '#b7d3ea');
+  g.fillStyle = grd; g.fillRect(ox, oy, A * s, A * s);
+  g.strokeStyle = 'rgba(20,32,43,.10)'; g.lineWidth = 1; g.fillStyle = '#566473'; g.font = '11px -apple-system,system-ui,sans-serif';
+  for (let v = 0; v <= A; v += 100) {
+    g.beginPath(); g.moveTo(ox, oy + v * s); g.lineTo(ox + A * s, oy + v * s); g.stroke();
+    g.beginPath(); g.moveTo(ox + v * s, oy); g.lineTo(ox + v * s, oy + A * s); g.stroke();
+    g.textAlign = 'right'; g.fillText(F.view === 'side' ? v + ' m' : v + ' m', ox - 5, oy + v * s + 4);
+    g.textAlign = 'center'; g.fillText(v + ' m', ox + v * s, oy + A * s + 14);
+  }
+  g.textAlign = 'left'; g.font = '600 11px -apple-system,system-ui,sans-serif';
+  if (F.view === 'side') {
+    g.fillStyle = '#1c64d9'; g.fillText('SEA SURFACE (sinks)', ox + 4, oy - 6);
+    g.fillStyle = '#7a4b16'; g.fillText('SEA FLOOR, 500 m deep (sources)', ox + 4, oy + A * s + 25);
+    g.save(); g.translate(12, oy + A * s / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillStyle = '#566473'; g.fillText('depth', 0, 0); g.restore();
+    g.fillStyle = 'rgba(122,75,22,.25)'; g.fillRect(ox, oy + A * s - 3, A * s, 3);
+    g.fillStyle = 'rgba(28,100,217,.5)'; g.fillRect(ox, oy, A * s, 2);
+  } else { g.fillStyle = '#566473'; g.fillText('TOP VIEW (x–y), seen from above', ox + 4, oy - 6); }
+  g.save(); g.beginPath(); g.rect(ox, oy, A * s, A * s); g.clip();
+  const showB = $('beaconChk').checked, showL = $('lineChk').checked;
+  // transmissions in the last LINE_LIFE seconds
+  const from = ub(r.tx, t - LINE_LIFE), to = ub(r.tx, t);
+  const ringR = r.R;
+  for (let k = from; k < to; k++) {
+    const e = r.tx[k], age = t - e.t; if (age < 0) continue;
+    if (!e.data) {
+      if (!showB || age > RING_LIFE) continue;
+      const p = position(r, e.n, e.t); if (!p) continue; const [x, y] = P(p);
+      g.beginPath(); g.arc(x, y, Math.max(2, Math.min(SOUND * age, ringR) * s), 0, 7);
+      g.strokeStyle = `rgba(110,120,130,${0.45 * (1 - age / RING_LIFE)})`; g.lineWidth = 1; g.stroke();
+      continue;
+    }
+    const p = position(r, e.n, e.t); if (!p) continue; const [x, y] = P(p);
+    if (showL && e.cands) for (const c of e.cands) {
+      const q = position(r, c, e.t); if (!q) continue; const [cx, cy] = P(q);
+      const at = e.got.get(c), a = Math.max(0, 1 - age / LINE_LIFE);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(cx, cy);
+      if (at !== undefined && at <= t) { g.setLineDash([]); g.strokeStyle = `rgba(43,138,62,${0.95 * a})`; g.lineWidth = 2.6; }
+      else if (age > MATCH_WIN) { g.setLineDash([6, 4]); g.strokeStyle = `rgba(224,49,49,${0.85 * a})`; g.lineWidth = 2; }
+      else { g.setLineDash([2, 4]); g.strokeStyle = 'rgba(134,142,150,.9)'; g.lineWidth = 1.6; }
+      g.stroke(); g.setLineDash([]);
+    }
+    if (age <= RING_LIFE) {
+      const a = 1 - age / RING_LIFE, col = FLOW[e.src % FLOW.length];
+      g.globalAlpha = 0.8 * a; g.beginPath(); g.arc(x, y, Math.max(3, Math.min(SOUND * age, ringR) * s), 0, 7);
+      g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(); g.globalAlpha = 1;
+    }
+  }
+  // delivery notices
+  for (let k = ub(r.notice, t - NOTICE_LIFE); k < r.notice.length && r.notice[k].t <= t; k++) {
+    const n = r.notice[k], age = t - n.t, p = position(r, n.sink, n.t); if (!p) continue; const [x, y] = P(p), a = 1 - age / NOTICE_LIFE;
+    g.beginPath(); g.arc(x, y, Math.max(3, Math.min(SOUND * age, NOTICE_RANGE) * s), 0, 7);
+    g.fillStyle = `rgba(242,179,0,${0.12 * a})`; g.fill(); g.setLineDash([10, 6]); g.strokeStyle = `rgba(242,179,0,${a})`; g.lineWidth = 3.5; g.stroke(); g.setLineDash([]);
+  }
+  // nodes
+  const nn = r.nodes.size, rad = Math.max(2.6, Math.min(5.5, 7 - nn / 110));
+  const active = new Map(); for (let k = ub(r.tx, t - 0.35); k < to; k++) { const e = r.tx[k]; if (e.data) active.set(e.n, e.src); }
+  for (const id of r.order) {
+    const n = r.nodes.get(id), p = position(r, id, t), [x, y] = P(p);
+    if (n.role === 'sink') { g.fillStyle = '#1c64d9'; g.fillRect(x - 6, y - 6, 12, 12); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(x - 6, y - 6, 12, 12); }
+    else if (n.role === 'source') { g.fillStyle = '#e03131'; g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x - 7, y + 5); g.lineTo(x + 7, y + 5); g.closePath(); g.fill(); }
+    else if (active.has(id)) { g.fillStyle = FLOW[active.get(id) % FLOW.length]; g.beginPath(); g.arc(x, y, rad + 2.5, 0, 7); g.fill(); }
+    else { g.fillStyle = '#7d8b99'; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
+  }
+  // listed candidates that held a copy of the delivered packet and heard its notice
+  for (let k = ub(r.told, t - NOTICE_LIFE); k < r.told.length && r.told[k].t <= t; k++) {
+    const q = r.told[k], p = position(r, q.rx, q.t); if (!p) continue; const [x, y] = P(p), a = 1 - (t - q.t) / NOTICE_LIFE;
+    g.beginPath(); g.arc(x, y, rad + 4.5, 0, 7); g.strokeStyle = `rgba(230,160,0,${a})`; g.lineWidth = 3; g.stroke();
+  }
+  // deliveries
+  for (let k = ub(r.dlv, t - 1.2); k < r.dlv.length && r.dlv[k].t <= t; k++) {
+    const d = r.dlv[k], age = t - d.t, p = position(r, d.sink, d.t); if (!p) continue; const [x, y] = P(p), a = 1 - age / 1.2;
+    g.strokeStyle = `rgba(28,100,217,${a})`; g.lineWidth = 3; g.beginPath();
+    for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4; g.moveTo(x + Math.cos(an) * 8, y + Math.sin(an) * 8); g.lineTo(x + Math.cos(an) * 22, y + Math.sin(an) * 22); }
+    g.stroke(); g.fillStyle = `rgba(20,32,43,${a})`; g.font = '700 12px -apple-system,system-ui,sans-serif'; g.textAlign = 'center';
+    g.fillText('delivered #' + d.pkt, x, y + 36); g.textAlign = 'left';
+  }
+  // pinned / hovered node: nominal range circle
+  for (const id of [pin, hover]) {
+    if (id === null || !r.nodes.has(id)) continue; const [x, y] = P(position(r, id, t));
+    g.beginPath(); g.arc(x, y, r.R * s, 0, 7); g.setLineDash([4, 4]); g.strokeStyle = 'rgba(20,32,43,.55)'; g.lineWidth = 1.2; g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.arc(x, y, 9, 0, 7); g.strokeStyle = '#14202b'; g.lineWidth = 2; g.stroke();
+  }
+  g.restore();
+}
+function onHover(ev, i) {
+  const r = RUNS[i], cv = $('cv' + i), F = frameOf(cv, r), rect = cv.getBoundingClientRect();
+  const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+  let best = null, bd = 14 * 14;
+  for (const id of r.order) { const [x, y] = F.P(position(r, id, t)); const d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = id; } }
+  hover = best; const tip = $('tip');
+  if (best === null) { tip.style.display = 'none'; return; }
+  const n = r.nodes.get(best), p = position(r, best, t);
+  const role = n.role === 'sink' ? 'Sink (surface buoy)' : n.role === 'source' ? 'Source (sea floor)' : 'Sensor (relay)';
+  let h = `<b>${role} · node ${best}</b><br>x ${fmt(p[0], 0)} m, y ${fmt(p[1], 0)} m, depth ${fmt(p[2], 0)} m`;
+  if (n.role !== 'sink') {
+    const es = enSnap(r, t), left = es ? es.m.get(best) : null;
+    h += `<br>Energy left: ${left != null ? fmt(left, 2) + ' J of 1,000 J (end of round ' + Math.round((es.t + 0.001) / r.roundS) + ')' : '1,000 J (no round finished yet)'}`;
+    h += `<br>Data packets sent so far: ${fmtInt(ubn(r.nodeTx.get(best) || [], t))}`;
+  } else {
+    let c = 0; for (let k = 0, e = ub(r.dlv, t); k < e; k++) if (r.dlv[k].sink === best) c++;
+    h += `<br>Packets delivered at this sink: ${c}`;
+  }
+  h += `<br><span style="opacity:.75">Dashed circle: ${r.R} m nominal range. Click to pin.</span>`;
+  tip.innerHTML = h; tip.style.display = 'block';
+  tip.style.left = Math.min(ev.clientX + 16, window.innerWidth - 310) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
+}
+
+// ---------------------------------------------------------------- charts
+function axes(g, W, H, pad, nR, yMax, yFmt) {
+  g.clearRect(0, 0, W, H); g.font = '11px -apple-system,system-ui,sans-serif'; g.fillStyle = '#566473'; g.strokeStyle = '#e3e8ee'; g.lineWidth = 1;
+  for (let j = 0; j <= 4; j++) { const v = yMax * j / 4, y = H - pad.b - (H - pad.t - pad.b) * j / 4;
+    g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.textAlign = 'right'; g.fillText(yFmt(v), pad.l - 5, y + 4); }
+  g.textAlign = 'center'; const stepL = Math.max(1, Math.ceil(nR / 10));
+  for (let k = 0; k < nR; k++) if ((k + 1) % stepL === 0 || k === 0) g.fillText(String(k + 1), pad.l + (W - pad.l - pad.r) * (k + 0.5) / nR, H - pad.b + 14);
+  g.textAlign = 'right'; g.fillText('round', pad.l - 4, H - pad.b + 14);
+}
+function drawCharts(ms) {
+  const nR = SESSION ? SESSION.rounds : 0; if (!nR) return;
+  // per-round bars
+  { const cv = $('chRound'), dpr = cv._dpr || 1, g = cv.getContext('2d'), W = cv.width / dpr, H = cv.height / dpr, pad = {l: 40, r: 8, t: 26, b: 22};
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); axes(g, W, H, pad, nR, 1, v => Math.round(v * 100) + '%');
+    const cw = (W - pad.l - pad.r) / nR, bw = Math.max(1, cw * 0.8 / RUNS.length);
+    RUNS.forEach((r, i) => { const m = ms[i];
+      for (let k = 0; k <= Math.min(m.cur, nR - 1); k++) { if (!m.gr[k]) continue;
+        const v = m.dr[k] / m.gr[k], x = pad.l + cw * k + cw * 0.1 + bw * i, h = (H - pad.t - pad.b) * v, y = H - pad.b - h;
+        if (k < m.done) { g.fillStyle = r.p.color; g.fillRect(x, y, bw - 0.5, h); }
+        else { g.strokeStyle = r.p.color; g.lineWidth = 1.2; g.strokeRect(x + 0.5, y, bw - 1.5, h); }
+        if (nR <= 12 && k < m.done) { g.fillStyle = '#14202b'; g.textAlign = 'center'; g.font = '10px -apple-system,system-ui,sans-serif'; g.fillText(Math.round(v * 100), x + bw / 2, y - 3); } } });
+    legend(g, pad.l, 4); }
+  // cumulative line
+  { const cv = $('chCum'), dpr = cv._dpr || 1, g = cv.getContext('2d'), W = cv.width / dpr, H = cv.height / dpr, pad = {l: 40, r: 8, t: 26, b: 22};
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); axes(g, W, H, pad, nR, 1, v => Math.round(v * 100) + '%');
+    const X = k => pad.l + (W - pad.l - pad.r) * (k + 0.5) / nR, Y = v => H - pad.b - (H - pad.t - pad.b) * v;
+    RUNS.forEach((r, i) => { const c = ms[i].cum; if (!c.length) return; g.strokeStyle = r.p.color; g.lineWidth = 2.5; g.beginPath();
+      c.forEach((v, k) => k ? g.lineTo(X(k), Y(v)) : g.moveTo(X(k), Y(v))); g.stroke();
+      c.forEach((v, k) => { g.fillStyle = r.p.color; g.beginPath(); g.arc(X(k), Y(v), 2.6, 0, 7); g.fill(); }); });
+    endLabels(g, ms.map(m => m.cum), X, Y, nR, v => (v * 100).toFixed(1) + '%');
+    legend(g, pad.l, 4); }
+  // energy
+  { const cv = $('chEn'), dpr = cv._dpr || 1, g = cv.getContext('2d'), W = cv.width / dpr, H = cv.height / dpr, pad = {l: 52, r: 8, t: 26, b: 22};
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let mx = 1; RUNS.forEach((r, i) => ms[i].enRound.forEach(v => { mx = Math.max(mx, v); }));
+    const nice = niceMax(mx); axes(g, W, H, pad, nR, nice, v => nice >= 40 ? fmtInt(v) + ' J' : fmt(v, 1) + ' J');
+    const X = k => pad.l + (W - pad.l - pad.r) * (k + 0.5) / nR, Y = v => H - pad.b - (H - pad.t - pad.b) * v / nice;
+    RUNS.forEach((r, i) => { const c = ms[i].enRound; if (!c.length) return; g.strokeStyle = r.p.color; g.lineWidth = 2.5; g.beginPath();
+      c.forEach((v, k) => k ? g.lineTo(X(k), Y(v)) : g.moveTo(X(k), Y(v))); g.stroke(); });
+    endLabels(g, ms.map(m => m.enRound), X, Y, nR, v => fmt(v, 1) + ' J');
+    legend(g, pad.l, 4); }
+}
+function endLabels(g, series, X, Y, nR, f) {   // value at the end of each line, nudged apart so they never overlap
+  const labs = []; RUNS.forEach((r, i) => { const c = series[i]; if (c.length) labs.push({k: c.length - 1, v: c[c.length - 1], col: r.p.color, y: Y(c[c.length - 1]) - 8}); });
+  labs.sort((a, b) => a.y - b.y); for (let j = 1; j < labs.length; j++) if (labs[j].y - labs[j - 1].y < 15) labs[j].y = labs[j - 1].y + 15;
+  g.font = '700 12px -apple-system,system-ui,sans-serif';
+  for (const L of labs) { const right = L.k > nR * 0.6; g.textAlign = right ? 'right' : 'left'; g.fillStyle = L.col; g.fillText(f(L.v), X(L.k) + (right ? -7 : 7), L.y); }
+}
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v * 1.08) return m * p; return 10 * p; }
+function legend(g, x, y) {
+  g.font = '11px -apple-system,system-ui,sans-serif'; g.textAlign = 'left';
+  let xx = x; RUNS.forEach(r => { g.fillStyle = r.p.color; g.fillRect(xx, y + 1, 10, 10); g.fillStyle = '#14202b'; g.fillText(r.p.name, xx + 14, y + 10); xx += 22 + g.measureText(r.p.name).width; });
+}
+
+// ---------------------------------------------------------------- numbers, comparison, log, check
+function updateNumbers(ms) {
+  RUNS.forEach((r, i) => { const m = ms[i];
+    const fin = SESSION && m.done >= SESSION.rounds;
+    if (m.done >= 1) { $('pdr' + i).textContent = pct(m.pdrDone);
+      $('pdrl' + i).textContent = fin ? `delivery ratio, all ${SESSION.rounds} rounds (${m.cd} of ${m.cg} packets)` : `delivery ratio, rounds 1–${m.done} finished (${m.cd} of ${m.cg} packets)`; }
+    else { $('pdr' + i).textContent = m.nG ? pct(m.pdrAll) : '–'; $('pdrl' + i).textContent = m.nG ? `round 1 still running: ${m.nD} of ${m.nG} delivered so far` : 'delivery ratio: waiting for the first packets (they start 6.1 s into each round)'; }
+    const tr = $('tr' + i);
+    if (Number.isFinite(m.last) && Number.isFinite(m.prev)) { const d = (m.last - m.prev) * 100;
+      tr.className = 'trend ' + (d > 0.05 ? 'up' : d < -0.05 ? 'down' : '');
+      tr.innerHTML = `${d > 0.05 ? '▲' : d < -0.05 ? '▼' : '='} round ${m.done}: ${Math.round(m.last * 100)}%<br><span style="font-weight:600">${d >= 0 ? '+' : ''}${d.toFixed(0)} points vs round ${m.done - 1}</span>`; }
+    else if (Number.isFinite(m.last)) { tr.className = 'trend'; tr.innerHTML = `round ${m.done}: ${Math.round(m.last * 100)}%<br><span style="font-weight:600">trend after round 2</span>`; }
+    else { tr.className = 'trend'; tr.textContent = 'trend after round 2'; }
+    $('s_dg' + i).textContent = m.nG ? `${fmtInt(m.nD)} / ${fmtInt(m.nG)}` : '0 / 0';
+    $('s_dl' + i).textContent = Number.isFinite(m.delay) ? fmt(m.delay, 2) + ' s' : '–';
+    $('s_tx' + i).textContent = `${fmtInt(m.nTx)}${m.nG ? ' (' + fmt(m.nTx / m.nG, 1) + ')' : ''}`;
+    $('s_en' + i).textContent = m.enT === null ? '0 J' : fmt(m.enUsed, 1) + ' J';
+    $('s_enl' + i).textContent = m.enT === null ? 'energy used, all sensors (read at round end)' : `energy used, all sensors (end of round ${Math.round((m.enT + 0.001) / r.roundS)})`;
+    $('s_ep' + i).textContent = Number.isFinite(m.ePerPkt) ? fmt(m.ePerPkt, 2) + ' J' : '–';
+    $('s_nt' + i).textContent = r.key === 'laqr_e_n' ? `${fmtInt(m.nK)} · ${fmtInt(m.nTold)}` : 'none (not in protocol)';
+  });
+  // comparison with the base paper
+  const qi = RUNS.findIndex(r => r.key === 'qlfr'); let html = '';
+  if (qi >= 0) RUNS.forEach((r, i) => { if (i === qi) return; const a = ms[i], b = ms[qi];
+    if (a.done < 1) { html += `<div class="cmp" style="border-left-color:${r.p.color}"><b>${r.p.long} vs QLFR</b>: <span class="k">comparison starts when round 1 finishes (t = ${r.roundS} s)</span></div>`; return; }
+    const dp = (a.pdrDone - b.pdrDone) * 100, er = a.ePerPkt / b.ePerPkt, dd = a.delay - b.delay;
+    const cls = v => v ? 'g' : 'r';
+    html += `<div class="cmp" style="border-left-color:${r.p.color}"><b>${r.p.long} vs QLFR</b>, ${a.done >= SESSION.rounds ? 'whole run' : 'after ' + a.done + ' of ' + SESSION.rounds + ' rounds'}:
+      delivery <b class="${cls(dp >= 0)}">${pct(a.pdrDone)} vs ${pct(b.pdrDone)} (${dp >= 0 ? '+' : ''}${dp.toFixed(1)} points)</b> ·
+      energy per delivered packet <b class="${cls(er <= 1)}">${Number.isFinite(er) ? er.toFixed(2) + '×' : '–'}</b> <span class="k">(${fmt(a.ePerPkt, 2)} J vs ${fmt(b.ePerPkt, 2)} J)</span> ·
+      mean delay <b class="${cls(dd <= 0)}">${fmt(a.delay, 2)} s vs ${fmt(b.delay, 2)} s (${dd >= 0 ? '+' : ''}${fmt(dd, 2)} s)</b></div>`; });
+  $('compare').innerHTML = html;
+}
+let logKey = '';
+function updateLog() {
+  const i = +$('logSel').value || 0, r = RUNS[i]; if (!r) return;
+  const key = i + ':' + ub(r.gen, t) + ':' + ub(r.tx, t) + ':' + ub(r.dlv, t) + ':' + ub(r.notice, t) + ':' + Math.floor(t * 4);
+  if (key === logKey) return; logKey = key;
+  const items = []; const cap = 70;
+  for (let k = ub(r.dlv, t) - 1; k >= 0 && items.length < cap * 4; k--) { const d = r.dlv[k];
+    items.push([d.t, '✅', `<b>Sink ${d.sink} received packet #${d.pkt}</b> from source ${d.src}, ${fmt(d.delay, 2)} s after it was created`]); if (t - d.t > 60) break; }
+  for (let k = ub(r.notice, t) - 1; k >= 0 && k >= ub(r.notice, t) - cap; k--) { const n = r.notice[k];
+    const hn = ubn(n.hq, t), hk = ubn(n.hk, t); items.push([n.t, '📣', `Sink ${n.sink} sent a delivery notice for packet #${n.pkt}: heard by ${hn} node${hn === 1 ? '' : 's'} so far, <b>${hk} of them held a copy</b> and will not send it`]); }
+  for (let k = ub(r.gen, t) - 1; k >= 0 && k >= ub(r.gen, t) - cap; k--) { const gg = r.gen[k];
+    items.push([gg.t, '🟥', `Source ${gg.src} created packet #${gg.pkt}`]); }
+  let n = 0;
+  for (let k = ub(r.tx, t) - 1; k >= 0 && n < cap; k--) { const e = r.tx[k]; if (!e.data) continue; n++;
+    let txt = `${e.n === e.src ? 'Source' : 'Node'} ${e.n} sent packet #${e.pkt}`;
+    if (e.cands) { const ok = e.cands.filter(c => { const a = e.got.get(c); return a !== undefined && a <= t; });
+      txt += ` to ${e.cands.length} ranked candidate${e.cands.length === 1 ? '' : 's'}: `;
+      txt += (t - e.t > MATCH_WIN || ok.length === e.cands.length) ? `<b style="color:${ok.length ? '#2b8a3e' : '#c92a2a'}">${ok.length} of ${e.cands.length} decoded it</b>${ok.length ? ' (' + ok.join(', ') + ')' : ''}` : '<span style="color:#868e96">wave on its way…</span>'; }
+    items.push([e.t, '〰️', txt]); }
+  items.sort((a, b) => b[0] - a[0]);
+  $('log').innerHTML = items.slice(0, cap).map(([tt, ic, tx]) => `<div><span class="tm">${tt.toFixed(2)} s</span><span>${ic}</span><span>${tx}</span></div>`).join('') || '<div><span></span><span></span><span class="tm">no data events yet (round starts with beacons)</span></div>';
+}
+function parseOut(out) {
+  const lines = (out || '').split('\n'); const res = {};
+  for (const l of lines) { const f = l.split(',');
+    if (f.length === 11 && /^[a-z0-9_]+$/.test(f[0]) && !isNaN(+f[4])) Object.assign(res, {pdr: +f[4], delay: +f[5], energy: +f[6], txpp: +f[8], hello: +f[9], sendFails: +f[10]});
+    if (l.startsWith('curve ')) { const m = l.match(/pdr=([^\s]+)/); if (m) res.curve = m[1].split(';').map(Number); } }
+  return res;
+}
+let checkKey = '';
+function updateCheck() {
+  const doneRuns = RUNS.filter(r => r.done);
+  const key = doneRuns.length + ':' + RUNS.length + ':' + (SESSION ? SESSION.finished : '');
+  if (key === checkKey) return; checkKey = key;
+  if (!doneRuns.length) { $('check').innerHTML = '<p class="hint">Waiting for ns-3 to finish' + (SESSION && SESSION.pacing === 'realtime' ? ` (${SESSION.rounds * 20} s in real time)` : '') + '…</p>'; return; }
+  let h = '<table class="check"><tr><th>Protocol · metric</th><th>ns-3 printout</th><th>GUI (from event log)</th><th></th></tr>';
+  let allOk = true, explained = 0;
+  for (const r of RUNS) { if (!r.done) continue; const o = parseOut(r.out), end = SESSION.rounds * r.roundS, m = metrics(r, end + 1);
+    if (o.pdr === undefined) { h += `<tr><td><b>${r.p.name}</b></td><td colspan="3">ns-3 was stopped before the end, so it printed no results${r.rc != null ? ' (exit code ' + r.rc + ')' : ''}.</td></tr>`; allOk = false; continue; }
+    const rows = [['Delivery ratio (PDR)', o.pdr, m.pdrAll, v => v.toFixed(4)], ['Mean delay (s)', o.delay, m.delay, v => v.toFixed(3)],
+      ['Energy used, all sensors (J)', o.energy, m.enUsed, v => v.toFixed(2)]];
+    rows.forEach(([lab, a, b, f], j) => { const ok = Math.abs(a - b) <= 1e-5 * Math.max(1, Math.abs(a)) + (lab.startsWith('Energy') ? 0.01 : 0);
+      allOk = allOk && ok; h += `<tr><td>${j ? '' : '<b style="color:' + r.p.color + '">' + r.p.name + '</b> · '}${lab}</td><td>${f(a)}</td><td>${f(b)}</td><td class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</td></tr>`; });
+    // ns-3 counts send DECISIONS (dataTx++ before Transmit); the event log has the copies actually handed to the modem
+    const dec = Math.round(o.txpp * m.nG), sent = m.nTx, gap = dec - sent;
+    if (gap === 0) h += `<tr><td>Data transmissions (${fmtInt(dec)})</td><td>${o.txpp.toFixed(3)} per packet</td><td>${(sent / m.nG).toFixed(3)} per packet</td><td class="ok">✓</td></tr>`;
+    else if (gap > 0 && gap <= o.sendFails) { explained++;
+      h += `<tr><td>Data transmissions</td><td>${fmtInt(dec)} send decisions</td><td>${fmtInt(sent)} copies sent</td><td style="color:#e67700;font-weight:800">≈</td></tr>
+        <tr><td colspan="4" style="text-align:left;color:#566473;font-size:12px">ns-3 counts a send when it decides to forward; the event log has copies handed to the modem. ${gap === 1 ? '1 copy' : gap + ' copies'} met a busy modem (ns-3 reports ${o.sendFails} such waits) and ${gap === 1 ? 'was' : 'were'} never transmitted: cancelled by a delivery notice while waiting, out of attempts, or the run ended first.</td></tr>`; }
+    else { allOk = false; h += `<tr><td>Data transmissions</td><td>${fmtInt(dec)}</td><td>${fmtInt(sent)}</td><td class="no">✗</td></tr>`; }
+    if (o.curve) { const gui = m.gr.map((gq, k) => gq ? m.dr[k] / gq : NaN); const same = o.curve.length === gui.length && o.curve.every((v, k) => Math.abs(v - gui[k]) < 1e-4 || (isNaN(v) && isNaN(gui[k])));
+      allOk = allOk && same; h += `<tr><td>Per-round delivery (${o.curve.length} rounds)</td><td colspan="2">${same ? 'identical in every round' : 'differs'}</td><td class="${same ? 'ok' : 'no'}">${same ? '✓' : '✗'}</td></tr>`; } }
+  h += '</table>';
+  $('check').innerHTML = h; $('checkHint').innerHTML = allOk ? (explained ? '<b class="ok">Every number matches ns-3\'s own printout.</b> One row (≈) counts a slightly different thing; the reason is written under it.' : '<b class="ok">All numbers match ns-3\'s own printout.</b> ns-3 prints 6 significant digits; the GUI computes the same quantities from the event log.') : 'Rows marked ✗ differ. The numbers above are exactly what each side reports.';
+}
+
+// ---------------------------------------------------------------- clock, phase, progress
+function tEnd() { return SESSION ? SESSION.rounds * SESSION.roundS : 1; }
+function available() {   // simulated time for which every run's events are already here
+  if (!SESSION) return 0; if (SESSION.finished || RUNS.every(r => r.done)) return tEnd();
+  return Math.min(...RUNS.map(r => r.done ? tEnd() : r.progressT));
+}
+function liveT() {
+  if (!Number.isFinite(liveClock.offset)) return 0;
+  const now = liveClock.serverNow + (performance.now() - liveClock.wall) / 1000;
+  return Math.max(0, Math.min(tEnd(), now - liveClock.offset - 0.3));
+}
+function updateTop() {
+  const pill = $('pill'), end = tEnd();
+  if (!SESSION) { pill.className = 'pill'; pill.textContent = 'IDLE'; $('clock').textContent = 't = 0.0 s'; $('round').textContent = ''; $('phase').textContent = ''; return; }
+  const allDone = RUNS.every(r => r.done);
+  if (SESSION.source === 'live' && SESSION.pacing === 'realtime' && !allDone) { pill.className = followLive ? 'pill live' : 'pill'; pill.textContent = followLive ? 'LIVE: ns-3 running now' : 'PAUSED (ns-3 still running)'; }
+  else if (SESSION.source === 'live' && !allDone) { pill.className = 'pill live'; pill.textContent = 'ns-3 running'; }
+  else if (SESSION.source === 'live') { pill.className = 'pill done'; pill.textContent = 'ns-3 FINISHED: playback'; }
+  else { pill.className = 'pill rep'; pill.textContent = 'RECORDED ns-3 RUN: playback'; }
+  $('clock').textContent = `t = ${t.toFixed(1)} s simulated`;
+  const rd = Math.min(Math.floor(t / SESSION.roundS) + 1, SESSION.rounds);
+  $('round').textContent = `round ${rd} of ${SESSION.rounds}`;
+  const tin = t - (rd - 1) * SESSION.roundS; let busy = false;
+  for (const r of RUNS) { const k = ubn(r.dataT, t); if (k > 0 && t - r.dataT[k - 1] < 1.0) busy = true; }
+  $('phase').textContent = t >= end - 1e-6 ? 'Run complete.' : tin < 6 ? `Beacon phase (0–6 s of each round): nodes broadcast hellos so neighbours learn depth and Q-values. Packets are created at 6.1–9.6 s.`
+    : busy ? 'Data phase: packets are being forwarded up towards the surface sinks.' : 'Data phase: no data packet in the water at this moment.';
+  // progress
+  if (SESSION.source === 'live') { $('progRow').style.display = '';
+    const pr = RUNS.map(r => r.done ? end : Math.min(end, r.progressT)), mn = Math.min(...pr);
+    $('progBar').style.width = (mn / end * 100) + '%'; $('progHead').style.left = `calc(${t / end * 100}% - 1px)`;
+    $('progTxt').textContent = allDone ? `ns-3 finished all ${SESSION.rounds} rounds (${end} s simulated)${SESSION.wallDone ? ' in ' + SESSION.wallDone.toFixed(1) + ' s' : ''}. Black mark = what you are watching.`
+      : `ns-3 has simulated ${mn.toFixed(0)} s of ${end} s. Black mark = what you are watching.`; }
+  else $('progRow').style.display = 'none';
+  $('playBtn').textContent = playing || followLive ? '❚❚ Pause' : '▶ Play';
+  $('liveBtn').style.display = SESSION.source === 'live' && SESSION.pacing === 'realtime' && !allDone && !followLive ? '' : 'none';
+  $('tslider').value = Math.round(t / end * 1000);
+}
+
+// ---------------------------------------------------------------- main loop
+function frame(ts) {
+  if (SESSION) {
+    const end = tEnd();
+    if (followLive) { t = liveT(); if (RUNS.every(r => r.done)) { followLive = false; t = end; } }
+    else if (playing && lastFrame !== null) {
+      let dt = (ts - lastFrame) / 1000 * parseFloat($('speedSel').value);
+      if ($('skipChk').checked) {   // jump over stretches where only beacons are on the air
+        let next = Infinity, recent = false;
+        for (const r of RUNS) { const k = ubn(r.dataT, t); if (k < r.dataT.length) next = Math.min(next, r.dataT[k]); if (k > 0 && t - r.dataT[k - 1] < LINE_LIFE) recent = true;
+          for (const d of [r.dlv, r.notice]) { const j = ub(d, t); if (j > 0 && t - d[j - 1].t < 1.2) recent = true; } }
+        if (!recent && next - t > 0.6 && next < Infinity) t = next - 0.4;
+      }
+      t = Math.min(t + dt, available());
+      if (t >= end - 1e-9) { t = end; playing = false; }
+    }
+    const ms = RUNS.map(r => metrics(r, t));
+    RUNS.forEach((r, i) => drawNet(i)); drawCharts(ms); updateNumbers(ms); updateLog(); updateCheck();
+  }
+  updateTop(); lastFrame = ts; requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- controls
+$('playBtn').onclick = () => {
+  if (!SESSION) return;
+  if (followLive || playing) { followLive = false; playing = false; }
+  else { if (t >= tEnd() - 1e-6) t = 0; playing = true; }
+};
+$('liveBtn').onclick = () => { followLive = true; playing = false; };
+$('restartBtn').onclick = () => { if (!SESSION) return; followLive = false; t = 0; playing = true; };
+$('tslider').oninput = e => { if (!SESSION) return; followLive = false; t = Math.min(e.target.value / 1000 * tEnd(), available()); };
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); $('playBtn').click(); } });
+$('viewSel').onchange = () => {};
+$('logSel').onchange = () => { logKey = ''; };
+
+function startSession(sess, keys) {
+  SESSION = Object.assign({roundS: 20, finished: false}, sess);
+  RUNS = keys.map(newRun); t = 0; hover = pin = null; logKey = checkKey = ''; $('tip').style.display = 'none';
+  liveClock = {offset: Infinity, serverNow: 0, wall: performance.now()};
+  followLive = sess.source === 'live' && sess.pacing === 'realtime'; playing = !followLive;
+  $('speedSel').value = '1';
+  buildPanels();
+}
+
+// ---- app mode: talk to live.py
+const NODE_CHOICES = [100, 200, 300, 400, 500];
+let chosenNodes = 100;
+function showMsg(text, err) { const m = $('msg'); m.innerHTML = text; m.className = 'msg show' + (err ? ' err' : ''); if (!text) m.className = 'msg'; }
+async function api(path, body) {
+  const res = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  const js = await res.json(); if (!res.ok) throw new Error(js.error || res.statusText); return js;
+}
+let pollTimer = null;
+async function poll(rid) {
+  if (!SESSION || SESSION.rid !== rid) return;
+  try {
+    for (let i = 0; i < RUNS.length; i++) {
+      const r = RUNS[i]; if (r.done) continue;
+      const js = await api(`/api/events?rid=${rid}&i=${i}&offset=${r.offset}`);
+      if (!SESSION || SESSION.rid !== rid) return;
+      ingestText(r, js.text, js.done); r.offset = js.offset;
+      if (js.done) { r.done = true; r.out = js.out; r.rc = js.rc; if (js.elapsed != null) SESSION.wallDone = js.elapsed; }
+      liveClock.serverNow = js.now; liveClock.wall = performance.now();
+      if (r.progressT > 0 && !r.done) liveClock.offset = Math.min(liveClock.offset, js.now - r.progressT);
+      if (js.text.length > 2e6) i--;   // more waiting in a big file: read the next chunk at once
+    }
+  } catch (e) { showMsg('Lost contact with live.py (' + e.message + '). Is the terminal window still open?', true); }
+  if (RUNS.every(r => r.done)) {
+    SESSION.finished = true;
+    $('startBtn').disabled = false; $('stopBtn').disabled = true;
+    const bad = RUNS.filter(r => r.rc);
+    showMsg(bad.length ? `ns-3 stopped (${bad.map(r => r.p.name + ': exit code ' + r.rc).join(', ')}).` : `ns-3 finished. Press ▶ Play to watch again, or drag the time slider.`, bad.length > 0 && !SESSION.stopped);
+    return;
+  }
+  pollTimer = setTimeout(() => poll(rid), 200);
+}
+async function startRun() {
+  const protocols = [...document.querySelectorAll('.proto:checked')].map(x => x.value);
+  if (!protocols.length) { showMsg('Tick at least one protocol.', true); return; }
+  const body = {nodes: chosenNodes, protocols, rounds: +$('rounds').value, pacing: document.querySelector('input[name=pacing]:checked').value,
+    sources: +$('sources').value, speed: +$('speed').value, fadingK: +$('fadingK').value, mac: $('mac').value, seed: +$('seed').value};
+  $('startBtn').disabled = true; showMsg('Starting ns-3…');
+  try {
+    const js = await api('/api/start', body); attach(js);
+    showMsg(body.pacing === 'realtime' ? `ns-3 is running in real time: ${body.rounds} rounds = ${body.rounds * 20} s. You are watching it live.` : 'ns-3 is running as fast as it can; playback starts at t = 0.');
+  } catch (e) { showMsg('Could not start ns-3: ' + e.message, true); $('startBtn').disabled = false; }
+}
+function syncForm(p) {   // show the settings of the run on screen
+  chosenNodes = p.nodes; [...$('nodesSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.n === p.nodes));
+  document.querySelectorAll('.proto').forEach(x => { x.checked = p.protocols.includes(x.value); });
+  for (const k of ['rounds', 'sources', 'speed', 'fadingK', 'mac', 'seed']) { const el = $(k); if (![...(el.options || [])].length || [...el.options].some(o => o.value == String(p[k]))) el.value = String(p[k]); }
+  const pr = document.querySelector(`input[name=pacing][value=${p.pacing}]`); if (pr) pr.checked = true;
+}
+function attach(js) {
+  clearTimeout(pollTimer);
+  startSession({source: 'live', pacing: js.params.pacing, rounds: js.params.rounds, rid: js.rid}, js.params.protocols);
+  $('cmds').textContent = js.commands.join('\n\n'); $('stopBtn').disabled = false; $('startBtn').disabled = true;
+  syncForm(js.params);
+  poll(js.rid);
+}
+$('startBtn').onclick = startRun;
+$('stopBtn').onclick = async () => { try { if (SESSION) SESSION.stopped = true; await api('/api/stop', {}); showMsg('Stopped.'); } catch (e) { showMsg(e.message, true); } };
+$('recBtn').onclick = async () => {
+  const id = $('recSel').value; if (!id) return; showMsg('Loading the recorded run…');
+  try {
+    const js = await api('/api/recorded?id=' + encodeURIComponent(id)); clearTimeout(pollTimer);
+    startSession({source: 'recorded', pacing: 'fast', rounds: js.rounds}, js.runs.map(x => x.key));
+    js.runs.forEach((x, i) => { ingestText(RUNS[i], x.csv, true); RUNS[i].done = true; RUNS[i].out = x.out; });
+    SESSION.finished = true; $('cmds').textContent = js.commands || ''; showMsg(`Opened: ${js.label}. Press ▶ Play (or Space).`);
+    playing = true;
+  } catch (e) { showMsg('Could not open it: ' + e.message, true); }
+};
+
+function initApp() {
+  const seg = $('nodesSeg');
+  seg.innerHTML = NODE_CHOICES.map(n => `<button data-n="${n}" class="${n === chosenNodes ? 'on' : ''}">${n}</button>`).join('');
+  seg.onclick = e => { const n = e.target.dataset.n; if (!n) return; chosenNodes = +n; [...seg.children].forEach(b => b.classList.toggle('on', +b.dataset.n === chosenNodes)); };
+  api('/api/state').then(js => {
+    if (js.recorded && js.recorded.length) { $('recBox').style.display = ''; $('recSel').innerHTML = js.recorded.map(x => `<option value="${x.id}">${x.label}</option>`).join(''); }
+    if (js.run) { attach(js.run); showMsg('Re-attached to the ns-3 run already in progress.'); }
+  }).catch(e => showMsg('This page must be opened through live.py (double-click run_live_demo.command). ' + e.message, true));
+}
+function initReplay() {
+  $('setup').style.display = 'none'; const info = $('repInfo'); info.style.display = '';
+  info.innerHTML = `<h3>Recorded ns-3 run</h3><p class="gloss">${BOOT.title}</p><p class="hint">${BOOT.info || ''}</p>
+    <p class="hint">To run ns-3 yourself and watch it live, double-click <b>run_live_demo.command</b> (in ns3_port/gui of the project).</p>`;
+  $('lede').textContent = 'Plays back a run that ns-3 recorded: every ring, line and number comes from its event log.';
+  document.querySelector('aside h1').textContent = 'ns-3 underwater routing: recorded run';
+  startSession({source: 'replay', pacing: 'fast', rounds: BOOT.rounds}, BOOT.runs.map(x => x.key));
+  BOOT.runs.forEach((x, i) => { ingestText(RUNS[i], x.csv, true); RUNS[i].done = true; RUNS[i].out = x.out || ''; });
+  SESSION.finished = true; playing = false;
+  $('cmds').textContent = BOOT.commands || '';
+}
+if (BOOT.mode === 'replay') initReplay(); else initApp();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

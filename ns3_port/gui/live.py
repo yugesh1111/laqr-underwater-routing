@@ -1,16 +1,28 @@
-"""Watch the ns-3 simulation live in a browser.
+"""ns-3 underwater routing GUI: start ns-3 from the browser and watch it run.
 
-Starts QLFR, LAQR-E and LAQR-E with delivery notices side by side in ns-3's real-time scheduler (simulated time runs at wall-clock speed),
-serves the viewer and streams every transmission, delivery and position update to it while ns-3 runs.
+Opens a page (live.html) where you choose the number of nodes, the protocols and the run length, press Start, and
+watch ns-3 simulate them side by side: every transmission, reception by a listed candidate, delivery and delivery
+notice, plus live delivery ratio, delay and energy, all computed from ns-3's own event log (laqr-sim --trace).
+When a run ends, the page checks its numbers against what ns-3 prints.
+
+Two ways to run ns-3:
+  realtime  ns-3's RealtimeSimulatorImpl: one simulated second takes one second on the clock (watch it live)
+  fast      ns-3 runs as fast as it can (a few seconds); the page then plays the run back at any speed
 
 Usage:
-    python3 ns3_port/gui/live.py --ns3 /path/to/ns-3 [--nodes 100] [--sources 5] [--fadingK -1] [--rounds 6] [--seed 0] [--port 8765]
-Then open http://localhost:8765 (opened automatically when possible). Ctrl+C stops everything.
+    python3 ns3_port/gui/live.py [--ns3 /path/to/ns-3] [--port 8765] [--no-browser]
+    python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --protocols qlfr laqr_e_n --pacing realtime
+Then use the page that opens (http://localhost:8765). Ctrl+C (or closing the terminal window) stops ns-3 too.
 """
 
 import argparse
+import atexit
 import json
 import os
+import re
+import shlex
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -22,123 +34,304 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from build_viewer import LABELS, TEMPLATE  # noqa: E402  (same page as the replay viewer, in live mode)
+PAGE = HERE / "live.html"
+RECORDED = HERE / "traces" / "sizes"  # 50-round runs from run_demo_sizes.sh (n<N>_qlfr.csv, n<N>_laqr_e_n.csv)
 
-LAQR_E = ["--protocol=laqr", "--ackMode=3", "--ackWait=0.5", "--ageModel=1", "--helloEvery=2", "--freshRounds=2",
-          "--rho=0.95", "--retx=1", "--retxJitter=1"]
+# exactly the settings of the evaluation (ns3_port/run_eval_st.sh, SET=notice; run_demo_sizes.sh)
+COMMON = [
+    "--rateBps=20000",
+    "--fcHz=40000",
+    "--bwHz=20000",
+    "--txPowerDb=114",
+    "--k=0.15",
+    "--roundS=20",
+    "--cutHolds=0",
+    "--retxJitter=1",
+    "--dataJitter=3.5",
+]
+LAQR_E = [
+    "--protocol=laqr",
+    "--ackMode=3",
+    "--ackWait=0.5",
+    "--ageModel=1",
+    "--helloEvery=2",
+    "--freshRounds=2",
+    "--rho=0.95",
+    "--retx=1",
+]
 PROTOCOLS = {
     "qlfr": ["--protocol=qlfr", "--pdrTh=0.90"],
     "laqr_e": LAQR_E,
     "laqr_e_n": [*LAQR_E, "--notice=1", "--noticeDb=126", "--noticeCensor=1"],
-    # earlier versions, still runnable
-    "laqr": ["--protocol=laqr"],
-    "laqr_ca": ["--protocol=laqr", "--ackMode=3", "--ackWait=0.5", "--rho=0.9999"],
 }
-DEFAULT = ["qlfr", "laqr_e", "laqr_e_n"]
+LIMITS = {"nodes": (10, 1000), "rounds": (1, 100), "sources": (1, 20), "speed": (0, 10), "seed": (0, 100000)}
+CHUNK = 4 * 1024 * 1024  # bytes of trace handed to the page per request
+
+
+class Run:
+    """One press of Start: an ns-3 process per protocol, each writing its trace to a temporary folder."""
+
+    counter = 0
+
+    def __init__(self, binary, env, params):
+        Run.counter += 1
+        self.rid = Run.counter
+        self.params = params
+        self.dir = Path(tempfile.mkdtemp(prefix="laqr-gui-"))
+        self.started = time.monotonic()
+        self.ended = None  # seconds from start until every ns-3 process had exited
+        self.items = []
+        for key in params["protocols"]:
+            trace, out = self.dir / f"{key}.csv", self.dir / f"{key}.out"
+            trace.touch()
+            cmd = [
+                str(binary),
+                *PROTOCOLS[key],
+                *COMMON,
+                f"--nodes={params['nodes']}",
+                f"--rounds={params['rounds']}",
+                f"--sources={params['sources']}",
+                f"--speed={params['speed']}",
+                f"--fadingK={params['fadingK']}",
+                f"--mac={params['mac']}",
+                f"--seed={params['seed']}",
+                f"--trace={trace}",
+            ]
+            if params["pacing"] == "realtime":
+                cmd.append("--realtime=1")
+            fh = open(out, "w")
+            proc = subprocess.Popen(cmd, env=env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
+            self.items.append({"key": key, "trace": trace, "out": out, "fh": fh, "proc": proc, "cmd": cmd})
+
+    def public(self):
+        return {"rid": self.rid, "params": self.params, "commands": [shlex.join(i["cmd"]) for i in self.items]}
+
+    def stop(self):
+        for i in self.items:
+            if i["proc"].poll() is None:
+                i["proc"].terminate()
+        for i in self.items:
+            try:
+                i["proc"].wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                i["proc"].kill()
+
+    def cleanup(self):
+        self.stop()
+        for i in self.items:
+            i["fh"].close()
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def recorded_runs():
+    out = []
+    if RECORDED.is_dir():
+        for p in sorted(RECORDED.glob("n*_qlfr.csv"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0)):
+            n = p.stem.split("_")[0]
+            if (RECORDED / f"{n}_laqr_e_n.csv").exists():
+                out.append({"id": n, "label": f"{n[1:]} nodes · 50 rounds · QLFR vs LAQR-E + notices"})
+    return out
+
+
+def parse_params(body):
+    try:
+        p = {
+            "nodes": int(body["nodes"]),
+            "rounds": int(body["rounds"]),
+            "sources": int(body.get("sources", 10)),
+            "speed": float(body.get("speed", 3)),
+            "fadingK": float(body.get("fadingK", 9)),
+            "seed": int(body.get("seed", 0)),
+            "mac": str(body.get("mac", "aloha")),
+            "pacing": str(body.get("pacing", "realtime")),
+            "protocols": [str(x) for x in body["protocols"]],
+        }
+    except (KeyError, TypeError, ValueError) as e:
+        raise ValueError(f"bad request: {e}") from e
+    for k, (lo, hi) in LIMITS.items():
+        if not lo <= p[k] <= hi:
+            raise ValueError(f"{k} must be between {lo} and {hi}")
+    if p["mac"] not in ("aloha", "cw"):
+        raise ValueError("mac must be aloha or cw")
+    if p["pacing"] not in ("realtime", "fast"):
+        raise ValueError("pacing must be realtime or fast")
+    protos = p["protocols"]
+    if not protos or any(x not in PROTOCOLS for x in protos) or len(set(protos)) != len(protos):
+        raise ValueError(f"protocols must be some of {', '.join(PROTOCOLS)}")
+    if p["fadingK"] != -1 and not 0 <= p["fadingK"] <= 50:
+        raise ValueError("fadingK must be -1 (off) or 0..50")
+    for k in ("speed", "fadingK"):
+        if p[k] == int(p[k]):
+            p[k] = int(p[k])
+    return p
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ns3", default=os.environ.get("NS3_DIR", str(HERE.parents[2] / "ns-3")), help="ns-3 directory")
-    ap.add_argument("--nodes", type=int, default=100)
-    ap.add_argument("--rounds", type=int, default=6)
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--protocols", nargs="+", default=DEFAULT, choices=list(PROTOCOLS))
-    ap.add_argument("--sources", type=int, default=5)
-    ap.add_argument("--fadingK", type=float, default=-1, help="Rician K of per-packet fading (-1 = none; 9 = sea-measured)")
+    ap.add_argument("--port", type=int, default=8765, help="first port to try (the next 20 are tried if busy)")
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--start", action="store_true", help="start a run at once with the settings below")
+    ap.add_argument("--nodes", type=int, default=100)
+    ap.add_argument("--rounds", type=int, default=5)
+    ap.add_argument("--sources", type=int, default=10)
+    ap.add_argument("--speed", type=float, default=3)
+    ap.add_argument("--fadingK", type=float, default=9, help="Rician K of per-packet fading (-1 = none; 9 = sea-measured)")
+    ap.add_argument("--mac", default="aloha", choices=["aloha", "cw"])
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--pacing", default="realtime", choices=["realtime", "fast"])
+    ap.add_argument("--protocols", nargs="+", default=["qlfr", "laqr_e_n"], choices=list(PROTOCOLS))
     a = ap.parse_args()
 
     binary = Path(a.ns3) / "build" / "scratch" / "laqr-sim" / "ns3.44-laqr-sim"
     if not binary.exists():
-        sys.exit(f"simulator not found: {binary}\nBuild it first: bash ns3_port/build_ns3.sh {a.ns3}")
+        sys.exit(f"ns-3 simulator not found: {binary}\nBuild it first: bash ns3_port/build_ns3.sh {a.ns3}")
     lib = str(Path(a.ns3) / "build" / "lib")
     env = dict(os.environ, LD_LIBRARY_PATH=lib, DYLD_LIBRARY_PATH=lib)  # Linux and macOS
-    workdir = Path(tempfile.mkdtemp(prefix="laqr-live-"))
-    traces = [workdir / f"{p}.csv" for p in a.protocols]
-    for f in traces:
-        f.touch()
+    state = {"run": None}
+    lock = threading.Lock()
 
-    procs = []
-    for p, f in zip(a.protocols, traces, strict=True):
-        cmd = [
-            str(binary),
-            *PROTOCOLS[p],
-            f"--nodes={a.nodes}",
-            f"--rounds={a.rounds}",
-            f"--seed={a.seed}",
-            f"--sources={a.sources}",
-            f"--fadingK={a.fadingK}",
-            "--realtime=1",
-            f"--trace={f}",
-        ]
-        procs.append(subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
-    started = time.monotonic()
+    def report(r):
+        for i in r.items:
+            i["proc"].wait()
+        r.ended = time.monotonic() - r.started
+        for i in r.items:
+            i["fh"].flush()
+            first = i["out"].read_text(errors="replace").splitlines()[:1] if i["out"].exists() else []
+            print(f"[run {r.rid}] {i['key']} finished (exit {i['proc'].returncode}): "
+                  f"protocol,nodes,seed,speed,pdr,delay,energy,lifetime,tx/pkt,helloTx,sendFails = "
+                  f"{first[0] if first else '-'}", flush=True)
 
-    runs = [
-        {"name": LABELS.get(p, p), "meta": "", "nodes": [], "pos": [], "tx": [], "gen": [], "dlv": [], "energy": []}
-        for p in a.protocols
-    ]
-    page = TEMPLATE.replace("__DATA__", json.dumps(runs)).replace("__LIVE__", "true").encode()
+    def start(params):
+        with lock:
+            if state["run"]:
+                state["run"].cleanup()
+            state["run"] = r = Run(binary, env, params)
+        print(f"[run {r.rid}] ns-3 started: {', '.join(params['protocols'])}, {params['nodes']} nodes, "
+              f"{params['rounds']} rounds, {params['pacing']}", flush=True)
+        threading.Thread(target=report, args=(r,), daemon=True).start()
+        return r
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
-        def send(self, code, body, ctype):
+        def send(self, code, body, ctype="application/json"):
+            if not isinstance(body, bytes):
+                body = json.dumps(body).encode()
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
 
         def do_GET(self):
             u = urlparse(self.path)
+            q = parse_qs(u.query)
             if u.path in ("/", "/index.html"):
-                return self.send(200, page, "text/html; charset=utf-8")
-            if u.path == "/events":
-                q = parse_qs(u.query)
-                i, offset = int(q["run"][0]), int(q.get("offset", ["0"])[0])
-                with open(traces[i], "rb") as fh:
+                return self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+            if u.path == "/api/state":
+                r = state["run"]
+                return self.send(200, {"recorded": recorded_runs(), "run": r.public() if r else None})
+            if u.path == "/api/events":
+                r = state["run"]
+                try:
+                    rid, i, offset = int(q["rid"][0]), int(q["i"][0]), int(q["offset"][0])
+                except (KeyError, ValueError):
+                    return self.send(400, {"error": "rid, i and offset are required"})
+                if not r or r.rid != rid or not 0 <= i < len(r.items):
+                    return self.send(409, {"error": "that run is no longer active (another one was started)"})
+                it = r.items[i]
+                finished = it["proc"].poll() is not None  # checked BEFORE reading, so nothing written later is missed
+                size = it["trace"].stat().st_size
+                with open(it["trace"], "rb") as fh:
                     fh.seek(offset)
-                    chunk = fh.read()
-                end = chunk.rfind(b"\n") + 1  # hand over complete lines only
-                lines = chunk[:end].decode().splitlines()
-                body = {
-                    "lines": lines,
-                    "offset": offset + end,
-                    "done": procs[i].poll() is not None,
-                    "now": time.monotonic() - started,
-                }
-                return self.send(200, json.dumps(body).encode(), "application/json")
-            self.send(404, b"not found", "text/plain")
+                    chunk = fh.read(CHUNK)
+                if offset + len(chunk) < size or not finished:
+                    chunk = chunk[: chunk.rfind(b"\n") + 1]  # complete lines only while more is coming
+                new = offset + len(chunk)
+                done = finished and new >= size
+                body = {"text": chunk.decode(errors="replace"), "offset": new, "done": done,
+                        "now": time.monotonic() - r.started}
+                if done:
+                    it["fh"].flush()
+                    body["out"] = it["out"].read_text(errors="replace")
+                    body["rc"] = it["proc"].returncode
+                    body["elapsed"] = r.ended
+                return self.send(200, body)
+            if u.path == "/api/recorded":
+                n = q.get("id", [""])[0]
+                if not re.fullmatch(r"n\d+", n) or not (RECORDED / f"{n}_qlfr.csv").exists():
+                    return self.send(404, {"error": "no such recorded run"})
+                runs = []
+                for key in ("qlfr", "laqr_e_n"):
+                    out = RECORDED / f"{n}_{key}.out"
+                    runs.append({"key": key, "csv": (RECORDED / f"{n}_{key}.csv").read_text(),
+                                 "out": out.read_text() if out.exists() else ""})
+                meta = re.search(r"rounds=(\d+)", runs[0]["csv"][:600])
+                curve = next((ln for ln in runs[0]["out"].splitlines() if ln.startswith("curve ")), "")
+                rounds = int(meta.group(1)) if meta else len(curve.split("pdr=")[1].split(";")) if curve else 50
+                return self.send(200, {"runs": runs, "rounds": rounds, "label": f"recorded run, {n[1:]} nodes",
+                                       "commands": "Recorded with ns3_port/gui/run_demo_sizes.sh (seed 0, 10 sources, "
+                                                   "Rician K = 9, 3 m/s, ALOHA, 50 rounds)."})
+            self.send(404, {"error": "not found"})
 
-    server = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
-    url = f"http://localhost:{a.port}"
-    print(f"ns-3 is running {', '.join(a.protocols)} in real time ({a.rounds} rounds x 20 s = {a.rounds * 20} s).")
-    print(f"Open {url} to watch live. Press Ctrl+C to stop.")
+        def do_POST(self):
+            u = urlparse(self.path)
+            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}")
+            except json.JSONDecodeError:
+                return self.send(400, {"error": "bad JSON"})
+            if u.path == "/api/start":
+                try:
+                    params = parse_params(body)
+                except ValueError as e:
+                    return self.send(400, {"error": str(e)})
+                return self.send(200, start(params).public())
+            if u.path == "/api/stop":
+                r = state["run"]
+                if r:
+                    r.stop()
+                return self.send(200, {"stopped": bool(r)})
+            self.send(404, {"error": "not found"})
+
+    server = None
+    for port in range(a.port, a.port + 21):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    if server is None:
+        sys.exit(f"no free port between {a.port} and {a.port + 20}")
+    url = f"http://localhost:{server.server_address[1]}"
+
+    def cleanup():
+        if state["run"]:
+            state["run"].cleanup()
+
+    def on_signal(*_):
+        cleanup()
+        os._exit(0)
+
+    atexit.register(cleanup)
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, on_signal)
+
+    if a.start:
+        start(parse_params(vars(a)))
+    print(f"ns-3 GUI ready at {url}  (simulator: {binary})")
+    print("Choose the nodes and protocols on the page and press Start. Keep this window open; Ctrl+C quits.", flush=True)
     if not a.no_browser:
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
-
-    def report():
-        for p, proc in zip(a.protocols, procs, strict=True):
-            out, _ = proc.communicate()
-            print(
-                f"[{p}] finished: protocol,nodes,seed,speed,pdr,delay,energy,lifetime,tx/pkt,helloTx,sendFails = {out.strip()}"
-            )
-
-    threading.Thread(target=report, daemon=True).start()
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
-        for proc in procs:
-            if proc.poll() is None:
-                proc.terminate()
-        server.server_close()
+        cleanup()
 
 
 if __name__ == "__main__":

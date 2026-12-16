@@ -676,15 +676,21 @@ def main():
     s = add("Demo: ns-3 Simulation at 100 to 500 Nodes")
     picture(s, "demo_frame_300_nodes.png", X0, Y0, w=7300000)
     text_box(s, 8050000, Y0, 3600000, 5000000, [
-        ("Video:", "4 min 45 s; QLFR (left) and ours (right) on the same network at 100, 200, 300, 400 and 500 "
-                   "nodes (docs/demo/laqr_demo_100-500_nodes.mp4)."),
-        ("Live:", "run_live_demo.command runs ns-3 in real time and draws it in the browser."),
-        ("In the picture:", "green dots are sensors, red triangles sources, blue squares buoys; coloured rings are "
-                            "data packets spreading at 1,500 m/s; gold rings are our delivery notices."),
-        ("Frame shown:", "300 nodes, round 41: QLFR 62% delivered, ours 86%."),
-    ], size=13, space=8)
-    set_notes(s, "Here we play the demo video, or run it live. Point out the gold rings: when a buoy receives a "
-                 "packet, it tells the sensors below, so the copies still climbing stop.")
+        ("Live GUI:", "run_live_demo.command opens it in the browser: choose 100 to 500 nodes, press Start, "
+                      "and ns-3 runs while every transmission is drawn. Delivery ratio, its trend, delay and "
+                      "energy come from ns-3's event log and are checked against ns-3's own printout."),
+        ("Video:", "4 min 45 s recorded from the same GUI, 100 to 500 nodes "
+                   "(docs/demo/laqr_demo_100-500_nodes.mp4)."),
+        ("In the picture:", "grey dots sensors, red triangles sources, blue squares buoys; rings are packets "
+                            "spreading at 1,500 m/s; lines to listed candidates: green decoded, red dashed missed; "
+                            "gold rings are our delivery notices."),
+        ("Frame shown:", "300 nodes, round 41. After 40 rounds: QLFR 62.5% delivered, ours 87.3%, at 0.68× the energy per delivered packet."),
+    ], size=12.5, space=7)
+    set_notes(s, "Here we run the GUI live: pick 300 nodes, press Start, and ns-3 runs in real time. The lines "
+                 "show the anypath idea: green means the listed neighbour got the copy, red dashed means it was "
+                 "lost, for example to a collision. Point out the gold rings: when a buoy receives a packet, it "
+                 "tells the sensors below, so the copies still climbing stop. When the run ends, the table at the "
+                 "bottom shows the GUI's numbers equal ns-3's printout. The video is the fallback.")
 
     # ---------------- 22. timeline
     s = add("Updated Timeline")

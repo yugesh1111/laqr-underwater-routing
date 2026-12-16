@@ -113,7 +113,7 @@ The gain belongs to the rules, not to LAQR. QLFR given the same rule comes withi
 | Literature survey master workbook | [`literature_survey_IF5plus.xlsx`](docs/literature_survey/literature_survey_IF5plus.xlsx) (sheet "PDFs to download" lists every paper we need, with DOI links) |
 | Competitor survey 2025–26 | [`competitors_2026.md`](docs/literature_survey/competitors_2026.md) |
 | Vision board, dossier, runbook | [vision board](docs/00_vision_board.md), [research dossier](docs/09_research_dossier.md), [runbook](docs/10_runbook.md) |
-| Live simulation GUI | `python3 ns3_port/gui/live.py --ns3 /path/to/ns-3`. Video: [`laqr_demo.mp4`](docs/demo/laqr_demo.mp4) (walk-through), [`laqr_simulation.mp4`](docs/demo/laqr_simulation.mp4) (replay); replay: [`viewer.html`](ns3_port/gui/viewer.html) |
+| ns-3 GUI (start ns-3 from the browser, watch it run, live delivery ratio and checks against ns-3's printout) | `python3 ns3_port/gui/live.py --ns3 /path/to/ns-3` or double-click `ns3_port/gui/run_live_demo.command`; see [`ns3_port/gui/README.md`](ns3_port/gui/README.md). Replays: `ns3_port/gui/viewers/`. Videos: [`laqr_demo_100-500_nodes.mp4`](docs/demo/laqr_demo_100-500_nodes.mp4), [`laqr_demo.mp4`](docs/demo/laqr_demo.mp4), [`laqr_simulation.mp4`](docs/demo/laqr_simulation.mp4) |
 
 ## Earlier milestones
 
