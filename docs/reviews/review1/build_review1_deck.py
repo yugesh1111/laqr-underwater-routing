@@ -679,12 +679,12 @@ def main():
         ("Live GUI:", "run_live_demo.command opens it in the browser: choose 100 to 500 nodes, press Start, "
                       "and ns-3 runs while every transmission is drawn. Delivery ratio, its trend, delay and "
                       "energy come from ns-3's event log and are checked against ns-3's own printout."),
-        ("Video:", "4 min 45 s recorded from the same GUI, 100 to 500 nodes "
-                   "(docs/demo/laqr_demo_100-500_nodes.mp4)."),
+        ("Video:", "4 min 45 s recorded from the same GUI, 100 to 500 nodes, QLFR against LAQR-E full "
+                   "(ours: notices, progress memory, up to 2 retries; docs/demo/laqr_demo_100-500_nodes.mp4)."),
         ("In the picture:", "grey dots sensors, red triangles sources, blue squares buoys; rings are packets "
                             "spreading at 1,500 m/s; lines to listed candidates: green decoded, red dashed missed; "
                             "gold rings are our delivery notices."),
-        ("Frame shown:", "300 nodes, round 41. After 40 rounds: QLFR 62.5% delivered, ours 87.3%, at 0.68× the energy per delivered packet."),
+        ("Frame shown:", "300 nodes, round 41. After 40 rounds: QLFR 62.5% delivered, LAQR-E full 94.5%, at 0.67× the energy per delivered packet."),
     ], size=12.5, space=7)
     set_notes(s, "Here we run the GUI live: pick 300 nodes, press Start, and ns-3 runs in real time. The lines "
                  "show the anypath idea: green means the listed neighbour got the copy, red dashed means it was "

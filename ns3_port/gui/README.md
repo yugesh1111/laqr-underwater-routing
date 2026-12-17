@@ -7,12 +7,18 @@ ns-3 itself has no graphical interface: it runs in a terminal and writes results
 | **QLFR** | The base paper (Zhou, Cao, Xiang, IEEE IoTJ 2021): the protocol we improve on |
 | **LAQR-E** | Ours: each hop learns how often each neighbour really receives its data, and sizes its candidate list from that |
 | **LAQR-E + delivery notices** | **Our protocol**: as LAQR-E, plus a short notice the sink sends at +12 dB after a delivery, so copies still waiting below are dropped |
+| **LAQR-E full** | **Our strongest version**: LAQR-E + delivery notices, plus progress memory (a node ignores a copy once it has heard the packet from a node closer to the surface) and up to 2 retries (a retry is cancelled once a node closer to the surface is heard sending the packet) |
 
 The idea in two lines: every node forwards packets toward the surface through a ranked list of neighbours (Q-learning, from QLFR). LAQR-E decides how many neighbours each hop needs from what it overhears; the delivery notice stops the copies that are still on their way after the packet has already arrived.
 
 ## 0. Demo for the review: 100 to 500 sensor nodes (16 Dec 2026)
 
-QLFR (base paper) and LAQR-E + delivery notices (ours) on the same network, seed and traffic, at 100, 200, 300, 400 and 500 sensor nodes: 10 sources on the sea floor, 5 buoys, sea-measured fading K = 9, drift up to 3 m/s, ALOHA MAC with collisions, 50 rounds of 20 s.
+QLFR (base paper) and our protocol on the same network, seed and traffic, at 100, 200, 300, 400 and 500 sensor nodes: 10 sources on the sea floor, 5 buoys, sea-measured fading K = 9, drift 3 m/s (each node moves 60 m per round in a random direction), ALOHA MAC with collisions, 50 rounds of 20 s. Ours comes in two versions:
+
+- **LAQR-E + notices** (`laqr_e_n`): the journal draft's main protocol, with 1 retry;
+- **LAQR-E full** (`laqr_pm2_n`): adds progress memory and a second retry with retry suppression ([docs/25](../../docs/25_space_time_anypath.md)). It is the strongest held-out configuration; [docs/34](../../docs/34_full_variant_and_delay.md) has its results and where the delay goes.
+
+The GUI compares QLFR with LAQR-E full by default; the replays show all three; the video shows QLFR against LAQR-E full.
 
 | What | Where |
 |---|---|
@@ -22,17 +28,17 @@ QLFR (base paper) and LAQR-E + delivery notices (ours) on the same network, seed
 | NetAnim files | `netanim/n<N>_<protocol>.xml` (written by the script below; 6–80 MB each, not committed) |
 | Delivery against size, seeds 0–9 | [`traces/demo_scale.csv`](traces/demo_scale.csv) |
 
-Delivery over seeds 0–9 (Mac build of 16 Dec 2026; mean of 10 runs):
+Delivery over seeds 0–9 (Mac build of 16 Dec 2026; mean of 10 runs; energy = sensor energy per delivered packet ÷ QLFR's):
 
-| Nodes | QLFR | LAQR-E + notices | Points | Energy (ours ÷ QLFR) | Mean delay (s), QLFR → ours |
-|---|---|---|---|---|---|
-| 100 | 35.4% | 69.0% | +33.6 | 1.39× | 1.9 → 3.9 |
-| 200 | 57.6% | 85.4% | +27.8 | 1.09× | 2.7 → 4.0 |
-| 300 | 61.0% | 86.2% | +25.2 | 0.96× | 3.0 → 4.0 |
-| 400 | 64.0% | 86.2% | +22.3 | 0.95× | 3.2 → 3.9 |
-| 500 | 63.2% | 85.3% | +22.1 | 0.94× | 3.4 → 4.0 |
+| Nodes | QLFR | LAQR-E + notices | **LAQR-E full** | Full − QLFR (points) | Energy per delivered packet, full | Mean delay (s), QLFR / +notices / full |
+|---|---|---|---|---|---|---|
+| 100 | 35.4% | 69.0% | **78.5%** | +43.1 | 0.73× | 1.9 / 3.9 / 4.4 |
+| 200 | 57.6% | 85.4% | **92.5%** | +34.8 | 0.73× | 2.7 / 4.0 / 4.3 |
+| 300 | 61.0% | 86.2% | **94.0%** | +33.0 | 0.67× | 3.0 / 4.0 / 4.3 |
+| 400 | 64.0% | 86.2% | **95.2%** | +31.2 | 0.67× | 3.2 / 3.9 / 4.3 |
+| 500 | 63.2% | 85.3% | **94.3%** | +31.0 | 0.67× | 3.4 / 4.0 / 4.3 |
 
-Ours delivers more in all 50 paired runs. Sensor energy per delivered packet (ratio of the means) is 0.68–0.74× QLFR's at every size. These are runs on macOS; the committed result tables come from the Linux build, and single runs differ between the two builds by up to 2 points (`regression_test.sh` reports the differences).
+Both versions deliver more than QLFR in all 50 paired runs, and LAQR-E full more than LAQR-E + notices in all 50. Total sensor energy of LAQR-E full is 1.61×, 1.18×, 1.04×, 1.00× and 0.99× QLFR's at 100–500 nodes (it carries far more packets all the way); LAQR-E + notices uses 1.39×, 1.09×, 0.96×, 0.95× and 0.94×. These are runs on macOS; the committed result tables come from the Linux build, and single runs differ between the two builds by up to 2 points (`regression_test.sh` reports the differences).
 
 To rebuild everything (about 10 minutes on a laptop; Playwright with Chromium and ffmpeg):
 
@@ -57,15 +63,16 @@ python3 ns3_port/gui/live.py --ns3 /path/to/ns-3 # or double-click run_live_demo
 
 The page opens at <http://localhost:8765> (the next free port if that one is busy). Keep the terminal window open; closing it stops ns-3.
 
-1. **Choose** the number of sensor nodes (100–500), the protocols (QLFR, LAQR-E, LAQR-E + notices), the length (3–50 rounds of 20 s) and how to run:
+1. **Read** the panel "What this simulates" at the top: the network, why underwater routing is hard, the routing decision, the two protocols and what to look at. It states the settings of the run on screen ("Hide" folds it).
+2. **Choose** the number of sensor nodes (slider from 50 to 1,000, or the 100–500 buttons), the protocols (QLFR, LAQR-E, LAQR-E + notices, LAQR-E full; QLFR and LAQR-E full are ticked by default), the length (3–50 rounds of 20 s) and how to run:
    - **Live, real time**: ns-3's `RealtimeSimulatorImpl`, one simulated second per second; you watch ns-3 as it runs. You can pause, rewind and press "Go live" to return.
    - **Fast, then play back**: ns-3 finishes in seconds (500 nodes, 10 rounds: about 2 s); you play it at 0.1× to 20×, pause and drag the time slider.
 
    "More settings" has the number of sources, drift speed, fading (Rician K = 9 or none), MAC (ALOHA or carrier sense, `UanMacCw`) and seed. The exact ns-3 command lines are shown on the page.
-2. **Press ▶ Start ns-3.** Each protocol runs as its own ns-3 process on the same network, seed and traffic, with the evaluation's settings (`run_eval_st.sh`, `SET=notice`).
-3. **What is drawn** (the legend is on the page): sources (red triangles), sensors (grey dots), surface sinks (blue squares); data transmissions as rings spreading at 1,500 m/s; for every data transmission, a line to each ranked candidate: green when it decoded the copy, red dashed when it did not; deliveries; delivery notices (gold rings); and the listed nodes that held a copy of a delivered packet and heard its notice (gold circles). Hover a node for its depth, energy left and packets sent; click to pin it.
-4. **Numbers**: per protocol, the delivery ratio (finished rounds), its change from the previous round (▲/▼), delivered/generated, mean delay, copies transmitted per packet, sensor energy and energy per delivered packet; a banner comparing each of ours with QLFR; charts of delivery per round, overall delivery and energy; an event log in words.
-5. **Check**: when ns-3 finishes, the table "ns-3's own numbers vs this GUI" compares the GUI's values with ns-3's printout (delivery ratio, mean delay, energy, per-round delivery, transmissions). On every run tested they match. The one possible difference is explained on the page: ns-3 counts a *send decision*, the event log a copy handed to the modem, and very rarely a copy waits for a busy modem and is then cancelled (by a notice) or the run ends first (1 of 12,500 in the 400-node recorded run).
+3. **Press ▶ Start ns-3.** Each protocol runs as its own ns-3 process on the same network, seed and traffic, with the evaluation's settings (`run_eval_st.sh`, `SET=notice`).
+4. **What is drawn** (the legend is on the page): sources (red triangles), sensors (grey dots), surface sinks (blue squares); data transmissions as rings spreading at 1,500 m/s; for every data transmission, a line to each ranked candidate: green when it decoded the copy, red dashed when it did not; deliveries; delivery notices (gold rings); and the listed nodes that held a copy of a delivered packet and heard its notice (gold circles). Hover a node for its depth, energy left and packets sent; click to pin it.
+5. **Numbers**: per protocol, the delivery ratio (finished rounds), its change from the previous round (▲/▼), delivered/generated, mean delay, copies transmitted per packet, sensor energy and energy per delivered packet; a banner comparing each of ours with QLFR; charts of delivery per round, overall delivery and energy; an event log in words.
+6. **Check**: when ns-3 finishes, the table "ns-3's own numbers vs this GUI" compares the GUI's values with ns-3's printout (delivery ratio, mean delay, energy, per-round delivery, transmissions). On every run tested they match. The one possible difference is explained on the page: ns-3 counts a *send decision*, the event log a copy handed to the modem, and very rarely a copy waits for a busy modem and is then cancelled (by a notice) or the run ends first (1 of 12,500 in the 400-node recorded run).
 
 "Or open a recorded run" loads the 50-round runs of section 0 instantly. Command-line start without the page: `python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --pacing realtime`. It needs only Python 3 (standard library) and a browser.
 
@@ -99,7 +106,7 @@ ffmpeg -framerate 30 -i /tmp/frames/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf
 
 ## 3. Replay in the browser (no installation)
 
-**`viewers/viewer_<N>_nodes.html`** (section 0) are the GUI of section 1 in playback mode, with the recorded run inside: double-click to open, then Play. Build one from any traces with `python3 ns3_port/gui/build_viewer.py a.csv b.csv -o page.html` (a `a.out` file next to a trace, holding ns-3's printout, turns on the check table).
+**`viewers/viewer_<N>_nodes.html`** (section 0) are the GUI of section 1 in playback mode, with the recorded run inside: double-click to open, then Play. The size slider and buttons on the left open the page of another size in the same folder. Build one from any traces with `python3 ns3_port/gui/build_viewer.py a.csv b.csv -o page.html` (a `a.out` file next to a trace, holding ns-3's printout, turns on the check table).
 
 `viewer.html` is the older replay page (three 300-node runs, previous layout), kept because `render_video.js` uses it.
 

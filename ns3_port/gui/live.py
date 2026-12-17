@@ -11,7 +11,7 @@ Two ways to run ns-3:
 
 Usage:
     python3 ns3_port/gui/live.py [--ns3 /path/to/ns-3] [--port 8765] [--no-browser]
-    python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --protocols qlfr laqr_e_n --pacing realtime
+    python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --protocols qlfr laqr_pm2_n --pacing realtime
 Then use the page that opens (http://localhost:8765). Ctrl+C (or closing the terminal window) stops ns-3 too.
 """
 
@@ -63,6 +63,9 @@ PROTOCOLS = {
     "qlfr": ["--protocol=qlfr", "--pdrTh=0.90"],
     "laqr_e": LAQR_E,
     "laqr_e_n": [*LAQR_E, "--notice=1", "--noticeDb=126", "--noticeCensor=1"],
+    # strongest held-out configuration (docs/25, docs/34): + progress memory, a second retry, retry suppression
+    "laqr_pm2_n": [*LAQR_E[:-1], "--retx=2", "--retxSuppress=1", "--progressMemory=1",
+                   "--notice=1", "--noticeDb=126", "--noticeCensor=1"],
 }
 LIMITS = {"nodes": (10, 1000), "rounds": (1, 100), "sources": (1, 20), "speed": (0, 10), "seed": (0, 100000)}
 CHUNK = 4 * 1024 * 1024  # bytes of trace handed to the page per request
@@ -123,13 +126,18 @@ class Run:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
+REC_KEYS = ("qlfr", "laqr_e_n", "laqr_pm2_n")
+NAMES = {"qlfr": "QLFR", "laqr_e": "LAQR-E", "laqr_e_n": "LAQR-E + notices", "laqr_pm2_n": "LAQR-E full"}
+
+
 def recorded_runs():
     out = []
     if RECORDED.is_dir():
         for p in sorted(RECORDED.glob("n*_qlfr.csv"), key=lambda p: int(re.sub(r"\D", "", p.stem) or 0)):
             n = p.stem.split("_")[0]
-            if (RECORDED / f"{n}_laqr_e_n.csv").exists():
-                out.append({"id": n, "label": f"{n[1:]} nodes · 50 rounds · QLFR vs LAQR-E + notices"})
+            ours = [k for k in REC_KEYS[1:] if (RECORDED / f"{n}_{k}.csv").exists()]
+            if ours:
+                out.append({"id": n, "label": f"{n[1:]} nodes · 50 rounds · QLFR vs " + " and ".join(NAMES[k] for k in ours)})
     return out
 
 
@@ -180,7 +188,7 @@ def main():
     ap.add_argument("--mac", default="aloha", choices=["aloha", "cw"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--pacing", default="realtime", choices=["realtime", "fast"])
-    ap.add_argument("--protocols", nargs="+", default=["qlfr", "laqr_e_n"], choices=list(PROTOCOLS))
+    ap.add_argument("--protocols", nargs="+", default=["qlfr", "laqr_pm2_n"], choices=list(PROTOCOLS))
     a = ap.parse_args()
 
     binary = Path(a.ns3) / "build" / "scratch" / "laqr-sim" / "ns3.44-laqr-sim"
@@ -265,7 +273,7 @@ def main():
                 if not re.fullmatch(r"n\d+", n) or not (RECORDED / f"{n}_qlfr.csv").exists():
                     return self.send(404, {"error": "no such recorded run"})
                 runs = []
-                for key in ("qlfr", "laqr_e_n"):
+                for key in [k for k in REC_KEYS if (RECORDED / f"{n}_{k}.csv").exists()]:
                     out = RECORDED / f"{n}_{key}.out"
                     runs.append({"key": key, "csv": (RECORDED / f"{n}_{key}.csv").read_text(),
                                  "out": out.read_text() if out.exists() else ""})
@@ -273,6 +281,7 @@ def main():
                 curve = next((ln for ln in runs[0]["out"].splitlines() if ln.startswith("curve ")), "")
                 rounds = int(meta.group(1)) if meta else len(curve.split("pdr=")[1].split(";")) if curve else 50
                 return self.send(200, {"runs": runs, "rounds": rounds, "label": f"recorded run, {n[1:]} nodes",
+                                       "params": {"speed": 3, "mac": "aloha"},   # as in run_demo_sizes.sh
                                        "commands": "Recorded with ns3_port/gui/run_demo_sizes.sh (seed 0, 10 sources, "
                                                    "Rician K = 9, 3 m/s, ALOHA, 50 rounds)."})
             self.send(404, {"error": "not found"})

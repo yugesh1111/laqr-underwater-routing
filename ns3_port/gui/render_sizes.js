@@ -1,6 +1,6 @@
 // Render one network size of the demo into PNG frames, 1920x1080, 30 fps, from the replay GUI
-// (viewers/viewer_<N>_nodes.html, built by build_viewer.py from the run_demo_sizes.sh traces: QLFR and
-// LAQR-E + delivery notices on the same network, seed and traffic). Every frame is the GUI itself: legend,
+// (viewers/viewer_<N>_nodes.html, built by build_viewer.py from the run_demo_sizes.sh traces; the video shows
+// QLFR and LAQR-E full on the same network, seed and traffic). Every frame is the GUI itself: legend,
 // delivery ratio with its trend, per-round bars, energy curve and the network drawn from ns-3's event log.
 // Usage: node ns3_port/gui/render_sizes.js <N> <frames_dir>
 //   then: ffmpeg -framerate 30 -i <frames_dir>/f%05d.png -c:v libx264 -pix_fmt yuv420p -crf 22 n<N>.mp4
@@ -32,9 +32,16 @@ const TITLE_S = 3.5;
   await page.goto('file://' + viewer);
   await page.evaluate((n) => {
     playing = false; followLive = false;
+    // the video compares QLFR with LAQR-E full only (the page itself also holds LAQR-E + notices)
+    const keep = BOOT.runs.filter(x => x.key === 'qlfr' || x.key === 'laqr_pm2_n');
+    if (keep.length === 2 && keep.length < BOOT.runs.length) {
+      startSession({source: 'replay', pacing: 'fast', rounds: BOOT.rounds}, keep.map(x => x.key));
+      keep.forEach((x, i) => { ingestText(RUNS[i], x.csv, true); RUNS[i].done = true; RUNS[i].out = x.out || ''; });
+      SESSION.finished = true; playing = false;
+    }
     const st = document.createElement('style');
     st.textContent = `#app{grid-template-columns:330px minmax(0,1fr)}aside{padding:12px 14px}#repInfo,#lede{display:none}
-      .ctrl,#progRow,#lowerRow{display:none !important}.top{position:static;padding:2px 0 6px}main{padding:8px 16px 0}
+      .ctrl,#progRow,#lowerRow,#about{display:none !important}.top{position:static;padding:2px 0 6px}main{padding:8px 16px 0}
       .charts{margin-top:8px;gap:10px}.charts .card p{display:none}#compare{margin-top:6px}.cmp{padding:6px 10px}
       #panels{margin-top:8px;gap:10px}.card{padding:8px 10px}.stats{gap:5px;margin-bottom:6px}.stat{padding:3px 7px}
       .pdr{font-size:38px}.head{margin:4px 0}
@@ -56,8 +63,8 @@ const TITLE_S = 3.5;
     card.innerHTML = `<div style="font-size:30px;opacity:.8;margin-bottom:12px">ns-3.44 · UAN module · ALOHA MAC with real collisions</div>
       <div style="font-size:92px;font-weight:800">${n} sensor nodes</div>
       <div style="font-size:30px;margin-top:22px;max-width:1500px;line-height:1.5">10 sources on the sea floor · 5 buoys at the surface · 500 m deep<br>
-      nodes drift up to 3 m/s · sea-measured fading (K = 9) · 50 rounds of 20 s · seed 0</div>
-      <div style="font-size:28px;margin-top:30px;opacity:.85">Left: QLFR (base paper) · Right: LAQR-E + delivery notices (ours)</div>`;
+      nodes drift 60 m per round (3 m/s) · sea-measured fading (K = 9) · 50 rounds of 20 s · seed 0</div>
+      <div style="font-size:28px;margin-top:30px;opacity:.85">Left: QLFR (base paper) · Right: LAQR-E full (ours: delivery notices, progress memory, up to 2 retries)</div>`;
     document.body.appendChild(card);
   }, N);
 

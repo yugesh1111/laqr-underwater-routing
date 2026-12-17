@@ -35,6 +35,19 @@ pre.cmd{white-space:pre-wrap;word-break:break-all;font:11px/1.35 ui-monospace,Me
 .lg{display:grid;grid-template-columns:30px 1fr;gap:7px 8px;align-items:center;font-size:12.5px}
 .lg svg{display:block}.lg b{font-weight:600}
 .gloss{font-size:12.5px;color:var(--ink)}.gloss p{margin:0 0 7px}
+/* what this simulates */
+.about{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:10px 14px 12px;margin:0 0 8px}
+.about .ah{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.about .ah h2{font-size:17px;margin:0;color:var(--accent)}
+.about .ah span{color:var(--muted);font-size:13px;flex:1 1 380px}
+.about .ah button{flex:0 0 auto;font-size:12.5px;padding:3px 10px}
+.about .goal{font-size:14.5px;margin:6px 0 10px;max-width:1250px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;background:#fbfcfd}
+.step h4{margin:0 0 4px;font-size:13.5px;color:var(--accent)}.step p{margin:0 0 5px}
+.about .watch{margin:10px 0 0;font-size:13.5px}
+.about.closed .body{display:none}
+input[type=range].nodes{width:100%;accent-color:var(--accent);margin:2px 0 6px}
 /* top bar */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .clockrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
@@ -86,7 +99,7 @@ canvas.ch{width:100%;height:230px;display:block}
 #tip{position:fixed;pointer-events:none;z-index:20;background:#14202b;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:300px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #tip b{color:#fff}
 .hint{font-size:12px;color:var(--muted);margin:4px 0 0}
-@media (max-width:1300px){.charts{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}}
+@media (max-width:1300px){.steps{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}}
 @media (max-width:900px){#app{grid-template-columns:1fr}aside{position:static;height:auto}}
 </style>
 </head>
@@ -98,12 +111,15 @@ canvas.ch{width:100%;height:230px;display:block}
 
   <div id="setup">
     <h3>1 · Choose the network</h3>
-    <div class="field"><span class="lab">Number of sensor nodes</span>
-      <div class="seg" id="nodesSeg"></div></div>
+    <div class="field"><span class="lab">Number of sensor nodes: <b id="nodesVal">100</b></span>
+      <input type="range" class="nodes" id="nodesRange" min="50" max="1000" step="10" value="100" aria-label="number of sensor nodes">
+      <div class="seg" id="nodesSeg"></div>
+      <p class="hint">Drag the slider (50 to 1,000) or pick a size. Fewer nodes = a sparser network, with fewer neighbours to relay through.</p></div>
     <div class="field"><span class="lab">Protocols to compare (same network, same seed)</span>
       <label class="chk"><input type="checkbox" value="qlfr" class="proto" checked><span><b>QLFR</b> (base paper)<small>Zhou et al., IEEE IoT-J 2021</small></span></label>
       <label class="chk"><input type="checkbox" value="laqr_e" class="proto"><span><b>LAQR-E</b> (ours, without notices)<small>learned candidate lists only</small></span></label>
-      <label class="chk"><input type="checkbox" value="laqr_e_n" class="proto" checked><span><b>LAQR-E + notices</b> (ours, full protocol)<small>lists + sink delivery notices</small></span></label>
+      <label class="chk"><input type="checkbox" value="laqr_e_n" class="proto"><span><b>LAQR-E + notices</b> (ours)<small>lists + sink delivery notices, 1 retry</small></span></label>
+      <label class="chk"><input type="checkbox" value="laqr_pm2_n" class="proto" checked><span><b>LAQR-E full</b> (ours, strongest)<small>+ progress memory, a 2nd retry, retry cancelled when the packet is overheard ahead</small></span></label>
     </div>
     <div class="field"><span class="lab">Length</span>
       <select id="rounds"><option value="3">3 rounds (60 s simulated)</option><option value="5" selected>5 rounds (100 s)</option><option value="10">10 rounds (200 s)</option><option value="20">20 rounds (400 s)</option><option value="50">50 rounds (1,000 s, as in the evaluation)</option></select></div>
@@ -154,6 +170,33 @@ canvas.ch{width:100%;height:230px;display:block}
 </aside>
 
 <main>
+  <section class="about" id="about">
+    <div class="ah"><h2>What this simulates</h2><span id="abLine"></span><button id="abBtn">Hide</button></div>
+    <div class="body">
+      <p class="goal"><b>Goal:</b> sensors on the sea floor take readings that must reach buoys at the surface, and underwater the only way to send them is <b>sound</b>.
+        We simulate this network in <b>ns-3</b> (its UAN underwater-acoustic module) and route the packets in two ways on the same network, seed and traffic:
+        <b style="color:#d6336c">QLFR</b>, the base paper, and <b style="color:#2b8a3e">LAQR-E</b>, ours.
+        The question: <b>which gets more readings to the surface, and at what cost in battery energy and delay?</b></p>
+      <div class="steps">
+        <div class="step"><h4>① The network</h4>
+          <p><b id="abN">–</b> sensors spread through a 500 m × 500 m × 500 m block of sea<span id="abMove"></span>.</p>
+          <p><b id="abS">–</b> of them sit on the sea floor (red ▲) and each sends one reading every 20 s. <b>5 buoys</b> (blue ■) float at the surface and collect them.</p></div>
+        <div class="step"><h4>② Why it is hard</h4>
+          <p>Radio does not travel through water, so the modems use sound: it moves at only 1,500 m/s and reaches about <b>150 m</b>, so a reading needs <b>at least 4 hops</b> to climb 500 m.</p>
+          <p id="abChan"></p></div>
+        <div class="step"><h4>③ The routing decision</h4>
+          <p>A sender does not pick a single next hop. It sends one copy addressed to a <b>ranked list of neighbours</b> (its candidates). The best-ranked candidate that hears it forwards it; the others wait, and drop their copy when they hear it forwarded.</p>
+          <p>List too short: the packet is often lost. Too long: extra copies waste energy and cause collisions.</p></div>
+        <div class="step"><h4>④ The two protocols</h4>
+          <p><b style="color:#d6336c">QLFR</b> (base paper): ranks neighbours by Q-learning and uses one list length for the whole network, tuned from end-to-end delivery.</p>
+          <p><b style="color:#2b8a3e">LAQR-E</b> (ours): each node learns how often each neighbour really receives, from the forwards it overhears, and lists just enough neighbours for 95% success at its own hop; one retry if no forward is heard.
+            <b>Delivery notices</b>: the buoy announces each delivery 12 dB louder, so nodes still holding a copy stop.
+            <b>LAQR-E full</b> adds <b>progress memory</b> (a node ignores a copy once it has heard the packet sent from a node above that copy's sender) and a <b>second retry</b>, cancelled when the packet is overheard further up.</p></div>
+      </div>
+      <p class="watch"><b>What to look at:</b> in each panel, the big <b>delivery ratio</b> (higher is better) and its ▲/▼ change from the previous round;
+        <b>energy per delivered packet</b> and <b>delay</b> (lower is better). The banner above the panels says who is ahead so far; the legend on the left explains every shape and line.</p>
+    </div>
+  </section>
   <div class="top">
     <div class="clockrow">
       <span class="pill" id="pill">IDLE</span>
@@ -200,7 +243,8 @@ const $ = id => document.getElementById(id);
 const PROTO = {
   qlfr:     {name: 'QLFR', long: 'QLFR (base paper)', color: '#d6336c', ours: false},
   laqr_e:   {name: 'LAQR-E', long: 'LAQR-E (ours, without notices)', color: '#1971c2', ours: true},
-  laqr_e_n: {name: 'LAQR-E + notices', long: 'LAQR-E + delivery notices (ours, full)', color: '#2b8a3e', ours: true},
+  laqr_e_n: {name: 'LAQR-E + notices', long: 'LAQR-E + delivery notices (ours)', color: '#0c8599', ours: true},
+  laqr_pm2_n: {name: 'LAQR-E full', long: 'LAQR-E full: notices + progress memory + 2 retries (ours, strongest)', color: '#2b8a3e', ours: true},
 };
 const FLOW = ['#7048e8', '#e64980', '#1098ad', '#d9480f', '#5c940d', '#ae3ec9', '#1864ab', '#c2255c', '#0ca678', '#495057'];
 const SOUND = 1500, RING_LIFE = 0.8, LINE_LIFE = 1.2, MATCH_WIN = 0.3, NOTICE_RANGE = 506, NOTICE_LIFE = 0.8, E_INI = 1000;
@@ -231,6 +275,7 @@ function ingest(r, line) {
       r.meta = line.split(':')[1].trim();
       const g = k => { const m = r.meta.match(new RegExp('(?:^|\\s)' + k + '=([-\\d.]+)')); return m ? parseFloat(m[1]) : null; };
       r.area = g('area') ?? 500; r.R = g('R') ?? 150; r.roundS = g('roundS') ?? 20;
+      r.hdr = {nodes: g('nodes'), sources: g('sources'), fadingK: g('fadingK'), seed: g('seed')};
     }
     return;
   }
@@ -539,7 +584,7 @@ function updateNumbers(ms) {
     $('s_en' + i).textContent = m.enT === null ? '0 J' : fmt(m.enUsed, 1) + ' J';
     $('s_enl' + i).textContent = m.enT === null ? 'energy used, all sensors (read at round end)' : `energy used, all sensors (end of round ${Math.round((m.enT + 0.001) / r.roundS)})`;
     $('s_ep' + i).textContent = Number.isFinite(m.ePerPkt) ? fmt(m.ePerPkt, 2) + ' J' : '–';
-    $('s_nt' + i).textContent = r.key === 'laqr_e_n' ? `${fmtInt(m.nK)} · ${fmtInt(m.nTold)}` : 'none (not in protocol)';
+    $('s_nt' + i).textContent = (r.key === 'laqr_e_n' || r.key === 'laqr_pm2_n') ? `${fmtInt(m.nK)} · ${fmtInt(m.nTold)}` : 'none (not in protocol)';
   });
   // comparison with the base paper
   const qi = RUNS.findIndex(r => r.key === 'qlfr'); let html = '';
@@ -691,9 +736,56 @@ function startSession(sess, keys) {
   buildPanels();
 }
 
+// ---- 'What this simulates' panel: filled from the settings of the run on screen (or of the next run)
+function updateAbout(p) {
+  const has = v => v !== undefined && v !== null && Number.isFinite(+v), R = 20;
+  $('abN').textContent = has(p.nodes) ? fmtInt(+p.nodes) : 'The';
+  $('abS').textContent = has(p.sources) ? String(p.sources) : 'Some';
+  $('abMove').textContent = !has(p.speed) ? ', drifting with the current; ns-3 moves them once per 20 s round'
+    : +p.speed > 0 ? `, drifting with the current: every 20 s round, ns-3 moves each sensor ${fmtInt(p.speed * R)} m in a random direction (${p.speed} m/s); sources stay on the floor`
+    : '; in this run the nodes do not move';
+  const K = has(p.fadingK) ? +p.fadingK : null;
+  const fade = K === null ? 'Signals weaken with distance and fade at random'
+    : K >= 0 ? `Signals weaken with distance and fade at random (Rician K = ${K}${K === 9 ? ', as measured at sea' : ''})`
+    : 'Signals weaken with distance (random fading is switched off in this run)';
+  const mac = p.mac === 'cw' ? '; nodes listen before sending (carrier-sense MAC), but packets can still collide'
+    : p.mac === 'aloha' ? '; nodes send without listening first (ALOHA MAC), so packets that reach a node at the same time collide'
+    : '; packets that reach a node at the same time collide';
+  $('abChan').textContent = fade + mac + '. Every transmission drains the sender\'s battery.';
+  const bits = [];
+  if (has(p.nodes)) bits.push(`${fmtInt(+p.nodes)} sensor nodes`);
+  if (has(p.sources)) bits.push(`${p.sources} sources`);
+  bits.push('5 buoys');
+  if (has(p.rounds)) bits.push(`${p.rounds} rounds of 20 s`);
+  if (p.mac) bits.push(p.mac === 'cw' ? 'carrier-sense MAC' : 'ALOHA MAC');
+  if (K !== null) bits.push(K >= 0 ? `fading K = ${K}` : 'no fading');
+  if (has(p.speed)) bits.push(`drift ${p.speed} m/s`);
+  if (has(p.seed)) bits.push(`seed ${p.seed}`);
+  $('abLine').textContent = (p.label ? p.label + ': ' : '') + bits.join(' · ');
+}
+function runParams(extra) {   // settings of the run on screen, from its trace header
+  const h = (RUNS[0] && RUNS[0].hdr) || {};
+  return Object.assign({nodes: h.nodes, sources: h.sources, fadingK: h.fadingK, seed: h.seed}, extra || {});
+}
+(function () {
+  const box = $('about'), btn = $('abBtn');
+  const set = closed => { box.classList.toggle('closed', closed); btn.textContent = closed ? 'Show' : 'Hide'; try { localStorage.setItem('laqrAboutClosed', closed ? '1' : '0'); } catch (e) {} };
+  let closed = false; try { closed = localStorage.getItem('laqrAboutClosed') === '1'; } catch (e) {}
+  set(closed); btn.onclick = () => set(!box.classList.contains('closed'));
+})();
+
 // ---- app mode: talk to live.py
 const NODE_CHOICES = [100, 200, 300, 400, 500];
 let chosenNodes = 100;
+function formParams() {
+  return {nodes: chosenNodes, sources: +$('sources').value, speed: +$('speed').value, fadingK: +$('fadingK').value,
+    mac: $('mac').value, seed: +$('seed').value, rounds: +$('rounds').value};
+}
+function setNodes(n) {
+  chosenNodes = n; $('nodesRange').value = n; $('nodesVal').textContent = fmtInt(n);
+  [...$('nodesSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+  if (!SESSION) updateAbout(Object.assign(formParams(), {label: 'Next run'}));
+}
 function showMsg(text, err) { const m = $('msg'); m.innerHTML = text; m.className = 'msg show' + (err ? ' err' : ''); if (!text) m.className = 'msg'; }
 async function api(path, body) {
   const res = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
@@ -726,8 +818,7 @@ async function poll(rid) {
 async function startRun() {
   const protocols = [...document.querySelectorAll('.proto:checked')].map(x => x.value);
   if (!protocols.length) { showMsg('Tick at least one protocol.', true); return; }
-  const body = {nodes: chosenNodes, protocols, rounds: +$('rounds').value, pacing: document.querySelector('input[name=pacing]:checked').value,
-    sources: +$('sources').value, speed: +$('speed').value, fadingK: +$('fadingK').value, mac: $('mac').value, seed: +$('seed').value};
+  const body = Object.assign(formParams(), {protocols, pacing: document.querySelector('input[name=pacing]:checked').value});
   $('startBtn').disabled = true; showMsg('Starting ns-3…');
   try {
     const js = await api('/api/start', body); attach(js);
@@ -735,16 +826,17 @@ async function startRun() {
   } catch (e) { showMsg('Could not start ns-3: ' + e.message, true); $('startBtn').disabled = false; }
 }
 function syncForm(p) {   // show the settings of the run on screen
-  chosenNodes = p.nodes; [...$('nodesSeg').children].forEach(b => b.classList.toggle('on', +b.dataset.n === p.nodes));
   document.querySelectorAll('.proto').forEach(x => { x.checked = p.protocols.includes(x.value); });
   for (const k of ['rounds', 'sources', 'speed', 'fadingK', 'mac', 'seed']) { const el = $(k); if (![...(el.options || [])].length || [...el.options].some(o => o.value == String(p[k]))) el.value = String(p[k]); }
   const pr = document.querySelector(`input[name=pacing][value=${p.pacing}]`); if (pr) pr.checked = true;
+  setNodes(p.nodes);
 }
 function attach(js) {
   clearTimeout(pollTimer);
   startSession({source: 'live', pacing: js.params.pacing, rounds: js.params.rounds, rid: js.rid}, js.params.protocols);
   $('cmds').textContent = js.commands.join('\n\n'); $('stopBtn').disabled = false; $('startBtn').disabled = true;
   syncForm(js.params);
+  updateAbout(Object.assign({}, js.params, {label: js.params.pacing === 'realtime' ? 'This run (live)' : 'This run'}));
   poll(js.rid);
 }
 $('startBtn').onclick = startRun;
@@ -756,6 +848,7 @@ $('recBtn').onclick = async () => {
     startSession({source: 'recorded', pacing: 'fast', rounds: js.rounds}, js.runs.map(x => x.key));
     js.runs.forEach((x, i) => { ingestText(RUNS[i], x.csv, true); RUNS[i].done = true; RUNS[i].out = x.out; });
     SESSION.finished = true; $('cmds').textContent = js.commands || ''; showMsg(`Opened: ${js.label}. Press ▶ Play (or Space).`);
+    updateAbout(runParams(Object.assign({rounds: js.rounds, label: 'Recorded run'}, js.params || {})));
     playing = true;
   } catch (e) { showMsg('Could not open it: ' + e.message, true); }
 };
@@ -763,7 +856,11 @@ $('recBtn').onclick = async () => {
 function initApp() {
   const seg = $('nodesSeg');
   seg.innerHTML = NODE_CHOICES.map(n => `<button data-n="${n}" class="${n === chosenNodes ? 'on' : ''}">${n}</button>`).join('');
-  seg.onclick = e => { const n = e.target.dataset.n; if (!n) return; chosenNodes = +n; [...seg.children].forEach(b => b.classList.toggle('on', +b.dataset.n === chosenNodes)); };
+  seg.onclick = e => { const n = e.target.dataset.n; if (n) setNodes(+n); };
+  $('nodesRange').oninput = e => setNodes(+e.target.value);
+  for (const k of ['sources', 'speed', 'fadingK', 'mac', 'seed', 'rounds'])
+    $(k).addEventListener('change', () => { if (!SESSION) updateAbout(Object.assign(formParams(), {label: 'Next run'})); });
+  setNodes(chosenNodes);
   api('/api/state').then(js => {
     if (js.recorded && js.recorded.length) { $('recBox').style.display = ''; $('recSel').innerHTML = js.recorded.map(x => `<option value="${x.id}">${x.label}</option>`).join(''); }
     if (js.run) { attach(js.run); showMsg('Re-attached to the ns-3 run already in progress.'); }
@@ -779,6 +876,20 @@ function initReplay() {
   BOOT.runs.forEach((x, i) => { ingestText(RUNS[i], x.csv, true); RUNS[i].done = true; RUNS[i].out = x.out || ''; });
   SESSION.finished = true; playing = false;
   $('cmds').textContent = BOOT.commands || '';
+  updateAbout(runParams(Object.assign({rounds: BOOT.rounds, label: 'Recorded run'}, BOOT.params || {})));
+  const m = decodeURIComponent(location.pathname).match(/(\d+)_nodes\.html$/);
+  if (m) {
+    const cur = +m[1], sizes = [100, 200, 300, 400, 500];
+    const go = n => { if (n !== cur) location.href = location.href.replace(/\d+(_nodes\.html)(?=$|[?#])/, n + '$1'); };
+    const div = document.createElement('div'); div.className = 'field';
+    div.innerHTML = `<span class="lab">Network size: <b>${cur}</b> sensor nodes</span>
+      <input type="range" class="nodes" id="repRange" min="100" max="500" step="100" value="${cur}" aria-label="recorded network size">
+      <div class="seg">${sizes.map(n => `<button data-n="${n}" class="${n === cur ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <p class="hint">Opens the recorded page for that size (same folder). For any other size, run ns-3 yourself: double-click run_live_demo.command.</p>`;
+    info.insertBefore(div, info.children[1]);
+    div.querySelector('#repRange').onchange = e => go(+e.target.value);
+    div.querySelector('.seg').onclick = e => { const n = e.target.dataset.n; if (n) go(+n); };
+  }
 }
 if (BOOT.mode === 'replay') initReplay(); else initApp();
 requestAnimationFrame(frame);

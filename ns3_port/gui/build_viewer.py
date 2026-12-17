@@ -60,7 +60,7 @@ def rounds_of(text, out):
     return round(max(ends) / float(rs.group(1) if rs else 20)) if ends else 1
 
 
-def build(traces, out_path, title, info=""):
+def build(traces, out_path, title, info="", params=None):
     runs, rounds = [], None
     for t in traces:
         t = Path(t)
@@ -69,7 +69,7 @@ def build(traces, out_path, title, info=""):
         out = o.read_text() if o.exists() else ""
         rounds = rounds or rounds_of(text, out)
         runs.append({"key": key_of(t), "csv": compact(text), "out": out})
-    boot = {"mode": "replay", "title": title, "info": info, "rounds": rounds, "runs": runs}
+    boot = {"mode": "replay", "title": title, "info": info, "rounds": rounds, "runs": runs, "params": params or {}}
     page = TEMPLATE.read_text()
     a, b = page.index("/*__BOOT__*/"), page.index("/*__END__*/")
     page = page[:a] + "/*__BOOT__*/" + json.dumps(boot, separators=(",", ":")).replace("</", "<\\/") + page[b:]
@@ -91,10 +91,12 @@ def main():
             "fading, nodes drifting at 3 m/s, seed 0, 50 rounds of 20 s.")
     (HERE / "viewers").mkdir(exist_ok=True)
     for n in (100, 200, 300, 400, 500):
-        tr = [sizes / f"n{n}_qlfr.csv", sizes / f"n{n}_laqr_e_n.csv"]
-        if all(p.exists() for p in tr):
+        tr = [sizes / f"n{n}_{k}.csv" for k in ("qlfr", "laqr_e_n", "laqr_pm2_n")]
+        tr = [p for p in tr if p.exists()]
+        if len(tr) >= 2 and tr[0].name.endswith("_qlfr.csv"):
             build(tr, HERE / "viewers" / f"viewer_{n}_nodes.html",
-                  f"{n} sensor nodes, 50 rounds: QLFR (base paper) vs LAQR-E + delivery notices (ours)", info)
+                  f"{n} sensor nodes, 50 rounds: QLFR (base paper) vs LAQR-E + delivery notices and LAQR-E full (ours)", info,
+                  {"speed": 3, "mac": "aloha"})   # the settings of run_demo_sizes.sh
 
 
 if __name__ == "__main__":

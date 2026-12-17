@@ -1,5 +1,5 @@
 // Intro and closing cards of the demo video (1920x1080 PNGs), the closing chart drawn from traces/demo_scale.csv
-// (run_demo_scale.sh: QLFR and LAQR-E + delivery notices, 100-500 nodes, seeds 0-9).
+// (run_demo_scale.sh: QLFR, LAQR-E + delivery notices and LAQR-E full, 100-500 nodes, seeds 0-9).
 // Usage: node ns3_port/gui/render_cards.js <out_dir>   ->  intro.png, how.png, chart.png, end.png
 const { chromium } = require('playwright');
 const path = require('path');
@@ -22,7 +22,7 @@ function stats(rows, v, n, col) {
 
 function chartSvg(rows) {
   const sizes = [100, 200, 300, 400, 500];
-  const W = 1000, H = 560, L = 90, R = 30, T = 30, B = 70;
+  const W = 930, H = 560, L = 90, R = 30, T = 30, B = 70;   // fits beside the 700 px table box
   const x = i => L + (i + 0.5) * (W - L - R) / sizes.length;
   const y = v => T + (1 - v) * (H - T - B);
   let s = `<svg width="${W}" height="${H}" font-family="system-ui" font-size="22">`;
@@ -30,20 +30,20 @@ function chartSvg(rows) {
     const v = g / 10;
     s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#dfe4ea"/><text x="${L - 12}" y="${y(v) + 7}" text-anchor="end" fill="#5b6876">${(v * 100).toFixed(0)}%</text>`;
   }
-  const series = [['qlfr', '#8a94a0', 'QLFR (base paper)'], ['laqr_e_n', '#0b7285', 'LAQR-E + notices (ours)']];
-  const bw = 62;
+  const series = [['qlfr', '#8a94a0', 'QLFR (base paper)'], ['laqr_e_n', '#0c8599', 'LAQR-E + notices (ours)'], ['laqr_pm2_n', '#2b8a3e', 'LAQR-E full (ours)']];
+  const bw = 42;
   sizes.forEach((n, i) => {
     series.forEach(([v, c], j) => {
       const st = stats(rows, v, n, 'delivery');
-      const cx = x(i) + (j - 0.5) * (bw + 8);
+      const cx = x(i) + (j - 1) * (bw + 6);
       s += `<rect x="${cx - bw / 2}" y="${y(st.m)}" width="${bw}" height="${y(0) - y(st.m)}" fill="${c}" rx="4"/>`;
       s += `<line x1="${cx}" x2="${cx}" y1="${y(st.m + st.ci)}" y2="${y(Math.max(0, st.m - st.ci))}" stroke="#16202a" stroke-width="2"/>`;
-      s += `<text x="${cx}" y="${y(st.m + st.ci) - 8}" text-anchor="middle" font-size="19" font-weight="700" fill="${c}">${(st.m * 100).toFixed(0)}%</text>`;
+      s += `<text x="${cx}" y="${y(st.m + st.ci) - 8}" text-anchor="middle" font-size="17" font-weight="700" fill="${c}">${(st.m * 100).toFixed(0)}%</text>`;
     });
     s += `<text x="${x(i)}" y="${H - B + 34}" text-anchor="middle" fill="#16202a">${n} nodes</text>`;
   });
   series.forEach(([, c, name], j) => {
-    s += `<rect x="${L + 20 + j * 380}" y="${H - 22}" width="22" height="22" fill="${c}" rx="3"/><text x="${L + 52 + j * 380}" y="${H - 4}">${name}</text>`;
+    s += `<rect x="${L + j * 300}" y="${H - 22}" width="22" height="22" fill="${c}" rx="3"/><text x="${L + 30 + j * 300}" y="${H - 4}" font-size="20">${name}</text>`;
   });
   return s + '</svg>';
 }
@@ -53,13 +53,21 @@ function chartSvg(rows) {
   const head = csv[0].split(',');
   const rows = csv.slice(1).map(l => Object.fromEntries(l.split(',').map((v, i) => [head[i], v])));
   const sizes = [100, 200, 300, 400, 500];
+  const F = 'laqr_pm2_n';   // LAQR-E full: the strongest held-out configuration
+  const ePerPkt = (v, n) => stats(rows, v, n, 'sensorEnergy_J').m / stats(rows, v, n, 'delivery').m;
   const table = sizes.map(n => {
-    const q = stats(rows, 'qlfr', n, 'delivery'), o = stats(rows, 'laqr_e_n', n, 'delivery');
-    const qe = stats(rows, 'qlfr', n, 'sensorEnergy_J'), oe = stats(rows, 'laqr_e_n', n, 'sensorEnergy_J');
-    return `<tr><td>${n}</td><td>${(q.m * 100).toFixed(1)}%</td><td><b>${(o.m * 100).toFixed(1)}%</b></td><td>+${((o.m - q.m) * 100).toFixed(1)}</td><td>${(oe.m / qe.m).toFixed(2)}×</td></tr>`;
+    const q = stats(rows, 'qlfr', n, 'delivery'), o = stats(rows, 'laqr_e_n', n, 'delivery'), f = stats(rows, F, n, 'delivery');
+    return `<tr><td>${n}</td><td>${(q.m * 100).toFixed(1)}%</td><td>${(o.m * 100).toFixed(1)}%</td><td><b>${(f.m * 100).toFixed(1)}%</b></td><td>+${((f.m - q.m) * 100).toFixed(1)}</td><td>${(ePerPkt(F, n) / ePerPkt('qlfr', n)).toFixed(2)}×</td></tr>`;
   }).join('');
-
-  const costs = { d: sizes.map(n => `${stats(rows, 'qlfr', n, 'meanDelay_s').m.toFixed(1)} → ${stats(rows, 'laqr_e_n', n, 'meanDelay_s').m.toFixed(1)} s`).join(', ') };
+  let wins = 0, pairs = 0;
+  for (const n of sizes) for (let sd = 0; sd < 10; sd++) {
+    const a = rows.find(r => r.variant === 'qlfr' && +r.nodes === n && +r.seed === sd), b = rows.find(r => r.variant === F && +r.nodes === n && +r.seed === sd);
+    if (a && b) { pairs++; if (+b.delivery > +a.delivery) wins++; }
+  }
+  const costs = { d: sizes.map(n => `${stats(rows, 'qlfr', n, 'meanDelay_s').m.toFixed(1)} → ${stats(rows, F, n, 'meanDelay_s').m.toFixed(1)} s`).join(', '),
+    e: sizes.map(n => (stats(rows, F, n, 'sensorEnergy_J').m / stats(rows, 'qlfr', n, 'sensorEnergy_J').m).toFixed(2) + '×').join(', ') };
+  const fRange = [Math.min(...sizes.map(n => stats(rows, F, n, 'delivery').m)), Math.max(...sizes.map(n => stats(rows, F, n, 'delivery').m))].map(v => (v * 100).toFixed(1));
+  const qRange = [Math.min(...sizes.map(n => stats(rows, 'qlfr', n, 'delivery').m)), Math.max(...sizes.map(n => stats(rows, 'qlfr', n, 'delivery').m))].map(v => (v * 100).toFixed(1));
   const pages = {
     intro: `<body class="dark"><div class="wrap" style="padding-top:150px">
       <div class="sub">Project-II (2026–27) · SENSE, VIT Chennai · Demo of the ns-3 implementation</div>
@@ -74,20 +82,20 @@ function chartSvg(rows) {
         <li>Sound reaches about 150 m, so packets hop 5 to 6 times</li></ul></div>
       <div class="box"><b>The two protocols, same network, seed and traffic</b><ul>
         <li><b>Left: QLFR</b>, the base paper: neighbours ranked by Q-value, the same list length at every hop</li>
-        <li><b>Right: LAQR-E + delivery notices</b>, ours: learns each link from the forwards it overhears, lists just enough neighbours, one retry, and the buoy's notice (gold ring) stops leftover copies</li></ul></div></div>
+        <li><b>Right: LAQR-E full</b>, ours: learns each link from the forwards it overhears and lists just enough neighbours; the buoy's delivery notice (gold ring) stops leftover copies; progress memory drops copies already overtaken; up to 2 retries</li></ul></div></div>
       <div class="row"><div class="box"><b>Rings</b>: sound spreading at 1,500 m/s (coloured = data, one colour per source; grey = routing beacon; gold dashed = delivery notice).
         <b>Lines</b> from a sender to its ranked candidates: green = that candidate decoded the copy, red dashed = it missed it (collision, fading or distance).
         <b>Numbers</b> above each panel: delivery ratio with its round-to-round trend, delay, copies sent, energy; the charts below show delivery per round and energy over the run.</div></div>
       <div class="small">Everything shown is replayed from ns-3.44 (UAN module) traces: real acoustic propagation, ALOHA MAC with collisions, sea-measured fading (K = 9), random-walk mobility. We run 100, 200, 300, 400 and 500 sensor nodes.</div></div></body>`,
     chart: `<body><div class="wrap" style="padding-top:50px"><h2>Delivery against network size · 10 seeds per bar (seeds 0–9), 95% confidence interval</h2>
       <div style="display:flex;gap:50px;align-items:flex-start">${chartSvg(rows)}
-      <div class="box" style="flex:0 0 640px"><table style="width:100%;font-size:25px;border-collapse:collapse;text-align:center">
-      <tr style="color:#5b6876"><td>nodes</td><td>QLFR</td><td>ours</td><td>points</td><td>energy</td></tr>${table}</table>
-      <div class="small" style="font-size:20px">"energy": our sensor energy ÷ QLFR's. 10 sources, 5 buoys, sea-measured fading K = 9, 3 m/s drift, 50 rounds of 20 s, ALOHA MAC. Runs on this Mac (ns-3.44 build of 16 Dec 2026); the paper's tables use the Linux build, whose single runs differ from these by up to 2 points.</div></div></div>
-      <div class="row" style="margin-top:30px"><div class="box"><b>Ours delivers more than QLFR in all 50 paired runs</b> (5 sizes × 10 seeds). <b>Costs:</b> mean delay 0.6 to 2 s longer (the retry and the wait for an overheard forward: ${costs.d}); sensor energy higher at 100 and 200 nodes (1.39×, 1.09×), lower from 300 nodes on.</div></div></div></body>`,
+      <div class="box" style="flex:0 0 700px"><table style="width:100%;font-size:23px;border-collapse:collapse;text-align:center">
+      <tr style="color:#5b6876;font-size:19px"><td>nodes</td><td>QLFR</td><td>LAQR-E + notices</td><td>LAQR-E full</td><td>points</td><td>energy per delivered</td></tr>${table}</table>
+      <div class="small" style="font-size:20px">"points": LAQR-E full − QLFR. "energy per delivered": sensor energy per delivered packet, LAQR-E full ÷ QLFR. 10 sources, 5 buoys, sea-measured fading K = 9, 3 m/s drift, 50 rounds of 20 s, ALOHA MAC. Runs on this Mac (ns-3.44 build of 16 Dec 2026); the paper's tables use the Linux build, whose single runs differ from these by up to 2 points.</div></div></div>
+      <div class="row" style="margin-top:30px"><div class="box"><b>LAQR-E full delivers more than QLFR in ${wins} of ${pairs} paired runs</b> (5 sizes × 10 seeds). <b>Costs:</b> mean delay ${costs.d} (retries and the wait for an overheard forward); total sensor energy ${costs.e} QLFR's at 100–500 nodes, because it delivers far more packets.</div></div></div></body>`,
     end: `<body class="dark"><div class="wrap" style="padding-top:170px"><h1>Summary</h1>
       <div class="sub" style="font-size:32px;line-height:1.7">• Fully implemented in ns-3.44: LAQR-E, the delivery notice, QLFR and 6 more baselines<br>
-      • Ours delivers more packets than QLFR at every size from 100 to 500 sensor nodes<br>
+      • LAQR-E full delivers ${fRange[0]}–${fRange[1]}% of the readings at 100–500 nodes; QLFR delivers ${qRange[0]}–${qRange[1]}%<br>
       • Code, traces and scripts: github.com/yugesh1111/laqr-underwater-routing (ns3_port/)</div>
       <div class="sub" style="margin-top:50px">Amritha S · Yugeshwaran P · Guide: Dr. Sivakumar S · SENSE, VIT Chennai</div></div></body>`,
   };
