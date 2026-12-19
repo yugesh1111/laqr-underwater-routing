@@ -31,7 +31,8 @@ LABEL = {"laqr_e": "LAQR-E", "laqr_pm2": "LAQR-E+M2", "laqr_e_n": "LAQR-E+N", "l
 PAIRS = [("laqr_e_n", "laqr_e"), ("laqr_pm2_n", "laqr_e"), ("laqr_pm2_n", "laqr_pm2"), ("laqr_e", "qlfr"),
          ("laqr_e", "qlfr_r"), ("laqr_e", "qlfr_h2r"), ("laqr_e_n", "qlfr"), ("laqr_e_n", "qlfr_r"),
          ("laqr_e_n", "qlfr_h2r"), ("laqr_pm2_n", "qlfr_r"), ("laqr_pm2_n", "qlfr_h2r"),
-         ("laqr_e_n", "lqt2or_r"), ("laqr_e_n", "lqarp_r"), ("laqr_e_n", "qlar"), ("laqr_pm2_n", "lqt2or_r")]
+         ("laqr_e_n", "lqt2or_r"), ("laqr_e_n", "lqarp_r"), ("laqr_e_n", "qlar"), ("laqr_pm2_n", "lqt2or_r"),
+         ("laqr_pm2_n", "qlfr"), ("laqr_pm2_n", "lqarp_r"), ("laqr_pm2_n", "qlar"), ("laqr_pm2_n", "laqr_e_n")]
 # seeds 10-19 of the three other baselines (run_eval_st.sh SET=ext2026); a pair is reported once both sides have them
 EXT_FILES = ("ns3_eval_ext.csv", "ns3_eval_ext2026.csv")
 EXT = {"kmeas9_ext": "kmeas9_eval", "eval_ext": "eval"}

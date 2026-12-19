@@ -22,12 +22,13 @@
 # Writes the 16 standard columns, then diagnostic counters.
 #   SET=notice_db: the notice at +0 and +6 dB (step 7 of the journal plan) -> ns3_eval_notice_db.csv
 #   SET=ext: seeds 10-19 for the headline comparisons (notice variants, controls, QLFR baselines) -> ns3_eval_ext.csv
-# Usage: [SET=st|pm|y2026|notice|notice_db|ext] [RESUME=1] [SEEDSETS=...] [ONLY="experiment scenario"] ./run_eval_st.sh [ns3_dir] [jobs]
+#   SET=delay: candidates wait 0.3 instead of 1 slot per better-ranked sensor they cannot hear -> ns3_eval_delay.csv
+# Usage: [SET=st|pm|y2026|notice|notice_db|ext|delay] [RESUME=1] [SEEDSETS=...] [ONLY="experiment scenario"] ./run_eval_st.sh [ns3_dir] [jobs]
 set -euo pipefail
 NS3=${1:-/home/user/ns-3}
 JOBS=${2:-4}
 R=$(cd "$(dirname "$0")" && pwd)/results
-export LD_LIBRARY_PATH=$NS3/build/lib
+export LD_LIBRARY_PATH=$NS3/build/lib DYLD_LIBRARY_PATH=$NS3/build/lib
 BIN=${LAQR_BIN:-$NS3/build/scratch/laqr-sim/ns3.44-laqr-sim}
 COMMON="--rounds=50 --rateBps=20000 --fcHz=40000 --bwHz=20000 --txPowerDb=114 --k=0.15 --roundS=20 --cutHolds=0 --retxJitter=1"
 E="--protocol=laqr --ackMode=3 --ackWait=0.5 --ageModel=1 --helloEvery=2 --freshRounds=2 --rho=0.95"
@@ -97,6 +98,14 @@ cw)
   VARIANTS=("laqr_e $E --retx=1 $CW" "laqr_e_n $E --retx=1 $NOTICE $CW" "laqr_pm2 $E --retx=2 $PM $CW"
     "laqr_pm2_n $E --retx=2 $PM $NOTICE $CW" "qlfr $QB $CW" "qlfr_r $QB --retx=1 --ackWait=0.5 $CW"
     "qlfr_h2r $QB --retx=1 --ackWait=0.5 --helloEvery=2 --freshRounds=2 $CW")
+  ;;
+delay)
+  # audible-slot holding time (--holdHidden=0.3), frozen on development seeds 101-110 (results/ns3_delay_dev.csv);
+  # control and QLFR rerun on the same platform so that every pair shares its random draws -> ns3_eval_delay.csv
+  OUT=$R/ns3_eval_delay.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  VARIANTS=("laqr_pm2_n $E --retx=2 $PM $NOTICE" "laqr_pm2_n_h3 $E --retx=2 $PM $NOTICE --holdHidden=0.3"
+    "qlfr --protocol=qlfr --pdrTh=0.90")
   ;;
 *)
   echo "unknown SET=$SET" >&2

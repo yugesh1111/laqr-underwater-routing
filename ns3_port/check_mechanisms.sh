@@ -4,7 +4,7 @@
 # Usage: ./check_mechanisms.sh [ns3_dir]
 set -uo pipefail
 NS3=${1:-/home/user/ns-3}
-export LD_LIBRARY_PATH=$NS3/build/lib
+export LD_LIBRARY_PATH=$NS3/build/lib DYLD_LIBRARY_PATH=$NS3/build/lib
 BIN=${LAQR_BIN:-$NS3/build/scratch/laqr-sim/ns3.44-laqr-sim}
 C="--rounds=10 --rateBps=20000 --fcHz=40000 --bwHz=20000 --txPowerDb=114 --k=0.15 --roundS=20 --cutHolds=0 --nodes=100 --sources=5 --seed=11"
 ER="--protocol=laqr --ackMode=3 --ackWait=0.5 --rho=0.95 --ageModel=1 --helloEvery=2 --freshRounds=2 --retx=1"
@@ -43,5 +43,17 @@ PM=$($BIN $C $R3 --progressMemory=1 2>&1)
 ok "stale copies occur, and progress memory cuts distinct forwarders ($(val "$PM" fwdNodes) < $(val "$U" fwdNodes), candBehind=$(val "$U" candBehind))" '[ "$(val "$U" candBehind)" -gt 0 ] && [ "$(val "$PM" fwdNodes)" -lt "$(val "$U" fwdNodes)" ]'
 QG=$($BIN $C --protocol=qlfr --retx=3 --ackWait=0.5 --retxSuppress=1 --gate=3 --gateRelease=1 2>&1)
 ok "gating applies to QLFR too (gatedOut=$(val "$QG" gatedOut))" '[ "$(val "$QG" gatedOut)" -gt 0 ]'
+# delay options (docs/34): off by default, active when enabled
+FU="${ER/--retx=1/--retx=2} --retxSuppress=1 --progressMemory=1 --retxJitter=1 --notice=1 --noticeDb=126 --noticeCensor=1"
+L0=$($BIN $C $FU 2>&1); line() { echo "$1" | head -1; }
+ok "delay options are off by default (holdsKept=$(val "$L0" holdsKept), retryBack=$(val "$L0" retryBack))" '[ "$(val "$L0" holdsKept)" = 0 ] && [ "$(val "$L0" retryBack)" = 0 ]'
+L1=$($BIN $C $FU --holdHidden=1 --holdProgress=0 --retryBusy=0 2>&1)
+ok "their default values change nothing" '[ "$L0" = "$L1" ]'
+HH=$($BIN $C $FU --holdHidden=0.3 2>&1)
+ok "holdHidden=0.3 shortens delay ($(line "$HH" | cut -d, -f6) < $(line "$L0" | cut -d, -f6) s)" 'python3 -c "import sys; sys.exit(0 if float(\"$(line "$HH" | cut -d, -f6)\") < float(\"$(line "$L0" | cut -d, -f6)\") else 1)"'
+HP=$($BIN $C $FU --holdProgress=1 2>&1)
+ok "holdProgress keeps some holds (holdsKept=$(val "$HP" holdsKept))" '[ "$(val "$HP" holdsKept)" -gt 0 ]'
+RB=$($BIN $C $FU --retryBusy=2 2>&1)
+ok "retryBusy draws a backoff between 0 and retxJitter (mean $(val "$RB" retryBack) s)" 'python3 -c "import sys; b=float(\"$(val "$RB" retryBack)\"); sys.exit(0 if 0 < b < 1 else 1)"'
 echo "passed $pass, failed $fail"
 [ $fail -eq 0 ]

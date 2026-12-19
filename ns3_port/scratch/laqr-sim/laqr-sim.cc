@@ -36,6 +36,7 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <deque>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -452,6 +453,18 @@ struct Params
     // which proves the packet already progressed. 1: check at the usual retry time; 2: also defer
     // the decision by suppressWait seconds to give such a transmission time to be overheard.
     uint32_t retxSuppress{0};
+    // Loss-cause-aware retry backoff (off by default). The random part of the retry timer only helps if the copy was
+    // lost in a collision; after a fade there is nothing to wait out. With retryBusy = N > 0 the sender decides at the
+    // end of the listening window and then backs off U(0, retxJitter) * min(1, b / N) s, where b is the number of
+    // other packets it decoded in the last retryBusyS seconds. Uses only what the node overhears anyway.
+    double retryBusy{0}, retryBusyS{1.0};
+    // Audible-slot holding time (1 = QLFR's k (n - 1)): a better-ranked sensor that candidate j cannot hear counts
+    // holdHidden slots instead of 1, because waiting for it can never suppress j's copy. Sinks keep a full slot.
+    double holdHidden{1.0};
+    // Progress-aware suppression (0 = QLFR's Alg. 1: any overheard copy cancels a pending forward). 1 = a pending
+    // forward is cancelled only by a copy from a node shallower than the sender of the copy being held, i.e. only if
+    // the packet has moved on; a copy from the same sender or from further back leaves the hold running.
+    uint32_t holdProgress{0};
     // Floor-aware list stop (Theorem 2): stop adding candidates once Q <= floorEta * pi / (1 - pi),
     // with pi the sender's online common-mode floor estimate (0 = off); estimates below floorPiMin
     // are ignored.
@@ -587,6 +600,7 @@ struct NodeState
     std::set<uint64_t> forwarded;
     std::set<uint64_t> gone; // packets a delivery notice has reported as delivered: never sent again
     std::map<uint64_t, EventId> held;
+    std::map<uint64_t, float> heldFrom; // --holdProgress: depth of the sender of the copy being held
     double obsRate{1.0},
         predRate{1.0}; // ackMode 3: node-level observed vs beacon-predicted delivery
     // ackMode 5: EWMAs over this node's hops (lists without a sink) of: no forward heard, the
@@ -612,6 +626,7 @@ struct NodeState
     std::map<uint64_t, uint32_t> retxDone; // retransmissions already used per packet (--retx)
     std::set<std::pair<uint64_t, uint32_t>> heardFwd; // (packet, forwarder) overheard by this node
     std::set<uint64_t> heardShallower; // --retxSuppress: packets overheard from a shallower node
+    std::deque<std::pair<double, uint64_t>> recent; // --retryBusy: (time, packet) of data decoded lately
     // packet -> (shallowest depth it was heard transmitted from, by which node)
     std::map<uint64_t, std::pair<float, uint32_t>> ahead;
     // --gate: packets this node declined as a candidate, with the sender whose copy it declined
@@ -777,6 +792,7 @@ class LaqrSim
     void Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData);
     void Fire(uint32_t j, uint64_t key);
     void RetryDecide(uint32_t i, uint64_t key, bool firstRx);
+    uint32_t RecentOthers(uint32_t i, uint64_t key);
 
     /// Holding-time anypath protocols, which the candidate-side duplicate filters apply to.
     bool HoldingTimeAnypath() const
@@ -830,6 +846,8 @@ class LaqrSim
         return P.gate != 3 || hidden <= 1;
     }
 
+    double holdsKept{0};                   // --holdProgress: holds a copy from behind did not cancel
+    double retryBackSum{0}, retryBackN{0}; // --retryBusy: mean backoff
     double retrySuppressed{0}, retrySent{0}, retrySentSpurious{0}, suppressedSpurious{0};
     bool Receive(Ptr<NetDevice> dev, Ptr<const Packet> pkt, uint16_t proto, const Address& from);
     void LearnLink(Nbr& n, double ok);
@@ -1790,7 +1808,7 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
         // delays and airtime
         uint64_t key = (uint64_t(src) << 32) | pktId;
         double wait = P.k * double(h.plist.size() - 1) + P.ackWait;
-        if (P.retxJitter > 0)
+        if (P.retxJitter > 0 && P.retryBusy <= 0) // with --retryBusy the backoff follows the decision
         {
             wait += std::uniform_real_distribution<double>(0, P.retxJitter)(tsRng);
         }
@@ -1917,6 +1935,10 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         tr << "R," << Now() << "," << j << "," << s << "," << h.src << "," << h.pktId << "," << int(h.attempt)
            << "\n"; // j decoded s's copy (attempt: 0 = first transmission of this copy)
     }
+    if (P.retryBusy > 0)
+    {
+        S[j].recent.emplace_back(Simulator::Now().GetSeconds(), key);
+    }
     bool behind = HeardAhead(j, s, key, h.depth);
     if (P.ackMode >= 3)
     {
@@ -1935,6 +1957,15 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     // LQ-T2OR suppresses on the FIB, or on a copy already sent from closer to a sink than j (the
     // winner's forward when its FIB was missed); not on the sender's own retry
     bool ahead = !Lqt2or() || (h.hasAux && h.aux < SinkDistOf(j));
+    if (it != S[j].held.end() && P.holdProgress > 0 && HoldingTimeAnypath())
+    {
+        auto from = S[j].heldFrom.find(key);
+        if (from != S[j].heldFrom.end() && h.depth >= from->second)
+        {
+            holdsKept++;
+            return true; // no progress past the sender we serve: our copy is still the one in front
+        }
+    }
     if (it != S[j].held.end() && ahead)
     {
         it->second.Cancel(); // overheard during holding time (Alg. 1, lines 12-13)
@@ -2048,6 +2079,21 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         return true;
     }
     double tau = P.k * double(pos - h.plist.begin()); // Eq. (15)
+    if (P.holdHidden < 1.0)
+    {
+        double slots = 0;
+        for (auto it = h.plist.begin(); it != pos; ++it)
+        {
+            auto nb = S[j].nbr.find(*it);
+            bool hidden = !S[*it].sink && (nb == S[j].nbr.end() || !Fresh(j, nb->second));
+            slots += hidden ? P.holdHidden : 1.0;
+        }
+        tau = P.k * slots;
+    }
+    if (P.holdProgress > 0)
+    {
+        S[j].heldFrom[key] = h.depth;
+    }
     S[j].held[key] = Simulator::Schedule(Seconds(tau), &LaqrSim::Fire, this, j, key);
     return true;
 }
@@ -3168,7 +3214,15 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         {
             firstRx = firstRx || gtRecv.count({i, key, j}) > 0;
         }
-        if (P.retxSuppress >= 2)
+        if (P.retryBusy > 0)
+        {
+            double share = std::min(1.0, double(RecentOthers(i, key)) / P.retryBusy);
+            double back = std::uniform_real_distribution<double>(0, P.retxJitter)(tsRng) * share;
+            retryBackSum += back;
+            retryBackN++;
+            Simulator::Schedule(Seconds(back), &LaqrSim::RetryDecide, this, i, key, firstRx);
+        }
+        else if (P.retxSuppress >= 2)
         {
             Simulator::Schedule(Seconds(P.suppressWait),
                                 &LaqrSim::RetryDecide,
@@ -3182,6 +3236,26 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
             RetryDecide(i, key, firstRx);
         }
     }
+}
+
+uint32_t
+LaqrSim::RecentOthers(uint32_t i, uint64_t key)
+{
+    auto& q = S[i].recent;
+    double from = Simulator::Now().GetSeconds() - P.retryBusyS;
+    while (!q.empty() && q.front().first < from)
+    {
+        q.pop_front();
+    }
+    std::set<uint64_t> others;
+    for (const auto& [t, k] : q)
+    {
+        if (k != key)
+        {
+            others.insert(k);
+        }
+    }
+    return uint32_t(others.size());
 }
 
 void
@@ -3432,6 +3506,7 @@ LaqrSim::Report() const
               << " meanList=" << listSum / std::max(1u, dataTx) << " holdsCut=" << holdsCut
               << " retxTx=" << retxTx << " retrySent=" << retrySent
               << " retrySentSpurious=" << retrySentSpurious
+              << " holdsKept=" << holdsKept << " retryBack=" << retryBackSum / std::max(1.0, retryBackN)
               << " retrySuppressed=" << retrySuppressed << " floorStops=" << floorStops
               << " noticeTx=" << noticeTx << " noticeRx=" << noticeRx << " goneDrops=" << goneDrops
               << " noticeCensored=" << noticeCensored
@@ -3725,6 +3800,18 @@ main(int argc, char* argv[])
                  "cancel a retry if a shallower node was overheard sending the packet (1: at retry "
                  "time, 2: after suppressWait more)",
                  P.retxSuppress);
+    cmd.AddValue("retryBusy",
+                 "N > 0: retry backoff U(0, retxJitter) * min(1, b/N), b = other packets decoded in the last "
+                 "retryBusyS seconds (0 = fixed U(0, retxJitter) in the timer)",
+                 P.retryBusy);
+    cmd.AddValue("retryBusyS", "retryBusy: length of the look-back window (s)", P.retryBusyS);
+    cmd.AddValue("holdHidden",
+                 "holding-time slots per better-ranked sensor the candidate cannot hear (1 = QLFR)",
+                 P.holdHidden);
+    cmd.AddValue("holdProgress",
+                 "1 = a pending forward is cancelled only by a copy from a node shallower than the held copy's "
+                 "sender (0 = by any copy, as QLFR)",
+                 P.holdProgress);
     cmd.AddValue("suppressWait",
                  "retxSuppress=2: extra wait before the retry decision (s)",
                  P.suppressWait);

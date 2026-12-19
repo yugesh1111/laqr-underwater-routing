@@ -68,5 +68,5 @@ Cutting the timer saves at most 0.5 s and costs 2 to 11 points of delivery: retr
 1. For the demo and the GUI, "ours" is now LAQR-E full: `live.py --protocols qlfr laqr_pm2_n` is the default, the replays show all three, and the video shows QLFR against LAQR-E full.
 2. **Decision for the authors and the guide:** the journal draft's main claim is LAQR-E + notices ([doc 33](33_journal_plan.md), step 1).
    - LAQR-E full is 7–9 points better on held-out seeds at the same energy per delivered packet.
-   - Making it the headline protocol means rerunning the main tables for it on seeds 0–19 (Linux), as was done for LAQR-E + notices.
+   - Its main-table runs on seeds 0–19 (Linux) already exist (`ns3_eval_notice.csv`, `ns3_eval_ext.csv`), so no rerun is needed. [`ns3_summary_headline20.md`](../ns3_port/results/ns3_summary_headline20.md), as LAQR-E+M2+N: 15 / 0 of 16 cases against QLFR after Holm, 15 / 0 against QLFR + R, 16 / 0 against QLFR-SR, 12 / 3 against LQ-T2OR + R, and 13 / 0 against LAQR-E + notices. (An earlier version of this page said a rerun was needed; that was wrong.)
 3. **Delay is the remaining cost.** It comes from retry waits, not from the learning or the lists. A next experiment should go on development seeds first: a retry timer that starts when the best-ranked candidate's forward is overdue, rather than after the last candidate's slot.
