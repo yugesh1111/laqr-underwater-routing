@@ -31,7 +31,7 @@ function chartSvg(rows) {
     s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#dfe4ea"/><text x="${L - 12}" y="${y(v) + 7}" text-anchor="end" fill="#5b6876">${(v * 100).toFixed(0)}%</text>`;
   }
   const series = [['qlfr', '#8a94a0', 'QLFR (base paper)'], ['laqr_e_n', '#0c8599', 'LAQR-E + notices (ours)'], ['laqr_pm2_n', '#2b8a3e', 'LAQR-E full (ours)']];
-  const bw = 42;
+  const bw = 38;
   sizes.forEach((n, i) => {
     series.forEach(([v, c], j) => {
       const st = stats(rows, v, n, 'delivery');
@@ -68,6 +68,9 @@ function chartSvg(rows) {
     e: sizes.map(n => (stats(rows, F, n, 'sensorEnergy_J').m / stats(rows, 'qlfr', n, 'sensorEnergy_J').m).toFixed(2) + '×').join(', ') };
   const fRange = [Math.min(...sizes.map(n => stats(rows, F, n, 'delivery').m)), Math.max(...sizes.map(n => stats(rows, F, n, 'delivery').m))].map(v => (v * 100).toFixed(1));
   const qRange = [Math.min(...sizes.map(n => stats(rows, 'qlfr', n, 'delivery').m)), Math.max(...sizes.map(n => stats(rows, 'qlfr', n, 'delivery').m))].map(v => (v * 100).toFixed(1));
+  const QA = 'qlfr_all_max', qa = sizes.map(n => stats(rows, QA, n, 'delivery'));   // QLFR given every add-on, no cap
+  if (qa.some(x => x.k !== 10)) throw new Error('demo_scale.csv has no complete qlfr_all_max rows');
+  const qaRange = [Math.min(...qa.map(x => x.m)), Math.max(...qa.map(x => x.m))].map(v => (v * 100).toFixed(1));
   const pages = {
     intro: `<body class="dark"><div class="wrap" style="padding-top:150px">
       <div class="sub">Project-II (2026–27) · SENSE, VIT Chennai · Demo of the ns-3 implementation</div>
@@ -80,7 +83,7 @@ function chartSvg(rows) {
         <li>10 sources on the sea floor (red triangles) send a reading every 20 s</li>
         <li>5 buoys at the surface (blue squares) collect them</li>
         <li>Sound reaches about 150 m, so packets hop 5 to 6 times</li></ul></div>
-      <div class="box"><b>The two protocols, same network, seed and traffic</b><ul>
+      <div class="box"><b>The two protocols, same start, same drift, same packets</b><ul>
         <li><b>Left: QLFR</b>, the base paper: neighbours ranked by Q-value, the same list length at every hop</li>
         <li><b>Right: LAQR-E full</b>, ours: learns each link from the forwards it overhears and lists just enough neighbours; the buoy's delivery notice (gold ring) stops leftover copies; progress memory drops copies already overtaken; up to 2 retries</li></ul></div></div>
       <div class="row"><div class="box"><b>Rings</b>: sound spreading at 1,500 m/s (coloured = data, one colour per source; grey = routing beacon; gold dashed = delivery notice).
@@ -91,11 +94,12 @@ function chartSvg(rows) {
       <div style="display:flex;gap:50px;align-items:flex-start">${chartSvg(rows)}
       <div class="box" style="flex:0 0 700px"><table style="width:100%;font-size:23px;border-collapse:collapse;text-align:center">
       <tr style="color:#5b6876;font-size:19px"><td>nodes</td><td>QLFR</td><td>LAQR-E + notices</td><td>LAQR-E full</td><td>points</td><td>energy per delivered</td></tr>${table}</table>
-      <div class="small" style="font-size:20px">"points": LAQR-E full − QLFR. "energy per delivered": sensor energy per delivered packet, LAQR-E full ÷ QLFR. 10 sources, 5 buoys, sea-measured fading K = 9, 3 m/s drift, 50 rounds of 20 s, ALOHA MAC. Runs on this Mac (ns-3.44 build of 16 Dec 2026); the paper's tables use the Linux build, whose single runs differ from these by up to 2 points.</div></div></div>
-      <div class="row" style="margin-top:30px"><div class="box"><b>LAQR-E full delivers more than QLFR in ${wins} of ${pairs} paired runs</b> (5 sizes × 10 seeds). <b>Costs:</b> mean delay ${costs.d} (retries and the wait for an overheard forward); total sensor energy ${costs.e} QLFR's at 100–500 nodes, because it delivers far more packets.</div></div></div></body>`,
+      <div class="small" style="font-size:20px">"points": LAQR-E full − QLFR. "energy per delivered": sensor energy per delivered packet, LAQR-E full ÷ QLFR. 10 sources, 5 buoys, sea-measured fading K = 9, 3 m/s drift, 50 rounds of 20 s, ALOHA MAC. On each seed every protocol gets the same start, drift and packets. Runs of 19 Dec 2026, ns-3.44 on a Mac.</div></div></div>
+      <div class="row" style="margin-top:30px"><div class="box"><b>LAQR-E full delivers more than QLFR in ${wins} of ${pairs} paired runs</b> (5 sizes × 10 seeds). <b>Costs:</b> mean delay ${costs.d} (retries and the wait for an overheard forward); total sensor energy ${costs.e} QLFR's at 100–500 nodes, because it delivers far more packets. <b>Fair test:</b> QLFR given all our add-ons and no list cap delivers ${qaRange[0]}–${qaRange[1]}%, so the gain comes from the add-ons (notice, retries, memory) and longer lists.</div></div></div></body>`,
     end: `<body class="dark"><div class="wrap" style="padding-top:170px"><h1>Summary</h1>
       <div class="sub" style="font-size:32px;line-height:1.7">• Fully implemented in ns-3.44: LAQR-E, the delivery notice, QLFR and 6 more baselines<br>
-      • LAQR-E full delivers ${fRange[0]}–${fRange[1]}% of the readings at 100–500 nodes; QLFR delivers ${qRange[0]}–${qRange[1]}%<br>
+      • LAQR-E full delivers ${fRange[0]}–${fRange[1]}% of the readings at 100–500 nodes; QLFR as published delivers ${qRange[0]}–${qRange[1]}%<br>
+      • QLFR given all our add-ons reaches ${qaRange[0]}–${qaRange[1]}%: the gain comes from the add-ons<br>
       • Code, traces and scripts: github.com/yugesh1111/laqr-underwater-routing (ns3_port/)</div>
       <div class="sub" style="margin-top:50px">Amritha S · Yugeshwaran P · Guide: Dr. Sivakumar S · SENSE, VIT Chennai</div></div></body>`,
   };

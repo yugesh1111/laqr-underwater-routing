@@ -43,7 +43,7 @@ else
   DONE=""; echo "profile,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails,delayP50,delayP90,delayP99,lifeP10,lifeP50,energyJain" > "$OUT"
 fi
 skip_done() { if [ -z "$DONE" ]; then cat; else
-  awk -v done="$DONE" 'BEGIN{n=split(done,a,"\n"); for(i=1;i<=n;i++) d[a[i]]=1}
+  DONE="$DONE" awk 'BEGIN{n=split(ENVIRON["DONE"],a,"\n"); for(i=1;i<=n;i++) d[a[i]]=1}
     { if (!(($1","$2","$3","$4","$6","$5","$8","$7) in d)) print }'; fi; }
 {
 for s in $(seq 0 9); do

@@ -461,6 +461,12 @@ struct Params
     // Audible-slot holding time (1 = QLFR's k (n - 1)): a better-ranked sensor that candidate j cannot hear counts
     // holdHidden slots instead of 1, because waiting for it can never suppress j's copy. Sinks keep a full slot.
     double holdHidden{1.0};
+    // 1 = node drift and packet start times have their own random streams, so two protocols run with the same seed see the
+    // same movement and traffic (0 = one stream for everything: the same seed shares only the initial placement)
+    uint32_t sharedWorld{0};
+    // rankLink > 0: LAQR ranks candidates by Q - rankLink * (1 - p_eff), with p_eff the learned data-plane link estimate that
+    // already sizes the list, so a candidate that really receives gets an earlier holding slot (0 = rank by Q only, as QLFR).
+    double rankLink{0.0};
     // Progress-aware suppression (0 = QLFR's Alg. 1: any overheard copy cancels a pending forward). 1 = a pending
     // forward is cancelled only by a copy from a node shallower than the sender of the copy being held, i.e. only if
     // the packet has moved on; a copy from the same sender or from further back leaves the hold running.
@@ -477,6 +483,9 @@ struct Params
     // Progress memory: 1 = a candidate ignores a copy if it has already heard the packet sent from
     // a node shallower than this copy's sender (the packet is ahead; the copy is a stale retry).
     uint32_t progressMemory{0};
+    // --strictRetx=1: the retry count of a packet is kept when a round ends while the packet is still on its way. With 0 (all
+    // results up to December 2026) it is reset, so such a packet can get up to --retx more retries from the same node.
+    uint32_t strictRetx{0};
     // Delivery notices (off by default): when a sink first receives a packet it broadcasts a short notice with the
     // packet's id; a node that hears one never sends that packet again. 1 = the receiving sink sends it, 2 = every
     // sink sends it (sinks share deliveries over their radio link), staggered by noticeGap. noticeDb: source level
@@ -665,6 +674,8 @@ class LaqrSim
   private:
     Params P;
     std::mt19937 rng;
+    std::mt19937 moveRng{P.seed * 16807u + 29u};    // --sharedWorld: node drift
+    std::mt19937 trafficRng{P.seed * 69621u + 31u}; // --sharedWorld: packet start times
     std::mt19937
         tsRng; // LAQR-TS: separate stream, so sampling does not perturb mobility or traffic
     std::map<uint32_t, double> tsDraw; // LAQR-TS: this list's Thompson sample per candidate
@@ -1299,6 +1310,7 @@ void
 LaqrSim::Move()
 {
     std::normal_distribution<double> g(0, 1);
+    auto& gen_ = P.sharedWorld ? moveRng : rng; // sharedWorld: the drift does not depend on the protocol
     double step = P.speed * P.roundS;
     for (uint32_t i = 0; i < S.size(); ++i)
     {
@@ -1323,7 +1335,7 @@ LaqrSim::Move()
                 X += h * u2;
                 Y += h * v2;
             }
-            double dx = X * Ls - p.x, dy = (Y + 3.75) * Ls - p.y, dz = g(rng) * P.mcmVz * P.roundS;
+            double dx = X * Ls - p.x, dy = (Y + 3.75) * Ls - p.y, dz = g(gen_) * P.mcmVz * P.roundS;
             S[i].vel = Vector(dx / P.roundS, dy / P.roundS, i < P.nSources ? 0.0 : dz / P.roundS);
             c[0] = std::fmod(std::fmod(p.x + dx, P.area) + P.area, P.area);
             c[1] = p.y + dy;
@@ -1336,13 +1348,13 @@ LaqrSim::Move()
             Vector& v = S[i].vel;
             if (round == 1)
             {
-                v = Vector(g(rng) * P.speed / std::sqrt(3.0),
-                           g(rng) * P.speed / std::sqrt(3.0),
-                           g(rng) * P.speed / std::sqrt(3.0));
+                v = Vector(g(gen_) * P.speed / std::sqrt(3.0),
+                           g(gen_) * P.speed / std::sqrt(3.0),
+                           g(gen_) * P.speed / std::sqrt(3.0));
             }
             else
             {
-                v = Vector(a * v.x + sd * g(rng), a * v.y + sd * g(rng), a * v.z + sd * g(rng));
+                v = Vector(a * v.x + sd * g(gen_), a * v.y + sd * g(gen_), a * v.z + sd * g(gen_));
             }
             c[0] = p.x + v.x * P.roundS;
             c[1] = p.y + v.y * P.roundS;
@@ -1350,7 +1362,7 @@ LaqrSim::Move()
         }
         else
         {
-            double dx = g(rng), dy = g(rng), dz = g(rng);
+            double dx = g(gen_), dy = g(gen_), dz = g(gen_);
             double n = std::sqrt(dx * dx + dy * dy + dz * dz);
             c[0] = p.x + step * dx / n;
             c[1] = p.y + step * dy / n;
@@ -1599,6 +1611,10 @@ LaqrSim::PriorityList(uint32_t i)
             {
                 score -= P.drainW * ((P.eIni - n.energy) / meanUsed - 1.0);
             }
+            if (P.rankLink > 0 && P.protocol == "laqr" && !S[j].sink)
+            {
+                score -= P.rankLink * (1.0 - Peff(i, j));
+            }
             if (P.thompson && P.protocol == "laqr" && !S[j].sink)
             {
                 // Thompson sample of this candidate's reception: explores uncertain candidates
@@ -1691,7 +1707,8 @@ LaqrSim::GenerateData()
     {
         uint32_t id = gen++;
         uint64_t key = (uint64_t(s) << 32) | id;
-        double jitter = U() * P.dataJitter; // de-synchronise the sources (ALOHA MAC)
+        // de-synchronise the sources (ALOHA MAC); sharedWorld: the send times do not depend on the protocol
+        double jitter = (P.sharedWorld ? std::uniform_real_distribution<double>(0, 1)(trafficRng) : U()) * P.dataJitter;
         t0[key] = Simulator::Now().GetSeconds() + jitter;
         if (tr.is_open())
         {
@@ -3382,7 +3399,10 @@ LaqrSim::EndRound()
         s.heardFwd.clear();
         s.heardShallower.clear();
         s.ahead.clear();
-        s.retxDone.clear();
+        if (P.strictRetx == 0)
+        {
+            s.retxDone.clear();
+        }
         for (auto& [k, e] : s.held)
         {
             holdsCut += e.IsPending();
@@ -3788,6 +3808,9 @@ main(int argc, char* argv[])
                  "1 = a hop with no forward heard whose packet a notice reported delivered before the "
                  "deadline is censored (no link samples)",
                  P.noticeCensor);
+    cmd.AddValue("strictRetx",
+                 "keep a packet's retry count when a round ends (0 = reset it, as in all results up to Dec 2026)",
+                 P.strictRetx);
     cmd.AddValue("progressMemory",
                  "1 = a candidate ignores a copy of a packet already heard from a node shallower "
                  "than the copy's sender",
@@ -3805,6 +3828,10 @@ main(int argc, char* argv[])
                  "retryBusyS seconds (0 = fixed U(0, retxJitter) in the timer)",
                  P.retryBusy);
     cmd.AddValue("retryBusyS", "retryBusy: length of the look-back window (s)", P.retryBusyS);
+    cmd.AddValue("rankLink", "LAQR: rank candidates by Q - rankLink * (1 - learned p_eff) (0 = Q only)", P.rankLink);
+    cmd.AddValue("listMax", "longest candidate list L_max (any protocol; QLFR paper: 8)", P.listLenMax);
+    cmd.AddValue("sharedWorld", "1 = same drift and packet times for every protocol with the same seed (0: same start only)",
+                 P.sharedWorld);
     cmd.AddValue("holdHidden",
                  "holding-time slots per better-ranked sensor the candidate cannot hear (1 = QLFR)",
                  P.holdHidden);

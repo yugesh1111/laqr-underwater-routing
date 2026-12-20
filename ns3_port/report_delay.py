@@ -1,7 +1,7 @@
 """Held-out test of audible-slot holding time (--holdHidden=0.3) in LAQR-E full, seeds 0-9, 16 cases.
 
 Data: results/ns3_eval_delay.csv (run_eval_st.sh SET=delay): LAQR-E full with and without it, and QLFR, all on one
-platform so pairs share their random draws. Frozen on development seeds 101-110 (run_delay_dev.sh). Differences are
+platform so pairs share their starting positions. Frozen on development seeds 101-110 (run_delay_dev.sh). Differences are
 paired by seed, 95% t interval, Holm over the 16 cases. Writes results/ns3_summary_delay.md.
 """
 import pandas as pd

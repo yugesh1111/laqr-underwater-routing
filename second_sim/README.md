@@ -1,6 +1,6 @@
 # Second simulator (journal plan, step 10)
 
-`uwsim2.cc` is a second, independent simulator for the paper's key comparison. It shares no code with the ns-3 port (`ns3_port/scratch/laqr-sim`). It re-implements QLFR, QLFR with one retransmission (QLFR+R), LAQR-E and LAQR-E with delivery notices (LAQR-E+N) from the protocol rules, on its own event queue, channel, PHY, MAC and energy accounting. One C++17 file, no dependencies.
+`uwsim2.cc` is a second, independent simulator for the paper's key comparison. It shares no code with the ns-3 port (`ns3_port/scratch/laqr-sim`). It re-implements QLFR, QLFR with one retransmission (QLFR+R), LAQR-E, LAQR-E with delivery notices (LAQR-E+N) and, since 19 Dec 2026, LAQR-E full and QLFR with our add-ons, from the protocol rules, on its own event queue, channel, PHY, MAC and energy accounting. One C++17 file, no dependencies.
 
 ## What is the same as in ns-3
 
@@ -25,10 +25,25 @@ cd second_sim
 python3 report.py             # results/sim2_summary_eval.md, side by side with the ns-3 runs of the same cases
 TAG=permin ./run.sh --per=min # the same with ns-3's worst-SINR rule
 python3 report.py permin
+
+./run_fair.sh                 # 540 runs: the fair comparison, 9 protocols (QLFR also with our notice, retries and memory)
+python3 report_fair.py        # results/sim2_summary_fair.md
+TAG=fair_permin ./run_fair.sh --per=min
+python3 report_fair.py fair_permin
 ```
+
+| Name in `--protocol` | Protocol |
+|---|---|
+| `qlfr`, `qlfr_r` | QLFR as published; QLFR + 1 retry |
+| `qlfr_sr_n`, `qlfr_sr_n_max` | QLFR + 1 retry + sparse beacons + notice; the same without the 0.90 delivery cap on its list |
+| `qlfr_all_max` | QLFR + 2 retries with suppression + progress memory + sparse beacons + notice, without the cap |
+| `laqr_e`, `laqr_e_n` | LAQR-E; LAQR-E + notice |
+| `laqr_full`, `laqr_full_long` | LAQR-E + notice + progress memory + 2 retries with suppression; the same with longer lists (rho 0.9999) |
+
+Adding the new protocols did not change the four old ones: identical output before and after. `sim2_eval.csv` and `sim2_permin.csv` were made on Linux (12 Dec 2026); the same program on macOS draws other random numbers, so single runs differ (at most 2.6 points on a 10-seed mean, 0.1 on average) and only runs of one platform may be paired. `sim2_fair*.csv` are macOS runs.
 
 One run takes 1–4 s on one core.
 
 ## Limits
 
-It is our own code, not DESERT or Aqua-Sim, so it checks the result against a different implementation and a different interference model, not against a third party's simulator. It implements only the four protocols above.
+It is our own code, not DESERT or Aqua-Sim, so it checks the result against a different implementation and a different interference model, not against a third party's simulator. It implements only the protocols in the table; LQ-T2OR, LQARP and QLAR run in ns-3 only.

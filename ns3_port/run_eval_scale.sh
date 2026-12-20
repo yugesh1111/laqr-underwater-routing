@@ -5,12 +5,12 @@
 #   sinks:  300 nodes, 500 m, with 1, 3 or 10 surface sinks (5 sinks is the stored held-out load row)
 # Both at K = 9 (sea-measured fading) and without fading, 5 sources, 3 m/s.
 # Rows have the columns of run_eval_st.sh; the scenario column names the network. RESUME=1 skips finished rows.
-# Writes results/ns3_eval_scale.csv. Usage: [RESUME=1] ./run_eval_scale.sh [ns3_dir] [jobs]
+# Writes results/ns3_eval_scale.csv. Usage: [SET=fair] [RESUME=1] ./run_eval_scale.sh [ns3_dir] [jobs]
 set -euo pipefail
 NS3=${1:-/home/user/ns-3}
 JOBS=${2:-4}
 R=$(cd "$(dirname "$0")" && pwd)/results
-export LD_LIBRARY_PATH=$NS3/build/lib
+export LD_LIBRARY_PATH=$NS3/build/lib DYLD_LIBRARY_PATH=$NS3/build/lib
 BIN=${LAQR_BIN:-$NS3/build/scratch/laqr-sim/ns3.44-laqr-sim}
 COMMON="--rounds=50 --rateBps=20000 --fcHz=40000 --bwHz=20000 --txPowerDb=114 --k=0.15 --roundS=20 --cutHolds=0 --retxJitter=1"
 E="--protocol=laqr --ackMode=3 --ackWait=0.5 --ageModel=1 --helloEvery=2 --freshRounds=2 --rho=0.95"
@@ -23,6 +23,12 @@ VARIANTS=("laqr_e $E --retx=1" "laqr_e_n $E --retx=1 $NOTICE" "laqr_pm2_n $E --r
 NETS=("scale n1000_a750 1000 --area=750 --nSinks=11" "sinks sinks1 300 --nSinks=1" "sinks sinks3 300 --nSinks=3"
   "sinks sinks10 300 --nSinks=10")
 OUT=$R/ns3_eval_scale.csv
+if [ "${SET:-}" = fair ]; then
+  # the fair comparison (docs/34): LAQR-E full, the same with longer lists, and QLFR with every add-on and no delivery cap
+  VARIANTS=("laqr_pm2_n $E --retx=2 $PM $NOTICE" "laqr_full_long $E --rho=0.9999 --retx=2 $PM $NOTICE"
+    "qlfr_all_max --protocol=qlfr --pdrTh=1.01 --ackWait=0.5 --retx=2 $PM $NOTICE --helloEvery=2 --freshRounds=2")
+  OUT=$R/ns3_eval_fair_scale.csv
+fi
 
 run() {
   local set=$1 k=$2 x=$3 sc=$4 v=$5 n=$6 src=$7 sp=$8 s=$9 j=${10}
@@ -49,7 +55,7 @@ skip_done() {
   if [ -z "$DONE" ]; then
     cat
   else
-    awk -v done="$DONE" 'BEGIN {n = split(done, a, "\n"); for (i = 1; i <= n; i++) d[a[i]] = 1}
+    DONE="$DONE" awk 'BEGIN {n = split(ENVIRON["DONE"], a, "\n"); for (i = 1; i <= n; i++) d[a[i]] = 1}
       {if (!(($1","$3","$4","$5","$7","$6","$9","$8) in d)) print}'
   fi
 }

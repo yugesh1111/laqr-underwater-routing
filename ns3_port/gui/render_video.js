@@ -51,7 +51,7 @@ const HOLD_END_S = 6;
   }
   const endT = await page.evaluate(() => T_END);
   for (let k = 0; k < HOLD_END_S * FPS; k++) {
-    await shot(endT, 'After 50 rounds, same network, seed and traffic: compare delivered packets, data transmissions and sensor energy');
+    await shot(endT, 'After 50 rounds from the same starting positions: compare delivered packets, data transmissions and sensor energy');
   }
   await browser.close();
   console.log(`${n} frames written to ${out}`);

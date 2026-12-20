@@ -24,7 +24,7 @@ else
   echo "seedset,experiment,scenario,variant,sources,protocol,nodes,seed,speed,pdr,delay,energy_used,lifetime,tx_per_pkt,helloTx,sendFails" > "$OUT"
 fi
 skip_done() { if [ -z "$DONE" ]; then cat; else
-  awk -v done="$DONE" 'BEGIN{n=split(done,a,"\n"); for(i=1;i<=n;i++) d[a[i]]=1}
+  DONE="$DONE" awk 'BEGIN{n=split(ENVIRON["DONE"],a,"\n"); for(i=1;i<=n;i++) d[a[i]]=1}
     { if (!(($1","$3","$4","$5","$7","$6","$9","$8) in d)) print }'; fi; }
 {
 for cfg in "kmeas9_eval 9 0"; do

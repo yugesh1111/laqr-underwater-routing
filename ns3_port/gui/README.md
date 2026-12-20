@@ -7,16 +7,16 @@ ns-3 itself has no graphical interface: it runs in a terminal and writes results
 | **QLFR** | The base paper (Zhou, Cao, Xiang, IEEE IoTJ 2021): the protocol we improve on |
 | **LAQR-E** | Ours: each hop learns how often each neighbour really receives its data, and sizes its candidate list from that |
 | **LAQR-E + delivery notices** | **Our protocol**: as LAQR-E, plus a short notice the sink sends at +12 dB after a delivery, so copies still waiting below are dropped |
-| **LAQR-E full** | **Our strongest version**: LAQR-E + delivery notices, plus progress memory (a node ignores a copy once it has heard the packet from a node closer to the surface) and up to 2 retries (a retry is cancelled once a node closer to the surface is heard sending the packet) |
+| **LAQR-E full** | **Our version in the demo**: LAQR-E + delivery notices, plus progress memory (a node ignores a copy once it has heard the packet from a node closer to the surface) and up to 2 retries (a retry is cancelled once a node closer to the surface is heard sending the packet) |
 
 The idea in two lines: every node forwards packets toward the surface through a ranked list of neighbours (Q-learning, from QLFR). LAQR-E decides how many neighbours each hop needs from what it overhears; the delivery notice stops the copies that are still on their way after the packet has already arrived.
 
 ## 0. Demo for the review: 100 to 500 sensor nodes (16 Dec 2026)
 
-QLFR (base paper) and our protocol on the same network, seed and traffic, at 100, 200, 300, 400 and 500 sensor nodes: 10 sources on the sea floor, 5 buoys, sea-measured fading K = 9, drift 3 m/s (each node moves 60 m per round in a random direction), ALOHA MAC with collisions, 50 rounds of 20 s. Ours comes in two versions:
+QLFR (base paper) and our protocol with the same starting positions, the same drift and the same packets at the same times (`--sharedWorld=1`), at 100, 200, 300, 400 and 500 sensor nodes: 10 sources on the sea floor, 5 buoys, sea-measured fading K = 9, drift 3 m/s (each node moves 60 m per round in a random direction), ALOHA MAC with collisions, 50 rounds of 20 s. Ours comes in two versions:
 
 - **LAQR-E + notices** (`laqr_e_n`): the journal draft's main protocol, with 1 retry;
-- **LAQR-E full** (`laqr_pm2_n`): adds progress memory and a second retry with retry suppression ([docs/25](../../docs/25_space_time_anypath.md)). It is the strongest held-out configuration; [docs/34](../../docs/34_full_variant_and_delay.md) has its results and where the delay goes.
+- **LAQR-E full** (`laqr_pm2_n`): adds progress memory and a second retry with retry suppression ([docs/25](../../docs/25_space_time_anypath.md)). It beats published QLFR in 15 of 16 held-out cases and loses none; against QLFR given the same add-ons it is 1.5 points lower, and level with longer lists. [docs/34](../../docs/34_full_variant_and_delay.md) has its results and where the delay goes.
 
 The GUI compares QLFR with LAQR-E full by default; the replays show all three; the video shows QLFR against LAQR-E full.
 
@@ -28,17 +28,17 @@ The GUI compares QLFR with LAQR-E full by default; the replays show all three; t
 | NetAnim files | `netanim/n<N>_<protocol>.xml` (written by the script below; 6–80 MB each, not committed) |
 | Delivery against size, seeds 0–9 | [`traces/demo_scale.csv`](traces/demo_scale.csv) |
 
-Delivery over seeds 0–9 (Mac build of 16 Dec 2026; mean of 10 runs; energy = sensor energy per delivered packet ÷ QLFR's):
+Delivery over seeds 0–9 (Mac build of 19 Dec 2026, `--sharedWorld=1`; mean of 10 runs; energy = sensor energy per delivered packet ÷ QLFR's):
 
-| Nodes | QLFR | LAQR-E + notices | **LAQR-E full** | Full − QLFR (points) | Energy per delivered packet, full | Mean delay (s), QLFR / +notices / full |
-|---|---|---|---|---|---|---|
-| 100 | 35.4% | 69.0% | **78.5%** | +43.1 | 0.73× | 1.9 / 3.9 / 4.4 |
-| 200 | 57.6% | 85.4% | **92.5%** | +34.8 | 0.73× | 2.7 / 4.0 / 4.3 |
-| 300 | 61.0% | 86.2% | **94.0%** | +33.0 | 0.67× | 3.0 / 4.0 / 4.3 |
-| 400 | 64.0% | 86.2% | **95.2%** | +31.2 | 0.67× | 3.2 / 3.9 / 4.3 |
-| 500 | 63.2% | 85.3% | **94.3%** | +31.0 | 0.67× | 3.4 / 4.0 / 4.3 |
+| Nodes | QLFR | LAQR-E + notices | **LAQR-E full** | QLFR + our add-ons, no cap | Full − QLFR (points) | Energy per delivered packet, full | Mean delay (s), QLFR / +notices / full |
+|---|---|---|---|---|---|---|---|
+| 100 | 34.7% | 66.1% | **76.5%** | 77.6% | +41.8 | 0.74× | 2.0 / 3.9 / 4.6 |
+| 200 | 56.7% | 85.1% | **92.8%** | 93.4% | +36.0 | 0.72× | 2.7 / 4.0 / 4.4 |
+| 300 | 60.6% | 86.9% | **93.9%** | 94.5% | +33.3 | 0.67× | 3.0 / 3.9 / 4.2 |
+| 400 | 64.0% | 86.3% | **94.8%** | 95.1% | +30.8 | 0.67× | 3.2 / 3.9 / 4.2 |
+| 500 | 62.9% | 85.6% | **94.3%** | 95.2% | +31.4 | 0.67× | 3.3 / 4.1 / 4.4 |
 
-Both versions deliver more than QLFR in all 50 paired runs, and LAQR-E full more than LAQR-E + notices in all 50. Total sensor energy of LAQR-E full is 1.61×, 1.18×, 1.04×, 1.00× and 0.99× QLFR's at 100–500 nodes (it carries far more packets all the way); LAQR-E + notices uses 1.39×, 1.09×, 0.96×, 0.95× and 0.94×. These are runs on macOS; the committed result tables come from the Linux build, and single runs differ between the two builds by up to 2 points (`regression_test.sh` reports the differences).
+Both versions deliver more than QLFR in all 50 paired runs, and LAQR-E full more than LAQR-E + notices in all 50. **The fair test:** QLFR given every add-on of ours, with no cap on its list, is level with LAQR-E full (no significant difference at any size), so the gain over published QLFR comes from the add-ons and longer lists. Total sensor energy of LAQR-E full is 1.62×, 1.18×, 1.04×, 0.99× and 1.00× QLFR's at 100–500 nodes (it carries far more packets all the way); LAQR-E + notices uses 1.38×, 1.09×, 0.98×, 0.95× and 0.95×. With the Holm correction: [`results/ns3_summary_demo_scale.md`](../results/ns3_summary_demo_scale.md). These are runs on macOS; the committed main tables come from the Linux build, and single runs differ between the two builds by up to 2 points (`regression_test.sh` reports the differences).
 
 To rebuild everything (about 10 minutes on a laptop; Playwright with Chromium and ffmpeg):
 
@@ -64,15 +64,17 @@ python3 ns3_port/gui/live.py --ns3 /path/to/ns-3 # or double-click run_live_demo
 The page opens at <http://localhost:8765> (the next free port if that one is busy). Keep the terminal window open; closing it stops ns-3.
 
 1. **Read** the panel "What this simulates" at the top: the network, why underwater routing is hard, the routing decision, the two protocols and what to look at. It states the settings of the run on screen ("Hide" folds it).
-2. **Choose** the number of sensor nodes (slider from 50 to 1,000, or the 100–500 buttons), the protocols (QLFR, LAQR-E, LAQR-E + notices, LAQR-E full; QLFR and LAQR-E full are ticked by default), the length (3–50 rounds of 20 s) and how to run:
+2. **Choose** the number of sensor nodes (slider from 50 to 1,000, or the 100–500 buttons), the protocols (QLFR, LAQR-E, LAQR-E + notices, LAQR-E full, and QLFR + our add-ons; QLFR and LAQR-E full are ticked by default), the length (3–50 rounds of 20 s) and how to run:
    - **Live, real time**: ns-3's `RealtimeSimulatorImpl`, one simulated second per second; you watch ns-3 as it runs. You can pause, rewind and press "Go live" to return.
    - **Fast, then play back**: ns-3 finishes in seconds (500 nodes, 10 rounds: about 2 s); you play it at 0.1× to 20×, pause and drag the time slider.
 
    "More settings" has the number of sources, drift speed, fading (Rician K = 9 or none), MAC (ALOHA or carrier sense, `UanMacCw`) and seed. The exact ns-3 command lines are shown on the page.
-3. **Press ▶ Start ns-3.** Each protocol runs as its own ns-3 process on the same network, seed and traffic, with the evaluation's settings (`run_eval_st.sh`, `SET=notice`).
+3. **Press ▶ Start ns-3.** Each protocol runs as its own ns-3 process with the evaluation's settings (`run_eval_st.sh`, `SET=notice`) and `--sharedWorld=1`, so both get the same start, drift and packets. The dots therefore look the same on purpose; the lines, the packet squares and the numbers differ. Each panel says which ns-3 run feeds it, read from the header ns-3 wrote into that run's log, and turns red if that is not the protocol in its title.
 4. **What is drawn** (the legend is on the page): sources (red triangles), sensors (grey dots), surface sinks (blue squares); data transmissions as rings spreading at 1,500 m/s; for every data transmission, a line to each ranked candidate: green when it decoded the copy, red dashed when it did not; deliveries; delivery notices (gold rings); and the listed nodes that held a copy of a delivered packet and heard its notice (gold circles). Hover a node for its depth, energy left and packets sent; click to pin it.
-5. **Numbers**: per protocol, the delivery ratio (finished rounds), its change from the previous round (▲/▼), delivered/generated, mean delay, copies transmitted per packet, sensor energy and energy per delivered packet; a banner comparing each of ours with QLFR; charts of delivery per round, overall delivery and energy; an event log in words.
-6. **Check**: when ns-3 finishes, the table "ns-3's own numbers vs this GUI" compares the GUI's values with ns-3's printout (delivery ratio, mean delay, energy, per-round delivery, transmissions). On every run tested they match. The one possible difference is explained on the page: ns-3 counts a *send decision*, the event log a copy handed to the modem, and very rarely a copy waits for a busy modem and is then cancelled (by a notice) or the run ends first (1 of 12,500 in the 400-node recorded run).
+5. **Packet squares**: one square per packet (row = source, column = round), green = delivered, red = lost, yellow = not arrived yet.
+6. **Compare every network size**: one button runs the ticked protocols at 100, 200, 300, 400 and 500 nodes (10 or 50 rounds, 1 to 10 seeds) and shows delivery, losses, energy and delay side by side, from ns-3's own printout.
+7. **Numbers**: per protocol, the delivery ratio (finished rounds), its change from the previous round (▲/▼), delivered/generated, mean delay, copies transmitted per packet, sensor energy and energy per delivered packet; a banner comparing each of ours with QLFR; charts of delivery per round, overall delivery and energy; an event log in words.
+8. **Check**: when ns-3 finishes, the table "ns-3's own numbers vs this GUI" compares the GUI's values with ns-3's printout (delivery ratio, mean delay, energy, per-round delivery, transmissions). On every run tested they match. The one possible difference is explained on the page: ns-3 counts a *send decision*, the event log a copy handed to the modem, and very rarely a copy waits for a busy modem and is then cancelled (by a notice) or the run ends first (1 of 12,500 in the 400-node recorded run).
 
 "Or open a recorded run" loads the 50-round runs of section 0 instantly. Command-line start without the page: `python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --pacing realtime`. It needs only Python 3 (standard library) and a browser.
 
@@ -128,17 +130,21 @@ python3 ns3_port/gui/build_viewer.py ns3_port/gui/traces/full/qlfr.csv ns3_port/
 
 Redirect the simulator's output to a file or `/dev/null`, not into `head`: closing the pipe early stops the run before the trace is complete.
 
-## 4. NetAnim (ns-3's official animator)
+## 4. NetAnim (ns-3's own animation program)
 
-**`laqr_ca_netanim.xml`** is an LAQR-CA run (an earlier version of ours) recorded by ns-3's `AnimationInterface`. It contains:
-- node positions;
-- every UAN transmission and reception;
-- residual-energy counters;
-- colours: sources red, sinks blue, sensors green.
+Two NetAnim windows side by side, QLFR left and LAQR-E full right, on the same clock, at 100 to 500 nodes:
 
-NetAnim draws the x–y plane, so it shows a top view.
+```bash
+bash ns3_port/gui/setup_netanim.sh      # once: official NetAnim 3.110 + netanim-3.110.patch; needs Qt 6, cmake, git
+bash ns3_port/gui/run_demo_sizes.sh /path/to/ns-3   # once: the recorded runs of section 0 (the .xml files are not committed)
+bash ns3_port/run_netanim.sh 100        # nodes; then optionally: side|top, rounds to load (10), speed (1 = real time)
+```
 
-1. Install NetAnim (Qt). On Ubuntu: `sudo apt install qtbase5-dev qt5-qmake`, then build `netanim` from <https://gitlab.com/nsnam/netanim>.
-2. Open the XML with **File → Open**.
+- **Red** = the 10 sources, **blue** = the 5 sinks, **green** = relays. Circles and arrows: one node sends, an arrow points to every node its sound reaches (ns-3's `PhyRxBegin`; it does not mean that the packet was decoded).
+- **What differs:** after the 6 s hello phase of each 20 s round, the sinks of LAQR-E send the "arrived" notice. QLFR's sinks never send then (0 of 26,787 sends at 300 nodes; 473 of 19,411 in LAQR-E full).
+- **Packets tab:** opens on the journey of the last packet that arrived: one line per node that passed it on, time downwards, and the same sends as a table. The list on the left changes it to every send of the last 2 seconds.
+- **Stats tab:** packets made and arrived, sends by kind (hello, data, notice) and residual energy per node, at the end of each loaded round. IP-MAC, Routing and Flow-monitor are greyed out, because acoustic nodes have no IP addresses.
+- **`netanim_prepare.py`** joins ns-3's two records of the same run: the animation file (positions, sends, receptions) and the event log (what each send was, arrivals, depth). Every position and every send must match the log, or it stops. The side view puts the depth in place of y, because NetAnim has two axes and ns-3 writes x and y; `top` keeps ns-3's x and y.
+- **`netanim-3.110.patch`:** release 3.110 draws no wireless packet (a bug that the official repository has since fixed; same fix here). The rest only acts on a file given at the start: it plays on a fixed clock, starts two windows together and fills the two tabs. If drawing is too slow, some sends are not drawn, so that the clock stays right. Opened without a file, the program is the official one, except for that fix, and that Show Graph acts at once.
 
-To record another run, add `--anim=out.xml` to any simulator command.
+**`laqr_ca_netanim.xml`** (committed) is an older recording of LAQR-CA, an earlier version of ours. Open it with NetAnim's folder button.

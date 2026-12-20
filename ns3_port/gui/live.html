@@ -78,10 +78,22 @@ input[type=range].nodes{width:100%;accent-color:var(--accent);margin:2px 0 6px}
 .pdrl{font-size:12px;color:var(--muted);max-width:250px}
 .trend{font-size:13px;font-weight:700;padding:4px 9px;border-radius:8px;background:#f1f3f5;color:#495057;text-align:right}
 .trend.up{background:#ebfbee;color:#2b8a3e}.trend.down{background:#fff5f5;color:#c92a2a}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin:0 0 8px}
 .stat{border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
 .stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat span{color:var(--muted);font-size:11.5px;display:block}
+.card.net{border-top:7px solid var(--pc)}
+.wire{font-size:12.5px;margin:6px 0 2px;padding:5px 9px;border-radius:8px;background:#f3f6f9;border:1px solid var(--line)}
+.wire.bad{background:#fff5f5;border-color:#ffa8a8;color:#a51111;font-weight:700}
+.wire code{font:12px ui-monospace,Menlo,monospace}
+.sbh{font-size:13px;margin:4px 0 3px}.sbh b.g{color:var(--good)}.sbh b.r{color:var(--bad)}.sbh span{color:var(--muted);font-size:12px}
+canvas.sb{width:100%;display:block;margin:0 0 8px}
+#same{margin:8px 0 0;font-size:13.5px;padding:8px 12px;border-radius:10px;background:#ebfbee;border:1px solid #b2f2bb}
+#same.bad{background:#fff4e6;border-color:#ffd8a8}
+#sweep{margin:10px 0 0}#sweep h4{margin:0 0 2px;font-size:15px}#sweep .sr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0}
+#sweep select{width:auto}#swOut{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start;margin-top:6px}
+.swt td{white-space:nowrap}@media (max-width:1300px){#swOut{grid-template-columns:minmax(0,1fr)!important}}#swCv{width:100%;height:250px;display:block}.swt{width:100%;border-collapse:collapse;font-size:13px}
+.swt th,.swt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums}.swt th:first-child,.swt td:first-child{text-align:left}
 canvas.net{width:100%;display:block;border-radius:8px;cursor:crosshair}
 /* charts */
 .charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -111,18 +123,20 @@ canvas.ch{width:100%;height:230px;display:block}
 
   <div id="setup">
     <h3>1 · Choose the network</h3>
-    <div class="field"><span class="lab">Number of sensor nodes: <b id="nodesVal">100</b></span>
-      <input type="range" class="nodes" id="nodesRange" min="50" max="1000" step="10" value="100" aria-label="number of sensor nodes">
+    <div class="field"><span class="lab">Number of sensor nodes: <b id="nodesVal">300</b></span>
+      <input type="range" class="nodes" id="nodesRange" min="50" max="1000" step="10" value="300" aria-label="number of sensor nodes">
       <div class="seg" id="nodesSeg"></div>
       <p class="hint">Drag the slider (50 to 1,000) or pick a size. Fewer nodes = a sparser network, with fewer neighbours to relay through.</p></div>
-    <div class="field"><span class="lab">Protocols to compare (same network, same seed)</span>
+    <div class="field"><span class="lab">Protocols to compare (same start, drift and packets)</span>
       <label class="chk"><input type="checkbox" value="qlfr" class="proto" checked><span><b>QLFR</b> (base paper)<small>Zhou et al., IEEE IoT-J 2021</small></span></label>
       <label class="chk"><input type="checkbox" value="laqr_e" class="proto"><span><b>LAQR-E</b> (ours, without notices)<small>learned candidate lists only</small></span></label>
       <label class="chk"><input type="checkbox" value="laqr_e_n" class="proto"><span><b>LAQR-E + notices</b> (ours)<small>lists + sink delivery notices, 1 retry</small></span></label>
-      <label class="chk"><input type="checkbox" value="laqr_pm2_n" class="proto" checked><span><b>LAQR-E full</b> (ours, strongest)<small>+ progress memory, a 2nd retry, retry cancelled when the packet is overheard ahead</small></span></label>
+      <label class="chk"><input type="checkbox" value="laqr_pm2_n" class="proto" checked><span><b>LAQR-E full</b> (ours)<small>+ progress memory, a 2nd retry, retry cancelled when the packet is overheard ahead</small></span></label>
+      <label class="chk"><input type="checkbox" value="qlfr_all_max" class="proto"><span><b>QLFR + our add-ons</b> (fair test)<small>QLFR given our notices, memory and 2 retries, no list cap</small></span></label>
     </div>
     <div class="field"><span class="lab">Length</span>
-      <select id="rounds"><option value="3">3 rounds (60 s simulated)</option><option value="5" selected>5 rounds (100 s)</option><option value="10">10 rounds (200 s)</option><option value="20">20 rounds (400 s)</option><option value="50">50 rounds (1,000 s, as in the evaluation)</option></select></div>
+      <select id="rounds"><option value="3">3 rounds (60 s simulated)</option><option value="5">5 rounds (100 s)</option><option value="10" selected>10 rounds (200 s)</option><option value="20">20 rounds (400 s)</option><option value="50">50 rounds (1,000 s, as in the evaluation)</option></select>
+      <p class="hint">Use 10 rounds or more: one round is only 10 packets, so a short run can mislead. Example: 100 nodes, seed 0. After 2 rounds both have delivered 7 of 20; after 50 rounds it is 33% against 75%.</p></div>
     <div class="field"><span class="lab">How to run</span>
       <label class="chk"><input type="radio" name="pacing" value="realtime" checked><span><b>Live, real time</b><small>ns-3's real-time scheduler: 1 simulated second = 1 second on the clock. You watch ns-3 as it runs.</small></span></label>
       <label class="chk"><input type="radio" name="pacing" value="fast"><span><b>Fast, then play back</b><small>ns-3 finishes in a few seconds; you then play it at any speed, pause and rewind.</small></span></label></div>
@@ -174,7 +188,7 @@ canvas.ch{width:100%;height:230px;display:block}
     <div class="ah"><h2>What this simulates</h2><span id="abLine"></span><button id="abBtn">Hide</button></div>
     <div class="body">
       <p class="goal"><b>Goal:</b> sensors on the sea floor take readings that must reach buoys at the surface, and underwater the only way to send them is <b>sound</b>.
-        We simulate this network in <b>ns-3</b> (its UAN underwater-acoustic module) and route the packets in two ways on the same network, seed and traffic:
+        We simulate this network in <b>ns-3</b> (its UAN underwater-acoustic module) and route the packets in two ways. Both ways get the same starting positions, the same drift and the same packets at the same times, so only the routing differs:
         <b style="color:#d6336c">QLFR</b>, the base paper, and <b style="color:#2b8a3e">LAQR-E</b>, ours.
         The question: <b>which gets more readings to the surface, and at what cost in battery energy and delay?</b></p>
       <div class="steps">
@@ -217,10 +231,17 @@ canvas.ch{width:100%;height:230px;display:block}
       <label><input type="checkbox" id="lineChk" checked> candidate lines</label>
     </div>
   </div>
+  <div class="card" id="sweep" style="display:none"><h4>Compare every network size: 100, 200, 300, 400 and 500 nodes</h4>
+    <div class="sr"><button class="go" id="swBtn">▶ Run all five sizes now</button>
+      <label>Rounds <select id="swRounds"><option>10</option><option selected>50</option></select></label>
+      <label>Seeds <select id="swSeeds"><option selected>1</option><option>3</option><option>5</option><option>10</option></select></label>
+      <span class="hint" id="swTxt">Runs the protocols ticked on the left at each size, with the settings on the left, and shows ns-3's own printed results.</span></div>
+    <div id="swOut" style="display:none"><canvas id="swCv"></canvas><div id="swTab"></div></div></div>
   <div id="compare"></div>
+  <div id="same" style="display:none"></div>
   <div id="empty" class="empty"><h2>Nothing is running yet</h2>
     <p>On the left, choose the number of nodes and press <b>▶ Start ns-3</b>.</p>
-    <p>ns-3 simulates QLFR and our protocol on the same network, and you watch every packet move here.</p></div>
+    <p>ns-3 simulates QLFR and our protocol on the same sensors, drift and packets, and you watch every packet move here.</p></div>
   <div id="panels"></div>
   <div class="charts" id="chartsRow" style="display:none">
     <div class="card"><h4>Delivery ratio in each round</h4><p>Packets generated in that round that reached a sink. The open bar is the round still running.</p><canvas class="ch" id="chRound"></canvas></div>
@@ -244,7 +265,8 @@ const PROTO = {
   qlfr:     {name: 'QLFR', long: 'QLFR (base paper)', color: '#d6336c', ours: false},
   laqr_e:   {name: 'LAQR-E', long: 'LAQR-E (ours, without notices)', color: '#1971c2', ours: true},
   laqr_e_n: {name: 'LAQR-E + notices', long: 'LAQR-E + delivery notices (ours)', color: '#0c8599', ours: true},
-  laqr_pm2_n: {name: 'LAQR-E full', long: 'LAQR-E full: notices + progress memory + 2 retries (ours, strongest)', color: '#2b8a3e', ours: true},
+  laqr_pm2_n: {name: 'LAQR-E full', long: 'LAQR-E full: notices + progress memory + 2 retries (ours)', color: '#2b8a3e', ours: true},
+  qlfr_all_max: {name: 'QLFR + our add-ons', long: 'QLFR + all our add-ons, no list cap (fair test)', color: '#e8590c', ours: false},
 };
 const FLOW = ['#7048e8', '#e64980', '#1098ad', '#d9480f', '#5c940d', '#ae3ec9', '#1864ab', '#c2255c', '#0ca678', '#495057'];
 const SOUND = 1500, RING_LIFE = 0.8, LINE_LIFE = 1.2, MATCH_WIN = 0.3, NOTICE_RANGE = 506, NOTICE_LIFE = 0.8, E_INI = 1000;
@@ -275,7 +297,7 @@ function ingest(r, line) {
       r.meta = line.split(':')[1].trim();
       const g = k => { const m = r.meta.match(new RegExp('(?:^|\\s)' + k + '=([-\\d.]+)')); return m ? parseFloat(m[1]) : null; };
       r.area = g('area') ?? 500; r.R = g('R') ?? 150; r.roundS = g('roundS') ?? 20;
-      r.hdr = {nodes: g('nodes'), sources: g('sources'), fadingK: g('fadingK'), seed: g('seed')};
+      r.hdr = {protocol: (r.meta.match(/protocol=(\w+)/) || [])[1], retx: g('retx'), notice: g('notice'), noticeDb: g('noticeDb'), rho: g('rho'), nodes: g('nodes'), sources: g('sources'), fadingK: g('fadingK'), seed: g('seed')};
     }
     return;
   }
@@ -351,11 +373,13 @@ function position(r, id, tt) {
 // ---------------------------------------------------------------- layout
 function buildPanels() {
   const box = $('panels'); box.innerHTML = '';
-  box.style.gridTemplateColumns = `repeat(${Math.max(1, RUNS.length)}, minmax(0, 1fr))`;
+  box.style.gridTemplateColumns = `repeat(${Math.max(1, Math.min(3, RUNS.length))}, minmax(0, 1fr))`;
   RUNS.forEach((r, i) => {
-    const c = document.createElement('div'); c.className = 'card';
+    const c = document.createElement('div'); c.className = 'card net'; c.style.setProperty('--pc', r.p.color);
     c.innerHTML = `<h2><span class="chip" style="background:${r.p.color}"></span>${r.p.long}<span class="tag ${r.p.ours ? 'ours' : ''}">${r.p.ours ? 'OURS' : 'BASELINE'}</span></h2>
       <div class="head"><div><div class="pdr" id="pdr${i}" style="color:${r.p.color}">–</div><div class="pdrl" id="pdrl${i}">delivery ratio</div></div><div class="trend" id="tr${i}">–</div></div>
+      <div class="wire" id="wire${i}">Not connected to an ns-3 run yet.</div>
+      <div class="sbh" id="sbh${i}"></div><canvas class="sb" id="sb${i}"></canvas>
       <div class="stats">
         <div class="stat"><b id="s_dg${i}">–</b><span>delivered / generated (all so far)</span></div>
         <div class="stat"><b id="s_dl${i}">–</b><span>mean end-to-end delay</span></div>
@@ -366,7 +390,7 @@ function buildPanels() {
       </div>
       <canvas class="net" id="cv${i}"></canvas>`;
     box.appendChild(c);
-    const cv = c.querySelector('canvas');
+    const cv = c.querySelector('canvas.net');
     cv.addEventListener('mousemove', e => onHover(e, i));
     cv.addEventListener('mouseleave', () => { hover = null; $('tip').style.display = 'none'; });
     cv.addEventListener('click', () => { pin = hover === pin ? null : hover; });
@@ -411,7 +435,7 @@ function drawNet(i) {
     g.beginPath(); g.moveTo(ox, oy + v * s); g.lineTo(ox + A * s, oy + v * s); g.stroke();
     g.beginPath(); g.moveTo(ox + v * s, oy); g.lineTo(ox + v * s, oy + A * s); g.stroke();
     g.textAlign = 'right'; g.fillText(F.view === 'side' ? v + ' m' : v + ' m', ox - 5, oy + v * s + 4);
-    g.textAlign = 'center'; g.fillText(v + ' m', ox + v * s, oy + A * s + 14);
+    const tight = v === A && ox + A * s + 18 > F.W; g.textAlign = tight ? 'right' : 'center'; g.fillText(v + ' m', tight ? F.W - 1 : ox + v * s, oy + A * s + 14);
   }
   g.textAlign = 'left'; g.font = '600 11px -apple-system,system-ui,sans-serif';
   if (F.view === 'side') {
@@ -458,7 +482,7 @@ function drawNet(i) {
     g.fillStyle = `rgba(242,179,0,${0.12 * a})`; g.fill(); g.setLineDash([10, 6]); g.strokeStyle = `rgba(242,179,0,${a})`; g.lineWidth = 3.5; g.stroke(); g.setLineDash([]);
   }
   // nodes
-  const nn = r.nodes.size, rad = Math.max(2.6, Math.min(5.5, 7 - nn / 110));
+  const nn = r.nodes.size, rad = Math.max(1.8, Math.max(2.6, Math.min(5.5, 7 - nn / 110)) * Math.min(1, s / 0.7));
   const active = new Map(); for (let k = ub(r.tx, t - 0.35); k < to; k++) { const e = r.tx[k]; if (e.data) active.set(e.n, e.src); }
   for (const id of r.order) {
     const n = r.nodes.get(id), p = position(r, id, t), [x, y] = P(p);
@@ -584,7 +608,7 @@ function updateNumbers(ms) {
     $('s_en' + i).textContent = m.enT === null ? '0 J' : fmt(m.enUsed, 1) + ' J';
     $('s_enl' + i).textContent = m.enT === null ? 'energy used, all sensors (read at round end)' : `energy used, all sensors (end of round ${Math.round((m.enT + 0.001) / r.roundS)})`;
     $('s_ep' + i).textContent = Number.isFinite(m.ePerPkt) ? fmt(m.ePerPkt, 2) + ' J' : '–';
-    $('s_nt' + i).textContent = (r.key === 'laqr_e_n' || r.key === 'laqr_pm2_n') ? `${fmtInt(m.nK)} · ${fmtInt(m.nTold)}` : 'none (not in protocol)';
+    $('s_nt' + i).textContent = (r.hdr && r.hdr.notice) ? `${fmtInt(m.nK)} · ${fmtInt(m.nTold)}` : 'none';
   });
   // comparison with the base paper
   const qi = RUNS.findIndex(r => r.key === 'qlfr'); let html = '';
@@ -597,6 +621,47 @@ function updateNumbers(ms) {
       energy per delivered packet <b class="${cls(er <= 1)}">${Number.isFinite(er) ? er.toFixed(2) + '×' : '–'}</b> <span class="k">(${fmt(a.ePerPkt, 2)} J vs ${fmt(b.ePerPkt, 2)} J)</span> ·
       mean delay <b class="${cls(dd <= 0)}">${fmt(a.delay, 2)} s vs ${fmt(b.delay, 2)} s (${dd >= 0 ? '+' : ''}${fmt(dd, 2)} s)</b></div>`; });
   $('compare').innerHTML = html;
+}
+// which ns-3 run feeds each side: read from the header ns-3 itself wrote into that side's event log, never from the label
+function updateWire() {
+  RUNS.forEach((r, i) => { const el = $('wire' + i), h = r.hdr; if (!h) return;
+    const want = r.key.startsWith('qlfr') ? 'qlfr' : 'laqr', ok = h.protocol === want;
+    el.className = 'wire' + (ok ? '' : ' bad');
+    el.innerHTML = ok ? `<b class="ok">✓</b> Connected to its own ns-3 run: <code>protocol=${h.protocol}</code> · ${h.retx ? 'up to ' + h.retx + (h.retx > 1 ? ' retries' : ' retry') : 'no retry'} · ${h.notice ? 'buoy notices on' : 'no buoy notices'} · ${want === 'laqr' ? 'list length chosen at every hop' : 'one list length for the whole network'}`
+      : `WRONG FEED: this side is labelled ${r.p.name}, but its event log says protocol=${h.protocol}.`; });
+}
+// do both sides really share the sea? compare the two event logs, not the settings
+function updateSame() {
+  const el = $('same'); if (RUNS.length < 2 || !RUNS.every(r => r.nodes.size)) { el.style.display = 'none'; return; }
+  const a = RUNS[0]; let start = true, drift = true, pk = true, nPos = 0, nPk = Infinity;
+  for (const b of RUNS.slice(1)) { const c = b.cmp || (b.cmp = {k: 0, n: 0, ok: true, start: null});
+    if (c.start === null) c.start = a.nodes.size === b.nodes.size && [...a.nodes].every(([id, n]) => { const m = b.nodes.get(id); return m && m.x === n.x && m.y === n.y && m.z === n.z; });
+    // a snapshot is complete once a later one exists or the run has ended
+    while (c.k < Math.min(a.pos.length - (a.done ? 0 : 1), b.pos.length - (b.done ? 0 : 1))) { const p = a.pos[c.k], q = b.pos[c.k]; c.k++;
+      if (p.t !== q.t || p.m.size !== q.m.size) { c.ok = false; continue; }
+      for (const [id, v] of p.m) { const w = q.m.get(id); c.n++; if (!w || v[0] !== w[0] || v[1] !== w[1] || v[2] !== w[2]) c.ok = false; } }
+    const g = Math.min(ub(a.gen, t), ub(b.gen, t)); for (let j = 0; j < g; j++) if (a.gen[j].t !== b.gen[j].t || a.gen[j].src !== b.gen[j].src) { pk = false; break; }
+    start = start && c.start; drift = drift && c.ok; nPos = c.n; nPk = Math.min(nPk, g); }
+  el.style.display = ''; const all = start && drift && pk; el.className = all ? '' : 'bad'; const m = v => v ? '<b class="ok">✓</b>' : '<b class="no">✗</b>';
+  el.innerHTML = `<b>Same sea on both sides?</b> Checked in the event logs: same starting positions ${m(start)} · same drift ${m(drift)} (${fmtInt(nPos)} positions compared) · same packets at the same times ${m(pk)} (${fmtInt(nPk)} so far). `
+    + (all ? 'So the dots are <b>meant</b> to look the same. What differs is the routing: the lines, the squares and the numbers.' : 'This is an older recording: both sides only start from the same positions. Start a new run to get the same drift and packets on both sides.');
+}
+// one square per packet: rows = sources, columns = rounds
+function drawBoard(i, m) {
+  const r = RUNS[i], cv = $('sb' + i), nS = (r.hdr && r.hdr.sources) || 10, nR = SESSION.rounds; if (!cv) return;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, rh = Math.min(13, 130 / nS), H = Math.round(nS * rh + 16);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const L = 56, cw = Math.min(46, (W - L - 2) / nR), n = ub(r.gen, t); let ok = 0, lost = 0, fly = 0;
+  g.font = '10.5px -apple-system,system-ui,sans-serif'; g.fillStyle = '#566473'; g.textAlign = 'right';
+  for (let s = 0; s < nS; s++) if (rh >= 10 || s % 2 === 0) g.fillText('source ' + s, L - 5, s * rh + rh - 3);
+  g.fillStyle = '#e9edf1'; for (let k = 0; k < nR; k++) for (let s = 0; s < nS; s++) g.fillRect(L + k * cw, s * rh, Math.max(1, cw - 1.5), rh - 1.5);
+  for (let j = 0; j < n; j++) { const p = r.gen[j], k = Math.min(Math.floor(p.t / r.roundS), nR - 1), d = r.dlvAt.get(p.pkt);
+    const st = d !== undefined && d <= t ? 0 : t >= (k + 1) * r.roundS - 1e-6 ? 1 : 2; st === 0 ? ok++ : st === 1 ? lost++ : fly++;
+    g.fillStyle = ['#2f9e44', '#e03131', '#fcc419'][st]; g.fillRect(L + k * cw, p.src * rh, Math.max(1, cw - 1.5), rh - 1.5); }
+  g.fillStyle = '#566473'; g.textAlign = 'center'; for (let k = 0; k < nR; k++) if (nR <= 12 || k === 0 || (k + 1) % 10 === 0) { const end = nR > 12 && k === nR - 1; g.textAlign = end ? 'right' : 'center'; g.fillText(String(k + 1), end ? L + nR * cw : L + (k + 0.5) * cw, H - 3); }
+  g.textAlign = 'right'; g.fillText('round', L - 5, H - 3);
+  $('sbh' + i).innerHTML = n ? `<b>Every packet is one square:</b> <b class="g">${ok} delivered</b>, <b class="r">${lost} lost</b>${fly ? `, ${fly} not arrived yet (yellow; counted as lost when the round ends)` : ''}` : '<b>Every packet is one square</b> <span>(green delivered, red lost, yellow not arrived yet); the first ones start 6.1 s into the round</span>';
 }
 let logKey = '';
 function updateLog() {
@@ -709,7 +774,7 @@ function frame(ts) {
       if (t >= end - 1e-9) { t = end; playing = false; }
     }
     const ms = RUNS.map(r => metrics(r, t));
-    RUNS.forEach((r, i) => drawNet(i)); drawCharts(ms); updateNumbers(ms); updateLog(); updateCheck();
+    RUNS.forEach((r, i) => { drawNet(i); drawBoard(i, ms[i]); }); drawCharts(ms); updateNumbers(ms); updateWire(); updateSame(); updateLog(); updateCheck();
   }
   updateTop(); lastFrame = ts; requestAnimationFrame(frame);
 }
@@ -776,7 +841,7 @@ function runParams(extra) {   // settings of the run on screen, from its trace h
 
 // ---- app mode: talk to live.py
 const NODE_CHOICES = [100, 200, 300, 400, 500];
-let chosenNodes = 100;
+let chosenNodes = 300;
 function formParams() {
   return {nodes: chosenNodes, sources: +$('sources').value, speed: +$('speed').value, fadingK: +$('fadingK').value,
     mac: $('mac').value, seed: +$('seed').value, rounds: +$('rounds').value};
@@ -853,7 +918,39 @@ $('recBtn').onclick = async () => {
   } catch (e) { showMsg('Could not open it: ' + e.message, true); }
 };
 
+// ---------------------------------------------------------------- every network size at once
+let SW = null, swTimer = null;
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+function drawSweep() {
+  if (!SW || !SW.sid) return; const keys = SW.params.protocols, sizes = [100, 200, 300, 400, 500];
+  const sel = (n, k) => SW.rows.filter(x => x.nodes === n && x.key === k), nS = SW.total / sizes.length / keys.length;
+  const full = (n, k) => sel(n, k).length === nS, pd = (n, k) => full(n, k) ? mean(sel(n, k).map(x => x.pdr)) : NaN;
+  $('swOut').style.display = ''; const cv = $('swCv'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = 250;
+  cv.width = Math.round(W * dpr); cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pad = {l: 40, r: 6, t: 30, b: 24}, Y = v => H - pad.b - (H - pad.t - pad.b) * v; g.font = '11px -apple-system,system-ui,sans-serif';
+  for (let v = 0; v <= 1.001; v += 0.25) { g.strokeStyle = '#e4e9ee'; g.beginPath(); g.moveTo(pad.l, Y(v)); g.lineTo(W - pad.r, Y(v)); g.stroke(); g.fillStyle = '#566473'; g.textAlign = 'right'; g.fillText(v * 100 + '%', pad.l - 5, Y(v) + 4); }
+  const gw = (W - pad.l - pad.r) / sizes.length, bw = Math.min(54, gw * 0.8 / keys.length);
+  sizes.forEach((n, a) => { const x0 = pad.l + gw * (a + 0.5) - bw * keys.length / 2; g.textAlign = 'center'; g.fillStyle = '#14202b'; g.font = '600 12px -apple-system,system-ui,sans-serif'; g.fillText(gw > 64 ? n + ' nodes' : n, pad.l + gw * (a + 0.5), H - 7);
+    keys.forEach((k, b) => { const v = pd(n, k); if (!Number.isFinite(v)) { g.fillStyle = '#e9edf1'; g.fillRect(x0 + b * bw + 1, Y(0.02), bw - 2, Y(0) - Y(0.02)); return; }
+      g.fillStyle = PROTO[k].color; g.fillRect(x0 + b * bw + 1, Y(v), bw - 2, Y(0) - Y(v)); g.font = `700 ${bw < 30 ? 10 : 12}px -apple-system,system-ui,sans-serif`; g.fillText(Math.round(v * 100) + (bw < 30 ? '' : '%'), x0 + (b + 0.5) * bw, Y(v) - 4); }); });
+  let x = pad.l; g.textAlign = 'left'; g.font = '12px -apple-system,system-ui,sans-serif'; keys.forEach(k => { g.fillStyle = PROTO[k].color; g.fillRect(x, 5, 11, 11); g.fillStyle = '#14202b'; g.fillText(PROTO[k].name, x + 15, 15); x += 30 + g.measureText(PROTO[k].name).width; });
+  let h = `<table class="swt"><tr><th>Nodes</th><th style="text-align:left">Protocol</th><th>Delivered</th><th>Lost</th><th>Energy per delivered packet</th><th>Mean delay</th></tr>`;
+  const gen = SW.params.rounds * SW.params.sources;
+  for (const n of sizes) keys.forEach((k, b) => { const s = sel(n, k), f = full(n, k);
+    h += `<tr><td>${b ? '' : '<b>' + n + '</b>'}</td><td style="text-align:left;color:${PROTO[k].color};font-weight:700">${PROTO[k].name}</td>` + (f ? `<td><b>${pct(mean(s.map(z => z.pdr)))}</b></td><td>${fmt(gen * (1 - mean(s.map(z => z.pdr))), nS > 1 ? 1 : 0)} of ${gen}</td><td>${fmt(mean(s.map(z => z.energy)) / (gen * mean(s.map(z => z.pdr))), 2)} J</td><td>${fmt(mean(s.map(z => z.delay)), 2)} s</td>` : `<td colspan="4">running… ${s.length} of ${nS}</td>`) + '</tr>'; });
+  $('swTab').innerHTML = h + '</table>';
+  const done = SW.rows.length + SW.failed, p = SW.params;
+  $('swTxt').textContent = SW.cancelled ? 'Cancelled.' : `${done} of ${SW.total} ns-3 runs finished${SW.took ? ' in ' + SW.took.toFixed(0) + ' s' : ''}${SW.failed ? ', ' + SW.failed + ' FAILED' : ''}. ${p.rounds} rounds, ${p.sources} sources, ${nS} seed${nS > 1 ? 's' : ''} from ${p.seed}. Numbers are ns-3's own printout.`;
+}
+async function pollSweep() { clearTimeout(swTimer); try { SW = await api('/api/sweep'); drawSweep(); } catch (e) { $('swTxt').textContent = e.message; }
+  if (SW && SW.sid && SW.took === null) swTimer = setTimeout(pollSweep, 700); else $('swBtn').disabled = false; }
+function initSweep() { $('sweep').style.display = '';
+  $('swBtn').onclick = async () => { const protocols = [...document.querySelectorAll('.proto:checked')].map(x => x.value);
+    if (!protocols.length) { $('swTxt').textContent = 'Tick at least one protocol on the left.'; return; }
+    $('swBtn').disabled = true; try { await api('/api/sweep', Object.assign(formParams(), {protocols, pacing: 'fast', rounds: +$('swRounds').value, seeds: +$('swSeeds').value})); pollSweep(); } catch (e) { $('swTxt').textContent = e.message; $('swBtn').disabled = false; } };
+  window.addEventListener('resize', drawSweep); pollSweep(); }
 function initApp() {
+  initSweep();
   const seg = $('nodesSeg');
   seg.innerHTML = NODE_CHOICES.map(n => `<button data-n="${n}" class="${n === chosenNodes ? 'on' : ''}">${n}</button>`).join('');
   seg.onclick = e => { const n = e.target.dataset.n; if (n) setNodes(+n); };

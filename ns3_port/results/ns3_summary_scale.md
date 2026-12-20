@@ -33,6 +33,9 @@ Frozen configurations, 5 sources, 3 m/s. Delivery (PDR) with sensor energy relat
 | LAQR-E+N vs QLFR+R | 10 | 9 / 0 | **8 / 0** | -1.7 to +8.3 | 0.60–0.92 |
 | LAQR-E+N vs QLFR-SR | 10 | 9 / 0 | **8 / 0** | -1.5 to +7.7 | 0.76–0.98 |
 | LAQR-E+M2+N vs QLFR-SR | 10 | 8 / 0 | **8 / 0** | -0.2 to +9.2 | 0.73–0.96 |
+| LAQR-E+M2+N vs QLFR | 10 | 10 / 0 | **10 / 0** | +12.0 to +24.4 | 0.66–1.13 |
+| LAQR-E+M2+N vs QLFR+R | 10 | 8 / 0 | **8 / 0** | -0.3 to +9.9 | 0.59–0.90 |
+| LAQR-E+M2+N vs LAQR-E+N | 10 | 6 / 1 | **5 / 0** | -2.2 to +4.0 | 0.95–0.99 |
 
 ### LAQR-E+N vs LAQR-E
 
@@ -138,4 +141,49 @@ Frozen configurations, 5 sources, 3 m/s. Delivery (PDR) with sensor energy relat
 | 300 nodes, 3 sinks, no fading | 10 | **+7.0 ± 2.8** | 0.001 | **0.78 ± 0.04** |
 | 300 nodes, 5 sinks (stored), no fading | 10 | **+8.2 ± 1.2** | 0.000 | **0.80 ± 0.02** |
 | 300 nodes, 10 sinks, no fading | 10 | **+9.2 ± 0.6** | 0.000 | **0.80 ± 0.03** |
+
+### LAQR-E+M2+N vs QLFR
+
+| Network | Seeds | ΔPDR (pts) | Holm p | Energy ratio |
+|---|---|---|---|---|
+| 1,000 nodes, 750 m, 11 sinks, K = 9 | 10 | **+24.4 ± 1.9** | 0.000 | **1.05 ± 0.04** |
+| 300 nodes, 1 sink, K = 9 | 10 | **+17.1 ± 2.4** | 0.000 | **0.86 ± 0.05** |
+| 300 nodes, 3 sinks, K = 9 | 10 | **+15.3 ± 2.0** | 0.000 | **0.75 ± 0.03** |
+| 300 nodes, 5 sinks (stored), K = 9 | 10 | **+13.4 ± 1.5** | 0.000 | **0.71 ± 0.02** |
+| 300 nodes, 10 sinks, K = 9 | 10 | **+12.8 ± 1.6** | 0.000 | **0.69 ± 0.01** |
+| 1,000 nodes, 750 m, 11 sinks, no fading | 10 | **+21.8 ± 3.6** | 0.000 | **1.13 ± 0.06** |
+| 300 nodes, 1 sink, no fading | 10 | **+14.9 ± 4.7** | 0.000 | **0.86 ± 0.06** |
+| 300 nodes, 3 sinks, no fading | 10 | **+14.6 ± 1.8** | 0.000 | **0.74 ± 0.03** |
+| 300 nodes, 5 sinks (stored), no fading | 10 | **+14.1 ± 1.5** | 0.000 | **0.71 ± 0.02** |
+| 300 nodes, 10 sinks, no fading | 10 | **+12.0 ± 1.2** | 0.000 | **0.66 ± 0.02** |
+
+### LAQR-E+M2+N vs QLFR+R
+
+| Network | Seeds | ΔPDR (pts) | Holm p | Energy ratio |
+|---|---|---|---|---|
+| 1,000 nodes, 750 m, 11 sinks, K = 9 | 10 | **+9.9 ± 0.8** | 0.000 | **0.80 ± 0.04** |
+| 300 nodes, 1 sink, K = 9 | 10 | -0.3 ± 2.9 | 1.000 | **0.60 ± 0.03** |
+| 300 nodes, 3 sinks, K = 9 | 10 | **+5.7 ± 2.4** | 0.001 | **0.59 ± 0.03** |
+| 300 nodes, 5 sinks (stored), K = 9 | 10 | **+8.1 ± 1.0** | 0.000 | **0.60 ± 0.03** |
+| 300 nodes, 10 sinks, K = 9 | 10 | **+8.5 ± 0.6** | 0.000 | **0.59 ± 0.02** |
+| 1,000 nodes, 750 m, 11 sinks, no fading | 10 | **+9.9 ± 1.3** | 0.000 | **0.90 ± 0.04** |
+| 300 nodes, 1 sink, no fading | 10 | +1.0 ± 3.4 | 1.000 | **0.62 ± 0.04** |
+| 300 nodes, 3 sinks, no fading | 10 | **+6.9 ± 2.2** | 0.000 | **0.65 ± 0.04** |
+| 300 nodes, 5 sinks (stored), no fading | 10 | **+8.9 ± 1.1** | 0.000 | **0.70 ± 0.05** |
+| 300 nodes, 10 sinks, no fading | 10 | **+8.7 ± 0.7** | 0.000 | **0.68 ± 0.06** |
+
+### LAQR-E+M2+N vs LAQR-E+N
+
+| Network | Seeds | ΔPDR (pts) | Holm p | Energy ratio |
+|---|---|---|---|---|
+| 1,000 nodes, 750 m, 11 sinks, K = 9 | 10 | **+4.0 ± 1.8** | 0.006 | **0.97 ± 0.02** |
+| 300 nodes, 1 sink, K = 9 | 10 | +1.4 ± 2.1 | 0.357 | **0.97 ± 0.02** |
+| 300 nodes, 3 sinks, K = 9 | 10 | **+1.3 ± 0.8** | 0.033 | **0.97 ± 0.02** |
+| 300 nodes, 5 sinks (stored), K = 9 | 10 | +1.7 ± 1.2 | 0.050 | **0.96 ± 0.02** |
+| 300 nodes, 10 sinks, K = 9 | 10 | **+2.5 ± 0.9** | 0.001 | 0.99 ± 0.01 |
+| 1,000 nodes, 750 m, 11 sinks, no fading | 10 | **+2.8 ± 1.3** | 0.006 | 0.97 ± 0.03 |
+| 300 nodes, 1 sink, no fading | 10 | -2.2 ± 2.1 | 0.172 | **0.95 ± 0.02** |
+| 300 nodes, 3 sinks, no fading | 10 | +0.8 ± 1.0 | 0.319 | **0.96 ± 0.01** |
+| 300 nodes, 5 sinks (stored), no fading | 10 | +0.6 ± 1.2 | 0.357 | **0.95 ± 0.01** |
+| 300 nodes, 10 sinks, no fading | 10 | **+1.5 ± 0.6** | 0.005 | **0.95 ± 0.02** |
 

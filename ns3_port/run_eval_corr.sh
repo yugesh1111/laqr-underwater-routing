@@ -54,7 +54,7 @@ fi
     done
   done
 } | if [ -z "$DONE" ]; then cat; else
-  awk -v done="$DONE" 'BEGIN {n = split(done, a, "\n"); for (i = 1; i <= n; i++) d[a[i]] = 1}
+  DONE="$DONE" awk 'BEGIN {n = split(ENVIRON["DONE"], a, "\n"); for (i = 1; i <= n; i++) d[a[i]] = 1}
     {if (!(("k9_tc"$1","$4","$6","$8) in d)) print}'; fi |
   xargs -P "$JOBS" -L 1 bash -c 'run "$@"' _ >>"$OUT"
 echo "wrote $OUT"

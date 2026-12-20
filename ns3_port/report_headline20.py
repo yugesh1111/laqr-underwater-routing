@@ -86,6 +86,8 @@ def main():
            "| Comparison | Seeds | Delivery higher / lower, seeds 0-9 (95%) | All seeds (95%) | All seeds (Holm) "
            "| ΔPDR range (pts) | Energy ratio | Lifetime ratio |", "|---|---|---|---|---|---|---|---|"]
     detail = []
+    delay = ["## Mean delay of delivered packets", "", "| Comparison | Delay (s), range over the 16 cases | Difference (s), "
+             "range | Difference (s), mean over the cases |", "|---|---|---|---|"]
     for a, b in PAIRS:
         fam = family(d, a, b)
         if not fam:
@@ -100,6 +102,10 @@ def main():
         out.append(f"| {LABEL[a]} vs {LABEL[b]} | {ns} | {raw10[0]} / {raw10[1]} | {raw[0]} / {raw[1]} | "
                    f"**{cor[0]} / {cor[1]}** | {min(mm):+.1f} to {max(mm):+.1f} | {min(er):.2f}–{max(er):.2f} | "
                    f"{min(lr):.2f}–{max(lr):.2f} |")
+        dl = [(x.delay - y.delay).mean() for _, x, y in fam]
+        da, db = [x.delay.mean() for _, x, _ in fam], [y.delay.mean() for _, _, y in fam]
+        delay.append(f"| {LABEL[a]} vs {LABEL[b]} | {min(da):.2f}–{max(da):.2f} vs {min(db):.2f}–{max(db):.2f} | "
+                     f"{min(dl):+.2f} to {max(dl):+.2f} | {sum(dl) / len(dl):+.2f} |")
         detail += [f"## {LABEL[a]} vs {LABEL[b]}", "",
                    "| Case | Seeds | PDR | ΔPDR (pts) | Holm p | Energy ratio | Lifetime ratio |",
                    "|---|---|---|---|---|---|---|"]
@@ -110,7 +116,7 @@ def main():
                           f"{q:.3f} | {ratio_cell(x.energy_used / y.energy_used)[0]} | "
                           f"{ratio_cell(x.lifetime / y.lifetime)[0]} |")
         detail.append("")
-    text = "\n".join(out + [""] + detail)
+    text = "\n".join(out + [""] + detail + delay)
     (R / "ns3_summary_headline20.md").write_text(text + "\n")
     print(text)
 

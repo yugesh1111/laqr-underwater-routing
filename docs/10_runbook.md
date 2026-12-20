@@ -11,7 +11,7 @@ This document lets anyone, on a fresh machine, rebuild the whole project, check 
 | Python 3 + `requirements.txt` | Python 3.13 | Python simulator, reports, survey tools |
 | A web browser | any | live GUI, replay, vision board |
 | Node.js + Playwright, ffmpeg *(optional)* | Node 22, ffmpeg 6.1 | re-rendering the video |
-| NetAnim *(optional)* | Qt 5 | ns-3's own animator |
+| NetAnim *(optional)* | Qt 6 | ns-3's own animator; `bash ns3_port/gui/setup_netanim.sh` builds it, `bash ns3_port/run_netanim.sh` opens both protocols |
 
 ```bash
 sudo apt update && sudo apt install -y g++ cmake ninja-build git python3 python3-pip
@@ -123,4 +123,4 @@ Conventions:
 | `simulator not found` from `live.py` | build first (section 2), or pass `--ns3 /your/ns-3/path` |
 | Live page stays empty | the real-time run takes 6 s per round before any data appears; check the terminal for errors |
 | A sweep CSV has duplicate or empty rows | an earlier run was interrupted; `report_sweeps.py` removes empty rows and deduplicates identical repeats |
-| NetAnim shows no depth | NetAnim draws x–y only (top view); use the browser viewer for the depth view |
+| NetAnim shows no depth | NetAnim draws x–y only (top view); `ns3_port/run_netanim.sh` opens a side view with depth |

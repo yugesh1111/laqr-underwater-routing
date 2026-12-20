@@ -9,7 +9,7 @@ Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEt
 | 1 | Main claim: LAQR-E + delivery notices | Drafted that way in the journal version. Needs your and the guide's OK. |
 | 2 | Free sonar (N5) to its own short paper | Left out of the journal version; still in the long version. Letter draft (3 pages): `docs/paper/sonar_letter/main.pdf`. Needs your OK to submit it separately. |
 | 3 | Cut to about 12 pages | Journal version: 10 pages, about 6,500 words. |
-| 4 | New title | Drafted: "Delivery Notices and Rank-Attributed Feedback for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks". You pick. |
+| 4 | New title | Both drafts now carry the project title, "Rank-Attributed Link Learning and Delivery Notices: Collision-Aware Candidate Sets for Q-Learning Anypath Routing in Underwater Acoustic Sensor Networks". |
 | 5 | LAQR-E + notice as the protocol, main tables rerun | Main table (`sections/tab_main.tex`) is generated from the 20-seed report by `make_tables.py`. All rows on seeds 0–19. |
 
 ## B. Reviewer gaps
@@ -17,7 +17,7 @@ Last updated 12 Dec 2026. The journal version is in `docs/paper/journal/` (IEEEt
 | # | Step | Status |
 |---|---|---|
 | 6 | Read TSOR, SurOpp, 2021 COMST survey in full | Blocked: needs the PDFs (library access). |
-| 7 | Notice power +0/+6/+12 dB; a real modem | Runs done (`ns3_port/results/ns3_summary_notice_db.md`). Modem source levels (185–192 dB re 1 µPa) need datasheets you can check. |
+| 7 | Notice power +0/+6/+12 dB; a real modem | Runs done (`ns3_port/results/ns3_summary_notice_db.md`). The claim about commercial modem source levels was removed (19 Dec 2026): no datasheet with a figure was found. The text now gives the acoustic power of a 126 dB source (33 µW) from the standard formula. |
 | 8 | Notices under carrier sensing (`UanMacCw`) | Done: 2,240 runs, seeds 0–9. LAQR-E+N beats QLFR, QLFR+R and QLFR-SR in 15, 15 and 16 of 16 cases after Holm, less in none; notice vs LAQR-E 7 / 0 (ALOHA 11 / 0). Journal `sec:cw` and long paper filled. |
 | 9 | Rerun the macOS sections (VI-L, VI-M) on Linux | Done: 10,240 runs on Linux (plus the 40 conditional runs, served from the result cache). The suppression runs without suppression are bit-identical to the main evaluation (1,440 of 1,440). Conclusions hold, with two new losses now stated in the paper: after half the sensors fail, and with a 200 m hole at 100 nodes, LAQR-E is 4.2 and 2.9 points below QLFR-SR. macOS data kept in `ns3_port/results/macos/`. |
 | 10 | Second simulator | Done with our own independent simulator (`second_sim/`, no shared code with the ns-3 port): 480 held-out runs, same ranking as ns-3 with either interference rule (`second_sim/results/sim2_summary_eval.md`, `_permin.md`). A third-party simulator (DESERT, Aqua-Sim) is still open. |

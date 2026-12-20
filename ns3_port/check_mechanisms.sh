@@ -55,5 +55,24 @@ HP=$($BIN $C $FU --holdProgress=1 2>&1)
 ok "holdProgress keeps some holds (holdsKept=$(val "$HP" holdsKept))" '[ "$(val "$HP" holdsKept)" -gt 0 ]'
 RB=$($BIN $C $FU --retryBusy=2 2>&1)
 ok "retryBusy draws a backoff between 0 and retxJitter (mean $(val "$RB" retryBack) s)" 'python3 -c "import sys; b=float(\"$(val "$RB" retryBack)\"); sys.exit(0 if 0 < b < 1 else 1)"'
+# --sharedWorld=1: two protocols with the same seed get the same start (N lines), drift (P) and packets (G); without it
+# they share only the start
+W=$(mktemp -d)
+for w in 0 1; do
+  $BIN $C --sharedWorld=$w --protocol=qlfr --trace="$W/q$w" >/dev/null 2>&1
+  $BIN $C --sharedWorld=$w $ER --trace="$W/l$w" >/dev/null 2>&1
+done
+alike() { cmp -s <(grep "^$1," "$W/q$2") <(grep "^$1," "$W/l$2"); }
+ok "same seed, two protocols: same starting positions" 'alike N 0 && alike N 1'
+ok "sharedWorld=1: same drift ($(grep -c "^P," "$W/q1") positions) and same packets ($(grep -c "^G," "$W/q1"))" 'alike P 1 && alike G 1'
+ok "sharedWorld=0: drift and packet times differ" '! alike P 0 && ! alike G 0'
+ok "the two protocols still send differently with sharedWorld=1" '! alike T 1'
+# --strictRetx: the retry count of a packet that is still on its way when a round ends (docs/34, section 10)
+most() { awk -F, '$1 == "T" && $4 == 1 { n[$3 "," $5 "," $6]++ } END { for (k in n) if (n[k] > m) m = n[k]; print m + 0 }' "$1"; }
+HL="${C/--nodes=100 --sources=5 --seed=11/--nodes=100 --sources=10 --seed=0} --fadingK=9 --dataJitter=3.5 --sharedWorld=1 $FU --trace=$W/r"
+$BIN $HL"0" --rounds=50 >/dev/null 2>&1; $BIN $HL"1" --rounds=50 --strictRetx=1 >/dev/null 2>&1
+ok "strictRetx=1: a node sends a packet at most 1 + retx = 3 times (most: $(most "$W/r1"))" '[ "$(most "$W/r1")" = 3 ]'
+ok "strictRetx=0 (default, all results so far): more are possible across a round end (most: $(most "$W/r0"))" '[ "$(most "$W/r0")" -gt 3 ]'
+rm -r "${W:?}"
 echo "passed $pass, failed $fail"
 [ $fail -eq 0 ]

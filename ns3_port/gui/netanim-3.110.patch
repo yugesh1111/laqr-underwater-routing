@@ -1,0 +1,777 @@
+diff --git a/src/animatormode.cpp b/src/animatormode.cpp
+index 71097b1..ded8033 100644
+--- a/src/animatormode.cpp
++++ b/src/animatormode.cpp
+@@ -26,6 +26,7 @@
+ #include "animlink.h"
+ #include "animresource.h"
+ #include "statsmode.h"
++#include "packetsmode.h"
+ #include "animpropertybrowser.h"
+ 
+ 
+@@ -738,6 +739,7 @@ AnimatorMode::setCurrentTime (qreal currentTime)
+   m_simulationTimeSlider->setValue (currentTime);
+   m_events.setCurrentTime (currentTime);
+   m_currentTime = currentTime;
++  restartClock ();
+ 
+ }
+ 
+@@ -787,6 +789,45 @@ AnimatorMode::addAnimEvent (qreal t, AnimEvent * event)
+   m_events.add (t, event);
+ }
+ 
++void
++AnimatorMode::openAndPlay (QString traceFileName, double clock, QString pairFolder, QString side)
++{
++  StatsMode::getInstance ()->systemReset ();
++  systemReset ();
++  m_traceFileName = traceFileName;
++  if (!parseXMLTraceFile (traceFileName))
++    return;
++  m_fileOpenButton->setEnabled (true);
++  StatsMode::getInstance ()->systemReset ();
++  AnimatorScene::getInstance ()->setSceneInfoText ("", false);
++  m_showNodeIdButton->setChecked (false); // hundreds of labels would cover the picture; the ID button shows them
++  showNodeIdSlot ();
++  m_showMetaButton->setChecked (false); // ns-3 writes no packet details for this model; searching for them takes most of the time
++  showMetaSlot ();
++  m_clockFactor = clock;
++  m_startedWithFile = true;
++  StatsMode::getInstance ()->showCounters ();
++  PacketsMode::getInstance ()->prepareForStartFile ();
++  if (!pairFolder.isEmpty ())
++    {
++      QFile ready (pairFolder + "/" + side);
++      if (ready.open (QIODevice::WriteOnly))
++        ready.close ();
++      m_bottomStatusLabel->setText ("Waiting for the other window");
++    }
++  playWhenBothReady (pairFolder, 600);
++}
++
++void
++AnimatorMode::playWhenBothReady (QString pairFolder, int triesLeft)
++{
++  bool both = pairFolder.isEmpty () || (QFile::exists (pairFolder + "/left") && QFile::exists (pairFolder + "/right"));
++  if (!both && triesLeft > 0) // look every 0.1 s, for a minute at most
++    QTimer::singleShot (100, this, [this, pairFolder, triesLeft] { playWhenBothReady (pairFolder, triesLeft - 1); });
++  else if (!m_playing)
++    clickPlaySlot ();
++}
++
+ bool
+ AnimatorMode::parseXMLTraceFile (QString traceFileName)
+ {
+@@ -1235,6 +1276,14 @@ AnimatorMode::updateRateTimeoutSlot ()
+   if (m_playing)
+     {
+       dispatchEvents ();
++      // laqr: if drawing cannot keep up, go through the late events without drawing their packets, so the clock stays right
++      QElapsedTimer busy;
++      busy.start ();
++      while (m_clockFactor > 0 && m_state != SIMULATION_COMPLETE && busy.elapsed () < 200
++             && (m_events.nextTime (m_currentTime) - m_clockStart) / m_clockFactor * 1000 < m_clock.elapsed () - 30)
++        dispatchEvents ();
++      if (m_state == SIMULATION_COMPLETE)
++        return;
+ 
+       disconnect(m_simulationTimeSlider, &QSlider::valueChanged, this, qOverload<int>(&AnimatorMode::updateTimelineSlot));
+       m_simulationTimeSlider->setValue (m_currentTime);
+@@ -1245,6 +1294,11 @@ AnimatorMode::updateRateTimeoutSlot ()
+         {
+           AnimPropertyBroswer::getInstance ()->refresh ();
+         }
++      if (m_clockFactor > 0)
++        {
++          qreal due = (m_events.nextTime (m_currentTime) - m_clockStart) / m_clockFactor * 1000 - m_clock.elapsed ();
++          m_updateRateTimer->setInterval (qMax (0, static_cast<int> (due)));
++        }
+       m_updateRateTimer->start ();
+ 
+     }
+@@ -1253,6 +1307,7 @@ AnimatorMode::updateRateTimeoutSlot ()
+ void
+ AnimatorMode::updateUpdateRateSlot (int value)
+ {
++  m_clockFactor = 0; // laqr: moving the speed slider returns to the official stepping
+   m_currentUpdateRate = m_updateRates[value];
+   if (m_updateRateTimer)
+     {
+@@ -1329,6 +1384,7 @@ AnimatorMode::clickPlaySlot ()
+         }
+       m_state = PLAYING;
+       m_bottomStatusLabel->setText ("Playing");
++      restartClock ();
+       if (m_simulationCompleted)
+         {
+           m_simulationCompleted = false;
+diff --git a/src/animatormode.h b/src/animatormode.h
+index 74e7ba7..b78ffff 100644
+--- a/src/animatormode.h
++++ b/src/animatormode.h
+@@ -22,6 +22,8 @@
+ #ifndef AnimatorPlugin_H
+ #define AnimatorPlugin_H
+ 
++#include <QElapsedTimer>
++#include <QFile>
+ #include "common.h"
+ #include "animatorconstants.h"
+ #include "animatorscene.h"
+@@ -83,6 +85,11 @@ public:
+   bool keepAppResponsive ();
+   void showPopup (QString msg);
+   void externalPauseEvent ();
++  // laqr: start option, same steps as the open and play buttons. With a pair folder, two windows ("left" and "right") start together.
++  void openAndPlay (QString traceFileName, double clock, QString pairFolder, QString side);
++  void playWhenBothReady (QString pairFolder, int triesLeft);
++  bool startedWithFile () { return m_startedWithFile; }
++  qreal now () { return m_currentTime; }
+   void start ();
+   void openPropertyBroswer ();
+ 
+@@ -107,6 +114,11 @@ private:
+   qreal m_currentZoomFactor;
+   bool m_showWiressCircles;
+   double m_updateRates[UPDATE_RATE_SLIDER_MAX];
++  double m_clockFactor = 0; // laqr: > 0 plays this many simulated seconds per second; 0 = the official fixed step per event
++  QElapsedTimer m_clock;
++  bool m_startedWithFile = false;
++  qreal m_clockStart = 0;
++  void restartClock () { m_clock.restart (); m_clockStart = m_currentTime; }
+   double m_currentUpdateRate;
+   double m_parsedMaxSimulationTime;
+   int m_oldTimelineValue;
+diff --git a/src/animpacket.cpp b/src/animpacket.cpp
+index a13f38b..4927e69 100644
+--- a/src/animpacket.cpp
++++ b/src/animpacket.cpp
+@@ -212,6 +212,8 @@ AnimPacket::getMeta (QString metaInfo, int filter, bool & result, bool shortStri
+ QString
+ AnimPacket::getMeta (QString metaInfo, bool shortString)
+ {
++  if (!metaInfo.contains ("ns3::")) // laqr
++    return metaInfo == "null" ? QString () : metaInfo;
+   bool result = false;
+   QString metaInfoString = GET_DATA (metaInfo);
+ 
+diff --git a/src/animxmlparser.cpp b/src/animxmlparser.cpp
+index cf10500..04fa65a 100644
+--- a/src/animxmlparser.cpp
++++ b/src/animxmlparser.cpp
+@@ -220,8 +220,9 @@ Animxmlparser::doParse ()
+           parsedElement.packetrx_fbTx = ref.packetrx_fbTx;
+           parsedElement.packetrx_lbTx = ref.packetrx_lbTx;
+           parsedElement.meta_info = ref.meta_info;
+-          break;
++          // fixed as in the official repository after 3.110: no break here, or no wireless packet is ever drawn
+         }
++        [[fallthrough]];
+         case XML_WPACKET_RX:
+         case XML_PACKET_RX:
+         {
+diff --git a/src/countertablesscene.cpp b/src/countertablesscene.cpp
+index cc6c836..b964854 100644
+--- a/src/countertablesscene.cpp
++++ b/src/countertablesscene.cpp
+@@ -16,6 +16,7 @@
+  * Author: John Abraham <john.abraham.in@gmail.com>
+  */
+ 
++#include <QRegularExpression>
+ #include "countertablesscene.h"
+ #include "statisticsconstants.h"
+ #include "animnode.h"
+@@ -88,6 +89,11 @@ CounterTablesScene::reloadContent (bool force)
+ {
+   Q_UNUSED (force);
+ 
++  // laqr: a counter named "... (made / arrived)" has one line per name; they are stored on nodes 0, 1, ...
++  QStringList lineNames;
++  QRegularExpressionMatch named = QRegularExpression ("\\((.+ / .+)\\)$").match (m_currentCounterName);
++  if (named.hasMatch ())
++    lineNames = named.captured (1).split (" / ");
+   if (m_plotItem)
+     {
+       removeItem (m_plotItem);
+@@ -108,6 +114,8 @@ CounterTablesScene::reloadContent (bool force)
+       m_table->clear ();
+       QStringList headerList;
+       headerList << "Time";
++      headerList << lineNames;
++      if (lineNames.isEmpty ())
+       for (QVector <uint32_t>::const_iterator i = m_allowedNodes.begin ();
+            i != m_allowedNodes.end ();
+            ++i)
+@@ -124,6 +132,7 @@ CounterTablesScene::reloadContent (bool force)
+ 
+ 
+ 
++      qreal rowTime = -1;
+       TimeValue <AnimEvent *> * events = AnimatorMode::getInstance ()->getEvents ();
+       for (TimeValue<AnimEvent *>::TimeValue_t::const_iterator i = events->Begin ();
+           i != events->End ();
+@@ -134,11 +143,13 @@ CounterTablesScene::reloadContent (bool force)
+             {
+               AnimNodeCounterUpdateEvent * updateEvent = static_cast<AnimNodeCounterUpdateEvent *> (ev);
+ 
+-              if (!isAllowedNode (updateEvent->m_nodeId))
+-                continue;
+               if (updateEvent->m_counterId != counterId)
+                 continue;
+-              m_table->incrRowCount ();
++              if (!isAllowedNode (updateEvent->m_nodeId))
++                continue;
++              if (i->first != rowTime) // one row per time, as the header says
++                m_table->incrRowCount ();
++              rowTime = i->first;
+ 
+               if (nodeTimes.find (updateEvent->m_nodeId) == nodeTimes.end ())
+                 {
+@@ -179,6 +190,8 @@ CounterTablesScene::reloadContent (bool force)
+         }
+       m_tableItem->setMinimumWidth (sceneRect ().width ());
+       m_tableItem->setMinimumHeight (sceneRect ().height ());
++      if (AnimatorMode::getInstance ()->startedWithFile ())
++        m_tableItem->setPos (sceneRect ().left () + 5, 5);
+       m_table->adjust ();
+ 
+ 
+@@ -215,10 +228,18 @@ CounterTablesScene::reloadContent (bool force)
+                i != nodeTimes.end ();
+                ++i)
+             {
+-              m_plot->addGraph ()->setName ("Node "+ QString::number (i->first));
++              m_plot->addGraph ()->setName (lineNames.value (i->first, "Node " + QString::number (i->first)));
++              if (!lineNames.isEmpty ())
++                {
++                  static const QColor colors[] = {QColor (120, 120, 120), QColor (0, 140, 60), QColor (220, 110, 0)};
++                  pen = QPen (colors[i->first % 3], 3);
++                }
+               m_plot->graph (chartIndex)->setPen (pen);
+               m_plot->graph (chartIndex)->setScatterStyle (QCPScatterStyle(shapes.at (chartIndex % shapes.count ()), 10));
++              if (nodeTimes.size () > 20)
++                m_plot->graph (chartIndex)->setScatterStyle (QCPScatterStyle (QCPScatterStyle::ssNone));
+               m_plot->graph (chartIndex)->setData (nodeTimes[i->first], nodeCounterValues[i->first]);
++              if (lineNames.isEmpty ())
+               pen.setColor(QColor(sin(chartIndex*0.3)*100+100, sin(chartIndex*0.6+0.7)*100+100, sin(chartIndex*0.4+0.6)*100+100));
+ 
+               //NS_LOG_DEBUG ("NodeTime Count:" << nodeTimes[0].count());
+@@ -226,10 +247,22 @@ CounterTablesScene::reloadContent (bool force)
+               ++chartIndex;
+             }
+           m_plot->xAxis->setLabel("Time");
++          if (AnimatorMode::getInstance ()->startedWithFile ())
++            {
++              m_plot->xAxis->setLabel ("Simulated time (s)");
++              maxTime *= 1.02;
++            }
++          if (!lineNames.isEmpty ())
++            {
++              minCounter = 0;
++              maxCounter *= 1.05;
++            }
+           m_plot->yAxis->setLabel(m_currentCounterName);
+           m_plot->xAxis->setRange (0, maxTime);
+           m_plot->yAxis->setRange (minCounter, maxCounter);
+-          m_plot->legend->setVisible (true);
++          m_plot->legend->setVisible (chartIndex <= 20); // more names than that would cover the chart
++          if (!lineNames.isEmpty ())
++            m_plot->axisRect ()->insetLayout ()->setInsetAlignment (0, Qt::AlignLeft | Qt::AlignTop);
+           m_plot->legend->setFont(QFont ("Helvetica",9));
+ 
+ 
+@@ -239,6 +272,12 @@ CounterTablesScene::reloadContent (bool force)
+           viewRect.setWidth (viewRect.width () * 0.9);
+           m_plotItem->setMinimumWidth (viewRect.width ());
+           m_plotItem->setMinimumHeight (viewRect.height ());
++          if (!lineNames.isEmpty () || AnimatorMode::getInstance ()->startedWithFile ()) // the whole chart in view, axis included
++            {
++              m_plotItem->setPos (sceneRect ().left () + 5, 5);
++              m_plotItem->setMinimumHeight (viewRect.height () - 25);
++              StatsView::getInstance ()->ensureVisible (sceneRect ().left (), 0, 10, 10, 0, 0);
++            }
+           m_tableItem->setVisible (!m_showChart);
+           m_plotItem->setVisible (m_showChart);
+ 
+diff --git a/src/main.cpp b/src/main.cpp
+index b59f18d..84bb23c 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -16,6 +16,9 @@
+  * Author: John Abraham <john.abraham.in@gmail.com>
+  */
+ 
++#include <QScreen>
++#include <QTimer>
++#include "animatormode.h"
+ #include "netanim.h"
+ 
+ int main (int argc, char *argv[])
+@@ -40,6 +43,24 @@ int main (int argc, char *argv[])
+   app.setApplicationName ("NetAnim");
+   app.setWindowIcon (QIcon (":/resources/netanim-logo.png"));
+   netanim::NetAnim netAnim;
++  // laqr: netanim [FILE [TITLE [left|right [SPEED [PAIR_FOLDER]]]]]: opens FILE and plays SPEED simulated seconds per second (default 1, real time).
++  // Without arguments: the official program, unchanged.
++  const QStringList args = app.arguments ();
++  if (args.size () > 1)
++    {
++      QWidget *window = netAnim.getTabWidget ();
++      if (args.size () > 2)
++        window->setWindowTitle (args[2]);
++      if (args.size () > 3)
++        {
++          QRect r = app.primaryScreen ()->availableGeometry ();
++          window->showNormal ();
++          window->setGeometry (r.x () + (args[3] == "right" ? r.width () / 2 : 0), r.y () + 30, r.width () / 2, r.height () - 30);
++        }
++      double speed = args.size () > 4 ? args[4].toDouble () : 1;
++      QString pair = args.size () > 5 ? args[5] : "", side = args.size () > 3 ? args[3] : "";
++      QTimer::singleShot (500, [args, speed, pair, side] { netanim::AnimatorMode::getInstance ()->openAndPlay (args[1], speed, pair, side); });
++    }
+   return app.exec ();
+ 
+ 
+diff --git a/src/packetsmode.cpp b/src/packetsmode.cpp
+index 3461ed5..5d32d34 100644
+--- a/src/packetsmode.cpp
++++ b/src/packetsmode.cpp
+@@ -16,6 +16,8 @@
+  * Author: John Abraham <john.abraham.in@gmail.com>
+  */
+ 
++#include <QSignalBlocker>
++#include <QAction>
+ #include "packetsmode.h"
+ #include "packetsview.h"
+ #include "packetsscene.h"
+@@ -226,6 +228,11 @@ PacketsMode::setFocus (bool focus)
+ {
+   //focus?qDebug (QString ("Animator Focus")):qDebug (QString ("Animator lost Focus"));
+   Q_UNUSED (focus);
++  if (focus && m_whatCombo)
++    {
++      m_whatCombo->currentIndex () == 0 ? showJourney () : showLastSeconds ();
++      return;
++    }
+   if (focus)
+     {
+       qreal lastPacketTime = AnimatorMode::getInstance ()->getLastPacketEventTime ();
+@@ -259,6 +266,115 @@ PacketsMode::setFocus (bool focus)
+ 
+ }
+ 
++void
++PacketsMode::prepareForStartFile ()
++{
++  if (m_whatCombo)
++    return;
++  m_whatCombo = new QComboBox;
++  m_whatCombo->addItem ("Journey of the last packet that arrived");
++  m_whatCombo->addItem ("Every send of the last 2 seconds");
++  m_mainToolBar->insertWidget (m_mainToolBar->actions ().first (), m_whatCombo);
++  connect(m_whatCombo, &QComboBox::activated, this, [this] { setFocus (true); });
++  const QList<QAction *> actions = m_filterToolBar->actions ();
++  for (QAction * action : actions) // Tcp, Wifi, ...: these nodes have none of them
++    if (qobject_cast<QCheckBox *> (m_filterToolBar->widgetForAction (action)))
++      action->setVisible (false);
++  m_regexFilterLabel->setText ("Only sends with this text");
++  m_regexFilterEdit->setMaximumWidth (260);
++  m_mainSplitter->setOrientation (Qt::Vertical); // the graph above, the table below, both in full width
++  m_mainSplitter->setStretchFactor (0, 3);
++  m_mainSplitter->setStretchFactor (1, 2);
++  m_packetsTable->keepRowsLow ();
++  QLabel * help = new QLabel ("Each vertical line is a node: red = source, green = relay, blue = sink. Time runs downwards. "
++                              "An arrow: this send reached that node. The journey shows only the nodes that passed the packet on, and the sink. "
++                              "Click the tab again for the newest packet.");
++  help->setWordWrap (true);
++  m_vLayout->addWidget (help);
++}
++
++void
++PacketsMode::fill (qreal from, qreal to, QVector<uint32_t> nodes, QString regex)
++{
++  const QSignalBlocker b1 (m_fromTimeEdit), b2 (m_toTimeEdit), b3 (m_allowedNodesEdit);
++  m_fromTime = from;
++  m_toTime = to;
++  m_allowedNodes = nodes;
++  m_fromTimeEdit->setText (QString::number (from, 'f', 3));
++  m_toTimeEdit->setText (QString::number (to, 'f', 3));
++  m_allowedNodesEdit->setText (nodeVectorToString (nodes));
++  m_regexFilterEdit->setText (regex);
++  PacketsScene::getInstance ()->setRegexFilter (regex);
++  submitFilterClickedSlot ();
++}
++
++void
++PacketsMode::showJourney ()
++{
++  // the last packet that has arrived by now; before the first arrival, the last data packet
++  qreal now = AnimatorMode::getInstance ()->now ();
++  TimeValue <AnimEvent*> * events = AnimatorMode::getInstance ()->getEvents ();
++  QRegularExpression data ("^data (packet \\d+ of source \\d+),.*?(?:ARRIVED at sink (\\d+))?$");
++  QString name;
++  int sink = -1;
++  for (TimeValue<AnimEvent *>::TimeValue_t::const_iterator i = events->Begin (); i != events->End () && i->first <= now; ++i)
++    {
++      if (i->second->m_type != AnimEvent::PACKET_FBTX_EVENT)
++        continue;
++      const QString & meta = static_cast<AnimPacketEvent *> (i->second)->m_metaInfo;
++      if (!meta.startsWith ("data") || (sink >= 0 && !meta.contains ("ARRIVED")))
++        continue;
++      QRegularExpressionMatch m = data.match (meta);
++      if (!m.hasMatch ())
++        continue;
++      name = m.captured (1);
++      sink = m.captured (2).isEmpty () ? -1 : m.captured (2).toInt ();
++    }
++  if (name.isEmpty ())
++    {
++      showLastSeconds ();
++      return;
++    }
++  QVector<uint32_t> nodes; // in the order of their first send, then the sink
++  qreal from = -1, to = now;
++  QString start = "data " + name + ",";
++  for (TimeValue<AnimEvent *>::TimeValue_t::const_iterator i = events->Begin (); i != events->End () && i->first <= now; ++i)
++    {
++      if (i->second->m_type != AnimEvent::PACKET_FBTX_EVENT)
++        continue;
++      AnimPacketEvent * e = static_cast<AnimPacketEvent *> (i->second);
++      if (!e->m_metaInfo.startsWith (start))
++        continue;
++      if (from < 0)
++        from = e->m_fbTx;
++      if (!nodes.contains (e->m_fromId))
++        nodes.push_back (e->m_fromId);
++      if (sink >= 0 && e->m_metaInfo.contains ("ARRIVED"))
++        {
++          if (e->m_toId == static_cast<uint32_t> (sink))
++            to = e->m_fbRx;
++          else if (to == now)
++            to = e->m_fbRx;
++        }
++      if (to < now && i->first > to)
++        break;
++    }
++  if (sink >= 0)
++    nodes.push_back (sink);
++  fill (from - 0.02, to + 0.02, nodes, "data " + name + ",");
++}
++
++void
++PacketsMode::showLastSeconds ()
++{
++  qreal now = AnimatorMode::getInstance ()->now ();
++  QVector<uint32_t> nodes;
++  uint32_t nodeCount = AnimNodeMgr::getInstance ()->getCount ();
++  for (uint32_t i = 0; i < nodeCount; ++i)
++    nodes.push_back (i);
++  fill (qMax<qreal> (0, now - 2), qMax<qreal> (now, 0.1), nodes, ".*");
++}
++
+ QWidget *
+ PacketsMode::getCentralWidget ()
+ {
+@@ -370,6 +486,8 @@ PacketsMode::showPacketTableSlot ()
+ void
+ PacketsMode::submitFilterClickedSlot ()
+ {
++  if (m_whatCombo)
++    PacketsScene::getInstance ()->fitTo (PacketsView::getInstance ()->viewport ()->size ());
+   PacketsScene::getInstance ()->redraw(m_fromTime, m_toTime, m_allowedNodes, m_showGrid);
+ }
+ 
+@@ -377,6 +495,7 @@ void
+ PacketsMode::showGraphClickedSlot ()
+ {
+   PacketsScene::getInstance ()->showGraph (m_showGraphButton->isChecked ());
++  submitFilterClickedSlot (); // laqr: show the change at once
+ }
+ 
+ 
+diff --git a/src/packetsmode.h b/src/packetsmode.h
+index deb2b5d..9958667 100644
+--- a/src/packetsmode.h
++++ b/src/packetsmode.h
+@@ -18,6 +18,7 @@
+ #ifndef PACKETSMODE_H
+ #define PACKETSMODE_H
+ 
++#include <QComboBox>
+ #include "common.h"
+ #include "mode.h"
+ #include "table.h"
+@@ -38,6 +39,7 @@ public:
+   void setAllowedNodes (QString allowedNodesString);
+   void showPopup (QString msg);
+   Table * getTable ();
++  void prepareForStartFile (); // laqr: fill the tab by itself, from the file given at the start
+ 
+ 
+ private:
+@@ -83,6 +85,10 @@ private:
+   qreal m_toTime;
+   QVector <uint32_t> m_allowedNodes;
+   bool m_showGrid;
++  QComboBox * m_whatCombo = 0;
++  void showJourney ();
++  void showLastSeconds ();
++  void fill (qreal from, qreal to, QVector<uint32_t> nodes, QString regex);
+ 
+ 
+   QVector <uint32_t> stringToNodeVector (QString nodeString);
+diff --git a/src/packetsscene.cpp b/src/packetsscene.cpp
+index 891fdd3..9de43e2 100644
+--- a/src/packetsscene.cpp
++++ b/src/packetsscene.cpp
+@@ -130,6 +130,8 @@ PacketsScene::resetLines ()
+   m_packetInfoTexts.clear ();
+   invalidate ();
+   setSceneRect (-100, -100, 1024, 1024);
++  if (!m_fit.isEmpty ())
++    setSceneRect (-60, -40, m_fit.width () - 4, m_fit.height () - 4);
+ 
+ }
+ 
+@@ -141,7 +143,14 @@ PacketsScene::setUpNodeLines ()
+   qreal height = r.bottom () - r.top ();
+   m_borderHeight = 0.01 * height;
+   m_lineLength = r.bottom () - m_borderHeight;
+-  r.setWidth (100 * m_interNodeSpacing);
++  if (m_fit.isEmpty ())
++    r.setWidth (100 * m_interNodeSpacing);
++  else
++    {
++      m_interNodeSpacing = qMax<qreal> (16, (m_fit.width () - 90) / qMax<qsizetype> (1, m_allowedNodes.count ()));
++      r.setWidth (qMax (r.width (), 80 + m_interNodeSpacing * m_allowedNodes.count ()));
++      m_lineLength = r.bottom () - 12;
++    }
+   setSceneRect (r);
+   uint32_t nodeCount = AnimNodeMgr::getInstance ()->getCount ();
+   if (!nodeCount)
+@@ -152,14 +161,34 @@ PacketsScene::setUpNodeLines ()
+       foundNodes = true;
+       QGraphicsLineItem * lineItem = addLine (m_interNodeSpacing * lineIndex, m_borderHeight, m_interNodeSpacing * lineIndex, m_lineLength);
+       m_nodeLines[m_allowedNodes[lineIndex]] = lineItem;
++      AnimNode * animNode = AnimNodeMgr::getInstance ()->getNode (m_allowedNodes[lineIndex]);
++      if (!m_fit.isEmpty () && animNode)
++        {
++          QPen pen (animNode->getColor ());
++          pen.setWidth (2);
++          lineItem->setPen (pen);
++        }
+ 
+       QGraphicsSimpleTextItem * nodeIdText = new QGraphicsSimpleTextItem (QString::number (m_allowedNodes[lineIndex]));
+       addItem (nodeIdText);
+       m_nodeIdTexts.push_back (nodeIdText);
+       nodeIdText->setPos (m_interNodeSpacing * lineIndex, -m_borderHeight);
++      if (!m_fit.isEmpty ()) // centred; in two rows if the lines are close together
++        nodeIdText->setPos (m_interNodeSpacing * lineIndex - nodeIdText->boundingRect ().width () / 2,
++                            (m_interNodeSpacing < 34 && lineIndex % 2) ? -34 : -18);
+       m_lineIndex[m_allowedNodes[lineIndex]] = lineIndex;
+     }
+   m_rulerLine->setLine (RULER_X, m_borderHeight, RULER_X, m_lineLength);
++  m_rulerLine->setVisible (m_fit.isEmpty ());
++  if (!m_fit.isEmpty ())
++    for (int i = 0; i <= 6; ++i) // seconds along the left edge
++      {
++        qreal t = m_fromTime + (m_toTime - m_fromTime) * i / 6;
++        QGraphicsSimpleTextItem * text = new QGraphicsSimpleTextItem (QString::number (t, 'f', 2) + " s");
++        addItem (text);
++        text->setPos (-58, timeToY (t) - 8);
++        m_rulerTexts.push_back (text);
++      }
+   return foundNodes;
+ 
+ }
+@@ -236,10 +265,8 @@ PacketsScene::addPacket (qreal tx, qreal rx, uint32_t fromNodeId, uint32_t toNod
+           }
+         }
+ 
+-      m_packetPathItem->setPath (m_packetPath);
+-
+       m_packetLines.push_back (graphPacket);
+-      QGraphicsSimpleTextItem * info = new QGraphicsSimpleTextItem (shortMeta);
++      QGraphicsSimpleTextItem * info = new QGraphicsSimpleTextItem (m_fit.isEmpty () ? shortMeta : QString ()); // the table has the text
+       addItem (info);
+       m_packetInfoTexts.push_back (info);
+       info->setFlag (QGraphicsItem::ItemIgnoresTransformations);
+@@ -297,6 +324,12 @@ PacketsScene::addPacket (qreal tx, qreal rx, uint32_t fromNodeId, uint32_t toNod
+ 
+ }
+ 
++void
++PacketsScene::fitTo (QSizeF view)
++{
++  m_fit = view;
++}
++
+ void
+ PacketsScene::showGraph (bool show)
+ {
+@@ -383,11 +416,15 @@ PacketsScene::addPackets ()
+           if ((count == maxPackets) && m_showGraph)
+             AnimatorMode::getInstance ()->showPopup ("Currently only the first " + QString::number (maxPackets) + " packets will be shown. Table will be fully populated");
+           addPacket (packetEvent->m_fbTx, packetEvent->m_fbRx, packetEvent->m_fromId, packetEvent->m_toId, packetEvent->m_metaInfo, count < maxPackets );
+-          AnimatorMode::getInstance ()->keepAppResponsive ();
++          if (m_fit.isEmpty ()) // laqr: otherwise the list is short, and a click in between would redraw it half-way
++            AnimatorMode::getInstance ()->keepAppResponsive ();
+           ++count;
+ 
+         }
+     }
++  m_packetPathItem->setPath (m_packetPath); // once, not after every packet
++  if (!m_fit.isEmpty ())
++    m_packetPathItem->setPen (QPen (QColor (0, 0, 200, m_packetLines.size () > 400 ? 60 : 160)));
+   table->adjust ();
+   m_infoWidget->setVisible (false);
+ 
+diff --git a/src/packetsscene.h b/src/packetsscene.h
+index 3ca3884..719a99f 100644
+--- a/src/packetsscene.h
++++ b/src/packetsscene.h
+@@ -35,6 +35,7 @@ public:
+   void setFilter (int ft);
+   void setRegexFilter (QString reg);
+   void showGraph (bool show);
++  void fitTo (QSizeF view); // laqr: use the visible area for all chosen nodes and the chosen time; an empty size = the official layout
+ 
+ private:
+   PacketsScene ();
+@@ -55,6 +56,7 @@ private:
+   std::vector <QGraphicsSimpleTextItem *> m_packetInfoTexts;
+ 
+   qreal m_interNodeSpacing;
++  QSizeF m_fit;
+   qreal m_fromTime;
+   qreal m_toTime;
+   QVector <uint32_t> m_allowedNodes;
+diff --git a/src/statsmode.cpp b/src/statsmode.cpp
+index 9f528d4..c1802bd 100644
+--- a/src/statsmode.cpp
++++ b/src/statsmode.cpp
+@@ -16,6 +16,8 @@
+  * Author: John Abraham <john.abraham.in@gmail.com>
+  */
+ 
++#include <QAction>
++#include <QStandardItemModel>
+ #include "animatorscene.h"
+ #include "animatormode.h"
+ #include "animnode.h"
+@@ -259,11 +261,20 @@ StatsMode::setFocus (bool focus)
+   //focus?qDebug (QString ("Stats Focus")):qDebug (QString ("Stats lost Focus"));
+   if (focus)
+     {
+-      AnimatorMode::getInstance ()->externalPauseEvent ();
++      if (!m_countersOnly) // laqr: two windows on one clock keep running
++        AnimatorMode::getInstance ()->externalPauseEvent ();
+       InterfaceStatsScene::getInstance ()->reloadContent ();
+       RoutingStatsScene::getInstance ()->reloadContent ();
+       FlowMonStatsScene::getInstance ()->reloadContent ();
++      QString chosen = m_counterTablesCombobox->currentText ();
+       setAvailableCounters ();
++      if (m_countersOnly)
++        {
++          int index = m_counterTablesCombobox->findText (chosen.isEmpty () ? "Packets so far" : chosen, Qt::MatchStartsWith);
++          m_counterTablesCombobox->setCurrentIndex (qMax (0, index));
++          m_statTypeComboBox->setCurrentIndex (CounterTables);
++          m_nodeToolbarScrollArea->setVisible (false);
++        }
+       if (m_statType == CounterTables)
+         {
+ 
+@@ -272,6 +283,28 @@ StatsMode::setFocus (bool focus)
+     }
+ }
+ 
++void
++StatsMode::showCounters ()
++{
++  m_countersOnly = true;
++  // these nodes have no IP addresses or IP routes, so the other three tables would always be empty
++  QStandardItemModel * model = qobject_cast<QStandardItemModel *> (m_statTypeComboBox->model ());
++  for (int i = 0; model && i < model->rowCount (); ++i)
++    if (i != CounterTables)
++      {
++        model->item (i)->setEnabled (false);
++        model->item (i)->setText (QStringList ({"IP-MAC", "Routing", "Flow-monitor"}).value (i) + " (needs IP: not in this network)");
++      }
++  m_statTypeComboBox->setCurrentIndex (CounterTables);
++  m_counterTablesCombobox->setSizeAdjustPolicy (QComboBox::AdjustToContents);
++  for (QWidget * w : {static_cast<QWidget *> (m_simTimeLabel), static_cast<QWidget *> (m_simulationTimeSlider),
++                      static_cast<QWidget *> (m_qLcdNumber), static_cast<QWidget *> (m_flowMonFileButton),
++                      static_cast<QWidget *> (m_fileOpenButton)}) // they belong to the other three tables
++    for (QAction * action : m_topToolbar->actions ())
++      if (m_topToolbar->widgetForAction (action) == w)
++        action->setVisible (false);
++}
++
+ qreal
+ StatsMode::getCurrentFontSize ()
+ {
+diff --git a/src/statsmode.h b/src/statsmode.h
+index fbf07ff..31a4894 100644
+--- a/src/statsmode.h
++++ b/src/statsmode.h
+@@ -64,6 +64,7 @@ public:
+ 
+   // Setters
+   void setFocus (bool focus);
++  void showCounters (); // laqr: open on the counters, which are the only statistics in the file given at the start
+   void systemReset ();
+   void setNodeActive (uint32_t nodeId, bool active);
+   void showPopup (QString message);
+@@ -120,6 +121,7 @@ private:
+   // State
+   uint64_t m_rtCount;
+   StatType_t m_statType;
++  bool m_countersOnly = false; // laqr
+   int m_oldTimelineValue;
+   double m_currentTime;
+   qreal m_parsedMaxSimulationTime;
+diff --git a/src/table.cpp b/src/table.cpp
+index 8d17c18..55bb9b4 100644
+--- a/src/table.cpp
++++ b/src/table.cpp
+@@ -93,6 +93,12 @@ Table::clear ()
+   //clearContents ();
+ }
+ 
++void
++Table::keepRowsLow ()
++{
++  m_table->setWordWrap (false);
++}
++
+ void
+ Table::adjust ()
+ {
+diff --git a/src/table.h b/src/table.h
+index 8511d0b..7943a83 100644
+--- a/src/table.h
++++ b/src/table.h
+@@ -33,6 +33,7 @@ public:
+   void incrRowCount ();
+   void removeAllRows ();
+   void adjust ();
++  void keepRowsLow (); // laqr
+   void clear ();
+   QString stringListToRowString (QStringList strList);
+ private:
+diff --git a/src/timevalue.h b/src/timevalue.h
+index ed714ea..bdfdbac 100644
+--- a/src/timevalue.h
++++ b/src/timevalue.h
+@@ -62,6 +62,7 @@ public:
+   std::string toString ();
+   void setLookBack (qreal lookBack);
+   bool isEnd ();
++  qreal nextTime (qreal none) { return m_getIterator == m_timeValues.end () ? none : m_getIterator->first; } // laqr
+   uint32_t getCount ();
+   void rewind ();
+ 

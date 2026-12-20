@@ -70,6 +70,20 @@ Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 7.
 
 Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 7.
 
+### LAQR-E + memory + 2 retries + notice vs QLFR, 2 sources
+
+| Site | ΔPDR (pts) | Energy ratio |
+|---|---|---|
+| Singapore, 0.1–0.4 km | **+7.2 ± 2.5** | **0.61 ± 0.02** |
+| Norway, 0.27 km | **+7.3 ± 2.8** | **0.62 ± 0.04** |
+| N. Atlantic, 1 km | **+7.1 ± 1.3** | **0.62 ± 0.01** |
+| N. Atlantic, 3–7 km | **+6.3 ± 1.8** | **0.61 ± 0.02** |
+| Hawaii, 7 km | **+7.1 ± 1.5** | **0.62 ± 0.02** |
+| Mariana Trench, 8.7 km | **+7.2 ± 2.2** | **0.63 ± 0.02** |
+| Japan, 14 km | **+6.8 ± 2.1** | **0.63 ± 0.03** |
+
+Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 7.
+
 ## 5 sources: delivery (PDR) and sensor energy relative to QLFR
 
 | Site | QLFR | QLFR + 1 retry | LAQR-E | LAQR-E + notice | LAQR-E + memory + 2 retries + notice |
@@ -135,6 +149,20 @@ Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 6.
 | Hawaii, 7 km | **+7.4 ± 0.9** | **0.62 ± 0.03** |
 | Mariana Trench, 8.7 km | **+8.5 ± 1.2** | **0.66 ± 0.03** |
 | Japan, 14 km | **+9.0 ± 1.0** | **0.64 ± 0.04** |
+
+Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 7.
+
+### LAQR-E + memory + 2 retries + notice vs QLFR, 5 sources
+
+| Site | ΔPDR (pts) | Energy ratio |
+|---|---|---|
+| Singapore, 0.1–0.4 km | **+11.8 ± 1.8** | **0.69 ± 0.02** |
+| Norway, 0.27 km | **+13.8 ± 1.6** | **0.71 ± 0.02** |
+| N. Atlantic, 1 km | **+13.5 ± 2.0** | **0.71 ± 0.02** |
+| N. Atlantic, 3–7 km | **+13.2 ± 1.2** | **0.70 ± 0.03** |
+| Hawaii, 7 km | **+12.4 ± 1.5** | **0.69 ± 0.03** |
+| Mariana Trench, 8.7 km | **+13.1 ± 2.5** | **0.70 ± 0.03** |
+| Japan, 14 km | **+14.5 ± 1.7** | **0.71 ± 0.02** |
 
 Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 7.
 
@@ -206,6 +234,20 @@ Delivery higher at 5, lower at 0 of 7 sites; sensor energy lower at 7.
 
 Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 7.
 
+### LAQR-E + memory + 2 retries + notice vs QLFR, 10 sources
+
+| Site | ΔPDR (pts) | Energy ratio |
+|---|---|---|
+| Singapore, 0.1–0.4 km | **+31.4 ± 1.4** | 1.03 ± 0.04 |
+| Norway, 0.27 km | **+33.7 ± 2.0** | **1.14 ± 0.04** |
+| N. Atlantic, 1 km | **+33.8 ± 1.2** | **1.10 ± 0.03** |
+| N. Atlantic, 3–7 km | **+33.8 ± 1.7** | **1.09 ± 0.06** |
+| Hawaii, 7 km | **+32.2 ± 2.2** | **1.07 ± 0.03** |
+| Mariana Trench, 8.7 km | **+34.1 ± 1.2** | **1.14 ± 0.05** |
+| Japan, 14 km | **+33.8 ± 1.3** | **1.14 ± 0.03** |
+
+Delivery higher at 7, lower at 0 of 7 sites; sensor energy lower at 0.
+
 ## Holm check
 
 Each comparison is one family over every complete (site, sources) cell; paired t-test on per-seed ΔPDR, Holm-adjusted, 0.05.
@@ -216,6 +258,7 @@ Each comparison is one family over every complete (site, sources) cell; paired t
 | LAQR-E + notice vs QLFR + 1 retry | 21 | 21 / 0 | 21 / 0 |
 | LAQR-E vs QLFR + 1 retry | 21 | 19 / 0 | 16 / 0 |
 | LAQR-E + memory + 2 retries + notice vs QLFR + 1 retry | 21 | 21 / 0 | 21 / 0 |
+| LAQR-E + memory + 2 retries + notice vs QLFR | 21 | 21 / 0 | 21 / 0 |
 
 ## Replay against independent per-packet fading (K = 9, same scenario and seeds)
 

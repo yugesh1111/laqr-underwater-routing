@@ -52,6 +52,7 @@ struct Opt
     int retx = 0;
     double ackWait = 0.5, retxJitter = 1.0;
     bool notice = false, noticeCensor = false;
+    bool retxSuppress = false, progressMemory = false;
     double noticeDb = 126;
     double fadingK = -1; // < 0: no fading
     double txDb = 114, threshDb = 10, fcKhz = 40, bwKhz = 20, rate = 20000, c = 1500;
@@ -105,6 +106,8 @@ struct Node
     std::unordered_map<uint64_t, uint64_t> held; // packet -> token of the pending forward
     std::set<std::pair<uint64_t, int>> heardFwd;
     std::unordered_map<uint64_t, int> retxDone;
+    std::unordered_set<uint64_t> passedOn; // packets overheard from a node shallower than this one
+    std::unordered_map<uint64_t, std::pair<double, int>> best; // packet -> shallowest depth heard sending it, and who
     // modem state
     double txUntil = -1;
     std::deque<PktP> queue;
@@ -684,6 +687,17 @@ Sim::Receive(int j, const PktP& p)
         return;
     }
     uint64_t key = p->Key();
+    // was this packet already heard from another node, shallower than this copy's sender?
+    auto [front, first] = me.best.try_emplace(key, p->depth, s);
+    bool stale = !first && front->second.second != s && front->second.first < p->depth;
+    if (p->depth < front->second.first)
+    {
+        front->second = {p->depth, s};
+    }
+    if (p->depth < me.z)
+    {
+        me.passedOn.insert(key);
+    }
     me.heardFwd.insert({key, s});
     me.held.erase(key); // overheard a copy while holding: suppress
     if (me.sink)
@@ -710,6 +724,10 @@ Sim::Receive(int j, const PktP& p)
     if (pos == p->plist.end())
     {
         return;
+    }
+    if (P.progressMemory && stale)
+    {
+        return; // the packet is already further up: this copy would only start a duplicate path
     }
     double tau = P.k * double(pos - p->plist.begin());
     uint64_t tok = ++tokens;
@@ -780,6 +798,10 @@ Sim::CheckList(int i, uint64_t key, std::vector<int> list, std::vector<int> ages
     if (m < 0 && !hasSink && P.retx > 0 && me.retxDone[key] < P.retx)
     {
         me.retxDone[key]++;
+        if (P.retxSuppress && me.passedOn.count(key))
+        {
+            return; // a shallower node was overheard sending it: no retry
+        }
         if (P.notice && me.gone.count(key))
         {
             return; // delivered: no retry
@@ -810,6 +832,8 @@ Sim::EndRound()
     {
         s.heardFwd.clear();
         s.retxDone.clear();
+        s.passedOn.clear();
+        s.best.clear();
     }
     double pdr = gen ? double(delivered.size()) / gen : 0;
     if (!P.laqr)
@@ -880,6 +904,24 @@ main(int argc, char** argv)
     o.name = proto;
     if (proto == "qlfr") { }
     else if (proto == "qlfr_r") { o.retx = 1; }
+    else if (proto == "qlfr_sr_n" || proto == "qlfr_sr_n_max" || proto == "qlfr_all_max")
+    {
+        // QLFR given our add-ons: sparse beacons, notices and 1 retry; _all: also memory and a 2nd, cancellable retry;
+        // _max: without the 0.90 delivery cap, so its list can grow to 8
+        bool all = proto == "qlfr_all_max";
+        o.retx = all ? 2 : 1;
+        o.retxSuppress = o.progressMemory = all;
+        o.notice = true;
+        o.helloEvery = o.freshRounds = 2;
+        o.pdrTh = proto == "qlfr_sr_n" ? 0.90 : 1.01;
+    }
+    else if (proto == "laqr_full" || proto == "laqr_full_long")
+    {
+        o.laqr = o.ageModel = o.notice = o.noticeCensor = o.retxSuppress = o.progressMemory = true;
+        o.retx = 2;
+        o.helloEvery = o.freshRounds = 2;
+        o.rho = proto == "laqr_full" ? 0.95 : 0.9999;
+    }
     else if (proto == "laqr_e" || proto == "laqr_e_n")
     {
         o.laqr = true;

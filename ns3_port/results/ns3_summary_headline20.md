@@ -425,3 +425,26 @@ Seeds 0-9 stored held-out runs, seeds 10-19 new (never used for tuning). 8 scena
 | 1 m/s, no fading | 20 | 0.994 | **+0.8 ± 0.4** | 0.011 | **0.97 ± 0.02** | **1.09 ± 0.03** |
 | 5 m/s, no fading | 20 | 0.970 | **+1.9 ± 0.6** | 0.000 | **0.95 ± 0.01** | **1.07 ± 0.02** |
 
+## Mean delay of delivered packets
+
+| Comparison | Delay (s), range over the 16 cases | Difference (s), range | Difference (s), mean over the cases |
+|---|---|---|---|
+| LAQR-E+N vs LAQR-E | 1.20–4.02 vs 1.17–4.97 | -1.03 to +0.06 | -0.45 |
+| LAQR-E+M2+N vs LAQR-E | 1.28–4.33 vs 1.17–4.97 | -0.79 to +0.35 | -0.33 |
+| LAQR-E+M2+N vs LAQR-E+M2 | 1.28–4.33 vs 1.25–5.78 | -1.60 to +0.20 | -0.40 |
+| LAQR-E vs QLFR | 1.17–4.97 vs 0.73–3.02 | +0.24 to +2.14 | +0.88 |
+| LAQR-E vs QLFR+R | 1.17–4.97 vs 0.74–5.06 | -0.33 to +0.70 | +0.28 |
+| LAQR-E vs QLFR-SR | 1.17–4.97 vs 1.03–4.89 | -0.01 to +0.34 | +0.15 |
+| LAQR-E+N vs QLFR | 1.20–4.02 vs 0.73–3.02 | -0.47 to +1.11 | +0.43 |
+| LAQR-E+N vs QLFR+R | 1.20–4.02 vs 0.74–5.06 | -1.04 to +0.63 | -0.17 |
+| LAQR-E+N vs QLFR-SR | 1.20–4.02 vs 1.03–4.89 | -0.95 to +0.35 | -0.30 |
+| LAQR-E+M2+N vs QLFR+R | 1.28–4.33 vs 0.74–5.06 | -0.80 to +0.92 | -0.05 |
+| LAQR-E+M2+N vs QLFR-SR | 1.28–4.33 vs 1.03–4.89 | -0.71 to +0.64 | -0.18 |
+| LAQR-E+N vs LQ-T2OR+R | 1.20–4.02 vs 1.97–11.35 | -7.41 to +0.07 | -4.20 |
+| LAQR-E+N vs LQARP+R | 1.20–4.02 vs 0.87–2.59 | -0.05 to +1.74 | +0.66 |
+| LAQR-E+N vs QLAR | 1.20–4.02 vs 2.18–6.32 | -2.30 to -0.98 | -1.68 |
+| LAQR-E+M2+N vs LQ-T2OR+R | 1.28–4.33 vs 1.97–11.35 | -7.17 to +0.36 | -4.08 |
+| LAQR-E+M2+N vs QLFR | 1.28–4.33 vs 0.73–3.02 | -0.51 to +1.35 | +0.55 |
+| LAQR-E+M2+N vs LQARP+R | 1.28–4.33 vs 0.87–2.59 | -0.09 to +1.98 | +0.78 |
+| LAQR-E+M2+N vs QLAR | 1.28–4.33 vs 2.18–6.32 | -2.33 to -0.71 | -1.56 |
+| LAQR-E+M2+N vs LAQR-E+N | 1.28–4.33 vs 1.20–4.02 | -0.04 to +0.31 | +0.12 |

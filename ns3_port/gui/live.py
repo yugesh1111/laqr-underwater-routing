@@ -30,6 +30,7 @@ import threading
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -48,6 +49,7 @@ COMMON = [
     "--cutHolds=0",
     "--retxJitter=1",
     "--dataJitter=3.5",
+    "--sharedWorld=1",  # every protocol gets the same node drift and packet times, so only the routing differs
 ]
 LAQR_E = [
     "--protocol=laqr",
@@ -66,7 +68,11 @@ PROTOCOLS = {
     # strongest held-out configuration (docs/25, docs/34): + progress memory, a second retry, retry suppression
     "laqr_pm2_n": [*LAQR_E[:-1], "--retx=2", "--retxSuppress=1", "--progressMemory=1",
                    "--notice=1", "--noticeDb=126", "--noticeCensor=1"],
+    # the fair test (docs/34 section 6): QLFR with every add-on of LAQR-E full and no 0.90 delivery cap
+    "qlfr_all_max": ["--protocol=qlfr", "--pdrTh=1.01", "--ackWait=0.5", "--helloEvery=2", "--freshRounds=2", "--retx=2",
+                     "--retxSuppress=1", "--progressMemory=1", "--notice=1", "--noticeDb=126", "--noticeCensor=1"],
 }
+SWEEP_NODES = (100, 200, 300, 400, 500)
 LIMITS = {"nodes": (10, 1000), "rounds": (1, 100), "sources": (1, 20), "speed": (0, 10), "seed": (0, 100000)}
 CHUNK = 4 * 1024 * 1024  # bytes of trace handed to the page per request
 
@@ -89,15 +95,7 @@ class Run:
             trace.touch()
             cmd = [
                 str(binary),
-                *PROTOCOLS[key],
-                *COMMON,
-                f"--nodes={params['nodes']}",
-                f"--rounds={params['rounds']}",
-                f"--sources={params['sources']}",
-                f"--speed={params['speed']}",
-                f"--fadingK={params['fadingK']}",
-                f"--mac={params['mac']}",
-                f"--seed={params['seed']}",
+                *sim_args(key, params, params["nodes"], params["seed"]),
                 f"--trace={trace}",
             ]
             if params["pacing"] == "realtime":
@@ -126,8 +124,62 @@ class Run:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
+def sim_args(key, p, nodes, seed):
+    return [*PROTOCOLS[key], *COMMON, f"--nodes={nodes}", f"--rounds={p['rounds']}", f"--sources={p['sources']}",
+            f"--speed={p['speed']}", f"--fadingK={p['fadingK']}", f"--mac={p['mac']}", f"--seed={seed}"]
+
+
+class Sweep:
+    """Every chosen protocol at 100-500 nodes, same settings and seeds, as fast as the computer allows."""
+
+    counter = 0
+
+    def __init__(self, binary, env, params, seeds):
+        Sweep.counter += 1
+        self.sid, self.params, self.env, self.binary = Sweep.counter, params, env, binary
+        self.jobs = [(n, s, k) for s in range(params["seed"], params["seed"] + seeds) for n in SWEEP_NODES
+                     for k in params["protocols"]]
+        self.rows, self.failed, self.cancelled, self.procs = [], 0, False, set()
+        self.lock, self.started, self.took = threading.Lock(), time.monotonic(), None
+        threading.Thread(target=self.work, daemon=True).start()
+
+    def work(self):
+        with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 2)) as ex:
+            list(ex.map(self.one, self.jobs))
+        self.took = time.monotonic() - self.started
+
+    def one(self, job):
+        nodes, seed, key = job
+        if self.cancelled:
+            return
+        proc = subprocess.Popen([str(self.binary), *sim_args(key, self.params, nodes, seed)], env=self.env,
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True)
+        with self.lock:
+            self.procs.add(proc)
+        f = proc.communicate()[0].split("\n")[0].split(",")
+        with self.lock:
+            self.procs.discard(proc)
+            if proc.returncode == 0 and len(f) == 11:  # ns-3's own one-line result
+                self.rows.append({"nodes": nodes, "seed": seed, "key": key, "ns3": f[0], "pdr": float(f[4]),
+                                  "delay": float(f[5]), "energy": float(f[6])})
+            elif not self.cancelled:
+                self.failed += 1
+
+    def cancel(self):
+        self.cancelled = True
+        with self.lock:
+            for p in self.procs:
+                p.terminate()
+
+    def public(self):
+        with self.lock:
+            return {"sid": self.sid, "params": self.params, "total": len(self.jobs), "rows": list(self.rows),
+                    "failed": self.failed, "cancelled": self.cancelled, "took": self.took}
+
+
 REC_KEYS = ("qlfr", "laqr_e_n", "laqr_pm2_n")
-NAMES = {"qlfr": "QLFR", "laqr_e": "LAQR-E", "laqr_e_n": "LAQR-E + notices", "laqr_pm2_n": "LAQR-E full"}
+NAMES = {"qlfr": "QLFR", "laqr_e": "LAQR-E", "laqr_e_n": "LAQR-E + notices", "laqr_pm2_n": "LAQR-E full",
+         "qlfr_all_max": "QLFR + our add-ons"}
 
 
 def recorded_runs():
@@ -180,8 +232,8 @@ def main():
     ap.add_argument("--port", type=int, default=8765, help="first port to try (the next 20 are tried if busy)")
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--start", action="store_true", help="start a run at once with the settings below")
-    ap.add_argument("--nodes", type=int, default=100)
-    ap.add_argument("--rounds", type=int, default=5)
+    ap.add_argument("--nodes", type=int, default=300)
+    ap.add_argument("--rounds", type=int, default=10)
     ap.add_argument("--sources", type=int, default=10)
     ap.add_argument("--speed", type=float, default=3)
     ap.add_argument("--fadingK", type=float, default=9, help="Rician K of per-packet fading (-1 = none; 9 = sea-measured)")
@@ -196,7 +248,7 @@ def main():
         sys.exit(f"ns-3 simulator not found: {binary}\nBuild it first: bash ns3_port/build_ns3.sh {a.ns3}")
     lib = str(Path(a.ns3) / "build" / "lib")
     env = dict(os.environ, LD_LIBRARY_PATH=lib, DYLD_LIBRARY_PATH=lib)  # Linux and macOS
-    state = {"run": None}
+    state = {"run": None, "sweep": None}
     lock = threading.Lock()
 
     def report(r):
@@ -242,6 +294,9 @@ def main():
             if u.path == "/api/state":
                 r = state["run"]
                 return self.send(200, {"recorded": recorded_runs(), "run": r.public() if r else None})
+            if u.path == "/api/sweep":
+                w = state["sweep"]
+                return self.send(200, w.public() if w else {"sid": None})
             if u.path == "/api/events":
                 r = state["run"]
                 try:
@@ -299,6 +354,19 @@ def main():
                 except ValueError as e:
                     return self.send(400, {"error": str(e)})
                 return self.send(200, start(params).public())
+            if u.path == "/api/sweep":
+                try:
+                    params = parse_params(dict(body, nodes=100))
+                    seeds = int(body.get("seeds", 1))
+                    if not 1 <= seeds <= 10:
+                        raise ValueError("seeds must be between 1 and 10")
+                except (ValueError, TypeError) as e:
+                    return self.send(400, {"error": str(e)})
+                with lock:
+                    if state["sweep"]:
+                        state["sweep"].cancel()
+                    state["sweep"] = Sweep(binary, env, params, seeds)
+                return self.send(200, state["sweep"].public())
             if u.path == "/api/stop":
                 r = state["run"]
                 if r:
@@ -320,6 +388,8 @@ def main():
     def cleanup():
         if state["run"]:
             state["run"].cleanup()
+        if state["sweep"]:
+            state["sweep"].cancel()
 
     def on_signal(*_):
         cleanup()

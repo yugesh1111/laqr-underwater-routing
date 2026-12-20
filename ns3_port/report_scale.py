@@ -12,7 +12,8 @@ from report_notice_eval import COLS, R, ci95, paired, ratio_cell
 
 VARIANTS = ["qlfr", "qlfr_r", "qlfr_h2r", "laqr_e", "laqr_e_n", "laqr_pm2_n"]
 PAIRS = [("laqr_e_n", "laqr_e"), ("laqr_e", "qlfr"), ("laqr_e", "qlfr_h2r"), ("laqr_e_n", "qlfr"),
-         ("laqr_e_n", "qlfr_r"), ("laqr_e_n", "qlfr_h2r"), ("laqr_pm2_n", "qlfr_h2r")]
+         ("laqr_e_n", "qlfr_r"), ("laqr_e_n", "qlfr_h2r"), ("laqr_pm2_n", "qlfr_h2r"),
+         ("laqr_pm2_n", "qlfr"), ("laqr_pm2_n", "qlfr_r"), ("laqr_pm2_n", "laqr_e_n")]
 NETS = [("n1000_a750", "1,000 nodes, 750 m, 11 sinks"), ("sinks1", "300 nodes, 1 sink"),
         ("sinks3", "300 nodes, 3 sinks"), ("sinks5", "300 nodes, 5 sinks (stored)"), ("sinks10", "300 nodes, 10 sinks")]
 CHANNELS = [("kmeas9_eval", "K = 9"), ("eval", "no fading")]

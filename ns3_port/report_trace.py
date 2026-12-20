@@ -26,7 +26,8 @@ SITES = [("red_1", "Singapore, 0.1–0.4 km"), ("green", "Norway, 0.27 km"), ("p
 VARIANTS = ["qlfr", "qlfr_r", "laqr_e", "laqr_e_n", "laqr_pm2_n"]
 LABEL = {"qlfr": "QLFR", "qlfr_r": "QLFR + 1 retry", "laqr_e": "LAQR-E", "laqr_e_n": "LAQR-E + notice",
          "laqr_pm2_n": "LAQR-E + memory + 2 retries + notice"}
-PAIRS = [("laqr_e_n", "qlfr"), ("laqr_e_n", "qlfr_r"), ("laqr_e", "qlfr_r"), ("laqr_pm2_n", "qlfr_r")]
+PAIRS = [("laqr_e_n", "qlfr"), ("laqr_e_n", "qlfr_r"), ("laqr_e", "qlfr_r"), ("laqr_pm2_n", "qlfr_r"),
+         ("laqr_pm2_n", "qlfr")]
 IID = {  # independent per-packet fading at K = 9, same scenario and seeds: variant -> file
     "qlfr": "ns3_eval_measured.csv", "qlfr_r": "ns3_eval_measured.csv", "laqr_e": "ns3_eval_measured.csv",
     "laqr_e_n": "ns3_eval_notice.csv", "laqr_pm2_n": "ns3_eval_notice.csv"}

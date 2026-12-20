@@ -23,7 +23,8 @@
 #   SET=notice_db: the notice at +0 and +6 dB (step 7 of the journal plan) -> ns3_eval_notice_db.csv
 #   SET=ext: seeds 10-19 for the headline comparisons (notice variants, controls, QLFR baselines) -> ns3_eval_ext.csv
 #   SET=delay: candidates wait 0.3 instead of 1 slot per better-ranked sensor they cannot hear -> ns3_eval_delay.csv
-# Usage: [SET=st|pm|y2026|notice|notice_db|ext|delay] [RESUME=1] [SEEDSETS=...] [ONLY="experiment scenario"] ./run_eval_st.sh [ns3_dir] [jobs]
+#   SET=fair: QLFR with every add-on of LAQR-E full (2 retries, memory, notices, sparse beacons) -> ns3_eval_fair.csv
+# Usage: [SET=st|pm|y2026|notice|notice_db|ext|delay|fair|fair_max|fair_paper|longlist|fair_cw] [RESUME=1] [SEEDSETS=...] [ONLY="experiment scenario"] ./run_eval_st.sh [ns3_dir] [jobs]
 set -euo pipefail
 NS3=${1:-/home/user/ns-3}
 JOBS=${2:-4}
@@ -101,11 +102,54 @@ cw)
   ;;
 delay)
   # audible-slot holding time (--holdHidden=0.3), frozen on development seeds 101-110 (results/ns3_delay_dev.csv);
-  # control and QLFR rerun on the same platform so that every pair shares its random draws -> ns3_eval_delay.csv
+  # control and QLFR rerun on the same platform so that every pair shares its starting positions -> ns3_eval_delay.csv
   OUT=$R/ns3_eval_delay.csv
   NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
   VARIANTS=("laqr_pm2_n $E --retx=2 $PM $NOTICE" "laqr_pm2_n_h3 $E --retx=2 $PM $NOTICE --holdHidden=0.3"
     "qlfr --protocol=qlfr --pdrTh=0.90")
+  ;;
+fair)
+  # QLFR given every add-on of LAQR-E full, so the comparison isolates the learned links and per-hop lists; run once on
+  # the platform of SET=delay, whose laqr_pm2_n rows are the other side of each pair -> ns3_eval_fair.csv
+  #   qlfr_pm2: 2 retries, retry suppression, progress memory; qlfr_all: also delivery notices and sparse beacons
+  OUT=$R/ns3_eval_fair.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  QB="--protocol=qlfr --pdrTh=0.90 --ackWait=0.5 --retx=2 $PM"
+  VARIANTS=("qlfr_pm2 $QB" "qlfr_all $QB $NOTICE --helloEvery=2 --freshRounds=2")
+  ;;
+fair_max)
+  # as qlfr_all in SET=fair, but without QLFR's 0.90 delivery cap: target 1.01 (the list grows to L_max = 8), the best of
+  # five targets on development seeds 101-105 (run_fair_dev.sh, results/ns3_fair_dev.csv) -> ns3_eval_fair_max.csv
+  OUT=$R/ns3_eval_fair_max.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  VARIANTS=("qlfr_all_max --protocol=qlfr --pdrTh=1.01 --ackWait=0.5 --retx=2 $PM $NOTICE --helloEvery=2 --freshRounds=2")
+  ;;
+fair_paper)
+  # the paper's main protocol, LAQR-E + notice, against QLFR with the same add-ons (1 retry, notice, sparse beacons),
+  # with its 0.90 delivery cap and without it (target 1.01, as in SET=fair_max) -> ns3_eval_fair_paper.csv
+  OUT=$R/ns3_eval_fair_paper.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  QN="--protocol=qlfr --ackWait=0.5 --retx=1 $NOTICE --helloEvery=2 --freshRounds=2"
+  VARIANTS=("laqr_e_n $E --retx=1 $NOTICE" "qlfr_sr_n $QN --pdrTh=0.90" "qlfr_sr_n_max $QN --pdrTh=1.01")
+  ;;
+longlist)
+  # LAQR-E full with a longer list (rho 0.9999 instead of 0.95), the only change kept from the development screens
+  # (run_longlist_dev.sh, run_linkrank_dev.sh), on seeds 300-309, never used before -> ns3_eval_longlist.csv
+  OUT=$R/ns3_eval_longlist.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  VARIANTS=("laqr_full_long $E --rho=0.9999 --retx=2 $PM $NOTICE" "laqr_pm2_n $E --retx=2 $PM $NOTICE"
+    "qlfr_all_max --protocol=qlfr --pdrTh=1.01 --ackWait=0.5 --retx=2 $PM $NOTICE --helloEvery=2 --freshRounds=2"
+    "qlfr --protocol=qlfr --pdrTh=0.90")
+  SEEDSETS=${SEEDSETS:-"kmeas9_fresh300 9 300;fresh300 -1 300"}
+  ;;
+fair_cw)
+  # the fair comparison under carrier sensing (UanMacCw): LAQR-E full, the same with longer lists, and QLFR with every
+  # add-on and no delivery cap, unchanged from SET=longlist -> ns3_eval_fair_cw.csv
+  OUT=$R/ns3_eval_fair_cw.csv
+  NOTICE="--notice=1 --noticeDb=126 --noticeCensor=1"
+  CW="--mac=cw --maxAttempts=400"
+  VARIANTS=("laqr_pm2_n $E --retx=2 $PM $NOTICE $CW" "laqr_full_long $E --rho=0.9999 --retx=2 $PM $NOTICE $CW"
+    "qlfr_all_max --protocol=qlfr --pdrTh=1.01 --ackWait=0.5 --retx=2 $PM $NOTICE --helloEvery=2 --freshRounds=2 $CW")
   ;;
 *)
   echo "unknown SET=$SET" >&2
@@ -140,7 +184,7 @@ skip_done() {
   if [ -z "$DONE" ]; then
     cat
   else
-    awk -v done="$DONE" 'BEGIN {n = split(done, a, "\n"); for (i = 1; i <= n; i++) d[a[i]] = 1}
+    DONE="$DONE" awk 'BEGIN {n = split(ENVIRON["DONE"], a, "\n"); for (i = 1; i <= n; i++) d[a[i]] = 1}
       {if (!(($1","$3","$4","$5","$7","$6","$9","$8) in d)) print}'
   fi
 }

@@ -13,7 +13,8 @@ from report_notice_eval import COLS, R, SETS, ci95, paired, ratio_cell, scenario
 
 PAIRS = [("laqr_e_n", "laqr_e"), ("laqr_pm2_n", "laqr_pm2"), ("laqr_pm2_n", "laqr_e"), ("laqr_e", "qlfr"),
          ("laqr_e", "qlfr_r"), ("laqr_e", "qlfr_h2r"), ("laqr_e_n", "qlfr"), ("laqr_e_n", "qlfr_r"),
-         ("laqr_e_n", "qlfr_h2r"), ("laqr_pm2_n", "qlfr_r"), ("laqr_pm2_n", "qlfr_h2r")]
+         ("laqr_e_n", "qlfr_h2r"), ("laqr_pm2_n", "qlfr_r"), ("laqr_pm2_n", "qlfr_h2r"),
+         ("laqr_pm2_n", "qlfr"), ("laqr_pm2_n", "laqr_e_n")]
 
 
 def main():
