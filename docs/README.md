@@ -30,6 +30,8 @@
 | 09 | [Research dossier](09_research_dossier.md) | State of the art, novelty, publication and patent position |
 | 10 | [Runbook](10_runbook.md) | Set up, verify, reproduce, demo, extend |
 | 33 | [Journal plan](33_journal_plan.md) | The 20 steps toward a journal article and where each stands |
+| 34 | [LAQR-E full and where the delay goes](34_full_variant_and_delay.md) | QLFR with the same add-ons delivers as much as LAQR-E full |
+| 35 | [**LAQR-E v3**](35_v3_strict_light_shortlists.md) | Strict retry limit, less delay, light traffic repaired; learned links pay off with short lists only |
 
 ## Folder map
 

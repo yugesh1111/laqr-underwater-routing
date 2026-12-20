@@ -73,6 +73,25 @@ HL="${C/--nodes=100 --sources=5 --seed=11/--nodes=100 --sources=10 --seed=0} --f
 $BIN $HL"0" --rounds=50 >/dev/null 2>&1; $BIN $HL"1" --rounds=50 --strictRetx=1 >/dev/null 2>&1
 ok "strictRetx=1: a node sends a packet at most 1 + retx = 3 times (most: $(most "$W/r1"))" '[ "$(most "$W/r1")" = 3 ]'
 ok "strictRetx=0 (default, all results so far): more are possible across a round end (most: $(most "$W/r0"))" '[ "$(most "$W/r0")" -gt 3 ]'
+# LAQR-E v2 (docs/35): repeated deliveries in notices, last-hop retry, ordering by expected time, learned retry deadline, answers
+V0="${C/--nodes=100 --sources=5 --seed=11/--nodes=100 --sources=10 --seed=0} --fadingK=9 --dataJitter=3.5 --sharedWorld=1 --strictRetx=1 $FU --rho=0.9999"
+v() { $BIN $V0 "$@" 2>&1; }
+v --trace="$W/v0" >"$W/o0" & v --noticeLast=3 >"$W/o1" & v --sinkRetry=1 >"$W/o2" & v --rankTime=250 --trace="$W/v3" >"$W/o3" &
+v --earlyRetry=0.6 >"$W/o4" & v --answer=2 >"$W/o5" & v --retx=3 --noticeLast=3 --sinkRetry=1 --rankTime=250 --trace="$W/v6" >"$W/o6" &
+v --voidLast=0 --noticeLast=0 --sinkRetry=0 --rankTime=0 --rankInv=0 --earlyRetry=0 --answer=0 --shadowRounds=1 >"$W/o7" & wait
+g() { val "$(cat "$W/o$1")" "$2"; }
+ok "v2 options are off by default and their default values change nothing" 'cmp -s "$W/o0" "$W/o7" && [ "$(g 0 sinkRetries)$(g 0 earlyRetries)$(g 0 answersGone)" = 000 ]'
+ok "notices that repeat deliveries cut retries of delivered packets ($(g 1 retryDead) < $(g 0 retryDead))" '[ "$(g 1 retryDead)" -lt "$(g 0 retryDead)" ]'
+ok "sinkRetry=1 retries last hops without a notice (sinkRetries=$(g 2 sinkRetries))" '[ "$(g 2 sinkRetries)" -gt 0 ]'
+ok "rankTime changes the order of candidates" '! cmp -s <(grep "^L," "$W/v0" | head -400) <(grep "^L," "$W/v3" | head -400)'
+ok "earlyRetry decides before the last slot (earlyRetries=$(g 4 earlyRetries)); answers are sent ($(g 5 answersGone) + $(g 5 answersAhead))" '[ "$(g 4 earlyRetries)" -gt 0 ] && [ "$(g 5 answersGone)" -gt 0 ] && [ "$(g 5 answersAhead)" -gt 0 ]'
+# one short run is too noisy for a count of drops: add up four runs of 50 rounds
+V3="${V0/--rounds=10/--rounds=50} --retx=3 --rho=1.01 --noticeLast=3 --sinkRetry=1 --rankTime=250"
+for q in 1 2 3 4; do for f in 0 1; do $BIN ${V3/--seed=0/--seed=$q} --voidLast=$f >"$W/d$f$q" 2>&1 & done; done; wait
+sum() { local t=0 q; for q in 1 2 3 4; do t=$((t + $(val "$(cat "$W/d$1$q")" "$2"))); done; echo $t; }
+ok "voidLast=1 puts dead ends last (deadEndLast=$(sum 1 deadEndLast)) and cuts dead-end drops ($(sum 1 voidDrops) < $(sum 0 voidDrops), four runs)" '[ "$(sum 0 deadEndLast)" = 0 ] && [ "$(sum 1 deadEndLast)" -gt 0 ] && [ "$(sum 1 voidDrops)" -lt "$(sum 0 voidDrops)" ]'
+ok "v2: a node sends a packet at most 1 + 3 times (most: $(most "$W/v6"))" '[ "$(most "$W/v6")" = 4 ]'
+ok "the ordering rule is the best of all orders (brute force)" 'python3 "$(dirname "$0")/../scripts/check_order_rule.py" >/dev/null'
 rm -r "${W:?}"
 echo "passed $pass, failed $fail"
 [ $fail -eq 0 ]

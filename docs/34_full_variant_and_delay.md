@@ -2,6 +2,8 @@
 
 **LAQR-E full** = LAQR-E + delivery notices + progress memory + a second retry with retry suppression (`laqr_pm2_n` in the scripts). It was the strongest configuration in [doc 25](25_space_time_anypath.md); with longer lists (section 8) it delivers 1.6 points more. Its settings were fixed there on development seeds. Nothing was tuned for this document.
 
+> **Newer:** [doc 35](35_v3_strict_light_shortlists.md) replaces this version with LAQR-E v3 (1.1 points more delivery and 0.21 s less delay than "longer lists" on unused seeds) and repeats the main tests with the strict retry limit of section 10.
+
 **Setting:** 10 sources, 5 buoys, a 500 m cube, sea-measured fading K = 9, 3 m/s random walk, ALOHA, 50 rounds of 20 s. Runs are on macOS, with the ns-3.44 build of 16 Dec 2026.
 
 ## 1. Held-out result: seeds 0–9, 100–500 nodes
@@ -142,7 +144,7 @@ A node's retry count for a packet was reset when a round ended. A packet that wa
 
 - For LAQR-E full no size changes significantly. It still beats published QLFR in 50 of 50 pairs, by 31 to 41 points.
 - The default stays 0, so that every number in this repository can be reproduced. Text that says "at most 2 retries" means 2 per round; the paper must say so, or its runs must be repeated with `--strictRetx=1`.
-- This was measured in the demo setting only, not in the 16 cases, on the second MAC or on the sea recordings.
+- This section covers the demo setting only. The 16 cases were repeated on 20 Dec 2026 with the same conclusions ([doc 35](35_v3_strict_light_shortlists.md), section 8). The second MAC and the sea recordings were not.
 
 ## 11. The nodes move, and what speed does (19 Dec 2026)
 

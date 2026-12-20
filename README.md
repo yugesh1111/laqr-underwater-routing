@@ -80,6 +80,21 @@ Delivery without fading:
 | QLFR | 0.62–0.95 |
 | QLAR | 0.36–0.82 |
 
+## Latest version: LAQR-E v3 (20 Dec 2026; [doc 35](docs/35_v3_strict_light_shortlists.md), [full tables](ns3_port/results/ns3_summary_v2design.md))
+
+v3 = LAQR-E with delivery notices, progress memory, at most 3 retries per node and packet, full candidate lists and candidates ordered by expected time. Frozen on development seeds, then run once on unused seeds 320–329: 16 cases (K = 9 and no fading), Holm-corrected.
+
+| v3 against | Delivery higher / lower | Mean change in delivery | Mean change in delay | Energy, mean |
+|---|---|---|---|---|
+| QLFR (base paper) | **16 / 0** | +18.8 points | +0.11 s | 0.78× |
+| Our previous version | **7 / 0** | +1.1 points | −0.21 s | 1.00× |
+| **QLFR with the same add-ons** | **0 / 0** | +0.3 points | −0.15 s | 1.01× |
+| LQ-T2OR + 1 retry, 1–2 sources (4 cases) | **2 / 0** | +1.0 points | −1.42 s | 0.25× |
+
+- **With full lists of 8, the gain over QLFR comes from the add-ons, not from the learned links.** QLFR given the same add-ons delivers as much.
+- **With short lists (2 to 4 candidates) the learned links do raise delivery:** +3.5 to +22.5 points over the same protocol with beacon estimates, in 7 of 7 cases. Over QLFR with the same add-ons and list length v3 gains +3.4 to +22.1 points there.
+- The paper draft and the review slides still describe the earlier versions.
+
 ## Duplicate forwarding: measured, and two filters as components ([doc 25](docs/25_space_time_anypath.md))
 
 **The finding.** Every packet of a 5–6-hop path is forwarded by about 33 distinct nodes, in QLFR, QLFR-SR and LAQR-E alike.
