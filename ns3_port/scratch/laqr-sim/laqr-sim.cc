@@ -543,6 +543,28 @@ struct Params
     // walk at mcmVz m/s.
     uint32_t mcm{0};
     double mcmVz{0.1};
+    // Node types (--deploy=1, off by default; docs/36). Sinks are moored buoys and do not move. Sources are anchored to the sea
+    // floor and do not move. Every other sensor hangs on a cable above its own anchor: the meandering current (peak speed
+    // --current) tilts the cable by moorTilt * (local speed / peak speed)^2, so the sensor swings around its place and dips. A
+    // share floatShare of them has no cable and drifts with the current at a constant depth. nMobile sensors are vehicles with
+    // their own propulsion: they run at mobileSpeed towards random points of the volume; with mobileSrc = 1 they are the first
+    // sources instead of relays. Positions change every moveStep seconds, not once per round.
+    uint32_t deploy{0}, nMobile{0}, mobileSrc{1};
+    // LAQR-E, Q-learning of the remaining time (--qTime, off by default; docs/36). The value V_i is minus the time in seconds
+    // a packet at node i still needs to reach a buoy, and the action value of candidate j is
+    //     Q_i(j) <- (1 - alpha) Q_i(j) + alpha (-(qHop + k / p_ij) + V_j),
+    // with the learned link quality p_ij. Lists are ordered by Q. 1: V_i = max_j Q_i(j). 2: V_i is the expected time over the
+    // whole list, retries included. V starts at -depth / 250, a node without a candidate has V = -qDead, and buoys have V = 0.
+    // Forwarding only goes upwards, so the values are free of cycles and need no discount. V travels in QLFR's own V field.
+    // qGamma < 1 discounts only what was learned on top of the depth: V_j is replaced by F_j + qGamma (V_j - F_j) with
+    // F_j = -depth_j / 250. qGamma = 0 is the fixed rule --rankTime=250 (plus a constant).
+    // qLink = 1: p_ij in the Q-values comes from beacons; the links learned from data only choose which candidates enter the
+    // list when there are more than --listMax of them. 0: the learned links do both.
+    // qNow = 1: the list is ordered with the newest link estimates and values at the moment of sending, and the learning rate
+    // smooths V_i instead of every Q_i(j) (the link estimates are averages already).
+    uint32_t qTime{0}, qLink{0}, qNow{0};
+    double qHop{0.1}, qDead{30}, qAlpha{0.5}, qGamma{1};
+    double current{0.3}, moorTilt{15}, floatShare{0}, mobileSpeed{2}, moveStep{5};
     // Routing hole (off by default): no sensor is placed in, or can move into, a sphere of radius
     // holeR (m) at the centre of the volume.
     double holeR{0};
@@ -825,6 +847,22 @@ class LaqrSim
 
     void StartRound();
     void Move();
+    void InitDeploy();
+    void MoveDeploy(double dt);
+    void UpdateQTime();
+    double QTimeTarget(uint32_t i, uint32_t j);
+    enum Kind : uint8_t
+    {
+        FIXED,
+        MOORED,
+        FLOATING,
+        MOBILE
+    };
+    std::vector<Kind> kind;                         // --deploy: type of each node
+    std::vector<Vector> rest;                       // --deploy: moored: place with a vertical cable; mobile: next waypoint
+    std::mt19937 deployRng{P.seed * 48271u + 37u}; // --deploy: own stream, the same for every protocol
+    std::vector<Vector> traced;                     // --deploy: position last written to the trace
+    double maxSwing{0};
     void SendHello(uint32_t i);
     void UpdateQ();
     bool DeadEnd(uint32_t i) const; // --voidLast
@@ -1046,6 +1084,14 @@ LaqrSim::Build()
             v = Vector(ux(rng), ux(rng), i < P.nSources ? P.area : ux(rng));
         }
         S[i].mob->SetPosition(v);
+    }
+    if (P.deploy)
+    {
+        InitDeploy();
+    }
+    for (uint32_t i = 0; P.qTime > 0 && i < P.nSensors; ++i)
+    {
+        S[i].V = -Depth(i) / 250.0; // same start as --rankTime=250
     }
 
     UanTxMode mode = UanTxModeFactory::CreateMode(UanTxMode::PSK,
@@ -1271,6 +1317,13 @@ LaqrSim::Build()
 void
 LaqrSim::Run()
 {
+    if (P.deploy)
+    {
+        for (double t = P.moveStep; t < P.rounds * P.roundS; t += P.moveStep)
+        {
+            Simulator::Schedule(Seconds(t), &LaqrSim::MoveDeploy, this, P.moveStep);
+        }
+    }
     for (uint32_t r = 0; r < P.rounds; ++r)
     {
         Simulator::Schedule(Seconds(r * P.roundS), &LaqrSim::StartRound, this);
@@ -1288,7 +1341,7 @@ void
 LaqrSim::StartRound()
 {
     round = static_cast<uint32_t>(std::lround(Simulator::Now().GetSeconds() / P.roundS));
-    if (round > 0)
+    if (round > 0 && !P.deploy)
     {
         Move();
     }
@@ -1351,6 +1404,113 @@ LaqrSim::StartRound()
             Simulator::Schedule(Seconds(U() * (P.helloWindow - 0.2)), &LaqrSim::SendHello, this, i);
         }
     }
+}
+
+void
+LaqrSim::InitDeploy()
+{
+    std::uniform_real_distribution<double> ux(0, P.area), u01(0, 1);
+    uint32_t first = P.mobileSrc ? 0 : P.nSources;
+    NS_ABORT_MSG_IF(P.mobileSrc ? P.nMobile > P.nSources : P.nSources + P.nMobile > P.nSensors, "--nMobile is too large");
+    NS_ABORT_MSG_IF(P.moveStep <= 0, "--moveStep must be positive");
+    kind.assign(S.size(), FIXED);
+    rest.resize(S.size());
+    for (uint32_t i = 0; i < P.nSensors; ++i)
+    {
+        rest[i] = S[i].mob->GetPosition();
+        if (i >= first && i < first + P.nMobile)
+        {
+            kind[i] = MOBILE;
+            double x = ux(deployRng), y = ux(deployRng), z = ux(deployRng);
+            S[i].mob->SetPosition(Vector(x, y, z));
+            x = ux(deployRng);
+            y = ux(deployRng);
+            z = ux(deployRng);
+            rest[i] = Vector(x, y, z);
+        }
+        else if (i >= P.nSources)
+        {
+            kind[i] = u01(deployRng) < P.floatShare ? FLOATING : MOORED;
+        }
+    }
+    MoveDeploy(0);
+    for (uint32_t i = 0; i < S.size(); ++i)
+    {
+        traced.push_back(S[i].mob->GetPosition());
+    }
+}
+
+void
+LaqrSim::MoveDeploy(double dt)
+{
+    const double L = P.area / 7.5, peak = std::max(P.current, 1e-9), sc = peak / L; // as in Move(): one meander over the area
+    const double now = Now();
+    auto inside = [this](double v) { return std::clamp(v, 0.0, P.area); };
+    for (uint32_t i = 0; i < P.nSensors; ++i)
+    {
+        if (kind[i] == FIXED)
+        {
+            continue;
+        }
+        const Vector p = S[i].mob->GetPosition();
+        Vector q = p;
+        if (kind[i] == MOORED)
+        {
+            double u, v;
+            McmVel(rest[i].x / L, rest[i].y / L - 3.75, now * sc, u, v); // in units of the peak speed
+            double a = std::hypot(u, v), h = P.area - rest[i].z;
+            double tilt = P.current > 0 ? P.moorTilt * M_PI / 180.0 * std::min(1.0, a * a) : 0.0;
+            double swing = a > 1e-12 ? h * std::sin(tilt) / a : 0.0;
+            q = Vector(inside(rest[i].x + swing * u), inside(rest[i].y + swing * v), inside(rest[i].z + h * (1 - std::cos(tilt))));
+            maxSwing = std::max(maxSwing, swing * a);
+        }
+        else if (kind[i] == FLOATING && P.current > 0)
+        {
+            int n = std::max(1, static_cast<int>(std::lround(dt)));
+            double X = p.x / L, Y = p.y / L - 3.75, hs = dt / n * sc;
+            for (int s = 0; s < n && dt > 0; ++s)
+            {
+                double u1, v1, u2, v2, t = (now - dt) * sc + s * hs;
+                McmVel(X, Y, t, u1, v1);
+                McmVel(X + 0.5 * hs * u1, Y + 0.5 * hs * v1, t + 0.5 * hs, u2, v2);
+                X += hs * u2;
+                Y += hs * v2;
+            }
+            // a node that leaves downstream is replaced by one that enters upstream; its depth is held by the pressure sensor
+            q = Vector(std::fmod(std::fmod(X * L, P.area) + P.area, P.area), inside((Y + 3.75) * L), p.z);
+        }
+        else if (kind[i] == MOBILE)
+        {
+            std::uniform_real_distribution<double> ux(0, P.area);
+            double left = P.mobileSpeed * dt;
+            while (left > 0)
+            {
+                Vector d(rest[i].x - q.x, rest[i].y - q.y, rest[i].z - q.z);
+                double len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+                if (len > left)
+                {
+                    q = Vector(q.x + d.x * left / len, q.y + d.y * left / len, q.z + d.z * left / len);
+                    break;
+                }
+                q = rest[i];
+                left -= len;
+                double x = ux(deployRng), y = ux(deployRng), z = ux(deployRng);
+                rest[i] = Vector(x, y, z);
+            }
+        }
+        if (dt > 0)
+        {
+            S[i].vel = Vector((q.x - p.x) / dt, (q.y - p.y) / dt, (q.z - p.z) / dt);
+        }
+        S[i].mob->SetPosition(q);
+        if (tr.is_open() && dt > 0 && CalculateDistance(q, traced[i]) > 0.5) // the trace needs no finer steps
+        {
+            traced[i] = q;
+            tr << "P," << now << "," << i << "," << q.x << "," << q.y << "," << q.z << "\n";
+        }
+    }
+    snrCache.clear(); // positions changed
+    pCache.clear();
 }
 
 void
@@ -1586,6 +1746,11 @@ LaqrSim::Overhearing(const Nbr& n) const
 void
 LaqrSim::UpdateQ()
 {
+    if (P.qTime > 0)
+    {
+        UpdateQTime();
+        return;
+    }
     bool laqr = P.protocol == "laqr";
     std::vector<double> newV(S.size());
     for (uint32_t i = 0; i < S.size(); ++i)
@@ -1629,6 +1794,77 @@ LaqrSim::UpdateQ()
     {
         S[i].V = newV[i];
     }
+}
+
+void
+LaqrSim::UpdateQTime()
+{
+    std::vector<double> newV(S.size(), 0.0); // every node uses only what it heard from its neighbours
+    for (uint32_t i = 0; i < S.size(); ++i)
+    {
+        if (S[i].sink)
+        {
+            continue;
+        }
+        const double di = Depth(i);
+        std::vector<std::pair<double, uint32_t>> c;
+        for (auto& [j, n] : S[i].nbr)
+        {
+            if (!Fresh(i, n) || n.depth >= di)
+            {
+                S[i].Q.erase(j); // not a candidate now: start from its advertised value when it returns
+                continue;
+            }
+            double target = QTimeTarget(i, j);
+            auto it = S[i].Q.find(j);
+            double q = it == S[i].Q.end() || P.qNow ? target : (1 - P.qAlpha) * it->second + P.qAlpha * target;
+            S[i].Q[j] = q;
+            c.emplace_back(q, j);
+        }
+        if (c.empty())
+        {
+            newV[i] = -P.qDead;
+            continue;
+        }
+        std::sort(c.begin(), c.end(), [](auto& a, auto& b) { return a.first > b.first; });
+        if (P.qTime == 1)
+        {
+            newV[i] = c[0].first;
+        }
+        else
+        {
+            // expected time of one hop with holding times and retries: rank r forwards after r * k if every better rank missed
+            double w = 1, t = 0;
+            size_t m = std::min<size_t>(c.size(), P.listLenMax);
+            for (size_t r = 0; r < m; ++r)
+            {
+                uint32_t j = c[r].second;
+                double pe = std::clamp(Peff(i, j), 0.02, 1.0);
+                t += w * pe * (P.qHop + r * P.k - S[i].nbr[j].V);
+                w *= 1 - pe;
+            }
+            t += w * (P.k * (m - 1) + P.ackWait + 0.5 * P.retxJitter);
+            newV[i] = -t / (1 - w);
+        }
+        newV[i] = std::max(newV[i], -P.qDead);
+        if (P.qNow)
+        {
+            newV[i] = (1 - P.qAlpha) * S[i].V + P.qAlpha * newV[i];
+        }
+    }
+    for (uint32_t i = 0; i < S.size(); ++i)
+    {
+        S[i].V = newV[i];
+    }
+}
+
+double
+LaqrSim::QTimeTarget(uint32_t i, uint32_t j)
+{
+    const Nbr& n = S[i].nbr[j];
+    double pe = P.qLink ? std::clamp(n.p, 0.0, 1.0) : Peff(i, j), prior = -n.depth / 250.0;
+    double v = S[j].sink ? 0.0 : (P.qGamma == 1 ? double(n.V) : prior + P.qGamma * (n.V - prior));
+    return -(P.qHop + P.k / std::max(0.02, pe)) + v;
 }
 
 bool
@@ -1686,6 +1922,10 @@ LaqrSim::PriorityList(uint32_t i)
                 double slot = P.k / std::max(0.02, Peff(i, j));
                 score = P.rankTime > 0 ? -(n.depth / P.rankTime + slot) : score - P.rankInv * slot;
             }
+            if (P.qTime > 0 && (P.qNow || !S[i].Q.count(j)))
+            {
+                score = QTimeTarget(i, j); // qNow = 0: heard for the first time since the last update
+            }
             if (P.thompson && P.protocol == "laqr" && !S[j].sink)
             {
                 // Thompson sample of this candidate's reception: explores uncertain candidates
@@ -1710,6 +1950,16 @@ LaqrSim::PriorityList(uint32_t i)
                 deadEndLast++;
             }
         }
+    }
+    if (P.qTime > 0 && P.qLink && c.size() > P.listLenMax)
+    {
+        // more candidates than places: keep those with the smallest expected time by the links learned from data
+        auto learned = [&](const std::pair<double, uint32_t>& a) {
+            double pb = std::clamp(S[i].nbr[a.second].p, 0.0, 1.0);
+            return a.first + P.k / std::max(0.02, pb) - P.k / std::max(0.02, Peff(i, a.second));
+        };
+        std::sort(c.begin(), c.end(), [&](auto& a, auto& b) { return learned(a) > learned(b); });
+        c.resize(P.listLenMax);
     }
     std::sort(c.begin(), c.end(), [](auto& a, auto& b) { return a.first > b.first; });
     std::vector<uint32_t> out;
@@ -3788,6 +4038,27 @@ LaqrSim::Report() const
               << " whyStood=" << whyStood << " retryDead=" << retryDead << " dataDead=" << dataDead
               << " answersGone=" << answersGone << " answersAhead=" << answersAhead << " answersFailed=" << answersFailed
               << " earlyRetries=" << earlyRetries << " sinkRetries=" << sinkRetries << " deadEndLast=" << deadEndLast
+              << [this] {
+                     // --deploy: delivery and mean delay of the packets of vehicles and of anchored sources
+                     if (!P.deploy)
+                     {
+                         return std::string();
+                     }
+                     double g[2] = {0, 0}, d[2] = {0, 0}, t[2] = {0, 0};
+                     for (const auto& [k, start] : t0)
+                     {
+                         int m = kind[uint32_t(k >> 32)] == MOBILE;
+                         auto it = delivered.find(k);
+                         g[m]++;
+                         d[m] += it != delivered.end();
+                         t[m] += it != delivered.end() ? it->second : 0;
+                     }
+                     std::ostringstream o;
+                     o << " pdrAnchored=" << (g[0] ? d[0] / g[0] : NAN) << " pdrMobile=" << (g[1] ? d[1] / g[1] : NAN)
+                       << " delayAnchored=" << (d[0] ? t[0] / d[0] : NAN) << " delayMobile=" << (d[1] ? t[1] / d[1] : NAN)
+                       << " maxSwing=" << maxSwing;
+                     return o.str();
+                 }()
               << " gatedOut=" << gatedOut << " gateReleased=" << gateReleased
               << " gateCleared=" << gateCleared << " gatedOnLast=" << gatedOnLast
               << " gateOpened=" << gateOpened << " candBehind=" << candBehind
@@ -4122,6 +4393,23 @@ main(int argc, char* argv[])
     cmd.AddValue("killSink", "number of surface sinks that also fail at killRound", P.killSink);
     cmd.AddValue("mcm", "1 = meandering-current mobility (Caruso et al. 2008)", P.mcm);
     cmd.AddValue("mcmVz", "meandering current: vertical random-walk speed (m/s)", P.mcmVz);
+    cmd.AddValue("qTime", "LAQR: Q-learning of the remaining time to a buoy: 1 = best candidate, 2 = expected over the list",
+                 P.qTime);
+    cmd.AddValue("qHop", "qTime: fixed time per hop: airtime and propagation (s)", P.qHop);
+    cmd.AddValue("qDead", "qTime: remaining time of a node without a candidate (s)", P.qDead);
+    cmd.AddValue("qAlpha", "qTime: learning rate", P.qAlpha);
+    cmd.AddValue("qGamma", "qTime: discount of what was learned on top of the depth (1 = none, 0 = depth rule)", P.qGamma);
+    cmd.AddValue("qNow", "qTime: 1 = order with the newest estimates when sending; the learning rate smooths V", P.qNow);
+    cmd.AddValue("qLink", "qTime: 1 = Q-values use beacon links, links learned from data only choose the candidates", P.qLink);
+    cmd.AddValue("deploy", "1 = node types: anchored sources, moored or floating relays, vehicles (0 = every sensor moves at --speed)",
+                 P.deploy);
+    cmd.AddValue("current", "deploy: peak speed of the meandering current (m/s)", P.current);
+    cmd.AddValue("moorTilt", "deploy: angle of a mooring cable at the peak current (degrees)", P.moorTilt);
+    cmd.AddValue("floatShare", "deploy: share of relays without a cable, drifting at constant depth", P.floatShare);
+    cmd.AddValue("nMobile", "deploy: number of self-propelled vehicles", P.nMobile);
+    cmd.AddValue("mobileSpeed", "deploy: speed of the vehicles (m/s)", P.mobileSpeed);
+    cmd.AddValue("mobileSrc", "deploy: 1 = the vehicles are the first sources, 0 = they are relays", P.mobileSrc);
+    cmd.AddValue("moveStep", "deploy: positions change every moveStep seconds", P.moveStep);
     cmd.AddValue("holeR",
                  "radius of a node-free sphere at the volume centre (m; 0 = none)",
                  P.holeR);

@@ -80,20 +80,23 @@ Delivery without fading:
 | QLFR | 0.62–0.95 |
 | QLAR | 0.36–0.82 |
 
-## Latest version: LAQR-E v3 (20 Dec 2026; [doc 35](docs/35_v3_strict_light_shortlists.md), [full tables](ns3_port/results/ns3_summary_v2design.md))
+## Latest version: LAQR-E v4 (20 Dec 2026; [doc 36](docs/36_deployment_and_reframing.md), [full tables](ns3_port/results/ns3_summary_v4.md))
 
-v3 = LAQR-E with delivery notices, progress memory, at most 3 retries per node and packet, full candidate lists and candidates ordered by expected time. Frozen on development seeds, then run once on unused seeds 320–329: 16 cases (K = 9 and no fading), Holm-corrected.
+v4 = LAQR-E with delivery notices, at most 3 retries per node and packet, full candidate lists, and candidates ordered by one Q-learning rule: the learned time a packet still needs to reach a buoy. It replaces the fixed depth rule and the dead-end flag of [v3](docs/35_v3_strict_light_shortlists.md). Frozen before the final tests. Higher / lower = cases significant after Holm correction, 10 seeds per case.
 
-| v3 against | Delivery higher / lower | Mean change in delivery | Mean change in delay | Energy, mean |
-|---|---|---|---|---|
-| QLFR (base paper) | **16 / 0** | +18.8 points | +0.11 s | 0.78× |
-| Our previous version | **7 / 0** | +1.1 points | −0.21 s | 1.00× |
-| **QLFR with the same add-ons** | **0 / 0** | +0.3 points | −0.15 s | 1.01× |
-| LQ-T2OR + 1 retry, 1–2 sources (4 cases) | **2 / 0** | +1.0 points | −1.42 s | 0.25× |
+| Test | Cases | v4 against QLFR (base paper) | v4 against QLFR with the same add-ons |
+|---|---|---|---|
+| Main cases | 16 | **16 / 0**, +19.3 points | 4 / 0, +0.7 points, −0.12 s |
+| Realistic node types: fixed floor sensors, relays on cables or drifting, 3 vehicles at 1–3 m/s | 20 | **20 / 0**, +23.7 points | 0 / 1, +0.6 points, −0.12 s |
+| Carrier sensing instead of ALOHA | 16 | **16 / 0**, +17.2 points | 1 / 0, +0.5 points, −0.07 s |
+| Fading recorded at 7 sea sites | 21 | **21 / 0**, +21.1 points | 0 / 0, +0.6 points, −0.07 s |
+| 1,000 nodes; 1, 3 and 10 buoys | 8 | **8 / 0**, +21.8 points | 2 / 0, +2.0 points, −0.28 s |
+| 1 to 3 buoys (new seeds) | 7 | **7 / 0**, +29.3 points | **7 / 0, +5.0 points, −0.62 s** |
 
-- **With full lists of 8, the gain over QLFR comes from the add-ons, not from the learned links.** QLFR given the same add-ons delivers as much.
-- **With short lists (2 to 4 candidates) the learned links do raise delivery:** +3.5 to +22.5 points over the same protocol with beacon estimates, in 7 of 7 cases. Over QLFR with the same add-ons and list length v3 gains +3.4 to +22.1 points there.
-- The paper draft and the review slides still describe the earlier versions.
+- **Most of the gain over QLFR comes from the recovery part** (retries, delivery notices, sparse beacons, full lists), not from learning. QLFR given the same add-ons comes close when there are 3 or more buoys.
+- **The Q-learning pays with few buoys**, where depth alone is a poor guide: +6.3 points over the fixed depth rule with 1 to 3 buoys.
+- **Links learned from data pay with short lists** (2 to 6 candidates): +11.6 points over QLFR with the same add-ons, higher in 8 of 8 cases. With full lists they give nothing and cost about 5% energy.
+- The paper draft and the review slides still describe earlier versions.
 
 ## Duplicate forwarding: measured, and two filters as components ([doc 25](docs/25_space_time_anypath.md))
 

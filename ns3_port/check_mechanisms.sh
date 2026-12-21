@@ -92,6 +92,30 @@ sum() { local t=0 q; for q in 1 2 3 4; do t=$((t + $(val "$(cat "$W/d$1$q")" "$2
 ok "voidLast=1 puts dead ends last (deadEndLast=$(sum 1 deadEndLast)) and cuts dead-end drops ($(sum 1 voidDrops) < $(sum 0 voidDrops), four runs)" '[ "$(sum 0 deadEndLast)" = 0 ] && [ "$(sum 1 deadEndLast)" -gt 0 ] && [ "$(sum 1 voidDrops)" -lt "$(sum 0 voidDrops)" ]'
 ok "v2: a node sends a packet at most 1 + 3 times (most: $(most "$W/v6"))" '[ "$(most "$W/v6")" = 4 ]'
 ok "the ordering rule is the best of all orders (brute force)" 'python3 "$(dirname "$0")/../scripts/check_order_rule.py" >/dev/null'
+# node types (docs/36): off by default; buoys and floor sensors never move; vehicles keep their speed; cables limit the swing
+D0="${C/--rounds=10/--rounds=15} --sharedWorld=1 --protocol=qlfr"
+$BIN $D0 --trace="$W/n0" >"$W/no0" 2>&1 & $BIN $D0 --deploy=0 --current=1 --nMobile=3 --floatShare=1 --qTime=0 --trace="$W/n1" >"$W/no1" 2>&1 &
+$BIN $D0 --deploy=1 --current=0 --trace="$W/n2" >"$W/no2" 2>&1 & $BIN $D0 --deploy=1 --current=0.3 --trace="$W/n3" >"$W/no3" 2>&1 &
+$BIN $D0 --deploy=1 --nMobile=3 --mobileSpeed=2 --floatShare=1 --trace="$W/n4" >"$W/no4" 2>&1 &
+$BIN $D0 $ER --deploy=1 --nMobile=3 --mobileSpeed=2 --floatShare=1 --trace="$W/n5" >"$W/no5" 2>&1 & wait
+ok "node types are off by default and their settings then change nothing" 'cmp -s "$W/no0" "$W/no1" && cmp -s "$W/n0" "$W/n1"'
+ok "no current and no vehicles: nothing moves" '[ "$(grep -c "^P," "$W/n2")" = 0 ]'
+types() { python3 "$(dirname "$0")/../scripts/check_node_types.py" "$@"; }
+ok "moored relays swing on their cables; buoys and floor sensors stay ($(types moored "$W/n3"))" 'types moored "$W/n3" >/dev/null'
+ok "vehicles and floating relays ($(types mixed "$W/n4" 3 2 0.3))" 'types mixed "$W/n4" 3 2 0.3 >/dev/null'
+ok "every protocol sees the same movement" 'cmp -s <(grep "^[NPG]," "$W/n4") <(grep "^[NPG]," "$W/n5")'
+# what the Q-values do: nothing in v3 (the fixed depth rule replaces them), everything with qTime
+$BIN $V3 --voidLast=1 --wLq=0 >"$W/w0" 2>&1 & $BIN $V3 --voidLast=1 --wLq=5 >"$W/w1" 2>&1 &
+$BIN ${V3/--rankTime=250/} --wLq=0 >"$W/w2" 2>&1 & $BIN ${V3/--rankTime=250/} --wLq=5 >"$W/w3" 2>&1 & wait
+ok "with --rankTime the Q-values have no effect; without it they order the list" 'cmp -s "$W/w0" "$W/w1" && ! cmp -s "$W/w2" "$W/w3"'
+# LAQR-E v4 (docs/36): Q-learning of the remaining time
+NR="${V3/--rankTime=250/}"
+$BIN $V3 --voidLast=0 >"$W/u0" 2>&1 & $BIN $NR --qTime=1 --qNow=1 --qGamma=0 >"$W/u1" 2>&1 & $BIN $NR --qTime=1 --qNow=1 --qGamma=0.8 >"$W/u2" 2>&1 &
+$BIN $NR --qGamma=0.8 --qLink=1 --qNow=1 --qAlpha=0.1 >"$W/u3" 2>&1 & $BIN $NR >"$W/u4" 2>&1 & wait
+ok "discount 0 gives exactly the fixed depth rule of v3; 0.8 does not" 'cmp -s "$W/u0" "$W/u1" && ! cmp -s "$W/u0" "$W/u2"'
+ok "the settings of the Q-learning do nothing while it is off" 'cmp -s "$W/u3" "$W/u4"'
+for q in 1 2 3 4; do for f in 0 0.8; do $BIN ${NR/--seed=0/--seed=$q} --qTime=1 --qNow=1 --qLink=1 --qGamma=$f >"$W/dg$f$q" 2>&1 & done; done; wait
+ok "learned values steer around dead ends: fewer dead-end drops ($(sum g0.8 voidDrops) < $(sum g0 voidDrops), four runs)" '[ "$(sum g0.8 voidDrops)" -lt "$(sum g0 voidDrops)" ]'
 rm -r "${W:?}"
 echo "passed $pass, failed $fail"
 [ $fail -eq 0 ]

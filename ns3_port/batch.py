@@ -75,6 +75,49 @@ VARIANTS.update({  # v3 without one part (step 2)
     "v3_no_jitter": _V3 + " --retxJitter=0",
 })
 
+# The fixed depth rule of v3 (--rankTime) does not use the Q-values at all. These put the Q-learning back (docs/36): "qorder" ranks
+# by QLFR's Q-value, "qt1" and "qt2" learn the remaining time to a buoy, which replaces the depth rule and the dead-end flag.
+_NO_RULE = without((" --rankTime=250", ""), (" --voidLast=1", ""))
+VARIANTS.update({"qorder": _NO_RULE, "qt1": _NO_RULE + " --qTime=1", "qt2": _NO_RULE + " --qTime=2",
+                 "qt2_no_learning": _NO_RULE.replace("--ackMode=3 --ageModel=1", "--ackMode=0 --ageModel=0") + " --qTime=2",
+                 # no learning of any kind: shallowest candidate first (1 m of depth outweighs any link estimate)
+                 "depth_only": without(("--ackMode=3 --ageModel=1", "--ackMode=0 --ageModel=0"), ("--rankTime=250", "--rankTime=0.01"))})
+
+# LAQR-E v4 (docs/36): Q-learning of the remaining time with QLFR's own learning rate (0.5) and discount (0.8). It replaces v3's
+# depth rule and dead-end flag. Links learned from data choose the candidates when there are more than the list holds. Chosen on
+# development seeds 101-110, frozen on 20 Dec 2026 before any run on seeds 340-359.
+_V4 = _NO_RULE + " --qTime=1 --qNow=1 --qGamma=0.8 --qLink=1"
+VARIANTS["laqr_v4"] = _V4
+
+
+def without4(*changes):
+    """v4 with some options changed; every change must hit."""
+    v = _V4
+    for a, b in changes:
+        assert a in v, a
+        v = v.replace(a, b)
+    return v
+
+
+VARIANTS.update({  # v4 without one part
+    "v4_no_notice": without4((NOTICE, ""), (" --noticeLast=3 --sinkRetry=1", "")),
+    "v4_no_repeat_ids": without4(("--noticeLast=3", "--noticeLast=0")),
+    "v4_no_lasthop_retry": without4(("--sinkRetry=1", "--sinkRetry=0")),
+    "v4_no_retry": without4(("--retx=3", "--retx=0"), ("--sinkRetry=1", "--sinkRetry=0")),
+    "v4_two_retries": without4(("--retx=3", "--retx=2")),
+    "v4_no_jitter": _V4 + " --retxJitter=0",
+    "v4_no_suppression": without4(("--retxSuppress=1", "--retxSuppress=0")),
+    "v4_no_memory": without4(("--progressMemory=1", "--progressMemory=0")),
+    "v4_no_sparse_beacons": without4((SPARSE, "--helloEvery=1 --freshRounds=1")),
+    "v4_list_rho95": without4(("--rho=1.01", "--rho=0.95")),
+    "v4_qlfr_q": without4((" --qTime=1 --qNow=1 --qGamma=0.8 --qLink=1", "")),  # ordered by QLFR's Q-value
+    "v4_fixed_rule": without4(("--qGamma=0.8", "--qGamma=0")),  # no Q-learning: depth and beacon links
+    "v4_no_discount": without4(("--qGamma=0.8", "--qGamma=1")),
+    "v4_beacons_only": without4(("--ackMode=3 --ageModel=1", "--ackMode=0 --ageModel=0")),  # no links learned from data
+    "v4_links_in_q": without4((" --qLink=1", " --qLink=0")),  # links learned from data also inside the Q-values
+    "v4_no_age_model": without4(("--ageModel=1", "--ageModel=0")),
+})
+
 
 def case(exp, sc, nodes, src, speed, jitter, k, extra=""):
     return dict(experiment=exp, scenario=sc, nodes=nodes, sources=src, speed=speed, jitter=jitter, fadingK=k, extra=extra)
@@ -111,9 +154,85 @@ def devlight_cases():
     return [case("devlight", "desync", 300, n, 3, 3.5, k) for k in (-1, 9) for n in (1, 2)]
 
 
+SITES = ("red_1", "green", "purple_5", "blue_1", "yellow_4", "black", "pink_3")
+
+
+def cw_cases():
+    """The 16 main cases with carrier sensing (UanMacCw) instead of ALOHA."""
+    return [{**c, "experiment": "cw_" + c["experiment"], "extra": "--mac=cw --maxAttempts=400"} for c in main_cases()]
+
+
+def trace_cases():
+    """Fading replayed from recordings at 7 sea sites ({DATA} is the repository's folder of recordings)."""
+    return [case("trace_" + site, "desync", 300, s, 3, 3.5, -1, f"--fadeTrace={{DATA}}/{site}_wideband_gain.csv")
+            for s in (2, 5, 10) for site in SITES]
+
+
+def scale_cases():
+    """1,000 nodes in a 750 m cube with 11 buoys, and 300 nodes with 1, 3 or 10 buoys."""
+    return [case("scale", "desync", n, 5, 3, 3.5, k, x) for n, x in ((1000, "--area=750 --nSinks=11"), (300, "--nSinks=1"),
+                                                                     (300, "--nSinks=3"), (300, "--nSinks=10")) for k in (9, -1)]
+
+
+def real_cases(sizes=(300, 100)):
+    """Node types as in real deployments (docs/36): buoys and floor sensors fixed, relays on cables or floating, 3 vehicles."""
+    three = "--deploy=1 --current=0.3 --nMobile=3 --mobileSpeed="
+    kinds = [("fixed", "--deploy=1 --current=0"), ("moored", "--deploy=1 --current=0.3"),
+             ("moored_auv1", three + "1"), ("moored_auv2", three + "2"), ("moored_auv3", three + "3"),
+             ("moored_strong", "--deploy=1 --current=1 --moorTilt=30 --nMobile=3 --mobileSpeed=2"),
+             ("moored_auvrelay", three + "2 --mobileSrc=0"), ("floating", "--deploy=1 --current=0.3 --floatShare=1"),
+             ("floating_auv2", three + "2 --floatShare=1"), ("walk", "")]
+    return [case("real", name, n, 5, 3, 3.5, 9, x) for n in sizes for name, x in kinds]
+
+
+def real_ablation_cases():
+    return [c for c in real_cases() if c["scenario"] in ("fixed", "moored_auv2")]
+
+
+def v4_ablation_cases():
+    return ablation_cases() + real_ablation_cases()
+
+
+def payload_cases():
+    """32 bytes of sensor data in every packet, so each listed candidate costs 4 bytes of air time (header 30 + 4 per candidate)."""
+    return [case("payload", "desync", n, 10, 3, 3.5, 9, f"--payloadBytes=32 --listMax={m}") for n in (100, 300) for m in (2, 3, 4, 8)]
+
+
+def buoy_cases():
+    """Few buoys. Added after v4 stood out with 1 buoy on seeds 330-339; tested on seeds that had never been used."""
+    three = "--deploy=1 --current=0.3 --nMobile=3 --mobileSpeed=2 "
+    return ([case("buoys", "desync", 300, 5, 3, 3.5, 9, f"--nSinks={b}") for b in (1, 2, 3)]
+            + [case("buoys", "desync", 300, 5, 3, 3.5, -1, "--nSinks=1")]
+            + [case("buoys", "desync", 500, 5, 3, 3.5, 9, f"--area=600 --nSinks={b}") for b in (1, 2)]
+            + [case("buoys", "moored_auv2", 300, 5, 3, 3.5, 9, three + "--nSinks=1")])
+
+
+def devq_cases():
+    """Development cases for the choice of the ordering rule: full and short lists, sparse to dense, light and heavy traffic."""
+    return ([case("devq", "desync", n, s, 3, 3.5, k) for n, s, k in ((100, 10, 9), (100, 5, -1), (300, 2, 9), (300, 10, 9), (500, 5, 9))]
+            + [case("devq", "desync", n, 10, 3, 3.5, 9, "--listMax=3") for n in (100, 300)]
+            + [case("devq", "moored_auv2", n, 5, 3, 3.5, 9, "--deploy=1 --current=0.3 --nMobile=3 --mobileSpeed=2") for n in (100, 300)])
+
+
 UNSEEN = range(310, 320)  # v2 only
 FINAL = range(320, 330)  # v3, never used before
+HARD = range(330, 340)  # v3 under harder conditions, never used before
+REAL = range(340, 350)  # realistic node types, never used before
+V4 = range(350, 360)  # v4, never used before
 SETS = {
+    "hard_cw": (cw_cases, HARD),
+    "dev_real": (real_cases, range(101, 105)),
+    "real": (real_cases, REAL),
+    "v4_main": (main_cases, V4),
+    "v4_light": (light_cases, V4),
+    "v4_short": (shortlist_cases, V4),
+    "v4_ablation": (v4_ablation_cases, V4),
+    "v4_payload": (payload_cases, V4),
+    "v4_buoys": (buoy_cases, range(360, 370)),
+    "real_ablation": (real_ablation_cases, REAL),
+    "devq": (devq_cases, range(101, 111)),
+    "hard_trace": (trace_cases, HARD),
+    "hard_scale": (scale_cases, HARD),
     "devlight": (devlight_cases, range(101, 121)),  # 111-120 are development seeds from 20 Dec 2026 on
     "unseen": (main_cases, UNSEEN),
     "unseen_light": (light_cases, UNSEEN),
@@ -136,7 +255,8 @@ SETS = {
 OUTCOLS = ["protocol", "n", "s", "v", "pdr", "delay", "energy_used", "lifetime", "tx_per_pkt", "helloTx", "sendFails"]
 DIAG = ["delayP50", "delayP90", "delayP99", "lifeP50", "energyJain", "meanList", "fwdNodes", "retrySent", "retrySentSpurious",
         "retrySuppressed", "exhausted", "voidDrops", "gen", "dataTx", "lostFate", "noticeTx", "estMean", "trueMean", "ackFail",
-        "earlyRetries", "sinkRetries", "answersGone", "answersAhead", "retryDead", "dataDead"]
+        "earlyRetries", "sinkRetries", "answersGone", "answersAhead", "retryDead", "dataDead",
+        "pdrAnchored", "pdrMobile", "delayAnchored", "delayMobile"]
 COLS = (["variant", "experiment", "scenario", "nodes", "sources", "speed", "jitter", "fadingK", "extra", "seed"]
         + ["pdr", "delay", "energy_used", "lifetime", "tx_per_pkt", "helloTx", "sendFails"] + DIAG)
 
@@ -220,7 +340,7 @@ def main():
                 if tuple(map(str, meta)) in have:
                     continue
                 cmd = (f"{COMMON} --nodes={c['nodes']} --sources={c['sources']} --speed={c['speed']} --dataJitter={c['jitter']} "
-                       f"--fadingK={c['fadingK']} --seed={s} {args} {extra}").split()
+                       f"--fadingK={c['fadingK']} --seed={s} {args} {extra}").replace("{DATA}", str(HERE.parent / "data/uwa_channels_sample")).split()
                 todo.setdefault(tuple(cmd), []).append(meta)
     total = sum(map(len, todo.values()))
     print(f"{out.name}: {len(have)} rows kept, {total} to do ({len(todo)} simulations), {o.jobs} at a time", flush=True)

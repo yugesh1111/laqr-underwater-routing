@@ -36,12 +36,22 @@ LABEL = {
     "v3_no_age_model": "links learned, age of entries ignored", "v3_no_memory": "no progress memory", "v3_no_suppression": "no retry suppression",
     "v3_no_sparse_beacons": "beacons every round", "v3_no_retry": "no retries", "v3_two_retries": "2 retries instead of 3",
     "v3_list_rho95": "lists stop at 95% reliability", "v3_no_jitter": "no random retry delay",
+    "qorder": "ordered by Q, no dead-end flag", "qt1": "Q-learning of the remaining time (best candidate)",
+    "depth_only": "shallowest first, nothing learned",
+    "laqr_v4": "LAQR-E v4", "v4_no_notice": "no delivery notices", "v4_no_repeat_ids": "notices do not repeat earlier deliveries",
+    "v4_no_lasthop_retry": "no retry on the last hop", "v4_no_retry": "no retries", "v4_two_retries": "2 retries instead of 3",
+    "v4_no_jitter": "no random retry delay", "v4_no_suppression": "no retry suppression", "v4_no_memory": "no progress memory",
+    "v4_no_sparse_beacons": "beacons every round", "v4_list_rho95": "lists stop at 95% reliability",
+    "v4_qlfr_q": "ordered by QLFR's Q-value", "v4_fixed_rule": "no Q-learning: fixed depth rule", "v4_no_discount": "no discount",
+    "v4_beacons_only": "links from beacons only", "v4_links_in_q": "learned links also inside the Q-values",
+    "v4_no_age_model": "learned links, age of entries ignored",
+    "qt2": "Q-learning of the remaining time (whole list)", "qt2_no_learning": "the same, links from beacons only",
 }
 
 
 def load(name, want):
     p = R / name
-    if not p.exists():
+    if not p.exists() or p.stat().st_size == 0:
         return None
     d = pd.read_csv(p)
     d["extra"] = d["extra"].fillna("")
@@ -56,6 +66,8 @@ def load(name, want):
 
 
 def case_names(d):
+    if "name" in d:  # report_v3_hard.py brings its own names
+        return d["name"]
     fade = np.where(d.fadingK < 0, "no fading", "K = 9")
     load_ = d.sources.astype(str) + np.where(d.sources == 1, " source, ", " sources, ") + fade
     speed = d.speed.astype(str) + " m/s, " + fade

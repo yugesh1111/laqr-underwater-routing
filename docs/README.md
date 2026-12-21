@@ -31,7 +31,8 @@
 | 10 | [Runbook](10_runbook.md) | Set up, verify, reproduce, demo, extend |
 | 33 | [Journal plan](33_journal_plan.md) | The 20 steps toward a journal article and where each stands |
 | 34 | [LAQR-E full and where the delay goes](34_full_variant_and_delay.md) | QLFR with the same add-ons delivers as much as LAQR-E full |
-| 35 | [**LAQR-E v3**](35_v3_strict_light_shortlists.md) | Strict retry limit, less delay, light traffic repaired; learned links pay off with short lists only |
+| 35 | [LAQR-E v3](35_v3_strict_light_shortlists.md) | Strict retry limit, less delay, light traffic repaired; learned links pay off with short lists only |
+| 36 | [**LAQR-E v4, node types and the reframed claim**](36_deployment_and_reframing.md) | Which nodes move, 3 vehicles with their speed, every part tested; learning pays with few buoys and with short lists |
 
 ## Folder map
 
