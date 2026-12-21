@@ -339,6 +339,7 @@ struct Params
     // Fading channel (off by default): Rician factor K (< 0: no small-scale fading; 0: Rayleigh)
     // and log-normal shadowing sigma in dB (0: none). See UanPropModelThorpFading.
     double fadingK{-1}, shadowDb{0};
+    double rangeCut{0}; // --rangeCut: packets from farther than this (m) are not received; 0 = off
     double fadeCorrS{0}; // coherence time of the Rician fading, s (0: independent per packet)
     std::string fadeTrace{""}; // measured gain series replayed per link (overrides fadingK)
     // Data-driven beacon suppression (LAQR-E+S): > 0 makes a node skip a scheduled beacon if it has
@@ -962,6 +963,7 @@ class LaqrSim
     std::array<uint32_t, 6> qlarDist{};
     double rhoSum{0}, rhoN{0}; // mean self-tuned rho over hops
     uint32_t qlarHoleCached{0}, loopDrops{0}, retxExhausted{0}, exhaustedNoRx{0};
+    uint32_t rangeCutDrops{0}; // --rangeCut
     // packet fate (diagnostic): packets whose holder gave up (retries exhausted), and those whose
     // holder gave up, or cancelled a retry, while a gated candidate still held its declined copy
     std::set<uint64_t> fateExhausted, fateGateHeld, fateSuppHeld;
@@ -2189,6 +2191,11 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     LaqrHeader h;
     pkt->RemoveHeader(h);
     uint32_t s = h.sender;
+    if (P.rangeCut > 0 && CalculateDistance(S[s].mob->GetPosition(), S[j].mob->GetPosition()) > P.rangeCut)
+    {
+        rangeCutDrops++;
+        return true; // --rangeCut: beyond the maximal range R of the base paper (it still interferes)
+    }
     if (h.type == 3)
     {
         uint64_t gk = (uint64_t(h.src) << 32) | h.pktId;
@@ -4137,6 +4144,10 @@ LaqrSim::Report() const
                   << " labelY1=" << t2Y1 << " labelY0=" << t2Y0
                   << " meanPnovoid=" << (t2PN ? t2PSum / t2PN : 0) << std::endl;
     }
+    if (P.rangeCut > 0)
+    {
+        std::cerr << "range R=" << P.rangeCut << " receptionsBeyondR=" << rangeCutDrops << std::endl;
+    }
 }
 
 // ------------------------------------------------------------------------------------------
@@ -4192,7 +4203,7 @@ Calibrate(Params P)
         }
         Simulator::Run();
         Simulator::Destroy();
-        std::cout << "calib," << P.txPowerDb << "," << d << "," << rx / 400.0 << std::endl;
+        std::cout << "calib," << P.txPowerDb << "," << d << "," << (P.rangeCut > 0 && d > P.rangeCut ? 0.0 : rx / 400.0) << std::endl;
     }
 }
 
@@ -4429,6 +4440,7 @@ main(int argc, char* argv[])
     cmd.AddValue("gmAlpha", "Gauss-Markov mobility memory per round (0 = random walk)", P.gmAlpha);
     cmd.AddValue("resetP", "reset p_hat when a neighbour times out", P.resetP);
     cmd.AddValue("txPowerDb", "UanPhyGen TxPower (dB re uPa)", P.txPowerDb);
+    cmd.AddValue("rangeCut", "maximal range R (m): packets from farther are not received, as in the base paper; 0 = off", P.rangeCut);
     cmd.AddValue("helloWindow", "hello beacon window per round (s)", P.helloWindow);
     cmd.AddValue("freshRounds", "neighbour entry lifetime (rounds)", P.freshRounds);
     cmd.AddValue("helloEvery", "beacon period (rounds)", P.helloEvery);

@@ -80,6 +80,19 @@ Delivery without fading:
 | QLFR | 0.62–0.95 |
 | QLAR | 0.36–0.82 |
 
+## The base paper's own tests (21 Dec 2026; [doc 37](docs/37_base_paper_tests.md), [full tables](ns3_port/results/ns3_summary_paper_tests.md))
+
+The tests of Sec. VIII of the base paper, with the settings of its Table II (500 m cube, 100-500 nodes, 5 sources, 5 sinks, R = 150 m,
+Rayleigh fading, k = 0.01 / 0.05 / 0.1 s, 1 / 3 / 5 m/s), rerun in ns-3: 990 runs, 10 seeds per point, figures as in the paper
+([`results/paper_tests/`](ns3_port/results/paper_tests/)).
+
+| | LAQR-E v4 (ours) against QLFR (base paper), 45 settings |
+|---|---|
+| Delivery | higher in **45 / 45**, +19.5 to +51.6 points on average per test |
+| Throughput | +24.5 to +65.1 bit/s on average per test (ours averages up to 125.8 bit/s; 126 is the most possible) |
+| Delay | longer in 45 / 45, +0.98 to +1.86 s on average |
+| Energy / lifetime | 1.37-2.08 times the energy, 0.47-0.70 times the lifetime |
+
 ## Latest version: LAQR-E v4 (20 Dec 2026; [doc 36](docs/36_deployment_and_reframing.md), [full tables](ns3_port/results/ns3_summary_v4.md))
 
 v4 = LAQR-E with delivery notices, at most 3 retries per node and packet, full candidate lists, and candidates ordered by one Q-learning rule: the learned time a packet still needs to reach a buoy. It replaces the fixed depth rule and the dead-end flag of [v3](docs/35_v3_strict_light_shortlists.md). Frozen before the final tests. Higher / lower = cases significant after Holm correction, 10 seeds per case.

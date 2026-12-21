@@ -33,6 +33,7 @@
 | 34 | [LAQR-E full and where the delay goes](34_full_variant_and_delay.md) | QLFR with the same add-ons delivers as much as LAQR-E full |
 | 35 | [LAQR-E v3](35_v3_strict_light_shortlists.md) | Strict retry limit, less delay, light traffic repaired; learned links pay off with short lists only |
 | 36 | [**LAQR-E v4, node types and the reframed claim**](36_deployment_and_reframing.md) | Which nodes move, 3 vehicles with their speed, every part tested; learning pays with few buoys and with short lists |
+| 37 | [**The base paper's own tests**](37_base_paper_tests.md) | Its Figs. 6-15 with its settings, 990 runs: ours delivers more in 45 of 45 settings, but is slower and uses more energy |
 
 ## Folder map
 
