@@ -1,0 +1,14 @@
+{
+ "sinks": 5,
+ "sinks_moved": 0,
+ "sources": 5,
+ "sources_moved": 5,
+ "relays": 295,
+ "relays_moved": 295,
+ "source_depth_change_m": 0.0,
+ "speed_max_mps": 3.000000000069151,
+ "speed_median_mps": 3.0000000000396043,
+ "updates_per_node": 49,
+ "end_s": 980.0,
+ "trace_header": "# laqr-sim trace: protocol=qlfr nodes=300 seed=370 area=500 R=150 roundS=20 ackMode=0 rho=0.99 retx=0 sources=5 fadingK=0 notice=0 noticeDb=0"
+}

@@ -132,16 +132,19 @@ Redirect the simulator's output to a file or `/dev/null`, not into `head`: closi
 
 ## 4. NetAnim (ns-3's own animation program)
 
-Two NetAnim windows side by side, QLFR left and LAQR-E full right, on the same clock, at 100 to 500 nodes:
+Two NetAnim windows side by side, QLFR left and ours right, on the same clock:
 
 ```bash
 bash ns3_port/gui/setup_netanim.sh      # once: official NetAnim 3.110 + netanim-3.110.patch; needs Qt 6, cmake, git
-bash ns3_port/gui/run_demo_sizes.sh /path/to/ns-3   # once: the recorded runs of section 0 (the .xml files are not committed)
-bash ns3_port/run_netanim.sh 100        # nodes; then optionally: side|top, rounds to load (10), speed (1 = real time)
+bash ns3_port/run_netanim.sh paper      # the base paper's test: QLFR (P_th 0.95) vs LAQR-E v4, 300 nodes, seed 370
+bash ns3_port/gui/run_demo_sizes.sh /path/to/ns-3   # once, for the older runs below (the .xml files are not committed)
+bash ns3_port/run_netanim.sh 100        # older runs of 19 Dec: QLFR (P_th 0.90) vs LAQR-E full, 100 to 500 nodes
+# then optionally: side|top, rounds to load (10), speed (1 = real time)
 ```
 
-- **Red** = the 10 sources, **blue** = the 5 sinks, **green** = relays. Circles and arrows: one node sends, an arrow points to every node its sound reaches (ns-3's `PhyRxBegin`; it does not mean that the packet was decoded).
-- **What differs:** after the 6 s hello phase of each 20 s round, the sinks of LAQR-E send the "arrived" notice. QLFR's sinks never send then (0 of 26,787 sends at 300 nodes; 473 of 19,411 in LAQR-E full).
+- **`paper`** runs `gui/paper_demo.sh` the first time (about a minute) and keeps its files in `gui/netanim/paper/`: the same run as the demo slide (QLFR 188 of 250 packets, v4 247 of 250).
+- **Red** = the sources (5 in `paper`, 10 in the older runs), **blue** = the 5 sinks, **green** = relays. Circles and arrows: one node sends, an arrow points to every node its sound reaches (ns-3's `PhyRxBegin`; it does not mean that the packet was decoded).
+- **What differs:** after the hello phase of a 20 s round, the sinks of LAQR-E send the delivery notice. QLFR's sinks never send then (0 of 26,787 sends at 300 nodes; 473 of 19,411 in LAQR-E full).
 - **Packets tab:** opens on the journey of the last packet that arrived: one line per node that passed it on, time downwards, and the same sends as a table. The list on the left changes it to every send of the last 2 seconds.
 - **Stats tab:** packets made and arrived, sends by kind (hello, data, notice) and residual energy per node, at the end of each loaded round. IP-MAC, Routing and Flow-monitor are greyed out, because acoustic nodes have no IP addresses.
 - **`netanim_prepare.py`** joins ns-3's two records of the same run: the animation file (positions, sends, receptions) and the event log (what each send was, arrivals, depth). Every position and every send must match the log, or it stops. The side view puts the depth in place of y, because NetAnim has two axes and ns-3 writes x and y; `top` keeps ns-3's x and y.

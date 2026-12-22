@@ -628,3 +628,135 @@ Higher in 65 of 70 paired values.
 
 Higher in 67 of 70 paired values.
 
+## 9. QLFR with the paper's own P_th = 0.95
+
+QLFR shortens its candidate list when the delivery ratio is above a threshold P_th and lengthens it below. The paper sets P_th = 0.95 (Sec. IV-D); every QLFR run in sections 1-8 used 0.90, taken by mistake from our earlier reproduction. QLFR was rerun with 0.95 on the same seeds and cases (files ns3_qlfr95_*.csv, variant qlfr95). Nothing else changed.
+
+### Main cases (seeds 350-359)
+
+| Comparison | Cases | Delivery higher / lower (Holm) | Mean change in delivery (points) | Range over cases | Delay shorter / longer (Holm) | Mean change in delay (s) | Slowest 10% of packets (s) | Energy | Energy per delivered packet | First-node lifetime |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LAQR-E v4 vs QLFR (published, P_th 0.95) | 16 | **16 / 0** | +18.27 ± 0.62 | +3.6 to +38.6 | 4 / 9 | +0.16 ± 0.04 | +0.25 ± 0.08 | 0.62-1.14× (mean 0.78) | 0.58-0.69× | 0.88-1.73× |
+| QLFR + the same add-ons vs QLFR (published, P_th 0.95) | 16 | **16 / 0** | +17.61 ± 0.59 | +3.6 to +38.3 | 1 / 9 | +0.27 ± 0.06 | +0.48 ± 0.12 | 0.63-1.06× (mean 0.76) | 0.59-0.66× | 0.95-1.67× |
+| QLFR (published, P_th 0.95) vs QLFR (published) | 16 | **4 / 0** | +1.00 ± 0.18 | +0.0 to +3.8 | 0 / 1 | +0.01 ± 0.01 | +0.03 ± 0.01 | 1.00-1.12× (mean 1.02) | 1.00-1.08× | 0.87-1.00× |
+| LAQR-E v4 vs QLFR (published) | 16 | **16 / 0** | +19.27 ± 0.54 | +7.4 to +38.6 | 4 / 11 | +0.17 ± 0.04 | +0.28 ± 0.08 | 0.65-1.14× (mean 0.79) | 0.58-0.69× | 0.88-1.51× |
+
+| Case | LAQR-E v4 | QLFR + the same add-ons | QLFR (published, P_th 0.95) | QLFR (published) |
+|---|---|---|---|---|
+| 1 source, K = 9 | 99.8%, 1.49 s | 99.4%, 1.58 s | 93.0%, 1.27 s | 89.2%, 1.24 s |
+| 2 sources, K = 9 | 99.9%, 1.73 s | 99.3%, 1.78 s | 93.5%, 1.63 s | 89.8%, 1.59 s |
+| 5 sources, K = 9 | 99.6%, 2.42 s | 98.8%, 2.71 s | 82.2%, 2.46 s | 81.9%, 2.46 s |
+| 100-500 nodes, spread, K = 9 | 97.9%, 2.53 s | 97.2%, 2.73 s | 76.6%, 2.32 s | 76.4%, 2.31 s |
+| 10 sources, K = 9 | 99.2%, 3.88 s | 98.1%, 4.00 s | 61.4%, 3.04 s | 61.4%, 3.04 s |
+| 1 m/s, K = 9 | 99.7%, 2.10 s | 99.1%, 2.34 s | 82.9%, 2.48 s | 82.9%, 2.48 s |
+| 5 m/s, K = 9 | 98.9%, 2.97 s | 97.6%, 3.09 s | 82.0%, 2.49 s | 82.0%, 2.49 s |
+| 100-500 nodes, simultaneous, K = 9 | 97.5%, 2.97 s | 96.8%, 3.14 s | 69.3%, 2.54 s | 69.3%, 2.54 s |
+| 1 source, no fading | 99.8%, 0.98 s | 99.8%, 0.96 s | 96.2%, 0.73 s | 92.4%, 0.70 s |
+| 2 sources, no fading | 99.9%, 1.18 s | 99.8%, 1.23 s | 93.9%, 1.15 s | 90.1%, 1.06 s |
+| 5 sources, no fading | 99.7%, 1.86 s | 98.8%, 2.08 s | 84.0%, 2.18 s | 84.0%, 2.18 s |
+| 100-500 nodes, spread, no fading | 97.4%, 1.93 s | 96.6%, 2.07 s | 80.0%, 2.02 s | 79.9%, 2.01 s |
+| 10 sources, no fading | 99.3%, 3.71 s | 99.0%, 3.71 s | 60.8%, 2.81 s | 60.8%, 2.81 s |
+| 1 m/s, no fading | 100.0%, 1.46 s | 99.4%, 1.57 s | 84.3%, 2.10 s | 83.9%, 2.09 s |
+| 5 m/s, no fading | 99.5%, 2.47 s | 98.1%, 2.40 s | 83.2%, 2.25 s | 83.2%, 2.25 s |
+| 100-500 nodes, simultaneous, no fading | 96.9%, 2.61 s | 96.5%, 2.76 s | 69.6%, 2.33 s | 69.6%, 2.33 s |
+
+### Carrier sensing (seeds 330-339)
+
+| Comparison | Cases | Delivery higher / lower (Holm) | Mean change in delivery (points) | Range over cases | Delay shorter / longer (Holm) | Mean change in delay (s) | Slowest 10% of packets (s) | Energy | Energy per delivered packet | First-node lifetime |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LAQR-E v4 vs QLFR (published, P_th 0.95) | 16 | **16 / 0** | +16.07 ± 0.62 | +4.0 to +36.1 | 7 / 6 | -0.06 ± 0.04 | -0.20 ± 0.06 | 0.60-1.09× (mean 0.73) | 0.56-0.69× | 0.95-1.80× |
+| QLFR + the same add-ons vs QLFR (published, P_th 0.95) | 16 | **16 / 0** | +15.53 ± 0.48 | +3.4 to +35.4 | 6 / 8 | +0.01 ± 0.05 | -0.08 ± 0.09 | 0.61-1.01× (mean 0.71) | 0.56-0.65× | 1.05-1.78× |
+| QLFR (published, P_th 0.95) vs QLFR (published) | 16 | **3 / 0** | +1.10 ± 0.20 | -0.1 to +4.5 | 0 / 1 | +0.03 ± 0.01 | +0.05 ± 0.02 | 1.00-1.13× (mean 1.02) | 0.99-1.08× | 0.85-1.01× |
+| LAQR-E v4 vs QLFR (published) | 16 | **16 / 0** | +17.16 ± 0.55 | +7.4 to +36.1 | 6 / 6 | -0.04 ± 0.04 | -0.16 ± 0.06 | 0.64-1.09× (mean 0.75) | 0.57-0.69× | 0.95-1.62× |
+
+| Case | LAQR-E v4 | QLFR + the same add-ons | QLFR (published, P_th 0.95) | QLFR (published) |
+|---|---|---|---|---|
+| 1 source, K = 9 | 99.8%, 1.51 s | 99.8%, 1.59 s | 92.6%, 1.33 s | 88.8%, 1.29 s |
+| 2 sources, K = 9 | 100.0%, 1.68 s | 99.5%, 1.85 s | 94.0%, 1.80 s | 89.5%, 1.73 s |
+| 5 sources, K = 9 | 99.7%, 2.51 s | 99.1%, 2.62 s | 86.6%, 2.84 s | 86.6%, 2.84 s |
+| 100-500 nodes, spread, K = 9 | 98.0%, 2.59 s | 97.5%, 2.77 s | 79.4%, 2.66 s | 79.4%, 2.66 s |
+| 10 sources, K = 9 | 99.0%, 4.47 s | 97.7%, 4.47 s | 63.6%, 3.77 s | 63.6%, 3.77 s |
+| 1 m/s, K = 9 | 99.9%, 2.14 s | 99.4%, 2.26 s | 85.2%, 2.68 s | 85.1%, 2.68 s |
+| 5 m/s, K = 9 | 99.6%, 2.97 s | 98.4%, 3.04 s | 84.2%, 2.82 s | 84.4%, 2.82 s |
+| 100-500 nodes, simultaneous, K = 9 | 98.0%, 3.11 s | 97.4%, 3.24 s | 73.2%, 2.93 s | 73.2%, 2.93 s |
+| 1 source, no fading | 99.8%, 0.99 s | 99.2%, 0.99 s | 95.8%, 0.75 s | 92.4%, 0.70 s |
+| 2 sources, no fading | 100.0%, 1.18 s | 99.7%, 1.26 s | 94.5%, 1.30 s | 90.2%, 1.13 s |
+| 5 sources, no fading | 99.9%, 2.00 s | 99.6%, 2.12 s | 86.2%, 2.65 s | 85.9%, 2.63 s |
+| 100-500 nodes, spread, no fading | 97.4%, 2.07 s | 97.1%, 2.18 s | 81.7%, 2.48 s | 81.6%, 2.47 s |
+| 10 sources, no fading | 99.2%, 4.58 s | 98.5%, 4.45 s | 63.1%, 3.71 s | 63.1%, 3.71 s |
+| 1 m/s, no fading | 99.9%, 1.46 s | 99.9%, 1.53 s | 87.6%, 2.40 s | 87.1%, 2.35 s |
+| 5 m/s, no fading | 99.5%, 2.59 s | 98.7%, 2.48 s | 86.8%, 2.71 s | 86.2%, 2.68 s |
+| 100-500 nodes, simultaneous, no fading | 97.2%, 2.84 s | 96.6%, 2.91 s | 75.0%, 2.84 s | 75.0%, 2.84 s |
+
+### Fading recorded at sea (seeds 330-339)
+
+| Comparison | Cases | Delivery higher / lower (Holm) | Mean change in delivery (points) | Range over cases | Delay shorter / longer (Holm) | Mean change in delay (s) | Slowest 10% of packets (s) | Energy | Energy per delivered packet | First-node lifetime |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LAQR-E v4 vs QLFR (published, P_th 0.95) | 21 | **21 / 0** | +19.68 ± 0.68 | +5.2 to +38.9 | 7 / 7 | +0.26 ± 0.09 | +0.41 ± 0.20 | 0.61-1.14× (mean 0.82) | 0.57-0.70× | 0.87-1.70× |
+| QLFR + the same add-ons vs QLFR (published, P_th 0.95) | 21 | **21 / 0** | +19.11 ± 0.52 | +4.3 to +38.4 | 3 / 9 | +0.33 ± 0.11 | +0.54 ± 0.22 | 0.61-1.07× (mean 0.79) | 0.58-0.65× | 0.96-1.70× |
+| QLFR (published, P_th 0.95) vs QLFR (published) | 21 | **7 / 0** | +1.42 ± 0.09 | -0.3 to +4.7 | 0 / 2 | +0.03 ± 0.01 | +0.07 ± 0.02 | 1.00-1.12× (mean 1.03) | 1.00-1.06× | 0.87-1.00× |
+| LAQR-E v4 vs QLFR (published) | 21 | **21 / 0** | +21.10 ± 0.66 | +9.3 to +38.9 | 7 / 11 | +0.29 ± 0.09 | +0.49 ± 0.20 | 0.66-1.14× (mean 0.84) | 0.60-0.70× | 0.87-1.54× |
+
+| Case | LAQR-E v4 | QLFR + the same add-ons | QLFR (published, P_th 0.95) | QLFR (published) |
+|---|---|---|---|---|
+| red_1, 2 sources | 99.7%, 1.45 s | 99.3%, 1.57 s | 94.5%, 1.44 s | 89.9%, 1.31 s |
+| green, 2 sources | 99.9%, 1.15 s | 98.9%, 1.24 s | 94.6%, 1.18 s | 90.2%, 1.07 s |
+| purple_5, 2 sources | 99.8%, 1.40 s | 99.7%, 1.47 s | 93.7%, 1.34 s | 89.5%, 1.27 s |
+| blue_1, 2 sources | 99.5%, 1.39 s | 99.0%, 1.52 s | 94.2%, 1.38 s | 89.5%, 1.30 s |
+| yellow_4, 2 sources | 100.0%, 1.32 s | 98.9%, 1.44 s | 93.6%, 1.27 s | 89.8%, 1.21 s |
+| black, 2 sources | 99.8%, 1.17 s | 99.2%, 1.25 s | 94.1%, 1.15 s | 90.5%, 1.08 s |
+| pink_3, 2 sources | 100.0%, 1.18 s | 99.8%, 1.25 s | 94.1%, 1.21 s | 89.5%, 1.11 s |
+| red_1, 5 sources | 99.7%, 2.11 s | 99.1%, 2.30 s | 84.5%, 2.27 s | 84.8%, 2.27 s |
+| green, 5 sources | 99.8%, 1.83 s | 99.4%, 1.92 s | 84.6%, 2.13 s | 84.5%, 2.12 s |
+| purple_5, 5 sources | 99.7%, 2.04 s | 99.3%, 2.21 s | 85.2%, 2.29 s | 85.1%, 2.31 s |
+| blue_1, 5 sources | 99.6%, 2.11 s | 99.2%, 2.20 s | 85.3%, 2.31 s | 85.2%, 2.31 s |
+| yellow_4, 5 sources | 99.5%, 1.99 s | 99.3%, 2.12 s | 84.1%, 2.24 s | 84.1%, 2.24 s |
+| black, 5 sources | 99.8%, 1.82 s | 99.4%, 1.94 s | 83.8%, 2.17 s | 83.8%, 2.17 s |
+| pink_3, 5 sources | 99.8%, 1.86 s | 99.6%, 1.95 s | 84.0%, 2.16 s | 84.0%, 2.16 s |
+| red_1, 10 sources | 98.9%, 3.89 s | 97.7%, 3.98 s | 61.5%, 2.94 s | 61.5%, 2.94 s |
+| green, 10 sources | 99.1%, 3.88 s | 98.5%, 3.81 s | 61.1%, 2.83 s | 61.1%, 2.83 s |
+| purple_5, 10 sources | 98.9%, 3.97 s | 98.4%, 3.99 s | 60.0%, 2.93 s | 60.0%, 2.93 s |
+| blue_1, 10 sources | 99.0%, 3.96 s | 98.1%, 3.94 s | 61.4%, 2.94 s | 61.4%, 2.94 s |
+| yellow_4, 10 sources | 99.2%, 3.88 s | 98.4%, 3.86 s | 60.9%, 2.89 s | 60.9%, 2.89 s |
+| black, 10 sources | 99.3%, 3.89 s | 98.3%, 3.89 s | 61.0%, 2.87 s | 61.0%, 2.87 s |
+| pink_3, 10 sources | 99.2%, 3.85 s | 98.6%, 3.86 s | 60.6%, 2.83 s | 60.6%, 2.83 s |
+
+### 1,000 nodes, and 1 to 10 buoys (seeds 330-339)
+
+| Comparison | Cases | Delivery higher / lower (Holm) | Mean change in delivery (points) | Range over cases | Delay shorter / longer (Holm) | Mean change in delay (s) | Slowest 10% of packets (s) | Energy | Energy per delivered packet | First-node lifetime |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LAQR-E v4 vs QLFR (published, P_th 0.95) | 8 | **8 / 0** | +21.78 ± 2.12 | +14.0 to +33.8 | 3 / 2 | +0.27 ± 0.12 | +0.54 ± 0.25 | 0.70-1.30× (mean 0.90) | 0.56-1.02× | 0.65-1.54× |
+| QLFR + the same add-ons vs QLFR (published, P_th 0.95) | 8 | **8 / 0** | +19.82 ± 1.64 | +13.8 to +26.4 | 1 / 5 | +0.56 ± 0.14 | +1.07 ± 0.28 | 0.70-1.28× (mean 0.89) | 0.60-1.01× | 0.68-1.56× |
+| QLFR (published, P_th 0.95) vs QLFR (published) | 8 | **0 / 0** | -0.02 ± 0.14 | -0.4 to +0.2 | 0 / 0 | +0.00 ± 0.00 | -0.00 ± 0.01 | 1.00-1.01× (mean 1.00) | 1.00-1.01× | 1.00-1.00× |
+| LAQR-E v4 vs QLFR (published) | 8 | **8 / 0** | +21.76 ± 2.18 | +13.6 to +33.8 | 3 / 2 | +0.28 ± 0.12 | +0.54 ± 0.25 | 0.70-1.30× (mean 0.90) | 0.56-1.02× | 0.65-1.53× |
+
+| Case | LAQR-E v4 | QLFR + the same add-ons | QLFR (published, P_th 0.95) | QLFR (published) |
+|---|---|---|---|---|
+| 1000 nodes, 11 buoys, K = 9 | 99.5%, 4.18 s | 98.5%, 4.38 s | 75.4%, 3.12 s | 75.4%, 3.12 s |
+| 1000 nodes, 11 buoys, no fading | 99.0%, 3.98 s | 98.8%, 4.06 s | 77.6%, 2.61 s | 77.6%, 2.61 s |
+| 300 nodes, 1 buoy, K = 9 | 95.7%, 3.50 s | 88.3%, 4.27 s | 62.0%, 3.25 s | 62.0%, 3.25 s |
+| 300 nodes, 1 buoy, no fading | 96.2%, 3.09 s | 91.0%, 3.65 s | 66.0%, 2.92 s | 66.0%, 2.92 s |
+| 300 nodes, 3 buoys, K = 9 | 99.7%, 2.57 s | 98.6%, 2.83 s | 80.4%, 2.56 s | 80.4%, 2.56 s |
+| 300 nodes, 3 buoys, no fading | 99.6%, 2.07 s | 99.0%, 2.25 s | 82.3%, 2.35 s | 82.3%, 2.35 s |
+| 300 nodes, 10 buoys, K = 9 | 99.8%, 2.11 s | 99.7%, 2.25 s | 85.7%, 2.23 s | 85.4%, 2.22 s |
+| 300 nodes, 10 buoys, no fading | 99.9%, 1.64 s | 99.8%, 1.69 s | 85.9%, 1.88 s | 86.3%, 1.88 s |
+
+### 1 to 3 buoys (seeds 360-369)
+
+| Comparison | Cases | Delivery higher / lower (Holm) | Mean change in delivery (points) | Range over cases | Delay shorter / longer (Holm) | Mean change in delay (s) | Slowest 10% of packets (s) | Energy | Energy per delivered packet | First-node lifetime |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LAQR-E v4 vs QLFR (published, P_th 0.95) | 7 | **7 / 0** | +29.33 ± 2.22 | +19.0 to +39.0 | 0 / 1 | +0.31 ± 0.18 | +0.80 ± 0.35 | 0.76-1.05× (mean 0.89) | 0.56-0.67× | 0.91-1.38× |
+| QLFR + the same add-ons vs QLFR (published, P_th 0.95) | 7 | **7 / 0** | +24.38 ± 1.55 | +17.9 to +32.2 | 0 / 7 | +0.93 ± 0.23 | +1.97 ± 0.44 | 0.75-1.01× (mean 0.87) | 0.57-0.66× | 0.95-1.44× |
+| QLFR (published, P_th 0.95) vs QLFR (published) | 7 | **0 / 0** | +0.00 ± 0.00 | +0.0 to +0.0 | 0 / 0 | +0.00 ± 0.00 | +0.00 ± 0.00 | 1.00-1.00× (mean 1.00) | 1.00-1.00× | 1.00-1.00× |
+| LAQR-E v4 vs QLFR (published) | 7 | **7 / 0** | +29.33 ± 2.22 | +19.0 to +39.0 | 0 / 1 | +0.31 ± 0.18 | +0.80 ± 0.35 | 0.76-1.05× (mean 0.89) | 0.56-0.67× | 0.91-1.38× |
+
+| Case | LAQR-E v4 | QLFR + the same add-ons | QLFR (published, P_th 0.95) | QLFR (published) |
+|---|---|---|---|---|
+| 300 nodes, 1 buoy | 93.6%, 3.74 s | 86.9%, 4.44 s | 61.0%, 3.37 s | 61.0%, 3.37 s |
+| 300 nodes, 2 buoys | 98.6%, 2.87 s | 96.4%, 3.27 s | 74.6%, 2.88 s | 74.6%, 2.88 s |
+| 300 nodes, 3 buoys | 99.8%, 2.50 s | 98.7%, 2.83 s | 80.8%, 2.62 s | 80.8%, 2.62 s |
+| 300 nodes, 1 buoy, no fading | 94.2%, 3.30 s | 87.2%, 4.11 s | 63.4%, 2.94 s | 63.4%, 2.94 s |
+| 500 nodes, 1 buoy | 91.9%, 5.09 s | 85.0%, 6.02 s | 52.8%, 3.83 s | 52.8%, 3.83 s |
+| 500 nodes, 2 buoys | 96.5%, 4.11 s | 93.9%, 4.74 s | 67.4%, 3.56 s | 67.4%, 3.56 s |
+| 300 nodes, 1 buoy, cables, 3 source vehicles | 93.1%, 2.05 s | 84.9%, 2.60 s | 62.2%, 2.27 s | 62.2%, 2.27 s |
+

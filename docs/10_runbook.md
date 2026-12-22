@@ -11,7 +11,7 @@ This document lets anyone, on a fresh machine, rebuild the whole project, check 
 | Python 3 + `requirements.txt` | Python 3.13 | Python simulator, reports, survey tools |
 | A web browser | any | live GUI, replay, vision board |
 | Node.js + Playwright, ffmpeg *(optional)* | Node 22, ffmpeg 6.1 | re-rendering the video |
-| NetAnim *(optional)* | Qt 6 | ns-3's own animator; `bash ns3_port/gui/setup_netanim.sh` builds it, `bash ns3_port/run_netanim.sh` opens both protocols |
+| NetAnim *(optional)* | Qt 6 | ns-3's own animator; `bash ns3_port/gui/setup_netanim.sh` builds it, `bash ns3_port/run_netanim.sh paper` opens QLFR and v4 in the base paper's test |
 
 ```bash
 sudo apt update && sudo apt install -y g++ cmake ninja-build git python3 python3-pip

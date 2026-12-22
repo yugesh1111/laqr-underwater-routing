@@ -11,6 +11,11 @@ Protocols: QLFR as published, LAQR-E v4 (ours) and DBR, the one baseline of Figs
 
 Every setting of a run is a column of the output, with the wall-clock time of the run and the throughput.
 Usage: python3 ns3_port/paper_tests.py --ns3 NS3_DIR --out ns3_port/results/ns3_paper_tests.csv [--jobs 6] [--bin BINARY]
+       [--pdrTh 0.95] [--only "QLFR (base paper)"] [--extra "--rateBps=2000000 --bwHz=2000000 --txPowerDb=143"] [--kv 0.05,3]
+--extra is added to every run (the last value of an option wins). The example makes each packet 100 times shorter on air with the
+same signal-to-noise ratio (a 100 times wider band and 20 dB more power), so collisions become rare, as in the paper's model.
+QLFR's PDR threshold P_th: the paper sets 0.95 (Sec. IV-D, "we set it as 0.95"). ns3_paper_tests.csv was run with 0.90,
+taken by mistake from our earlier reproduction, which had marked it as not given; --pdrTh 0.95 reruns QLFR with the paper's value.
 A run already in the output file is not run again, so a stopped run can be resumed.
 """
 
@@ -44,7 +49,7 @@ FIXED = {
     "mobility": ("random walk", "paper"),
     "alpha": (0.5, "ours"),
     "e_ini_J": (1000, "ours"),
-    "pdr_threshold": (0.90, "ours"),  # QLFR's multipath-suppression threshold P_th
+    "pdr_threshold": (0.90, "ours"),  # QLFR's P_th in ns3_paper_tests.csv; the paper's value is 0.95 (see --pdrTh)
     "list_start": (3, "ours"),
     "list_max": (8, "ours"),
     "packet_bytes": (63, "ours"),
@@ -89,8 +94,20 @@ COLS = (["figures", "protocol", "nodes", "k_s", "speed_mps", "seed"] + list(FIXE
            "lifetime_s", "tx_per_packet", "sim_time_s", "wall_s", "command"])
 
 
-def run(binary, env, figures, protocol, nodes, k, speed, seed):
+MODEM = {"rate_bps": "rateBps", "carrier_Hz": "fcHz", "bandwidth_Hz": "bwHz", "source_level_dB": "txPowerDb"}
+
+
+def modem(args):
+    """The modem columns as the run really used them: the last value of each option in its command wins."""
+    return {col: type(FIXED[col][0])(float(re.findall(rf"--{opt}=([\d.]+)", args)[-1])) for col, opt in MODEM.items()}
+
+
+def run(binary, env, figures, protocol, nodes, k, speed, seed, pdr_th=None, extra=""):
     args = f"{ARGS} --nodes={nodes} --k={k} --speed={speed} --seed={seed} {PROTOCOLS[protocol]}"
+    if extra:
+        args += " " + extra
+    if pdr_th is not None and protocol.startswith("QLFR"):
+        args += f" --pdrTh={pdr_th}"
     t0 = time.monotonic()
     row, err = batch.simulate(binary, env, args.split())
     wall = time.monotonic() - t0
@@ -101,6 +118,9 @@ def run(binary, env, figures, protocol, nodes, k, speed, seed):
     sim = FIXED["rounds"][0] * FIXED["round_s"][0]
     out = {"figures": figures, "protocol": protocol, "nodes": nodes, "k_s": k, "speed_mps": speed, "seed": seed}
     out.update({key: v for key, (v, _) in FIXED.items()})
+    if pdr_th is not None:
+        out["pdr_threshold"] = pdr_th
+    out.update(modem(args))
     out.update({
         "pdr": pdr, "delivered": round(pdr * gen), "generated": int(gen),
         "throughput_bps": round(pdr * gen * FIXED["packet_bytes"][0] * 8 / sim, 2),
@@ -118,6 +138,10 @@ def main():
     a.add_argument("--bin")
     a.add_argument("--out", required=True)
     a.add_argument("--jobs", type=int, default=6)
+    a.add_argument("--pdrTh", type=float, help="QLFR's PDR threshold P_th (the paper: 0.95; default: the program's 0.90)")
+    a.add_argument("--only", action="append", help="run only this protocol (repeatable)")
+    a.add_argument("--extra", default="", help="options added to every run")
+    a.add_argument("--kv", action="append", help="run only this k,v pair, e.g. 0.05,3 (repeatable)")
     o = a.parse_args()
     binary = o.bin or f"{o.ns3}/build/scratch/laqr-sim/ns3.44-laqr-sim"
     env = {**os.environ, "LD_LIBRARY_PATH": f"{o.ns3}/build/lib", "DYLD_LIBRARY_PATH": f"{o.ns3}/build/lib"}
@@ -126,7 +150,9 @@ def main():
     if out.exists() and out.stat().st_size:
         with out.open() as f:
             have = {(r["protocol"], r["nodes"], r["k_s"], r["speed_mps"], r["seed"]) for r in csv.DictReader(f)}
-    todo = [(c, s) for s in SEEDS for c in cases() if tuple(map(str, (c[1], c[2], c[3], c[4], s))) not in have]
+    todo = [(c, s) for s in SEEDS for c in cases() if tuple(map(str, (c[1], c[2], c[3], c[4], s))) not in have
+            and (not o.only or c[1] in o.only)
+            and (not o.kv or any(float(c[3]) == float(x.split(",")[0]) and float(c[4]) == float(x.split(",")[1]) for x in o.kv))]
     print(f"{out.name}: {len(have)} runs kept, {len(todo)} to do, {o.jobs} at a time", flush=True)
     new = not have
     done = failed = 0
@@ -135,7 +161,7 @@ def main():
         w = csv.DictWriter(f, COLS)
         if new:
             w.writeheader()
-        futs = {ex.submit(run, binary, env, *c, s): (c, s) for c, s in todo}
+        futs = {ex.submit(run, binary, env, *c, s, o.pdrTh, o.extra): (c, s) for c, s in todo}
         for fu in as_completed(futs):
             row, err = fu.result()
             c, s = futs[fu]

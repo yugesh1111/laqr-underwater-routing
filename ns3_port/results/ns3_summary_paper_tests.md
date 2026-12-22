@@ -1,8 +1,10 @@
 # The base paper's own tests, rerun in ns-3 (21 Dec 2026)
 
-The tests of Sec. VIII of the base paper (QLFR, Zhou, Cao and Xiang, IEEE Internet of Things Journal 8(10), 2021), with its own settings, run in ns-3.44 with QLFR, our LAQR-E v4 and DBR. Made by `paper_tests.py` (runs) and `report_paper_tests.py` (this file and the figures in `results/paper_tests/`). Each value is the mean of 10 seeds (370-379); ± is the 95% confidence interval. In the figures, the grey curves are the paper's own QLFR values, read by eye from its figures (simulated in MATLAB without a MAC); they are drawn only for delivery and delay, the two metrics in the same units.
+The tests of Sec. VIII of the base paper (QLFR, Zhou, Cao and Xiang, IEEE Internet of Things Journal 8(10), 2021), with its own settings, run in ns-3.44 with QLFR, our LAQR-E v4 and DBR. Made by `paper_tests.py` (runs) and `report_paper_tests.py` (this file and the figures in `results/paper_tests/`). Each value is the mean of 10 seeds (370-379); ± is the 95% confidence interval. In the figures, the grey curves are the paper's own QLFR values, read by eye from its figures (simulated in MATLAB without a MAC), drawn only for delivery and delay, the two metrics in the same units; next to them, where run, is our QLFR with collisions made rare (last section), which matches them.
 
-Runs: 990 ({'QLFR (base paper)': 450, 'LAQR-E v4 (ours)': 450, 'DBR': 90}), seeds 370-379, computer time 3.90 h in total.
+QLFR's PDR threshold P_th is the paper's 0.95 (Sec. IV-D). The first run of these tests used 0.90 by mistake; QLFR was rerun with 0.95 on the same seeds (ns3_paper_tests_qlfr_pth095.csv) and those rows are used here. Of the 450 QLFR runs, 444 give exactly the same delivery with either threshold: with collisions, QLFR's delivery stays below both, so its list grows to the longest allowed either way.
+
+Runs: 990 ({'LAQR-E v4 (ours)': 450, 'QLFR (base paper)': 450, 'DBR': 90}), seeds 370-379, computer time 4.55 h in total.
 
 ## Settings
 
@@ -45,9 +47,9 @@ Higher / lower: node counts (of 9) where the paired difference over 10 seeds is 
 
 | Test | Delivery higher / lower | Mean delivery change | Delay shorter / longer | Mean delay change (s) | Throughput change (bit/s) | Energy ratio | Lifetime ratio |
 |---|---|---|---|---|---|---|---|
-| Figs. 6-8 (k = 0.05 s, v = 3 m/s) | **9 / 0** | +29.0 points | 0 / 9 | +1.23 | +36.5 | 1.51-1.74x | 0.56-0.63x |
+| Figs. 6-8 (k = 0.05 s, v = 3 m/s) | **9 / 0** | +28.9 points | 0 / 9 | +1.22 | +36.4 | 1.51-1.74x | 0.56-0.63x |
 | Figs. 10-12, k = 0.01 s (v = 3 m/s) | **9 / 0** | +51.6 points | 0 / 9 | +1.86 | +65.1 | 1.72-2.08x | 0.47-0.56x |
-| Figs. 10-12, k = 0.1 s (v = 3 m/s) | **9 / 0** | +19.5 points | 0 / 9 | +0.98 | +24.5 | 1.37-1.61x | 0.60-0.70x |
+| Figs. 10-12, k = 0.1 s (v = 3 m/s) | **9 / 0** | +19.4 points | 0 / 9 | +0.98 | +24.4 | 1.37-1.61x | 0.60-0.70x |
 | Figs. 13-15, v = 1 m/s (k = 0.05 s) | **9 / 0** | +29.1 points | 0 / 9 | +1.06 | +36.7 | 1.52-1.95x | 0.50-0.62x |
 | Figs. 13-15, v = 5 m/s (k = 0.05 s) | **9 / 0** | +26.4 points | 0 / 9 | +1.44 | +33.3 | 1.48-1.61x | 0.61-0.65x |
 
@@ -63,7 +65,7 @@ Higher / lower: node counts (of 9) where the paired difference over 10 seeds is 
 | 350 | 73.1% | 99.3% | 68.64% | +26.2 ± 1.9 points | < 0.001 |
 | 400 | 73.7% | 99.2% | 69.56% | +25.6 ± 2.4 points | < 0.001 |
 | 450 | 73.6% | 99.6% | 67.32% | +26.0 ± 1.7 points | < 0.001 |
-| 500 | 75.0% | 99.6% | 66.88% | +24.5 ± 1.5 points | < 0.001 |
+| 500 | 76.1% | 99.6% | 66.88% | +23.4 ± 1.5 points | < 0.001 |
 
 ### Throughput (bit/s), Figs. 6-8 (k = 0.05 s, v = 3 m/s)
 
@@ -77,7 +79,7 @@ Higher / lower: node counts (of 9) where the paired difference over 10 seeds is 
 | 350 | 92.13 | 125.14 | 86.49 | +33.01 ± 2.38 | < 0.001 |
 | 400 | 92.84 | 125.04 | 87.65 | +32.20 ± 3.01 | < 0.001 |
 | 450 | 92.74 | 125.50 | 84.82 | +32.76 ± 2.11 | < 0.001 |
-| 500 | 94.55 | 125.45 | 84.27 | +30.89 ± 1.85 | < 0.001 |
+| 500 | 95.91 | 125.45 | 84.27 | +29.53 ± 1.85 | < 0.001 |
 
 ### Average end-to-end delay (s), Figs. 6-8 (k = 0.05 s, v = 3 m/s)
 
@@ -91,7 +93,7 @@ Higher / lower: node counts (of 9) where the paired difference over 10 seeds is 
 | 350 | 1.38 | 2.43 | 1.56 | +1.05 ± 0.06 | < 0.001 |
 | 400 | 1.40 | 2.34 | 1.59 | +0.94 ± 0.10 | < 0.001 |
 | 450 | 1.44 | 2.43 | 1.61 | +0.99 ± 0.07 | < 0.001 |
-| 500 | 1.43 | 2.34 | 1.65 | +0.91 ± 0.05 | < 0.001 |
+| 500 | 1.44 | 2.34 | 1.65 | +0.90 ± 0.04 | < 0.001 |
 
 ### Network lifetime (h), Figs. 6-8 (k = 0.05 s, v = 3 m/s)
 
@@ -125,15 +127,15 @@ Higher / lower: node counts (of 9) where the paired difference over 10 seeds is 
 
 | Nodes | QLFR (base paper) | LAQR-E v4 (ours) | DBR | Ours - QLFR | Holm p |
 |---|---|---|---|---|---|
-| 100 | 1.1 | 1.7 | 0.65 | +0.56 ± 0.10 | < 0.001 |
-| 150 | 2.6 | 4.2 | 1.51 | +1.55 ± 0.18 | < 0.001 |
-| 200 | 4.8 | 7.4 | 2.82 | +2.64 ± 0.23 | < 0.001 |
-| 250 | 7.2 | 10.5 | 4.48 | +3.34 ± 0.33 | < 0.001 |
-| 300 | 10.6 | 14.9 | 6.89 | +4.28 ± 0.57 | < 0.001 |
-| 350 | 14.6 | 19.4 | 9.43 | +4.78 ± 0.47 | < 0.001 |
-| 400 | 19.1 | 23.7 | 12.77 | +4.62 ± 0.42 | < 0.001 |
-| 450 | 25.2 | 30.1 | 16.56 | +4.84 ± 0.82 | < 0.001 |
-| 500 | 31.7 | 35.8 | 21.28 | +4.10 ± 0.72 | < 0.001 |
+| 100 | 1.6 | 1.7 | 0.65 | +0.14 ± 0.13 | 0.137 |
+| 150 | 3.7 | 4.2 | 1.51 | +0.48 ± 0.32 | 0.050 |
+| 200 | 6.8 | 7.4 | 2.82 | +0.56 ± 0.44 | 0.088 |
+| 250 | 10.8 | 10.5 | 4.48 | -0.30 ± 0.79 | 0.414 |
+| 300 | 15.6 | 14.9 | 6.89 | -0.71 ± 1.01 | 0.294 |
+| 350 | 20.9 | 19.4 | 9.43 | -1.49 ± 1.53 | 0.167 |
+| 400 | 27.9 | 23.7 | 12.77 | -4.21 ± 1.60 | 0.002 |
+| 450 | 35.5 | 30.1 | 16.56 | -5.42 ± 1.89 | 0.001 |
+| 500 | 42.8 | 35.8 | 21.28 | -7.06 ± 2.76 | 0.002 |
 
 ### Figs. 10-12, k = 0.01 s (v = 3 m/s)
 
@@ -158,10 +160,10 @@ Higher / lower: node counts (of 9) where the paired difference over 10 seeds is 
 | 200 | 75.9% | 98.3% | 1.55 | 2.67 | 95.7 | 123.8 | 11.3 | 17.8 |
 | 250 | 80.0% | 99.1% | 1.62 | 2.61 | 100.7 | 124.9 | 15.7 | 23.5 |
 | 300 | 81.7% | 99.3% | 1.75 | 2.59 | 103.0 | 125.1 | 20.2 | 29.4 |
-| 350 | 82.0% | 99.6% | 1.78 | 2.58 | 103.3 | 125.5 | 24.5 | 35.7 |
+| 350 | 82.1% | 99.6% | 1.79 | 2.58 | 103.4 | 125.5 | 24.5 | 35.7 |
 | 400 | 84.1% | 99.8% | 1.80 | 2.48 | 106.0 | 125.7 | 29.1 | 40.8 |
-| 450 | 83.9% | 99.7% | 1.86 | 2.54 | 105.7 | 125.6 | 33.4 | 46.4 |
-| 500 | 84.7% | 99.8% | 1.85 | 2.43 | 106.7 | 125.8 | 37.6 | 51.7 |
+| 450 | 84.2% | 99.7% | 1.85 | 2.54 | 106.1 | 125.6 | 33.4 | 46.4 |
+| 500 | 84.9% | 99.8% | 1.86 | 2.43 | 107.0 | 125.8 | 37.7 | 51.7 |
 
 ### Figs. 13-15, v = 1 m/s (k = 0.05 s)
 
@@ -190,5 +192,103 @@ Higher / lower: node counts (of 9) where the paired difference over 10 seeds is 
 | 400 | 74.1% | 98.4% | 1.41 | 2.61 | 93.4 | 124.0 | 25.4 | 38.1 |
 | 450 | 73.6% | 98.4% | 1.45 | 2.67 | 92.7 | 123.9 | 29.3 | 43.4 |
 | 500 | 74.6% | 98.7% | 1.44 | 2.61 | 94.0 | 124.3 | 33.0 | 48.9 |
+
+## Collisions made rare: our QLFR against the paper's own figures
+
+Same program, settings and seeds, with `--rateBps=2000000 --bwHz=2000000 --txPowerDb=143`: each packet is 100 times shorter on air (0.25 ms instead of 25 ms), and the band 100 times wider, which adds 20 dB of noise (ns-3 integrates the noise over the band), offset by 20 dB more power. The signal-to-noise ratio, and so every link's quality, stay the same; only overlaps between packets become 100 times rarer. This is the closest ns-3 comes to the paper's MATLAB model, which has no MAC.
+
+Runs: 990 ({'LAQR-E v4 (ours)': 450, 'QLFR (base paper)': 450, 'DBR': 90}).
+
+### k = 0.05 s, v = 3 m/s
+
+| Nodes | QLFR, paper | QLFR, collisions rare | QLFR, 20 kbit/s modem | Ours, collisions rare | DBR, collisions rare | Delay QLFR, paper (s) | Delay QLFR, collisions rare (s) | Delay ours, collisions rare (s) |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 90.5% | 93.0% | 41.8% | 87.0% | 94.6% | 0.510 | 0.548 | 0.772 |
+| 150 | 96.8% | 94.5% | 56.2% | 97.1% | 98.8% | 0.460 | 0.520 | 0.681 |
+| 200 | 97.3% | 94.8% | 67.0% | 99.6% | 99.8% | 0.455 | 0.497 | 0.638 |
+| 250 | 97.5% | 94.6% | 69.2% | 99.8% | 99.8% | 0.450 | 0.493 | 0.627 |
+| 300 | 97.3% | 94.8% | 69.6% | 100.0% | 100.0% | 0.445 | 0.500 | 0.616 |
+| 350 | 97.3% | 94.7% | 73.1% | 100.0% | 100.0% | 0.440 | 0.486 | 0.574 |
+| 400 | 97.3% | 94.6% | 73.7% | 100.0% | 100.0% | 0.445 | 0.480 | 0.578 |
+| 450 | 96.8% | 94.6% | 73.6% | 99.9% | 100.0% | 0.445 | 0.482 | 0.563 |
+| 500 | 97.0% | 94.6% | 76.1% | 100.0% | 100.0% | 0.440 | 0.479 | 0.559 |
+
+QLFR, collisions rare, minus the paper: delivery -2.9 to +2.5 points (mean -1.9); delay +0.035 to +0.060 s (mean +0.044).
+
+DBR, the paper's own baseline, collisions rare, minus the paper's DBR (Figs. 8 and 6): delivery +0.0 to +6.1 points (mean +1.0); delay -0.022 to +0.078 s (mean +0.008). Paper's DBR delivery: 88.5%, 97.0%, 99.0%, 99.5%, 100.0%, 100.0%, 100.0%, 100.0%, 100.0%; delay: 0.72, 0.65, 0.62, 0.59, 0.56, 0.56, 0.54, 0.52, 0.51 s.
+
+Ours against QLFR, collisions rare: delivery higher / lower at 8 / 1 of 9 node counts (Holm), mean +3.6 points; delay +0.12 s on average.
+
+### k = 0.01 s, v = 3 m/s
+
+| Nodes | QLFR, paper | QLFR, collisions rare | QLFR, 20 kbit/s modem | Ours, collisions rare | DBR, collisions rare | Delay QLFR, paper (s) | Delay QLFR, collisions rare (s) | Delay ours, collisions rare (s) |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 89.5% | 93.5% | 23.8% | 91.2% | - | 0.450 | 0.478 | 0.569 |
+| 150 | 96.5% | 94.8% | 31.6% | 98.0% | - | 0.430 | 0.455 | 0.498 |
+| 200 | 98.0% | 95.1% | 41.9% | 99.7% | - | 0.415 | 0.437 | 0.465 |
+| 250 | 98.1% | 94.9% | 44.3% | 100.0% | - | 0.410 | 0.437 | 0.459 |
+| 300 | 98.6% | 95.0% | 46.2% | 100.0% | - | 0.405 | 0.438 | 0.454 |
+| 350 | 98.4% | 94.8% | 48.1% | 100.0% | - | 0.400 | 0.432 | 0.442 |
+| 400 | 98.1% | 94.7% | 49.5% | 100.0% | - | 0.405 | 0.428 | 0.437 |
+| 450 | 98.1% | 95.0% | 50.8% | 100.0% | - | 0.400 | 0.429 | 0.433 |
+| 500 | 98.3% | 95.0% | 51.6% | 100.0% | - | 0.400 | 0.424 | 0.429 |
+
+QLFR, collisions rare, minus the paper: delivery -3.6 to +4.0 points (mean -2.3); delay +0.022 to +0.033 s (mean +0.027).
+
+Ours against QLFR, collisions rare: delivery higher / lower at 8 / 1 of 9 node counts (Holm), mean +4.0 points; delay +0.03 s on average.
+
+### k = 0.1 s, v = 3 m/s
+
+| Nodes | QLFR, paper | QLFR, collisions rare | QLFR, 20 kbit/s modem | Ours, collisions rare | DBR, collisions rare | Delay QLFR, paper (s) | Delay QLFR, collisions rare (s) | Delay ours, collisions rare (s) |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 90.0% | 91.3% | 52.8% | 84.2% | - | 0.530 | 0.610 | 0.981 |
+| 150 | 94.7% | 94.8% | 65.3% | 95.9% | - | 0.495 | 0.581 | 0.886 |
+| 200 | 95.2% | 94.9% | 75.9% | 99.4% | - | 0.480 | 0.544 | 0.849 |
+| 250 | 96.1% | 94.8% | 80.0% | 99.8% | - | 0.480 | 0.538 | 0.831 |
+| 300 | 96.2% | 94.4% | 81.7% | 99.9% | - | 0.475 | 0.548 | 0.798 |
+| 350 | 96.1% | 95.2% | 82.1% | 100.0% | - | 0.460 | 0.534 | 0.738 |
+| 400 | 96.1% | 94.8% | 84.1% | 100.0% | - | 0.465 | 0.520 | 0.734 |
+| 450 | 96.2% | 94.8% | 84.2% | 100.0% | - | 0.455 | 0.526 | 0.714 |
+| 500 | 95.9% | 94.9% | 84.9% | 100.0% | - | 0.475 | 0.516 | 0.705 |
+
+QLFR, collisions rare, minus the paper: delivery -1.8 to +1.3 points (mean -0.7); delay +0.041 to +0.086 s (mean +0.067).
+
+Ours against QLFR, collisions rare: delivery higher / lower at 7 / 1 of 9 node counts (Holm), mean +3.2 points; delay +0.26 s on average.
+
+### k = 0.05 s, v = 1 m/s
+
+| Nodes | QLFR, paper | QLFR, collisions rare | QLFR, 20 kbit/s modem | Ours, collisions rare | DBR, collisions rare | Delay QLFR, paper (s) | Delay QLFR, collisions rare (s) | Delay ours, collisions rare (s) |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 88.2% | 93.8% | 43.1% | 95.6% | - | 0.520 | 0.518 | 0.591 |
+| 150 | 95.8% | 94.9% | 58.9% | 99.2% | - | 0.465 | 0.488 | 0.535 |
+| 200 | 97.6% | 94.5% | 68.0% | 99.2% | - | 0.455 | 0.464 | 0.502 |
+| 250 | 97.7% | 94.9% | 71.1% | 100.0% | - | 0.440 | 0.455 | 0.496 |
+| 300 | 97.7% | 95.0% | 72.9% | 100.0% | - | 0.440 | 0.462 | 0.499 |
+| 350 | 97.6% | 95.2% | 74.8% | 100.0% | - | 0.435 | 0.451 | 0.484 |
+| 400 | 97.7% | 95.0% | 77.0% | 100.0% | - | 0.435 | 0.447 | 0.480 |
+| 450 | 97.4% | 94.9% | 74.5% | 100.0% | - | 0.430 | 0.451 | 0.480 |
+| 500 | 97.3% | 94.9% | 76.7% | 100.0% | - | 0.430 | 0.442 | 0.473 |
+
+QLFR, collisions rare, minus the paper: delivery -3.1 to +5.6 points (mean -1.5); delay -0.002 to +0.023 s (mean +0.014).
+
+Ours against QLFR, collisions rare: delivery higher / lower at 9 / 0 of 9 node counts (Holm), mean +4.5 points; delay +0.04 s on average.
+
+### k = 0.05 s, v = 5 m/s
+
+| Nodes | QLFR, paper | QLFR, collisions rare | QLFR, 20 kbit/s modem | Ours, collisions rare | DBR, collisions rare | Delay QLFR, paper (s) | Delay QLFR, collisions rare (s) | Delay ours, collisions rare (s) |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 92.5% | 91.7% | 43.4% | 80.3% | - | 0.490 | 0.555 | 0.946 |
+| 150 | 96.5% | 95.0% | 56.8% | 95.6% | - | 0.455 | 0.533 | 0.842 |
+| 200 | 97.0% | 94.7% | 66.3% | 98.6% | - | 0.450 | 0.510 | 0.773 |
+| 250 | 97.0% | 95.1% | 69.8% | 99.5% | - | 0.450 | 0.501 | 0.747 |
+| 300 | 97.0% | 95.0% | 69.3% | 99.5% | - | 0.450 | 0.508 | 0.723 |
+| 350 | 97.0% | 94.9% | 73.2% | 99.7% | - | 0.440 | 0.493 | 0.684 |
+| 400 | 97.0% | 95.0% | 74.1% | 99.8% | - | 0.440 | 0.486 | 0.658 |
+| 450 | 96.7% | 95.0% | 73.6% | 99.6% | - | 0.445 | 0.484 | 0.645 |
+| 500 | 97.0% | 94.8% | 74.6% | 99.5% | - | 0.440 | 0.476 | 0.635 |
+
+QLFR, collisions rare, minus the paper: delivery -2.3 to -0.8 points (mean -1.8); delay +0.036 to +0.078 s (mean +0.054).
+
+Ours against QLFR, collisions rare: delivery higher / lower at 7 / 1 of 9 node counts (Holm), mean +2.4 points; delay +0.23 s on average.
 
 Figures: `results/paper_tests/`.

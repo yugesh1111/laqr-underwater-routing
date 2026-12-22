@@ -41,7 +41,7 @@ class PaperConfig:
     round_s: float = 10.0  # ASSUMED round length (s); nodes move speed*round_s per round
     list_len0: int = 3  # ASSUMED initial priority-list length (Sec. IV-D)
     list_len_max: int = 8  # ASSUMED cap on priority-list length
-    pdr_th: float = 0.90  # ASSUMED P_th for the multipath suppression scheme (Fig. 4); calibrated
+    pdr_th: float = 0.90  # P_th of the multipath suppression scheme. The paper sets 0.95 (Sec. IV-D); 0.90 was used by mistake in all runs before 22 Dec 2026 (see paper_pth_check.py)
     # baselines (their own papers' constants are not in QLFR; ASSUMED)
     dbr_delta: float = 150.0  # DBR: holding time (2*tau/delta)(R - d)
     eedbr_tmax: float = 0.2  # EEDBR: energy-based holding window (s)

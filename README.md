@@ -80,7 +80,7 @@ Delivery without fading:
 | QLFR | 0.62–0.95 |
 | QLAR | 0.36–0.82 |
 
-## The base paper's own tests (21 Dec 2026; [doc 37](docs/37_base_paper_tests.md), [full tables](ns3_port/results/ns3_summary_paper_tests.md))
+## The base paper's own tests (21–22 Dec 2026; [doc 37](docs/37_base_paper_tests.md), [full tables](ns3_port/results/ns3_summary_paper_tests.md))
 
 The tests of Sec. VIII of the base paper, with the settings of its Table II (500 m cube, 100-500 nodes, 5 sources, 5 sinks, R = 150 m,
 Rayleigh fading, k = 0.01 / 0.05 / 0.1 s, 1 / 3 / 5 m/s), rerun in ns-3: 990 runs, 10 seeds per point, figures as in the paper
@@ -88,28 +88,32 @@ Rayleigh fading, k = 0.01 / 0.05 / 0.1 s, 1 / 3 / 5 m/s), rerun in ns-3: 990 run
 
 | | LAQR-E v4 (ours) against QLFR (base paper), 45 settings |
 |---|---|
-| Delivery | higher in **45 / 45**, +19.5 to +51.6 points on average per test |
-| Throughput | +24.5 to +65.1 bit/s on average per test (ours averages up to 125.8 bit/s; 126 is the most possible) |
+| Delivery | higher in **45 / 45**, +19.4 to +51.6 points on average per test |
+| Throughput | +24.4 to +65.1 bit/s on average per test (ours averages up to 125.8 bit/s; 126 is the most possible) |
 | Delay | longer in 45 / 45, +0.98 to +1.86 s on average |
 | Energy / lifetime | 1.37-2.08 times the energy, 0.47-0.70 times the lifetime |
+| Collisions made rare, as in the paper's model | our QLFR within −2.3 to −0.7 points of the paper's figures on average (5 settings); ours higher at 39 / 45, lower at 4, all at 100 nodes, where beacons every round put it above QLFR too (a check run after the result) |
+
+QLFR runs with the paper's P_th = 0.95 (Sec. IV-D); 0.90 was used by mistake before 22 Dec 2026 and every QLFR result was rerun.
 
 ## Latest version: LAQR-E v4 (20 Dec 2026; [doc 36](docs/36_deployment_and_reframing.md), [full tables](ns3_port/results/ns3_summary_v4.md))
 
 v4 = LAQR-E with delivery notices, at most 3 retries per node and packet, full candidate lists, and candidates ordered by one Q-learning rule: the learned time a packet still needs to reach a buoy. It replaces the fixed depth rule and the dead-end flag of [v3](docs/35_v3_strict_light_shortlists.md). Frozen before the final tests. Higher / lower = cases significant after Holm correction, 10 seeds per case.
 
-| Test | Cases | v4 against QLFR (base paper) | v4 against QLFR with the same add-ons |
+| Test | Cases | v4 against QLFR (base paper, P_th 0.95) | v4 against QLFR with the same add-ons |
 |---|---|---|---|
-| Main cases | 16 | **16 / 0**, +19.3 points | 4 / 0, +0.7 points, −0.12 s |
-| Realistic node types: fixed floor sensors, relays on cables or drifting, 3 vehicles at 1–3 m/s | 20 | **20 / 0**, +23.7 points | 0 / 1, +0.6 points, −0.12 s |
-| Carrier sensing instead of ALOHA | 16 | **16 / 0**, +17.2 points | 1 / 0, +0.5 points, −0.07 s |
-| Fading recorded at 7 sea sites | 21 | **21 / 0**, +21.1 points | 0 / 0, +0.6 points, −0.07 s |
+| Main cases | 16 | **16 / 0**, +18.3 points | 4 / 0, +0.7 points, −0.12 s |
+| Carrier sensing instead of ALOHA | 16 | **16 / 0**, +16.1 points | 1 / 0, +0.5 points, −0.07 s |
+| Fading recorded at 7 sea sites | 21 | **21 / 0**, +19.7 points | 0 / 0, +0.6 points, −0.07 s |
 | 1,000 nodes; 1, 3 and 10 buoys | 8 | **8 / 0**, +21.8 points | 2 / 0, +2.0 points, −0.28 s |
 | 1 to 3 buoys (new seeds) | 7 | **7 / 0**, +29.3 points | **7 / 0, +5.0 points, −0.62 s** |
+
+Every sensor moves in a random walk, as in the base paper. An extra test with moored relays and 3 vehicles (20 cases, QLFR at P_th 0.90) answered a different question and is not part of this evaluation ([doc 36](docs/36_deployment_and_reframing.md)).
 
 - **Most of the gain over QLFR comes from the recovery part** (retries, delivery notices, sparse beacons, full lists), not from learning. QLFR given the same add-ons comes close when there are 3 or more buoys.
 - **The Q-learning pays with few buoys**, where depth alone is a poor guide: +6.3 points over the fixed depth rule with 1 to 3 buoys.
 - **Links learned from data pay with short lists** (2 to 6 candidates): +11.6 points over QLFR with the same add-ons, higher in 8 of 8 cases. With full lists they give nothing and cost about 5% energy.
-- The paper draft and the review slides still describe earlier versions.
+- The paper draft still describes an earlier version (LAQR-E + notice); the Review 1 slides describe v4.
 
 ## Duplicate forwarding: measured, and two filters as components ([doc 25](docs/25_space_time_anypath.md))
 

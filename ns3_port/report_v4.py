@@ -138,6 +138,28 @@ def main():
         rep.means(d, ["laqr_v4", *parts, "laqr_v3", "qlfr_v2", "qlfr"], out)
         rep.detail(d, "laqr_v4", "v4_fixed_rule", out)
         rep.detail(d, "laqr_v4", "qlfr_v2", out)
+    # QLFR's PDR threshold P_th: the paper sets 0.95 (Sec. IV-D); every QLFR run above used 0.90 by mistake (22 Dec 2026).
+    rep.LABEL["qlfr95"] = "QLFR (published, P_th 0.95)"
+    sets = [("Main cases (seeds 350-359)", (("ns3_eval_v4.csv", 1320), ("ns3_qlfr95_main.csv", 320))),
+            ("Carrier sensing (seeds 330-339)", (("ns3_v3_cw.csv", 1280), ("ns3_v4_cw.csv", 320), ("ns3_qlfr95_cw.csv", 320))),
+            ("Fading recorded at sea (seeds 330-339)", (("ns3_v3_trace.csv", 840), ("ns3_v4_trace.csv", 210), ("ns3_qlfr95_trace.csv", 210))),
+            ("1,000 nodes, and 1 to 10 buoys (seeds 330-339)", (("ns3_v3_scale.csv", 320), ("ns3_v4_scale.csv", 80), ("ns3_qlfr95_scale.csv", 80))),
+            ("1 to 3 buoys (seeds 360-369)", (("ns3_v4_buoys.csv", 630), ("ns3_qlfr95_buoys.csv", 70)))]
+    first = True
+    for title, files in sets:
+        d = load(*files)
+        if d is None or "qlfr95" not in set(d.variant):
+            continue
+        if first:
+            out += ["## 9. QLFR with the paper's own P_th = 0.95", "",
+                    "QLFR shortens its candidate list when the delivery ratio is above a threshold P_th and lengthens it below. The paper "
+                    "sets P_th = 0.95 (Sec. IV-D); every QLFR run in sections 1-8 used 0.90, taken by mistake from our earlier "
+                    "reproduction. QLFR was rerun with 0.95 on the same seeds and cases (files ns3_qlfr95_*.csv, variant qlfr95). "
+                    "Nothing else changed.", ""]
+            first = False
+        out += [f"### {title}", ""]
+        rep.summary(d, [("laqr_v4", "qlfr95"), ("qlfr_v2", "qlfr95"), ("qlfr95", "qlfr"), ("laqr_v4", "qlfr")], out)
+        rep.means(d, present(d, ("laqr_v4", "qlfr_v2", "qlfr95", "qlfr")), out)
     if rep.PARTIAL:
         print("\n".join(out))
         return

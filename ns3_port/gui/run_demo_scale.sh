@@ -18,7 +18,7 @@ N="--notice=1 --noticeDb=126 --noticeCensor=1"
 M="--retx=2 --retxSuppress=1 --progressMemory=1"
 args() {
   case $1 in
-  qlfr) echo "--protocol=qlfr --pdrTh=0.90" ;;
+  qlfr) echo "--protocol=qlfr --pdrTh=0.95" ;;   # the paper's P_th (Sec. IV-D)
   laqr_e_n) echo "--protocol=laqr --ackMode=3 --ageModel=1 --rho=0.95 --retx=1 $L $N" ;;
   laqr_pm2_n) echo "--protocol=laqr --ackMode=3 --ageModel=1 --rho=0.95 $M $L $N" ;;
   laqr_full_long) echo "--protocol=laqr --ackMode=3 --ageModel=1 --rho=0.9999 $M $L $N" ;;

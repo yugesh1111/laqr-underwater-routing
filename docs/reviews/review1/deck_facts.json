@@ -1,0 +1,365 @@
+{
+ "slides": {
+  "title": 1,
+  "problem": 2,
+  "solution": 3,
+  "abbrev": 4,
+  "novelty": 5,
+  "objectives": 6,
+  "survey": 7,
+  "arch": 8,
+  "stack": 9,
+  "mac": 10,
+  "steps": 11,
+  "versions": 12,
+  "params": 13,
+  "move": 14,
+  "baselines": 15,
+  "reproduce": 16,
+  "method": 17,
+  "testplan": 18,
+  "main": 19,
+  "addons": 20,
+  "parts": 21,
+  "learning": 22,
+  "pt_set": 23,
+  "pt_pdr": 24,
+  "pt_cost": 25,
+  "pt_kv": 26,
+  "sea": 27,
+  "claims": 28,
+  "costs": 29,
+  "repro": 30,
+  "journal": 31,
+  "demo": 32,
+  "timeline": 33,
+  "refs": 34
+ },
+ "have95": true,
+ "n_up": 68,
+ "n_down": 0,
+ "n_cases": 68,
+ "tests": {
+  "main": {
+   "cases": 16,
+   "up": 16,
+   "down": 0,
+   "gain": 18.27,
+   "delay": 0.16,
+   "energy": "0.62\u20131.14\u00d7 (mean 0.78)",
+   "epd": "0.58\u20130.69\u00d7"
+  },
+  "cw": {
+   "cases": 16,
+   "up": 16,
+   "down": 0,
+   "gain": 16.07,
+   "delay": -0.06,
+   "energy": "0.60\u20131.09\u00d7 (mean 0.73)",
+   "epd": "0.56\u20130.69\u00d7"
+  },
+  "sea": {
+   "cases": 21,
+   "up": 21,
+   "down": 0,
+   "gain": 19.68,
+   "delay": 0.26,
+   "energy": "0.61\u20131.14\u00d7 (mean 0.82)",
+   "epd": "0.57\u20130.70\u00d7"
+  },
+  "scale": {
+   "cases": 8,
+   "up": 8,
+   "down": 0,
+   "gain": 21.78,
+   "delay": 0.27,
+   "energy": "0.70\u20131.30\u00d7 (mean 0.90)",
+   "epd": "0.56\u20131.02\u00d7"
+  },
+  "buoys": {
+   "cases": 7,
+   "up": 7,
+   "down": 0,
+   "gain": 29.33,
+   "delay": 0.31,
+   "energy": "0.76\u20131.05\u00d7 (mean 0.89)",
+   "epd": "0.56\u20130.67\u00d7"
+  }
+ },
+ "addons": {
+  "main": {
+   "cases": 16,
+   "up": 4,
+   "down": 0,
+   "gain": 0.66,
+   "delay": -0.12,
+   "energy": "0.97\u20131.08\u00d7 (mean 1.02)",
+   "epd": "0.97\u20131.07\u00d7"
+  },
+  "cw": {
+   "cases": 16,
+   "up": 1,
+   "down": 0,
+   "gain": 0.53,
+   "delay": -0.07,
+   "energy": "0.98\u20131.09\u00d7 (mean 1.03)",
+   "epd": "0.98\u20131.07\u00d7"
+  },
+  "sea": {
+   "cases": 21,
+   "up": 0,
+   "down": 0,
+   "gain": 0.57,
+   "delay": -0.07,
+   "energy": "0.97\u20131.09\u00d7 (mean 1.02)",
+   "epd": "0.96\u20131.08\u00d7"
+  },
+  "scale": {
+   "cases": 8,
+   "up": 2,
+   "down": 0,
+   "gain": 1.97,
+   "delay": -0.28,
+   "energy": "1.00\u20131.03\u00d7 (mean 1.01)",
+   "epd": "0.92\u20131.02\u00d7"
+  },
+  "buoys": {
+   "cases": 7,
+   "up": 7,
+   "down": 0,
+   "gain": 4.95,
+   "delay": -0.62,
+   "energy": "1.00\u20131.07\u00d7 (mean 1.03)",
+   "epd": "0.92\u20131.01\u00d7"
+  },
+  "short": {
+   "cases": 8,
+   "up": 8,
+   "down": 0,
+   "gain": 11.59,
+   "delay": 0.04,
+   "energy": "1.04\u20131.22\u00d7 (mean 1.11)",
+   "epd": "0.77\u20131.05\u00d7"
+  }
+ },
+ "addq_gain": 17.61,
+ "th_main": {
+  "cases": 16,
+  "up": 4,
+  "down": 0,
+  "gain": 1.0,
+  "delay": 0.01,
+  "energy": "1.00\u20131.12\u00d7 (mean 1.02)",
+  "epd": "1.00\u20131.08\u00d7"
+ },
+ "ablation": {
+  "shallowest first, nothing learned": [
+   -0.59,
+   "0.86-0.95\u00d7 (mean 0.91)"
+  ],
+  "no delivery notices": [
+   -2.63,
+   "1.29-1.74\u00d7 (mean 1.51)"
+  ],
+  "notices do not repeat earlier deliveries": [
+   -0.56,
+   "1.01-1.29\u00d7 (mean 1.17)"
+  ],
+  "no retry on the last hop": [
+   -0.51,
+   "0.99-1.01\u00d7 (mean 0.99)"
+  ],
+  "no retries": [
+   -17.25,
+   "0.49-0.89\u00d7 (mean 0.75)"
+  ],
+  "2 retries instead of 3": [
+   -1.58,
+   "0.91-0.98\u00d7 (mean 0.95)"
+  ],
+  "no random retry delay": [
+   -1.79,
+   "1.00-1.04\u00d7 (mean 1.03)"
+  ],
+  "no retry suppression": [
+   -0.05,
+   "1.02-1.08\u00d7 (mean 1.05)"
+  ],
+  "no progress memory": [
+   0.18,
+   "1.08-1.19\u00d7 (mean 1.12)"
+  ],
+  "beacons every round": [
+   -1.65,
+   "1.08-1.42\u00d7 (mean 1.30)"
+  ],
+  "lists stop at 95% reliability": [
+   -0.64,
+   "0.90-1.01\u00d7 (mean 0.96)"
+  ],
+  "ordered by QLFR's Q-value": [
+   -0.45,
+   "0.96-1.02\u00d7 (mean 0.99)"
+  ],
+  "no Q-learning: fixed depth rule": [
+   -0.5,
+   "0.96-0.98\u00d7 (mean 0.97)"
+  ],
+  "no discount": [
+   0.08,
+   "1.02-1.06\u00d7 (mean 1.05)"
+  ],
+  "links from beacons only": [
+   0.14,
+   "0.89-0.99\u00d7 (mean 0.94)"
+  ],
+  "learned links also inside the Q-values": [
+   -0.2,
+   "1.04-1.16\u00d7 (mean 1.10)"
+  ],
+  "learned links, age of entries ignored": [
+   -0.04,
+   "0.94-1.01\u00d7 (mean 0.97)"
+  ]
+ },
+ "noq_buoys": [
+  -6.31,
+  0.69
+ ],
+ "beacon_short": -10.73,
+ "pt": {
+  "gain": [
+   19.4,
+   51.6,
+   31.08
+  ],
+  "delay": [
+   0.98,
+   1.86,
+   1.312
+  ],
+  "energy": [
+   1.37,
+   2.08,
+   1.659
+  ],
+  "lifetime": [
+   0.47,
+   0.7,
+   0.59
+  ],
+  "epd": [
+   0.636,
+   1.219,
+   1.074
+  ],
+  "throughput": [
+   24.4,
+   65.1,
+   39.18
+  ],
+  "hours": 4.6,
+  "q_pdr_20k": [
+   0.418,
+   0.761,
+   0.667
+  ],
+  "o_pdr_20k": [
+   0.766,
+   0.996,
+   0.956
+  ],
+  "q01": [
+   0.238,
+   0.516,
+   0.431
+  ],
+  "q01_rare": [
+   0.935,
+   0.951,
+   0.948
+  ]
+ },
+ "repro": {
+  "q_rare": [
+   0.93,
+   0.948,
+   0.945
+  ],
+  "q_paper": [
+   0.905,
+   0.975,
+   0.964
+  ],
+  "gap": [
+   -2.9,
+   2.54,
+   -1.933
+  ],
+  "delay_gap": [
+   0.035,
+   0.06,
+   0.044
+  ],
+  "dbr_gap": [
+   0.0,
+   6.06,
+   1.0
+  ],
+  "dbr_delay_gap": [
+   -0.022,
+   0.078,
+   0.008
+  ],
+  "python": [
+   0.936,
+   0.95,
+   0.947
+  ],
+  "gap5": [
+   -2.3022222222222264,
+   -0.726666666666668
+  ]
+ },
+ "rare": [
+  8,
+  1,
+  3.6,
+  0.12
+ ],
+ "rare_all": {
+  "up": 39,
+  "down": 4,
+  "n": 45,
+  "gain": [
+   2.4,
+   4.5
+  ],
+  "delay": [
+   0.03,
+   0.26
+  ],
+  "low_nodes": [
+   100
+  ],
+  "low": [
+   -11.440000000000005,
+   -2.279999999999993
+  ],
+  "beacons_every_round_100": [
+   1.319999999999999,
+   3.079999999999994
+  ]
+ },
+ "mac_papers": 29,
+ "mac_classes": {
+  "Collisions simulated under a named MAC": 9,
+  "MAC named, but collisions not modelled or not described": 6,
+  "No MAC / collision-free / not reported": 14
+ },
+ "code_lines": 4472,
+ "demo": {
+  "qlfr": 188,
+  "ours": 247
+ }
+}
