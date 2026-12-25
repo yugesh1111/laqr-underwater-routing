@@ -136,13 +136,13 @@ Two NetAnim windows side by side, QLFR left and ours right, on the same clock:
 
 ```bash
 bash ns3_port/gui/setup_netanim.sh      # once: official NetAnim 3.110 + netanim-3.110.patch; needs Qt 6, cmake, git
-bash ns3_port/run_netanim.sh paper      # the base paper's test: QLFR (P_th 0.95) vs LAQR-E v4, 300 nodes, seed 370
+bash ns3_port/run_netanim.sh paper      # the base paper's test: QLFR (P_th 0.95) vs LAQR-E v6, 300 nodes, seed 510
 bash ns3_port/gui/run_demo_sizes.sh /path/to/ns-3   # once, for the older runs below (the .xml files are not committed)
 bash ns3_port/run_netanim.sh 100        # older runs of 19 Dec: QLFR (P_th 0.90) vs LAQR-E full, 100 to 500 nodes
 # then optionally: side|top, rounds to load (10), speed (1 = real time)
 ```
 
-- **`paper`** runs `gui/paper_demo.sh` the first time (about a minute) and keeps its files in `gui/netanim/paper/`: the same run as the demo slide (QLFR 188 of 250 packets, v4 247 of 250).
+- **`paper`** runs `gui/paper_demo.sh` the first time (about a minute) and keeps its files in `gui/netanim/paper_v6/`: the same run as the demo slide (QLFR 179 of 250 packets, v6 249 of 250).
 - **Red** = the sources (5 in `paper`, 10 in the older runs), **blue** = the 5 sinks, **green** = relays. Circles and arrows: one node sends, an arrow points to every node its sound reaches (ns-3's `PhyRxBegin`; it does not mean that the packet was decoded).
 - **What differs:** after the hello phase of a 20 s round, the sinks of LAQR-E send the delivery notice. QLFR's sinks never send then (0 of 26,787 sends at 300 nodes; 473 of 19,411 in LAQR-E full).
 - **Packets tab:** opens on the journey of the last packet that arrived: one line per node that passed it on, time downwards, and the same sends as a table. The list on the left changes it to every send of the last 2 seconds.

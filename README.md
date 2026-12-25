@@ -9,23 +9,70 @@
 Sensors on the seabed must send their readings to buoys at the surface. Underwater, radio does not work, so they use sound, and acoustic links are slow, lossy and collision-prone. Nodes also drift with currents, and batteries cannot be replaced. Packets therefore hop sensor to sensor, and each sensor must decide **which neighbours should forward each packet**.
 
 - **Base paper:** QLFR (Zhou, Cao, Xiang, *IEEE Internet of Things Journal* 2021, doi:[10.1109/JIOT.2020.3042901](https://doi.org/10.1109/JIOT.2020.3042901)). It does Q-learning anypath routing with one global forwarder-list length.
-- **Our protocol: LAQR-E.**
-  1. A **rank-attributed, censored implicit-ACK link estimator**: each node learns per-neighbour link reliability by overhearing forwards, with no extra packets. **Theorem 1** proves its bias is never positive.
-  2. **Per-hop forwarder lists**, sized to a reliability target ρ.
-  3. Routing state carried in data headers, sparse beacons, and one retransmission.
-  4. Two operating points: **ρ = 0.95** (energy and lifetime) and **ρ = 0.995** (reliability).
+- **Our protocol: LAQR-E, current version v6.** It keeps the anypath forwarding of QLFR and adds a recovery method (delivery notices from the buoys, open retries) and one Q-learning rule for the time to a buoy. See the next section.
 - **Competitors:**
   - QLFR as published;
+  - QLFR given the same recovery parts as ours;
   - QLFR+R (QLFR plus our retransmission);
   - QLFR-SR (QLFR plus our sparse beacons and retransmission);
   - **QLAR** (*J. Mar. Sci. Eng.*, Dec 2025), re-implemented from its paper;
   - DBR, plus Python baselines (EEDBR, DVOR, QELAR).
 
-  - **LQ-T2OR** (IEEE TGCN 2026) and **LQARP** (IEEE IoTJ 2026), re-implemented from their full texts ([notes](docs/baselines/lqarp_lqt2or_notes.md)). On the density sweep without fading (10 unseen seeds, [results](ns3_port/results/ns3_eval_2026_heldout.csv)) LAQR-E delivers 0.95 at 300 and 500 nodes against 0.87 and 0.82 for LQ-T2OR with the same retry. At 100 nodes LQ-T2OR with the retry delivers most (0.83 against 0.79). Over all 8 scenarios with sea-measured fading ([summary](ns3_port/results/ns3_summary_2026.md)), LAQR-E delivers 0.90 against 0.71 for LQ-T2OR and 0.15 for LQARP. Given our retry, LQ-T2OR reaches 0.88, but at 2.2 times LAQR-E's energy and 0.42 times its first-node lifetime; with one or two sources it delivers up to 4.4 points more than LAQR-E.
-- **Simulation:** ns-3.44 UAN module with Thorp path loss, ambient noise, ALOHA / UanMacCw collisions, Rician/Rayleigh fading (validated 54/54 against Monte-Carlo) and mobility (random walk or Gauss–Markov). Networks have 100–500 nodes. Every result uses held-out seeds 0–9 and fresh seeds 200–209, with paired 95% confidence intervals.
+  - **LQ-T2OR** (IEEE TGCN 2026) and **LQARP** (IEEE IoTJ 2026), re-implemented from their full texts ([notes](docs/baselines/lqarp_lqt2or_notes.md)). On the density sweep without fading (10 unseen seeds, [results](ns3_port/results/ns3_eval_2026_heldout.csv)) the first LAQR-E delivers 0.95 at 300 and 500 nodes against 0.87 and 0.82 for LQ-T2OR with the same retry. At 100 nodes LQ-T2OR with the retry delivers most (0.83 against 0.79). Over all 8 scenarios with sea-measured fading ([summary](ns3_port/results/ns3_summary_2026.md)), LAQR-E delivers 0.90 against 0.71 for LQ-T2OR and 0.15 for LQARP. Given our retry, LQ-T2OR reaches 0.88, but at 2.2 times LAQR-E's energy and 0.42 times its first-node lifetime; with one or two sources it delivers up to 4.4 points more than LAQR-E.
+- **Simulation:** ns-3.44 UAN module with Thorp path loss, ambient noise, ALOHA / UanMacCw collisions, Rician/Rayleigh fading (validated 54/54 against Monte-Carlo) and mobility (random walk or Gauss–Markov). Networks have 100–500 nodes. Every result uses seeds that were not used in development, with paired 95% confidence intervals.
 - **Real-channel calibration:** measured sea-trial channels from the **Underwater Acoustic Channel Library**. See the dataset section below.
 
+<!-- v6:start (written by a script from docs/reviews/review1/deck_facts.json) -->
+## Current version: LAQR-E v6 (frozen 24 Dec 2026; [design and tests](docs/39_v6_design_and_tests.md), [base paper's settings](docs/41_notice_level_retest.md), [full tables](ns3_port/results/ns3_summary_v6.md))
+
+**How it works.** The sender lists up to 6 shallower neighbours, ordered by their learned time to a buoy. They wait in turn, and the first that has the packet forwards it. The rest is recovery:
+
+1. **Delivery notices:** a buoy announces every packet it receives, 12 dB louder than a sensor sends, so nodes drop copies that are no longer needed.
+2. **Open retries:** up to 3 retries after a random wait. From the third copy on, or where neighbours are few, any shallower node may forward, not only the listed ones. A node that steps in this way retries once.
+3. **One Q-learning rule:** each node learns the time a packet still needs from it to a buoy. Link quality is counted from the packets heard and missed: every packet carries a counter.
+
+v6 does not use the rank-attributed link estimator (N1 below): added to v6 it changed delivery by −0.6 points on average.
+
+**Against QLFR (base paper, P_th 0.95), on seeds never used in development.** Higher / lower: cases significant after Holm correction, paired by seed. Last column: v6 against QLFR given the same recovery parts.
+
+| Test | Cases | Higher / lower | Delivery (points) | Delay | Energy, ours ÷ QLFR | Against QLFR + our parts |
+|---|---|---|---|---|---|---|
+| Main cases: 1–10 sources, 100–500 nodes, 1–5 m/s | 32 | **32 / 0** | +21.6 | +0.24 s | 0.63–1.46× (mean 0.82) | 0 / 0, +0.2 |
+| Carrier sensing instead of ALOHA | 32 | **32 / 0** | +19.1 | −0.04 s | 0.59–1.45× (mean 0.78) | 0 / 0, +0.2 |
+| Fading recorded at 7 sea sites | 21 | **21 / 0** | +19.1 | +0.17 s | 0.60–0.96× (mean 0.76) | 0 / 0, +0.3 |
+| 1,000 nodes; 1, 3 and 10 buoys | 8 | **8 / 0** | +23.0 | +0.10 s | 0.69–1.07× (mean 0.81) | 0 / 0, +1.1 |
+| 1 to 3 buoys | 6 | **6 / 0** | +31.5 | +0.19 s | 0.73–0.91× (mean 0.79) | 1 / 0, +3.3 |
+| Failures, empty regions, rough sea, wrong gauges | 22 | **22 / 0** | +24.7 | +0.41 s | 0.68–1.53× (mean 0.87) | 0 / 0, +0.1 |
+| Heavy traffic: 10–50 sources | 9 | **9 / 0** | +47.8 | +5.94 s | 0.99–2.83× (mean 1.71) | 4 / 1, +1.3 |
+
+**The base paper's own tests** (its Table II; k = 0.01–0.1 s, 1–5 m/s, 100–500 nodes: 45 settings, seeds 510–539):
+
+| | v6 against QLFR |
+|---|---|
+| Delivery, 20 kbit/s modem | higher in **45 / 45**, lower in 0; +22.5 to +55.9 points on average per test |
+| Delay | 0.93–3.29×, mean 1.65× |
+| Energy | 200–500 nodes 0.71–1.26×, mean 0.91×; 100 and 150 nodes 0.93–1.60×, mean 1.23× |
+| Lifetime (first node) | 200–500 nodes 0.80–1.41×, mean 1.11×; 100 and 150 nodes 0.62–1.08×, mean 0.83× |
+| Collisions made rare, as in the paper's model | higher in 44 / 45, lower in none; +4.4 points on average. Our QLFR is within −2.5 to −0.8 points of the paper's figures |
+
+**What the gain is, and what it costs**
+
+- **The gain over QLFR is the recovery method, not the learning.** Given all the same parts, QLFR is on average within 0.3 points of v6 with 5 buoys. The parts also lift LQ-T2OR (2026) by 30.5 points.
+- **Most of the extra delivery comes from retrying at all.** The base paper mentions retransmission in one sentence (Sec. II), but its Algorithm 1 has no step for it, so QLFR runs without. QLFR with up to 3 plain retries delivers 15.1 points more than without in the main cases, for 1.49× the energy; v6 delivers +6.6 points more than that at 0.55× its energy. In the base paper's setting (k = 0.05 s, 3 m/s): +4.6 to +9.5 points more at 0.56× the energy and 0.64× the delay. The notices and open retries make the retries cheap and close the rest of the gap.
+- **QLFR aims at 95%.** It shortens its list above that target (P_th = 0.95). With 99% and 3 retries it delivers 81.1–97.8% in the same setting; v6 delivers 2.1 to 9.5 points more at 0.52× its energy.
+- **The Q-learning pays when buoys are few:** +6.2 points and −1.2 s with 1 to 3 buoys. With 5 buoys it adds 0.5 points for 1.05× the energy, and in heavy traffic it costs 2.0 points.
+- **Delay is the main cost**, above all in the base paper's setting; networks of 100 and 150 nodes also use more energy there. DBR uses less energy than both.
+- **Louder buoys are an assumption.** With buoys no louder than the sensors, v6 uses 1.93×, 1.33× and 1.29× QLFR's energy with 100, 300 and 500 nodes of the base paper's setting, instead of 1.34×, 0.88× and 0.88×; delivery is 88.4%, 99.6% and 100.0%.
+- **Buoys share deliveries by radio, also an assumption.** Without that link delivery changes by −0.8 points on average over 6 cases; the worst case is 500 nodes with 20 sources, −4.1 points.
+- **Hard cases ([docs/42](docs/42_stress_tests.md)):** the base paper's setting pushed past its limits, 20 cases, 920 runs. v6 delivers more than QLFR, QLFR with 3 plain retries and DBR in all of them, but breaks at least one limit set beforehand in 15: under 80% delivered in 9, more than 2× QLFR's delay in 15, more than 1.5× its energy in 11. Weak spots: few nodes (50 nodes: 36%) and a full channel (50 sources: 50%). Within 1 s QLFR delivers more than v6 in 11 of the 20 cases.
+- Simulation only: ns-3, and a second simulator written separately. No sea trial.
+
+The [Review 1 slides](docs/reviews/review1/) describe v6. A first paper draft for v6 is in [`docs/paper/v6/`](docs/paper/v6/main.pdf); text in red still waits for two related papers to be read in full. The other paper drafts describe an earlier version (LAQR-E + notice).
+<!-- v6:end -->
+
 ## What is new, and what is not
+
+The table was written for the versions before v6. v6 uses the delivery notices (N4), but not N1.
 
 This was checked against the 64-paper survey (62 read in full; [Review 0 report](docs/reviews/review0/Review0_Literature_Survey_Report.pdf)) and against terrestrial opportunistic-routing and link-estimation work outside it ([doc 26](docs/26_novelty_verification.md)).
 
@@ -61,7 +108,7 @@ This was checked against the 64-paper survey (62 read in full; [Review 0 report]
 
   Analysis: [`scripts/uwa_channel_stats.py`](scripts/uwa_channel_stats.py), [`scripts/uwa_gain_stats.py`](scripts/uwa_gain_stats.py), [`docs/13_measured_channels.md`](docs/13_measured_channels.md), [`docs/32_measured_channel_replay.md`](docs/32_measured_channel_replay.md).
 
-## Key results (ns-3, final evaluation; [doc 14](docs/14_final_evaluation.md), [full tables](ns3_port/results/ns3_summary_v2.md))
+## Earlier version: first LAQR-E (ns-3; [doc 14](docs/14_final_evaluation.md), [full tables](ns3_port/results/ns3_summary_v2.md))
 
 | LAQR-E against | Result |
 |---|---|
@@ -80,7 +127,7 @@ Delivery without fading:
 | QLFR | 0.62–0.95 |
 | QLAR | 0.36–0.82 |
 
-## The base paper's own tests (21–22 Dec 2026; [doc 37](docs/37_base_paper_tests.md), [full tables](ns3_port/results/ns3_summary_paper_tests.md))
+## Earlier version: v4 in the base paper's own tests (21–22 Dec 2026; [doc 37](docs/37_base_paper_tests.md), [full tables](ns3_port/results/ns3_summary_paper_tests.md))
 
 The tests of Sec. VIII of the base paper, with the settings of its Table II (500 m cube, 100-500 nodes, 5 sources, 5 sinks, R = 150 m,
 Rayleigh fading, k = 0.01 / 0.05 / 0.1 s, 1 / 3 / 5 m/s), rerun in ns-3: 990 runs, 10 seeds per point, figures as in the paper
@@ -96,7 +143,7 @@ Rayleigh fading, k = 0.01 / 0.05 / 0.1 s, 1 / 3 / 5 m/s), rerun in ns-3: 990 run
 
 QLFR runs with the paper's P_th = 0.95 (Sec. IV-D); 0.90 was used by mistake before 22 Dec 2026 and every QLFR result was rerun.
 
-## Latest version: LAQR-E v4 (20 Dec 2026; [doc 36](docs/36_deployment_and_reframing.md), [full tables](ns3_port/results/ns3_summary_v4.md))
+## Earlier version: LAQR-E v4 (20 Dec 2026; [doc 36](docs/36_deployment_and_reframing.md), [full tables](ns3_port/results/ns3_summary_v4.md))
 
 v4 = LAQR-E with delivery notices, at most 3 retries per node and packet, full candidate lists, and candidates ordered by one Q-learning rule: the learned time a packet still needs to reach a buoy. It replaces the fixed depth rule and the dead-end flag of [v3](docs/35_v3_strict_light_shortlists.md). Frozen before the final tests. Higher / lower = cases significant after Holm correction, 10 seeds per case.
 
@@ -113,7 +160,6 @@ Every sensor moves in a random walk, as in the base paper. An extra test with mo
 - **Most of the gain over QLFR comes from the recovery part** (retries, delivery notices, sparse beacons, full lists), not from learning. QLFR given the same add-ons comes close when there are 3 or more buoys.
 - **The Q-learning pays with few buoys**, where depth alone is a poor guide: +6.3 points over the fixed depth rule with 1 to 3 buoys.
 - **Links learned from data pay with short lists** (2 to 6 candidates): +11.6 points over QLFR with the same add-ons, higher in 8 of 8 cases. With full lists they give nothing and cost about 5% energy.
-- The paper draft still describes an earlier version (LAQR-E + notice); the Review 1 slides describe v4.
 
 ## Duplicate forwarding: measured, and two filters as components ([doc 25](docs/25_space_time_anypath.md))
 
@@ -144,6 +190,7 @@ The gain belongs to the rules, not to LAQR. QLFR given the same rule comes withi
 |---|---|
 | Paper draft (PDF) | [`docs/paper/laqr_paper.pdf`](docs/paper/laqr_paper.pdf) (Overleaf zip: [`laqr_paper_overleaf.zip`](docs/paper/laqr_paper_overleaf.zip)) |
 | Journal version (draft, 10 pages) | [`docs/paper/journal/main.pdf`](docs/paper/journal/main.pdf): LAQR-E with delivery notices as the protocol; numbers still waiting on runs are in red. Plan and status: [doc 33](docs/33_journal_plan.md) |
+| Review 1 deck (v6) | [`Review1_LAQR-E.pptx`](docs/reviews/review1/Review1_LAQR-E.pptx) |
 | Review 0 deck and report | [`Review0_LAQR-E.pptx`](docs/reviews/review0/Review0_LAQR-E.pptx), [`Review0_Literature_Survey_Report.pdf`](docs/reviews/review0/Review0_Literature_Survey_Report.pdf) (Overleaf zip: [`Review0_Report_overleaf.zip`](docs/reviews/review0/Review0_Report_overleaf.zip)) |
 | Literature survey master workbook | [`literature_survey_IF5plus.xlsx`](docs/literature_survey/literature_survey_IF5plus.xlsx) (sheet "PDFs to download" lists every paper we need, with DOI links) |
 | Competitor survey 2025–26 | [`competitors_2026.md`](docs/literature_survey/competitors_2026.md) |

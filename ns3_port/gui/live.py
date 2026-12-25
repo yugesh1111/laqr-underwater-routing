@@ -11,7 +11,7 @@ Two ways to run ns-3:
 
 Usage:
     python3 ns3_port/gui/live.py [--ns3 /path/to/ns-3] [--port 8765] [--no-browser]
-    python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --protocols qlfr laqr_v4 --pacing realtime
+    python3 ns3_port/gui/live.py --start --nodes 300 --rounds 5 --protocols qlfr laqr_v6 --pacing realtime
 Then use the page that opens (http://localhost:8765). Ctrl+C (or closing the terminal window) stops ns-3 too.
 """
 
@@ -68,7 +68,12 @@ PROTOCOLS = {
     # strongest held-out configuration (docs/25, docs/34): + progress memory, a second retry, retry suppression
     "laqr_pm2_n": [*LAQR_E[:-1], "--retx=2", "--retxSuppress=1", "--progressMemory=1",
                    "--notice=1", "--noticeDb=126", "--noticeCensor=1"],
-    # LAQR-E v4 (frozen 20 Dec 2026), as ns3_port/batch.py (laqr_v4): up to 3 retries, notices repeating the last 3,
+    # LAQR-E v6 (frozen 24 Dec 2026, the reported version), as ns3_port/batch.py (laqr_v6)
+    "laqr_v6": ["--protocol=laqr", "--rho=1.01", "--qTime=1", "--qNow=1", "--qGamma=1", "--retxSuppress=1", "--progressMemory=1",
+                "--helloEvery=2", "--freshRounds=2", "--notice=1", "--noticeDb=126", "--noticeCensor=1", "--retx=3",
+                "--noticeLast=3", "--sinkRetry=1", "--openRetry=2", "--openEmpty=1", "--thin=10", "--goneIds=2", "--listMax=6",
+                "--answer=1", "--sinkAgain=0.5", "--ackWait=0.5", "--stepRetx=1"],
+    # LAQR-E v4 (frozen 20 Dec 2026, reported before v6), as ns3_port/batch.py (laqr_v4): up to 3 retries, notices repeating the last 3,
     # one Q-learning rule (time to a buoy), links learned from overheard forwards
     "laqr_v4": ["--protocol=laqr", "--ackMode=3", "--ageModel=1", "--ackWait=0.5", "--retxSuppress=1", "--progressMemory=1",
                 "--helloEvery=2", "--freshRounds=2", "--notice=1", "--noticeDb=126", "--noticeCensor=1", "--rho=1.01",
@@ -184,6 +189,7 @@ class Sweep:
 
 REC_KEYS = ("qlfr", "laqr_e_n", "laqr_pm2_n")
 NAMES = {"qlfr": "QLFR", "laqr_e": "LAQR-E", "laqr_e_n": "LAQR-E + notices", "laqr_pm2_n": "LAQR-E full", "laqr_v4": "LAQR-E v4",
+         "laqr_v6": "LAQR-E v6",
          "qlfr_all_max": "QLFR + our add-ons"}
 
 
@@ -245,7 +251,7 @@ def main():
     ap.add_argument("--mac", default="aloha", choices=["aloha", "cw"])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--pacing", default="realtime", choices=["realtime", "fast"])
-    ap.add_argument("--protocols", nargs="+", default=["qlfr", "laqr_v4"], choices=list(PROTOCOLS))
+    ap.add_argument("--protocols", nargs="+", default=["qlfr", "laqr_v6"], choices=list(PROTOCOLS))
     a = ap.parse_args()
 
     binary = Path(a.ns3) / "build" / "scratch" / "laqr-sim" / "ns3.44-laqr-sim"

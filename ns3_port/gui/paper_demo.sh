@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# One run of the base paper's test, live in a terminal, for the recorded demo: 300 nodes, k = 0.05 s, v = 3 m/s, seed 370.
-# The same run is a row of results/ns3_paper_tests.csv (ours) and ns3_paper_tests_qlfr_pth095.csv (QLFR); writing the trace and
-# the NetAnim file does not change the simulation.
-# It prints every setting, runs QLFR (base paper) and LAQR-E v4 (ours) one after the other with a clock, then the results.
+# One run of the base paper's test, live in a terminal: 300 nodes, k = 0.05 s, v = 3 m/s, seed 510.
+# The same run is a row of results/paper_tests/v6_loud/loud.csv (docs/41); writing the trace and the NetAnim file does not
+# change the simulation.
+# It prints every setting, runs QLFR (base paper) and LAQR-E v6 (ours) one after the other with a clock, then the results.
 # Each run also writes a NetAnim file and an event log into OUT_DIR, for gui/netanim_prepare.py.
 #
 # MODE=rare runs the same network with collisions made rare, as in the paper's model (no MAC): each packet 100 times shorter
 # on air at the same signal-to-noise ratio (100 times the band, +20 dB). Those runs are rows of
-# results/ns3_paper_tests_short_airtime.csv, and the script prints the paper's own value (Fig. 8) next to them.
+# results/paper_tests/v6_loud/loud_rare.csv, and the script prints the paper's own value (Fig. 8) next to them.
 #
 # Usage: [MODE=rare] bash ns3_port/gui/paper_demo.sh NS3_DIR OUT_DIR [BINARY]
 set -uo pipefail
@@ -16,23 +16,27 @@ OUT=${2:?give an output folder}
 BIN=${3:-$NS3/build/scratch/laqr-sim/ns3.44-laqr-sim}
 export LD_LIBRARY_PATH=$NS3/build/lib DYLD_LIBRARY_PATH=$NS3/build/lib
 mkdir -p "$OUT"
-N=300 K=0.05 V=3 SEED=370
+N=300 K=0.05 V=3 SEED=510
 C="--area=500 --sources=5 --nSinks=5 --rangeCut=150 --fadingK=0 --psiT=2 --psiR=0.5 --eIni=1000 --listMax=8 --rateBps=20000
  --fcHz=40000 --bwHz=20000 --txPowerDb=123 --rounds=50 --roundS=20 --dataJitter=3.5 --cutHolds=0 --retxJitter=1 --sharedWorld=1
  --strictRetx=1 --SchedulerType=ns3::PriorityQueueScheduler --nodes=$N --k=$K --speed=$V --seed=$SEED"
-QLFR="--protocol=qlfr --pdrTh=0.95"   # the paper's P_th (Sec. IV-D); 0.90 before 22 Dec 2026 gave the same 188 of 250
-OURS="--protocol=laqr --ackMode=3 --ageModel=1 --ackWait=0.5 --retxSuppress=1 --progressMemory=1 --helloEvery=2 --freshRounds=2
- --notice=1 --noticeDb=126 --noticeCensor=1 --rho=1.01 --retx=3 --noticeLast=3 --sinkRetry=1 --qTime=1 --qNow=1 --qGamma=0.8 --qLink=1"
+QLFR="--protocol=qlfr --pdrTh=0.95"   # the paper's P_th (Sec. IV-D)
+# LAQR-E v6, as in batch.py (laqr_v6); the buoys' notices are 12 dB louder than the sensors and heard beyond 150 m
+OURS="--protocol=laqr --rho=1.01 --qTime=1 --qNow=1 --qGamma=1 --retxSuppress=1 --progressMemory=1
+ --helloEvery=2 --freshRounds=2 --notice=1 --noticeDb=126 --noticeCensor=1 --retx=3 --noticeLast=3 --sinkRetry=1
+ --openRetry=2 --openEmpty=1 --thin=10 --goneIds=2 --listMax=6 --answer=1 --sinkAgain=0.5 --ackWait=0.5 --retxJitter=1 --stepRetx=1"
+LOUD="--noticeDb=135 --noticeFar=1"
 MODE=${MODE:-real}
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 if [ "$MODE" = rare ]; then
   C="$C --rateBps=2000000 --bwHz=2000000 --txPowerDb=143"   # the last value of an option wins
-  SUF=_rare CSV=ns3_paper_tests_short_airtime.csv
+  LOUD="--noticeDb=155 --noticeFar=1"
+  SUF=_rare CSV=loud_rare.csv
   MODEM_ROW="Modem|2 Mbit/s, 2 MHz band, +20 dB|ours: packet 100x shorter on air"
   MAC_ROW="MAC|ALOHA, collisions now rare|as the paper's model (no MAC)"
   HEAD="the base paper's test with collisions made rare, as in its own model"
 else
-  SUF= CSV="ns3_paper_tests_qlfr_pth095.csv (QLFR) and ns3_paper_tests.csv (ours)"
+  SUF= CSV=loud.csv
   MODEM_ROW="Modem|20 kbit/s BPSK, 40 kHz|ours (not in paper)"
   MAC_ROW="MAC|ALOHA, real collisions|ours (paper: none)"
   HEAD="the base paper's test, with its own settings and a real modem"
@@ -54,7 +58,7 @@ Maximal range R|150 m|paper
 Fading|Rayleigh|paper
 Sound speed|1500 m/s|paper
 Transmit / receive power|2 W / 0.5 W|paper
-Discount gamma|0.8|paper
+Buoys' delivery notices|12 dB louder than sensors|ours (QLFR sends none)
 Holding-time step k|0.05 s|paper
 Battery per node|1000 J|ours (not in paper)
 Packet / hello|63 / 30 bytes|ours (not in paper)
@@ -84,7 +88,7 @@ run() { # name args file
   echo "$now" >"$OUT/$3.wall"
 }
 run "QLFR (base paper)" "$QLFR" qlfr$SUF
-run "LAQR-E v4 (ours)" "$OURS" ours$SUF
+run "LAQR-E v6 (ours)" "$OURS $LOUD" ours$SUF
 echo
 row() { # file -> delivered generated pdr delay energy lifetime tx
   python3 - "$OUT/$1" <<'P'
@@ -98,7 +102,7 @@ print(f"{round(pdr * gen)}/{gen}|{100 * pdr:.1f}%|{round(pdr * gen) * 63 * 8 / 1
 P
 }
 printf "${B}%-20s %-10s %-9s %-12s %-9s %-11s %-10s %-11s %s${R}\n" "Protocol" "Arrived" "Delivery" "Throughput" "Delay" "Energy" "Lifetime" "Sends/pkt" "Computer time"
-for p in "QLFR (base paper)|qlfr$SUF" "LAQR-E v4 (ours)|ours$SUF"; do
+for p in "QLFR (base paper)|qlfr$SUF" "LAQR-E v6 (ours)|ours$SUF"; do
   IFS='|' read -r name f <<<"$p"
   IFS='|' read -r a b c d e g h i <<<"$(row "$f")"
   printf "%-20s %-10s %-9s %-12s %-9s %-11s %-10s %-11s %s\n" "$name" "$a" "$b" "$c" "$d" "$e" "$g" "$h" "$i"
@@ -111,8 +115,8 @@ if [ "$MODE" = rare ]; then
 import csv, statistics, sys
 sys.path.insert(0, sys.argv[1] + "/qlfr_repro")
 from paper_digitized import FIG8_PDR
-rows = [r for r in csv.DictReader(open(sys.argv[1] + "/ns3_port/results/ns3_paper_tests_short_airtime.csv"))
-        if r["nodes"] == "300" and r["k_s"] == "0.05" and r["speed_mps"] == "3" and r["protocol"].startswith("QLFR")]
+rows = [r for r in csv.DictReader(open(sys.argv[1] + "/ns3_port/results/paper_tests/v6_loud/loud_rare.csv"))
+        if r["nodes"] == "300" and r["k_s"] == "0.05" and r["speed_mps"] == "3" and r["protocol"] == "QLFR (base paper)"]
 m = statistics.mean(float(r["pdr"]) for r in rows)
 print(f"\nThe paper's Fig. 8 at 300 nodes (MATLAB, no MAC): QLFR {100 * FIG8_PDR['qlfr'][4]:.1f}%."
       f"  Our QLFR, collisions rare, mean of our {len(rows)} runs at 300 nodes: {100 * m:.1f}%.")
@@ -121,4 +125,4 @@ fi
 echo
 echo "${B}Where these numbers come from${R}: ns-3's own output line for each run (protocol,nodes,seed,speed,pdr,delay,energy,lifetime,tx/pkt,...)"
 for f in qlfr$SUF ours$SUF; do echo "  $(head -1 "$OUT/$f.out" | cut -d, -f1-9)"; done
-echo "The same runs, seed $SEED and $N nodes, are rows of ns3_port/results/$CSV."
+echo "The same runs, seed $SEED and $N nodes, are rows of ns3_port/results/paper_tests/v6_loud/$CSV."

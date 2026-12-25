@@ -1,0 +1,21 @@
+\section{Evaluation Setup}\label{sec:setup}
+\subsection{Simulator}
+All protocols run in one ns-3.44 program (\codeLines{} lines) over the UAN module, with the same MAC, channel, packet size and energy model. The path loss, noise, propagation delay, airtime, energy and collision results of ns-3 were compared with a calculation from the textbook formulas; all 54 checks agree. A second simulator, written separately in C++ without ns-3, repeats the comparisons of Section~\ref{sec:own-setting}.
+
+\subsection{The base paper's setting}
+We take from QLFR's Table~II and its Section~VIII the volume, 100 to 500 nodes, five sources, five sinks, the range of 150~m, Rayleigh fading, the random walk at $v=1$, 3 and 5~m/s, the powers, $k=0.01$, 0.05 and 0.1~s and $P_{th}=0.95$. Varying the number of nodes in steps of 50 gives 45 settings: nine node counts for each of the five pairs of $k$ and $v$ that the paper tests. The paper names no modem, so we chose a source level of 123~dB, which gives link delivery of 98.5\%, 96\% and 90\% at 50, 100 and 150~m, and cut every sensor's signal at 150~m. Buoys send their notices at 135~dB and are heard beyond 150~m; Section~\ref{sec:loud} tests weaker buoys. A second version of every test makes collisions rare, as in the paper's model: each packet is 100 times shorter on air at the same signal-to-noise ratio.
+
+\subsection{Our setting}\label{sec:own}
+The source level is 114~dB, the holding step $k=0.15$~s, and fading is off or Rician with $K=9$, the strongest fading found in recordings from the Underwater Acoustic Channel Library~\cite{li2026uwachannels}. $k$ exceeds the airtime plus the largest difference in propagation time between candidates (0.126~s), so a better-ranked forward is heard in time. The 32 main cases vary the number of sources (1 to 10), nodes (100 to 500), speed (1 to 5~m/s) and the spread of the sending times. Further sets use carrier sensing, fading replayed in time from recordings at seven sea sites, 1000 nodes, one to three buoys, failing nodes and buoys, empty regions, wrong depth gauges and clocks, 10 to 50 sources, and shorter lists.
+
+\subsection{Protocols}
+\begin{itemize}
+\item \emph{QLFR}~\cite{zhou2021qlfr}, following its Algorithm~1, with $P_{th}=0.95$.
+\item \emph{QLFR + 3 retries}: a node that hears no candidate forward sends again, up to three times, with the waits of LAQR-E. We also run QLFR with $P_{th}=0.99$.
+\item \emph{QLFR + recovery} and \emph{LQ-T2OR + recovery}: the protocol's own learning and ranking with all of Sections~\ref{sec:notice} and~\ref{sec:open}.
+\item \emph{LQ-T2OR}~\cite{xie2026lqt2or}, re-implemented from its paper, and \emph{DBR}~\cite{yan2008dbr}, the baseline of the base paper.
+\item \emph{LAQR-E}, and versions with one part removed. \emph{Without Q-learning} ranks by depth and link quality only.
+\end{itemize}
+
+\subsection{Procedure and statistics}
+Every design choice was made on development seeds 101--120. The protocol was then frozen, the pass rules were written down, and the final runs used seeds that had not been used before: 440--509 in our setting, 510--539 in the base paper's and 540--549 for the hard cases. The previous version, without the one-retry limit, had gone through the same steps on seeds 380--409 and missed two of its five rules; those results are not used here. The base paper's setting was run twice. The first time the notice level was left at the value of our own setting, only 3~dB above the sensors; the results reported here are from the second time, with the intended 12~dB, on new seeds. Of the eight rules set for it one was missed: with collisions rare, LAQR-E uses 3\% more energy than our previous version. Each case has 10 runs, or 30 with 100 nodes (and 150 in the base paper's setting), and 5 with carrier sensing, replayed fading and 1000 nodes. Protocols are compared on the same seeds, which fix positions, movement and sending times. A case counts as higher or lower only if its paired $t$-test survives Holm's correction over the cases of that comparison. Delay is the mean over delivered packets, so a protocol that also delivers the difficult packets is charged for them.

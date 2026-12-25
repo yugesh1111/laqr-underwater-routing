@@ -32,8 +32,13 @@
 | 33 | [Journal plan](33_journal_plan.md) | The 20 steps toward a journal article and where each stands |
 | 34 | [LAQR-E full and where the delay goes](34_full_variant_and_delay.md) | QLFR with the same add-ons delivers as much as LAQR-E full |
 | 35 | [LAQR-E v3](35_v3_strict_light_shortlists.md) | Strict retry limit, less delay, light traffic repaired; learned links pay off with short lists only |
-| 36 | [**LAQR-E v4, node types and the reframed claim**](36_deployment_and_reframing.md) | Which nodes move, 3 vehicles with their speed, every part tested; learning pays with few buoys and with short lists |
-| 37 | [**The base paper's own tests**](37_base_paper_tests.md) | Its Figs. 6-15 with its settings, 990 runs: ours delivers more in 45 of 45 settings, but is slower and uses more energy |
+| 36 | [**LAQR-E v4, node types and the reframed claim**](36_deployment_and_reframing.md) | Earlier version. Which nodes move, 3 vehicles with their speed, every part tested; learning pays with few buoys and with short lists |
+| 37 | [**The base paper's own tests**](37_base_paper_tests.md) | Its Figs. 6-15 with its settings, 990 runs with v4: ours delivers more in 45 of 45 settings, but is slower and uses more energy |
+| 38 | [LAQR-E v5](38_v5_design_and_tests.md) | More delivery in thin networks than v4, but it missed 2 of its 5 rules and broke down with 20 sources |
+| 39 | [**LAQR-E v6: the current version**](39_v6_design_and_tests.md) | Design, rules written beforehand and final tests; the gain over QLFR is the recovery method |
+| 40 | [Beyond v6](40_beyond_v6.md) | What was tried after v6, and how the wrong notice level in the base paper's settings was found |
+| 41 | [**The base paper's settings with the intended notice level**](41_notice_level_retest.md) | Retest of v6 on new seeds; QLFR with plain retries as an added baseline |
+| 42 | [**Where does v6 fail?**](42_stress_tests.md) | 20 hard cases beyond the base paper's settings, with limits written before the runs |
 
 ## Folder map
 

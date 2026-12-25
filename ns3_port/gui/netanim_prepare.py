@@ -2,7 +2,7 @@
 RUN.xml (ns-3's AnimationInterface, --anim) and RUN.csv (the event log, --trace).
 
 NetAnim's own file has positions, sends and receptions, but not what was sent. The event log has it, so this adds
-  - to every send, NetAnim's "meta-info" text: hello / data packet P of source S, send K by this node[, ARRIVED at sink X] / arrived notice;
+  - to every send, NetAnim's "meta-info" text: hello / data packet P of source S, send K by this node[, ARRIVED at sink X] / arrived notice of a buoy / answer of a relay;
   - two counters at the end of each round: packets made and arrived so far, and sends so far by kind;
   - with --view side, the depth in place of y (0 = surface, at the top), because NetAnim draws two coordinates and ns-3 writes x and y.
 Every position and every send is checked against the log; a file of another run is refused. Nothing else is changed. Everything that
@@ -52,6 +52,9 @@ with open(a.log) as f:
         elif p[0] == "K":
             k = key(p[1], p[2])
             kind[k], text[k] = "notice", f"arrived notice for packet {p[4]} of source {p[3]}"
+        elif p[0] == "A":  # v6: a relay answers a late copy; counted with the notices
+            k = key(p[1], p[2])
+            kind[k], text[k] = "notice", f"answer by a relay: packet {p[4]} of source {p[3]} has already arrived"
         elif p[0] == "G":
             made.append(float(p[1]))
         elif p[0] == "R":

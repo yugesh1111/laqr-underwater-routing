@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Regression test: re-run one configuration per protocol / MAC / traffic pattern and require the output to match
 # the committed result CSVs exactly. Usage: ./regression_test.sh [ns3_dir]
+# Linux only: on a Mac all 13 cases differ because the C++ library draws random numbers differently (docs/16);
+# there, use scripts/check_reported_results.py, which compares with results made on a Mac.
 set -uo pipefail
 NS3=${1:-/home/user/ns-3}
 R=$(cd "$(dirname "$0")" && pwd)/results

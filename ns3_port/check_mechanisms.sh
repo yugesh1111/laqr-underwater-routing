@@ -116,6 +116,28 @@ ok "discount 0 gives exactly the fixed depth rule of v3; 0.8 does not" 'cmp -s "
 ok "the settings of the Q-learning do nothing while it is off" 'cmp -s "$W/u3" "$W/u4"'
 for q in 1 2 3 4; do for f in 0 0.8; do $BIN ${NR/--seed=0/--seed=$q} --qTime=1 --qNow=1 --qLink=1 --qGamma=$f >"$W/dg$f$q" 2>&1 & done; done; wait
 ok "learned values steer around dead ends: fewer dead-end drops ($(sum g0.8 voidDrops) < $(sum g0 voidDrops), four runs)" '[ "$(sum g0.8 voidDrops)" -lt "$(sum g0 voidDrops)" ]'
+# LAQR-E v5 (docs/38): open retries, gate, repeated buoy notices, packets named as delivered
+V5="$NR --qTime=1 --qNow=1 --qGamma=1 --ackMode=0 --ageModel=0"
+O5="--openRetry=2 --openEmpty=1 --openHeard=1 --thin=10 --gate=4 --gateRelease=1 --gateAttempts=1 --goneIds=2 --listMax=6 --answer=1 --sinkAgain=0.5 --ackWait=0.3 --retxJitter=0.5"
+$BIN $V5 --trace="$W/z0" >"$W/y0" 2>&1 & $BIN $V5 $O5 --trace="$W/z1" >"$W/y1" 2>&1 & $BIN $V5 $O5 --openHeard=0 --trace="$W/z2" >"$W/y2" 2>&1 &
+$BIN $V5 --openHeard=1 --openEmpty=1 --thin=0 --thinOpen=1 --openSpan=0.2 --goneAge=5 >"$W/y3" 2>&1 & $BIN $V5 $O5 --goneIds=0 >"$W/y4" 2>&1 & wait
+opened() { python3 "$(dirname "$0")/../scripts/check_open_retries.py" "$@"; }
+ok "v5 options are off by default and their settings then change nothing" 'cmp -s "$W/y0" "$W/y3" && opened "$W/z0" --none >/dev/null'
+ok "unlisted nodes step in only on copies from deeper nodes with one sender heard; buoys repeat a notice after 0.5 s at the earliest ($(opened "$W/z1"))" 'opened "$W/z1" >/dev/null'
+ok "the trace check notices when the one-sender rule is off" '! opened "$W/z2" >/dev/null && opened "$W/z2" --several >/dev/null'
+ok "data packets that name delivered packets cut retries of delivered packets ($(val "$(cat "$W/y1")" retryDead) < $(val "$(cat "$W/y4")" retryDead))" '[ "$(val "$(cat "$W/y1")" retryDead)" -lt "$(val "$(cat "$W/y4")" retryDead)" ]'
+# LAQR-E v6 (docs/39): a node that stepped in on an open copy retries at most --stepRetx times
+$BIN $V5 $O5 --stepRetx=1 --trace="$W/z3" >"$W/y5" 2>&1 & $BIN $V5 $O5 --stepRetx=-1 --calm=0 --loadBack=0 --expBack=0 --calmAll=1 --calmWait=2 >"$W/y6" 2>&1 &
+$BIN $V5 --stepRetx=0 >"$W/y7" 2>&1 & wait
+ok "a node that stepped in retries at most once with --stepRetx=1 ($(opened "$W/z3" --stepRetx=1)), more often without it" 'opened "$W/z3" --stepRetx=1 >/dev/null && ! opened "$W/z1" --stepRetx=1 >/dev/null'
+ok "v6 options are off by default, and --stepRetx does nothing without open copies" 'cmp -s "$W/y1" "$W/y6" && cmp -s "$W/y0" "$W/y7"'
+# the level of the buoys' notices in the base paper's setting (docs/41)
+PS="--nodes=100 --sources=5 --rounds=10 --seed=0 --rangeCut=150 --fadingK=0 --txPowerDb=123 --k=0.05"; N6="${V5/$D0/} --protocol=laqr --rho=1.01 --notice=1 --retx=3"
+far() { python3 "$(dirname "$0")/../scripts/check_notice_range.py" "$@"; }
+$BIN $PS $N6 --noticeDb=135 --trace="$W/r0" >"$W/s0" 2>&1 & $BIN $PS $N6 --noticeDb=135 --noticeFar=1 --trace="$W/r1" >"$W/s1" 2>&1 &
+$BIN $PS --protocol=qlfr >"$W/s2" 2>&1 & $BIN $PS --protocol=qlfr --noticeDb=135 --noticeFar=1 >"$W/s3" 2>&1 & wait
+ok "with --noticeFar=1 notices are heard beyond the sensors' range R ($(far "$W/r1")), without it never ($(far "$W/r0")); data never" 'far "$W/r1" --beyond >/dev/null && far "$W/r0" --within >/dev/null'
+ok "--noticeFar and --noticeDb change nothing for QLFR, which has no notices" 'cmp -s <(grep -v noticeDb= "$W/s2") <(grep -v noticeDb= "$W/s3")'
 rm -r "${W:?}"
 echo "passed $pass, failed $fail"
 [ $fail -eq 0 ]

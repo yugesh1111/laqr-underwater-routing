@@ -1,0 +1,40 @@
+\section{LAQR-E}\label{sec:protocol}
+LAQR-E keeps QLFR's hellos, candidate lists and holding times. It changes how neighbours are ranked (Section~\ref{sec:learn}) and adds the recovery scheme (Sections~\ref{sec:notice} and~\ref{sec:open}). Fig.~\ref{fig:flow} shows the complete procedure.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{figures/fig_v6_flowchart.pdf}
+\caption{LAQR-E at a node: (a) sending a packet and (b) receiving a data packet. Rank$\,\times\,k$ is QLFR's holding time.}\label{fig:flow}
+\end{figure*}
+
+\subsection{Learning the remaining time to a buoy}\label{sec:learn}
+Each node $i$ keeps a value $V_i$, minus the time in seconds that a packet at $i$ still needs to reach a buoy. Buoys have $V=0$, and a sensor at depth $d_i$ starts with $V_i=-d_i/250$. For every neighbour $j$ that is shallower and was heard within the last two rounds,
+\begin{equation}
+Q_i(j) = -\Bigl(t_h + \frac{k}{p_{ij}}\Bigr) + V_j , \label{eq:q}
+\end{equation}
+where $t_h=0.1$~s stands for airtime and propagation, $k$ is the holding-time step and $p_{ij}$ is the link quality. Once per round
+\begin{equation}
+V_i \leftarrow \tfrac12 V_i + \tfrac12 \max_j Q_i(j). \label{eq:v}
+\end{equation}
+A node without any candidate uses $V_i=-30$~s, so dead ends show in the values of the nodes below. Because packets only move upwards the values cannot run in circles, and no discount is needed: $V$ remains a time. It travels in the header field that QLFR uses for its own value.
+
+Every packet carries a counter of its sender's transmissions. When $i$ hears a packet of $j$, it counts one success and, for each number skipped, one failure (at most five); $p_{ij}$ is the exponentially weighted mean of these with weight 0.05, starting at 0.9.
+
+The list holds the six candidates with the largest $Q_i(j)$. Six leave room in the 63-byte packet for the identifiers of Section~\ref{sec:notice}. Nodes say hello every second round instead of every round, and any packet a node overhears refreshes its entry for the sender.
+
+\subsection{Delivery notices}\label{sec:notice}
+A buoy that decodes a packet broadcasts a notice with the packet's source and number. It also names the last three packets delivered at any buoy, so that the next notice repairs a missed one. The notice is sent 12~dB above the sensors' level, which carries it through the whole depth of the network. A node that hears it drops its copies of the named packets, does not retry them, and ignores copies that arrive later. If a late copy of a delivered packet reaches a buoy, the buoy repeats the notice, at most once in 0.5~s.
+
+Two cheap parts spread the news where notices do not reach. Every data packet names two packets that its sender knows to be delivered, in room that shorter lists free. A listed node that knows a packet is delivered answers the sender with a notice at normal level.
+
+Sound is slow, but the copies are slower. A notice crosses 500~m in a third of a second. A copy needs a holding time at every hop and, after a loss, a wait of 0.5 to 1.5~s.
+
+\subsection{Open retries}\label{sec:open}
+After sending, a node listens until the time slots of all listed neighbours have passed, plus a wait of 0.5~s and a random time of up to 1~s. If it heard neither a listed neighbour nor any shallower node send the packet, and knows of no delivery, it sends the packet again, at most three times.
+
+The first two copies are \emph{closed}: only listed nodes may forward them. If both failed, the listed nodes have probably drifted away or sit in a fade, and asking them again helps little. From the third copy on the packet is therefore marked \emph{open} in its header. Any shallower node that decodes it, has not sent it and has not heard it from a shallower node may step in, after the slots of the listed nodes. A node that has heard fewer than ten neighbours in the last two rounds is in a thin area and opens its first copy already, and so does a node with an empty list.
+
+Open copies can multiply. Several distant nodes may step in, and if each of them retries with open copies of its own, more nodes join. An earlier version without a limit broke down with 20 sources. \emph{A node that has stepped in may therefore retry only once.} It was not asked to forward, so its effort is a bonus and not the packet's main chance. This rule uses only what the node itself knows.
+
+\subsection{Cost}
+The scheme adds one packet type, the notice, and one header bit. Nodes store $V$, one $p_{ij}$ per neighbour, and the identifiers of packets known to be delivered. Notices occupy the channel, can collide, and cost the sensors receive energy; all of this is simulated.

@@ -1,0 +1,10 @@
+\section{System Model and QLFR}\label{sec:model}
+\subsection{Network, channel and energy}
+$N$ sensors are spread through a volume of $500\times500\times500$~m. Some lie on the sea floor and act as sources; the others relay and drift in a random walk at speed $v$. Five buoys at the surface collect the data. They have their own power supply and a radio link to shore and to each other, so their energy is not counted. Every node knows its depth from a pressure gauge. Time is divided into rounds of 20~s, and each source creates one 63-byte packet per round.
+
+Links follow the UAN models of ns-3: Thorp absorption, spreading factor 1.5, ambient noise, BPSK at 20~kbit/s on 40~kHz, and a threshold of 10~dB on the signal-to-interference-plus-noise ratio. A packet is lost when overlapping transmissions push the ratio below the threshold, so collisions are modelled. The MAC is pure ALOHA or, where stated, carrier sensing with back-off (\texttt{UanMacCw}). Sending costs 2~W and receiving 0.5~W, and each sensor starts with 1000~J.
+
+\subsection{QLFR in brief}
+Each node broadcasts a short \emph{hello} with its depth, residual energy and Q-value. A node ranks its shallower neighbours by Q-values learned from depth progress and energy~\cite{zhou2021qlfr} and lists the best $L$ in the packet header. The neighbour of rank $n=0,1,\dots$ holds the packet for $nk$ seconds and forwards it unless it hears a better-ranked one first. $L$ is the same for the whole network and follows the delivery ratio measured at the sinks: longer below a threshold $P_{th}$, shorter above it.
+
+Its Sec.~II states that a packet is retransmitted only if no candidate receives it. Its Algorithm~1 has no step for this, no timer and no limit, and its delivery analysis counts one attempt per hop. We follow the algorithm; Section~\ref{sec:retry} also tests QLFR with plain retries.

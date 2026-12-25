@@ -1,5 +1,8 @@
 # The paper
 
+**Current draft, for LAQR-E v6: [`v6/main.pdf`](v6/main.pdf).** Build: `python3 v6/make_numbers.py`, then `tectonic -X compile main.tex` in `v6/`. Every number comes from the result files; text in red waits for
+two related papers (SurOpp, TSOR) and a survey to be read in full. The files below and [`journal/`](journal/) describe earlier versions.
+
 | File | What it is |
 |---|---|
 | [`laqr_paper.pdf`](laqr_paper.pdf) | Compiled manuscript (IEEE journal format) |

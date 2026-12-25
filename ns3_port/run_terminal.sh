@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # See ns-3 run in a plain terminal: no browser, no page. Each line comes from the simulator as it happens.
-#   bash ns3_port/run_terminal.sh                 live, 300 nodes: QLFR and LAQR-E v4 in two panes (1 s simulated = 1 s real)
+#   bash ns3_port/run_terminal.sh                 live, 300 nodes: QLFR and LAQR-E v6 in two panes (1 s simulated = 1 s real)
 #   bash ns3_port/run_terminal.sh live 100 5      live, 100 nodes, 5 rounds of 20 s
 #   bash ns3_port/run_terminal.sh raw qlfr 100    ns-3's event codes exactly as printed, nothing added (or: raw ours 100)
 #   bash ns3_port/run_terminal.sh menu            asks which of these to run (the Desktop shortcut opens this)
@@ -16,11 +16,11 @@ C="--rateBps=20000 --fcHz=40000 --bwHz=20000 --txPowerDb=114 --k=0.15 --roundS=2
 args() {
   case $1 in
   qlfr) echo "--protocol=qlfr --pdrTh=0.95" ;;   # the paper's P_th (Sec. IV-D)
-  ours) echo "--protocol=laqr --ackMode=3 --ageModel=1 --ackWait=0.5 --retxSuppress=1 --progressMemory=1 --helloEvery=2 --freshRounds=2 --notice=1 --noticeDb=126 --noticeCensor=1 --rho=1.01 --retx=3 --noticeLast=3 --sinkRetry=1 --qTime=1 --qNow=1 --qGamma=0.8 --qLink=1" ;;   # LAQR-E v4, as ns3_port/batch.py (laqr_v4)
+  ours) echo "--protocol=laqr --rho=1.01 --qTime=1 --qNow=1 --qGamma=1 --retxSuppress=1 --progressMemory=1 --helloEvery=2 --freshRounds=2 --notice=1 --noticeDb=126 --noticeCensor=1 --retx=3 --noticeLast=3 --sinkRetry=1 --openRetry=2 --openEmpty=1 --thin=10 --goneIds=2 --listMax=6 --answer=1 --sinkAgain=0.5 --ackWait=0.5 --retxJitter=1 --stepRetx=1" ;;   # LAQR-E v6, as ns3_port/batch.py (laqr_v6)
   *) echo "unknown protocol: $1 (qlfr or ours)" >&2; return 1 ;;
   esac
 }
-name() { [ "$1" = qlfr ] && echo "QLFR (base paper)" || echo "LAQR-E v4 (ours)"; }
+name() { [ "$1" = qlfr ] && echo "QLFR (base paper)" || echo "LAQR-E v6 (ours)"; }
 
 # ns-3's event codes in words. Skips positions, energy and single receptions; counts beacons and packets per round.
 words() {
@@ -56,7 +56,7 @@ live)
   unset TMUX   # its own tmux server, so your other tmux windows are not touched
   tmux -L "$s" new-session -d -s "$s" -x "$cols" -y "$lines" "$me one qlfr $n $r$end" \; \
     split-window $way "$me one ours $n $r$end" \; set -g mouse on \; set -g pane-border-status top \; \
-    set -g pane-border-format " #{?#{==:#{pane_index},0},QLFR (base paper),LAQR-E v4 (ours)} - ns-3, $n nodes, real time " \; set -g status-left "" \; set -g status-right-length 120 \; \
+    set -g pane-border-format " #{?#{==:#{pane_index},0},QLFR (base paper),LAQR-E v6 (ours)} - ns-3, $n nodes, real time " \; set -g status-left "" \; set -g status-right-length 120 \; \
     set -g status-right "both are running ns-3 programs | scroll: mouse wheel | leave: Ctrl-b then d" \; set -g window-status-current-format ""
   trap 'tmux -L "$s" kill-server 2>/dev/null' EXIT HUP TERM   # leaving or closing the window stops both runs
   tmux -L "$s" attach -t "$s" ;;

@@ -11,7 +11,7 @@ Protocols: QLFR as published, LAQR-E v4 (ours) and DBR, the one baseline of Figs
 
 Every setting of a run is a column of the output, with the wall-clock time of the run and the throughput.
 Usage: python3 ns3_port/paper_tests.py --ns3 NS3_DIR --out ns3_port/results/ns3_paper_tests.csv [--jobs 6] [--bin BINARY]
-       [--pdrTh 0.95] [--only "QLFR (base paper)"] [--extra "--rateBps=2000000 --bwHz=2000000 --txPowerDb=143"] [--kv 0.05,3]
+       [--pdrTh 0.95] [--only "QLFR (base paper)"] [--seeds 380-389] [--extra "--rateBps=2000000 --bwHz=2000000 --txPowerDb=143"] [--kv 0.05,3]
 --extra is added to every run (the last value of an option wins). The example makes each packet 100 times shorter on air with the
 same signal-to-noise ratio (a 100 times wider band and 20 dB more power), so collisions become rare, as in the paper's model.
 QLFR's PDR threshold P_th: the paper sets 0.95 (Sec. IV-D, "we set it as 0.95"). ns3_paper_tests.csv was run with 0.90,
@@ -72,15 +72,22 @@ PROTOCOLS = {
     "LAQR-E v4 (ours)": batch.VARIANTS["laqr_v4"],
     "DBR": "--protocol=dbr",
 }
+MORE = {  # run only when named with --only
+    "LAQR-E v5 (ours)": batch.VARIANTS["laqr_v5"],
+    "QLFR + our recovery parts": batch.VARIANTS["qlfr_v5"],
+    "LAQR-E v6 (ours)": batch.VARIANTS["laqr_v6"],
+    "QLFR + recovery parts of v6": batch.VARIANTS["qlfr_v6"],
+    "LAQR-E v6 without Q-learning": batch.VARIANTS["v6_fixed_rule"],  # depth and beacon links only
+}
 
 
-def cases():
+def cases(protocols=PROTOCOLS):
     """(figures, protocol, nodes, k, speed): every run of the paper's tests once; runs shared by two figures are run once."""
     out = {}
     for n in NODES:
-        for p in PROTOCOLS:
+        for p in protocols:
             out[(p, n, 0.05, 3)] = "6-8, 10-15"
-        for p in ("QLFR (base paper)", "LAQR-E v4 (ours)"):
+        for p in (p for p in protocols if p != "DBR"):
             for k in (0.01, 0.1):
                 out[(p, n, k, 3)] = "10-12"
             for v in (1, 5):
@@ -94,19 +101,21 @@ COLS = (["figures", "protocol", "nodes", "k_s", "speed_mps", "seed"] + list(FIXE
            "lifetime_s", "tx_per_packet", "sim_time_s", "wall_s", "command"])
 
 
-MODEM = {"rate_bps": "rateBps", "carrier_Hz": "fcHz", "bandwidth_Hz": "bwHz", "source_level_dB": "txPowerDb"}
+MODEM = {"rate_bps": "rateBps", "carrier_Hz": "fcHz", "bandwidth_Hz": "bwHz", "source_level_dB": "txPowerDb",
+         "list_max": "listMax", "gamma": "qGamma"}
 
 
 def modem(args):
-    """The modem columns as the run really used them: the last value of each option in its command wins."""
-    return {col: type(FIXED[col][0])(float(re.findall(rf"--{opt}=([\d.]+)", args)[-1])) for col, opt in MODEM.items()}
+    """These columns as the run really used them: the last value of each option in its command wins."""
+    used = {col: re.findall(rf"--{opt}=([\d.]+)", args) for col, opt in MODEM.items()}
+    return {col: type(FIXED[col][0])(float(v[-1])) for col, v in used.items() if v}
 
 
 def run(binary, env, figures, protocol, nodes, k, speed, seed, pdr_th=None, extra=""):
-    args = f"{ARGS} --nodes={nodes} --k={k} --speed={speed} --seed={seed} {PROTOCOLS[protocol]}"
+    args = f"{ARGS} --nodes={nodes} --k={k} --speed={speed} --seed={seed} {(PROTOCOLS | MORE)[protocol]}"
     if extra:
         args += " " + extra
-    if pdr_th is not None and protocol.startswith("QLFR"):
+    if pdr_th is not None and protocol == "QLFR (base paper)":
         args += f" --pdrTh={pdr_th}"
     t0 = time.monotonic()
     row, err = batch.simulate(binary, env, args.split())
@@ -142,7 +151,11 @@ def main():
     a.add_argument("--only", action="append", help="run only this protocol (repeatable)")
     a.add_argument("--extra", default="", help="options added to every run")
     a.add_argument("--kv", action="append", help="run only this k,v pair, e.g. 0.05,3 (repeatable)")
+    a.add_argument("--seeds", help="first-last, instead of 370-379")
+    a.add_argument("--nodes", help="only these node counts, e.g. 100,150")
     o = a.parse_args()
+    seeds = range(int(o.seeds.split("-")[0]), int(o.seeds.split("-")[1]) + 1) if o.seeds else SEEDS
+    protocols = [p for p in (PROTOCOLS | MORE) if p in (o.only or PROTOCOLS)]
     binary = o.bin or f"{o.ns3}/build/scratch/laqr-sim/ns3.44-laqr-sim"
     env = {**os.environ, "LD_LIBRARY_PATH": f"{o.ns3}/build/lib", "DYLD_LIBRARY_PATH": f"{o.ns3}/build/lib"}
     out = Path(o.out)
@@ -150,9 +163,9 @@ def main():
     if out.exists() and out.stat().st_size:
         with out.open() as f:
             have = {(r["protocol"], r["nodes"], r["k_s"], r["speed_mps"], r["seed"]) for r in csv.DictReader(f)}
-    todo = [(c, s) for s in SEEDS for c in cases() if tuple(map(str, (c[1], c[2], c[3], c[4], s))) not in have
-            and (not o.only or c[1] in o.only)
+    todo = [(c, s) for s in seeds for c in cases(protocols) if tuple(map(str, (c[1], c[2], c[3], c[4], s))) not in have
             and (not o.kv or any(float(c[3]) == float(x.split(",")[0]) and float(c[4]) == float(x.split(",")[1]) for x in o.kv))]
+    todo = [t for t in todo if not o.nodes or str(t[0][2]) in o.nodes.split(",")]
     print(f"{out.name}: {len(have)} runs kept, {len(todo)} to do, {o.jobs} at a time", flush=True)
     new = not have
     done = failed = 0

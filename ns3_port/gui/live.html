@@ -131,13 +131,14 @@ canvas.ch{width:100%;height:230px;display:block}
       <label class="chk"><input type="checkbox" value="qlfr" class="proto" checked><span><b>QLFR</b> (base paper)<small>Zhou et al., IEEE IoT-J 2021</small></span></label>
       <label class="chk"><input type="checkbox" value="laqr_e" class="proto"><span><b>LAQR-E</b> (ours, without notices)<small>learned candidate lists only</small></span></label>
       <label class="chk"><input type="checkbox" value="laqr_e_n" class="proto"><span><b>LAQR-E + notices</b> (ours)<small>lists + sink delivery notices, 1 retry</small></span></label>
-      <label class="chk"><input type="checkbox" value="laqr_v4" class="proto" checked><span><b>LAQR-E v4</b> (ours, current)<small>up to 3 retries, delivery notices, Q-learning of the time to a buoy, learned links</small></span></label>
+      <label class="chk"><input type="checkbox" value="laqr_v6" class="proto" checked><span><b>LAQR-E v6</b> (ours, current)<small>up to 3 retries, late copies open to every shallower node, delivery notices, Q-learned time to a buoy</small></span></label>
+      <label class="chk"><input type="checkbox" value="laqr_v4" class="proto"><span><b>LAQR-E v4</b> (ours, before v6)<small>up to 3 retries, delivery notices, Q-learned time to a buoy, learned links</small></span></label>
       <label class="chk"><input type="checkbox" value="laqr_pm2_n" class="proto"><span><b>LAQR-E full</b> (ours, before v4)<small>+ progress memory, a 2nd retry, retry cancelled when the packet is overheard ahead</small></span></label>
       <label class="chk"><input type="checkbox" value="qlfr_all_max" class="proto"><span><b>QLFR + our add-ons</b> (fair test)<small>QLFR given our notices, memory and 2 retries, no list cap</small></span></label>
     </div>
     <div class="field"><span class="lab">Length</span>
       <select id="rounds"><option value="3">3 rounds (60 s simulated)</option><option value="5">5 rounds (100 s)</option><option value="10" selected>10 rounds (200 s)</option><option value="20">20 rounds (400 s)</option><option value="50">50 rounds (1,000 s, as in the evaluation)</option></select>
-      <p class="hint">Use 10 rounds or more: one round is only 10 packets, so a short run can mislead. Example: 100 nodes, seed 0. After 2 rounds both have delivered 7 of 20; after 50 rounds it is 33% against 75%.</p></div>
+      <p class="hint">Use 10 rounds or more: one round is only 10 packets, so a short run can mislead. Example: 100 nodes, seed 0, 50 rounds: QLFR delivers 33% and LAQR-E v6 95%, for 1.9 times the energy and 2.5 times the delay.</p></div>
     <div class="field"><span class="lab">How to run</span>
       <label class="chk"><input type="radio" name="pacing" value="realtime" checked><span><b>Live, real time</b><small>ns-3's real-time scheduler: 1 simulated second = 1 second on the clock. You watch ns-3 as it runs.</small></span></label>
       <label class="chk"><input type="radio" name="pacing" value="fast"><span><b>Fast, then play back</b><small>ns-3 finishes in a few seconds; you then play it at any speed, pause and rewind.</small></span></label></div>
@@ -204,10 +205,10 @@ canvas.ch{width:100%;height:230px;display:block}
           <p>List too short: the packet is often lost. Too long: extra copies waste energy and cause collisions.</p></div>
         <div class="step"><h4>④ The two protocols</h4>
           <p><b style="color:#d6336c">QLFR</b> (base paper): ranks neighbours by Q-learning and uses one list length for the whole network, tuned from end-to-end delivery.</p>
-          <p><b style="color:#2b8a3e">LAQR-E</b> (ours): each node learns how often each neighbour really receives, from the forwards it overhears, and lists just enough neighbours for 95% success at its own hop; one retry if no forward is heard.
+          <p><b style="color:#2b8a3e">LAQR-E v6</b> (ours, current): lists up to 6 shallower neighbours, ordered by one Q-learning rule: the learned time a packet still needs to reach a buoy.
             <b>Delivery notices</b>: the buoy announces each delivery 12 dB louder, so nodes still holding a copy stop.
-            <b>LAQR-E full</b> adds <b>progress memory</b> (a node ignores a copy once it has heard the packet sent from a node above that copy's sender) and a <b>second retry</b>, cancelled when the packet is overheard further up.
-            <b>LAQR-E v4</b> (current) allows up to 3 retries after a random wait, repeats the last 3 notices, lists up to 8 candidates, and orders them by one Q-learning rule: the learned time a packet still needs to reach a buoy.</p></div>
+            <b>Open retries</b>: if no forward is heard, up to 3 retries after a random wait; from the third copy on, or where neighbours are few, any shallower node may forward.</p>
+          <p>The other choices on the left are earlier versions, and QLFR given the add-ons of LAQR-E full.</p></div>
       </div>
       <p class="watch"><b>What to look at:</b> in each panel, the big <b>delivery ratio</b> (higher is better) and its ▲/▼ change from the previous round;
         <b>energy per delivered packet</b> and <b>delay</b> (lower is better). The banner above the panels says who is ahead so far; the legend on the left explains every shape and line.</p>
@@ -268,7 +269,8 @@ const PROTO = {
   laqr_e:   {name: 'LAQR-E', long: 'LAQR-E (ours, without notices)', color: '#1971c2', ours: true},
   laqr_e_n: {name: 'LAQR-E + notices', long: 'LAQR-E + delivery notices (ours)', color: '#0c8599', ours: true},
   laqr_pm2_n: {name: 'LAQR-E full', long: 'LAQR-E full: notices + progress memory + 2 retries (ours, before v4)', color: '#5c940d', ours: true},
-  laqr_v4: {name: 'LAQR-E v4', long: 'LAQR-E v4: 3 retries, notices, Q-learned time to a buoy (ours)', color: '#2b8a3e', ours: true},
+  laqr_v4: {name: 'LAQR-E v4', long: 'LAQR-E v4: 3 retries, notices, Q-learned time to a buoy (ours, before v6)', color: '#0b7285', ours: true},
+  laqr_v6: {name: 'LAQR-E v6', long: 'LAQR-E v6: 3 retries, open late copies, notices, Q-learned time to a buoy (ours)', color: '#2b8a3e', ours: true},
   qlfr_all_max: {name: 'QLFR + our add-ons', long: 'QLFR + all our add-ons, no list cap (fair test)', color: '#e8590c', ours: false},
 };
 const FLOW = ['#7048e8', '#e64980', '#1098ad', '#d9480f', '#5c940d', '#ae3ec9', '#1864ab', '#c2255c', '#0ca678', '#495057'];
@@ -682,6 +684,7 @@ function updateLog() {
   for (let k = ub(r.tx, t) - 1; k >= 0 && n < cap; k--) { const e = r.tx[k]; if (!e.data) continue; n++;
     let txt = `${e.n === e.src ? 'Source' : 'Node'} ${e.n} sent packet #${e.pkt}`;
     if (e.cands) { const ok = e.cands.filter(c => { const a = e.got.get(c); return a !== undefined && a <= t; });
+      if (!e.cands.length) { items.push([e.t, '〰️', txt + (r.hdr && r.hdr.protocol === 'laqr' ? ' without a list: any shallower node may forward it' : ' with an empty list')]); continue; }
       txt += ` to ${e.cands.length} ranked candidate${e.cands.length === 1 ? '' : 's'}: `;
       txt += (t - e.t > MATCH_WIN || ok.length === e.cands.length) ? `<b style="color:${ok.length ? '#2b8a3e' : '#c92a2a'}">${ok.length} of ${e.cands.length} decoded it</b>${ok.length ? ' (' + ok.join(', ') + ')' : ''}` : '<span style="color:#868e96">wave on its way…</span>'; }
     items.push([e.t, '〰️', txt]); }

@@ -1,0 +1,79 @@
+\section{Results}\label{sec:results}
+\subsection{QLFR in ns-3 against its paper}
+With collisions rare, our QLFR differs from the delivery printed in its paper by \reproGap{} points on average over the 45 settings, and by \reproLo{} to \reproHi{} points on average in each of the five pairs of $k$ and $v$. Fig.~\ref{fig:paper} (right) shows one of them. With the 20~kbit/s modem the same program delivers \ptQlfr\%. A packet then takes 25~ms on air, and packets that overlap at a receiver collide.
+
+\subsection{The base paper's own tests}\label{sec:own-setting}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_paper_tests.pdf}
+\caption{The base paper's test at $k=0.05$~s and $v=3$~m/s: delivery, delay and sensor energy with a 20~kbit/s modem, and delivery with collisions made rare. Means of 10 runs (30 with 100 and 150 nodes) with 95\% confidence intervals. The crosses are read from Fig.~8 of~\cite{zhou2021qlfr}.}\label{fig:paper}
+\end{figure*}
+With collisions, LAQR-E delivers more than QLFR in \ptUp{} of the 45 settings and less in \ptDown: \ptOurs\% against \ptQlfr\%, \ptGain{} points on average (\ptGainRange). It takes \ptDelay$\times$ the time on average and at most \ptDelayMax$\times$. With 200 to 500 nodes it uses \ptBigEnergy$\times$ QLFR's energy and its first sensor lives \ptBigLife$\times$ as long. With 100 and 150 nodes the gain in delivery is largest and has to be paid for: \ptSmallEnergy$\times$ the energy and \ptSmallLife$\times$ the lifetime.
+
+With collisions rare there is less to gain. LAQR-E delivers more in \rareUp{} settings and less in \rareDown, by \rareGain{} points on average, for \rareDelay$\times$ the delay and \rareEnergy$\times$ the energy. In this case plain flooding is enough: DBR delivers the same and is faster by a factor of \dbrRareDelay, but LAQR-E needs only \dbrRareEnergy$\times$ its energy. With collisions it is the other way round: DBR uses the least energy of all protocols, half of LAQR-E's, and delivers \dbrAbs{} points less.
+
+The second simulator, run with 100 to 500 nodes at $k=0.05$~s and $v=3$~m/s, agrees: LAQR-E delivers \simTwoOurs\% and QLFR \simTwoQlfr\%, a gain of \simTwoGainRange{} points for \simTwoDelay$\times$ the delay and \simTwoEnergy$\times$ the energy.
+
+\subsection{Other conditions}
+\begin{table*}[t]
+\centering
+\caption{LAQR-E in our setting, against QLFR and against QLFR with the same recovery scheme. Higher/lower: cases with a significant difference in delivery after Holm's correction. Changes are means over the cases, in points of delivery and seconds; energy is the mean ratio. The last row is not part of the \allCases{} cases quoted in the text.}\label{tab:main}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Against QLFR} & \multicolumn{4}{c}{Against QLFR + recovery} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Test & Higher/lower & Delivery & Delay & Energy & Higher/lower & Delivery & Delay & Energy \\
+\midrule
+\rows{sections/tab_main.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+Table~\ref{tab:main} covers our own setting. LAQR-E delivers more than QLFR in \casesUp{} of \allCases{} cases and less in \casesDown. In the main cases it does so with less energy (\QMainEnergy$\times$ on average) and \QMainDelay~s of delay. The order holds with carrier sensing, with fading replayed from sea recordings and with 1000 nodes. With 20 to 40\% of the nodes failing, buoys failing, empty regions or wrong instruments, in networks of 150 and 300 nodes, it delivers at least \harshMin\%. Heavy traffic is the exception to the low cost: the delivery gain is \QHeavyGainAbs{} points, but packets take \QHeavyDelayAbs~s longer and the energy is \QHeavyEnergy$\times$ as high. With 50 sources the network is overloaded, and LAQR-E delivers \heavyFifty\% against \heavyFiftyQ\%.
+
+\subsection{Where the gain comes from}\label{sec:retry}
+\emph{Retries alone.} With up to three plain retries QLFR delivers \retryQ{} points more in the main cases, for \retryQEnergy$\times$ its energy. This is most of the gain. LAQR-E delivers another \retryOursAbs{} points, at \retryOursEnergy$\times$ the energy of QLFR with retries. In the base paper's setting at $k=0.05$~s and $v=3$~m/s, QLFR with retries delivers \retryPaperDelivery\%, and LAQR-E \retryPaperRange{} points more (significant at \retryPaperUp{} of 9 node counts) at \retryPaperEnergy$\times$ the energy and \retryPaperDelay$\times$ the delay.
+
+Part of what is left is QLFR's own aim: it shortens its list once delivery exceeds $P_{th}=0.95$. With $P_{th}=0.99$ and three retries it delivers \targetDelivery\% in the same test; the difference to LAQR-E is then \targetOurs{} points, at \targetEnergy$\times$ the energy, and \targetMain{} points in the main cases, at \targetMainEnergy$\times$. With collisions rare and no retries, QLFR with $P_{th}=0.99$ delivers \targetRareDelivery\%, and the difference is \targetRareOurs{} points at \targetRareEnergy$\times$ the energy. With collisions rare, three retries and $P_{th}=0.99$ together QLFR delivers \bestDelivery\%. It then equals LAQR-E with 100 nodes and is \bestRange{} points behind with more, at \bestEnergy{} times the energy of LAQR-E. Where packets hardly collide, a well-tuned QLFR with retries is thus nearly as reliable, and what LAQR-E saves is energy.
+
+\emph{The whole recovery scheme.} Given all of Sections~\ref{sec:notice} and~\ref{sec:open}, QLFR gains \partsQlfr{} points and LQ-T2OR \partsLqt{} points in the main cases. The right half of Table~\ref{tab:main} shows what is left between LAQR-E and QLFR with the scheme: \PMainGain{} points in the main cases and none that is significant, at \PMainEnergy$\times$ the energy and \PMainDelay~s. In the base paper's setting the difference is \ptPartsGain{} points. LQ-T2OR with the scheme even delivers \lqtGainAbs{} points more than LAQR-E, but takes \lqtDelayAbs~s longer, and LAQR-E needs \lqtEnergy$\times$ its energy. The gain over the published protocols is thus owed to retries and to the scheme that keeps them cheap, not to our ranking, and any holding-time protocol can use both.
+
+\emph{Part by part.}
+\begin{table}[t]
+\centering
+\caption{LAQR-E without one part, against the complete protocol: six cases with 100 to 500 nodes, 5 to 20 sources, one with a single buoy. Delivery in points, delay in seconds.}\label{tab:ablation}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{Delivery} & & \\
+\cmidrule(lr){2-3}
+Without & mean & worst & Delay & Energy \\
+\midrule
+\rows{sections/tab_ablation.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:ablation} removes one part at a time. Retries carry most of the delivery. Without notices LAQR-E loses \ablNoticesAbs{} points on average, uses \ablNoticesEnergy$\times$ the energy and takes \ablNoticesDelayAbs~s longer. Without the one-retry limit the cases with up to 10 sources gain up to 1.2 points, but the case with 500 nodes and 20 sources loses \ablLimitWorstAbs{} points: the open copies overload the channel. The last two parts change the average by at most 0.2 points; a simpler version could leave them out.
+
+\subsection{What Q-learning adds}
+Without Q-learning, nodes rank their neighbours by depth and link quality. In the main cases Q-learning is worth \learnMain{} points for \learnMainEnergy$\times$ the energy. With one to three buoys it is worth \learnBuoys{} points and \learnBuoysDelay~s: the shortest way up is then often not the way to a buoy, and depth alone cannot tell. In heavy traffic it costs delivery (\learnHeavy{} points). In the base paper's setting it is worth \learnPaper{} points (significant in \learnPaperUp{} of 9 node counts), and \learnRare{} points with collisions rare (\learnRareUp{} of 9). Compared with QLFR's own learning under the same recovery scheme, ours is better by \PBuoysGain{} points with one to three buoys and by \PShortGain{} points with short lists.
+
+\subsection{How loud must the buoy be?}\label{sec:loud}
+\begin{table}[t]
+\centering
+\caption{Source level of the notices in the base paper's setting (sensors 123~dB, $k=0.05$~s, 3~m/s). For 100, 300 and 500 nodes: delivery (\%), delay (s) and energy relative to QLFR.}\label{tab:level}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& \multicolumn{3}{c}{100 nodes} & \multicolumn{3}{c}{300 nodes} & \multicolumn{3}{c}{500 nodes} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Level (dB) & \% & s & $\times$ & \% & s & $\times$ & \% & s & $\times$ \\
+\midrule
+\rows{sections/tab_level.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+The base paper does not give its sinks a stronger transmitter; this is our assumption, and Table~\ref{tab:level} shows what depends on it. Delivery changes little: without the stronger transmitter it falls by \levelDrop{} points with 100 nodes and hardly at all in larger networks. Energy and delay are another matter. If the buoy is no louder than a sensor and heard no farther, LAQR-E uses \levelQuietEnergy{} times the energy of QLFR with 100, 300 and 500 nodes, because most copies of a delivered packet lie out of reach of the notice and live on. If a notice of the same level is heard beyond 150~m, as the channel itself would allow, the factors are \levelSameEnergy, and with the 12~dB used here \levelLoudEnergy. The energy savings reported above thus rest on the loud buoy; the gain in delivery does not.
+
+\subsection{Hard cases}\label{sec:hard}
+A protocol that wins every test has not been tested hard enough. We therefore pushed the base paper's setting past its limits in \hardN{} cases on new seeds: 20 and 50 sources, 50 and 75 nodes, 10~m/s, one buoy, 40\% of the nodes and two buoys failing, every sender 6~dB weaker, a 5~kbit/s modem, all sources sending at once, an empty centre, and combinations. Before the runs we set three limits: at least 80\% delivered, at most twice QLFR's delay and at most 1.5 times its energy. LAQR-E delivers more than QLFR, QLFR with retries and DBR in all \hardN{} cases, but it breaks at least one limit in \hardAny: \hardBelow{} on delivery, \hardDelay{} on delay and \hardEnergy{} on energy.
+
+Two weaknesses stand out. The first is sparse networks. With 50 nodes LAQR-E delivers \hardFifty\%; only 47\% of the sources then have a path that leads upward at all. With 100 nodes such a path exists for 96\% of them, and delivery still falls to \hardSrc\% with 20 sources, \hardBuoy\% with one buoy and \hardFail\% with failures; faster movement and weaker senders cost little. The second is a full channel, where a retry is one more packet that can collide: \hardFull\% with 50 sources and \hardSlow\% with the 5~kbit/s modem, both with 300 nodes. LAQR-E is also the wrong choice for short deadlines. QLFR delivers more packets within 1~s in \hardLateA{} of the \hardN{} cases and within 2~s in \hardLateB.

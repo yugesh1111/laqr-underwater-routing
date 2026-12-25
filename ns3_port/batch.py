@@ -118,6 +118,85 @@ VARIANTS.update({  # v4 without one part
     "v4_no_age_model": without4(("--ageModel=1", "--ageModel=0")),
 })
 
+# LAQR-E v5 (docs/38), frozen on 24 Dec 2026 after development seeds 101-120 and before any run on seeds 380 and above. New: open
+# retries, thin-area rule, gate on the first copy, two delivered packets named in every data packet, "delivered" answers, buoys that
+# repeat a notice for late copies, shorter waits. Gone: the discount and the links learned from data, which brought nothing.
+V5_PARTS = ("--openRetry=2 --openEmpty=1 --openHeard=1 --thin=10 --gate=4 --gateRelease=1 --gateAttempts=1 --goneIds=2 --listMax=6 "
+            "--answer=1 --sinkAgain=0.5 --ackWait=0.3 --retxJitter=0.5")
+_RECOVERY = f"{MEMORY} {SPARSE} {NOTICE} {V2} {V5_PARTS}"
+_V5 = f"--protocol=laqr --rho=1.01 --qTime=1 --qNow=1 --qGamma=1 {_RECOVERY}"
+VARIANTS["laqr_v5"] = _V5
+VARIANTS["qlfr_v5"] = f"--protocol=qlfr --pdrTh=1.01 {_RECOVERY}"  # QLFR's own Q-learning and list order with every recovery part
+# LQ-T2OR (2026) with the recovery parts of v5 that need no candidate list (--t2Recover in laqr-sim.cc)
+VARIANTS["lqt2or"] = "--protocol=lqt2or"
+VARIANTS["lqt2or_v5"] = (f"--protocol=lqt2or --t2Recover=1 {MEMORY} {SPARSE} {NOTICE} --retx=3 --noticeLast=3 --goneIds=2 --sinkAgain=0.5 "
+                         "--retxJitter=0.5")
+VARIANTS["qlfr95"] = "--protocol=qlfr --pdrTh=0.95"  # QLFR with the PDR threshold of its paper
+
+
+def without5(*changes):
+    """v5 with some options changed; every change must hit."""
+    v = _V5
+    for a, b in changes:
+        assert a in v, a
+        v = v.replace(a, b)
+    return v
+
+
+VARIANTS.update({  # v5 without one part
+    "v5_no_open": without5(("--openRetry=2 --openEmpty=1 --openHeard=1 --thin=10", "--openRetry=0")),
+    "v5_no_thin": without5((" --thin=10", "")),
+    "v5_no_heard_rule": without5(("--openHeard=1", "--openHeard=0")),
+    "v5_no_gate": without5(("--gate=4", "--gate=0")),
+    "v5_no_gone_ids": without5(("--goneIds=2", "--goneIds=0")),
+    "v5_no_answer": without5(("--answer=1", "--answer=0")),
+    "v5_no_buoy_repeat": without5(("--sinkAgain=0.5", "--sinkAgain=0")),
+    "v5_long_waits": without5(("--ackWait=0.3 --retxJitter=0.5", "--ackWait=0.5 --retxJitter=1")),
+    "v5_discount": without5(("--qGamma=1", "--qGamma=0.8")),
+    "v5_data_links": _V5 + " --ackMode=3 --ageModel=1 --qLink=1",  # links learned from data, as in v4
+    "v5_fixed_rule": without5(("--qGamma=1", "--qGamma=0")),  # no Q-learning: depth and beacon links
+    "v5_no_notice": without5((NOTICE, ""), (" --noticeLast=3 --sinkRetry=1", ""), ("--sinkAgain=0.5 ", ""), ("--goneIds=2 ", ""), ("--answer=1 ", "")),
+    "v5_no_retry": without5(("--retx=3", "--retx=0"), ("--sinkRetry=1", "--sinkRetry=0")),
+})
+
+# LAQR-E v6 (docs/39), frozen on 24 Dec 2026 after development seeds 101-120 and before any run on seeds 410 and above. v5 without its
+# breakdown in heavy traffic: a node that stepped in on an open copy retries at most once, and the waits are v4's again. Simpler: no
+# gate and no one-sender rule.
+V6_PARTS = ("--openRetry=2 --openEmpty=1 --thin=10 --goneIds=2 --listMax=6 --answer=1 --sinkAgain=0.5 --ackWait=0.5 --retxJitter=1 "
+            "--stepRetx=1")
+_RECOVERY6 = f"{MEMORY} {SPARSE} {NOTICE} {V2} {V6_PARTS}"
+_V6 = f"--protocol=laqr --rho=1.01 --qTime=1 --qNow=1 --qGamma=1 {_RECOVERY6}"
+VARIANTS["laqr_v6"] = _V6
+VARIANTS["qlfr_v6"] = f"--protocol=qlfr --pdrTh=1.01 {_RECOVERY6}"  # QLFR's own Q-learning and list order with every recovery part
+VARIANTS["lqt2or_v6"] = (f"--protocol=lqt2or --t2Recover=1 {MEMORY} {SPARSE} {NOTICE} --retx=3 --noticeLast=3 --goneIds=2 --sinkAgain=0.5 "
+                         "--ackWait=0.5 --retxJitter=1")
+
+
+def without6(*changes):
+    """v6 with some options changed; every change must hit."""
+    v = _V6
+    for a, b in changes:
+        assert a in v, a
+        v = v.replace(a, b)
+    return v
+
+
+VARIANTS.update({  # v6 without one part, or with one that was left out
+    "v6_no_step_limit": without6((" --stepRetx=1", "")),
+    "v6_no_open": without6(("--openRetry=2 --openEmpty=1 --thin=10", "--openRetry=0")),
+    "v6_no_thin": without6((" --thin=10", "")),
+    "v6_no_gone_ids": without6(("--goneIds=2", "--goneIds=0")),
+    "v6_no_answer": without6(("--answer=1", "--answer=0")),
+    "v6_no_buoy_repeat": without6(("--sinkAgain=0.5", "--sinkAgain=0")),
+    "v6_short_waits": without6(("--ackWait=0.5 --retxJitter=1", "--ackWait=0.3 --retxJitter=0.5")),
+    "v6_discount": without6(("--qGamma=1", "--qGamma=0.8")),
+    "v6_fixed_rule": without6(("--qGamma=1", "--qGamma=0")),  # no Q-learning: depth and beacon links
+    "v6_no_notice": without6((NOTICE, ""), (" --noticeLast=3 --sinkRetry=1", ""), ("--sinkAgain=0.5 ", ""), ("--goneIds=2 ", ""), ("--answer=1 ", "")),
+    "v6_no_retry": without6(("--retx=3", "--retx=0"), ("--sinkRetry=1", "--sinkRetry=0")),
+    "v6_with_gate": _V6 + " --gate=4 --gateRelease=1 --gateAttempts=1",
+    "v6_data_links": _V6 + " --ackMode=3 --ageModel=1 --qLink=1",
+})
+
 
 def case(exp, sc, nodes, src, speed, jitter, k, extra=""):
     return dict(experiment=exp, scenario=sc, nodes=nodes, sources=src, speed=speed, jitter=jitter, fadingK=k, extra=extra)
@@ -214,6 +293,34 @@ def devq_cases():
             + [case("devq", "moored_auv2", n, 5, 3, 3.5, 9, "--deploy=1 --current=0.3 --nMobile=3 --mobileSpeed=2") for n in (100, 300)])
 
 
+def harsh_cases():
+    """Conditions that v4 was never tested in: failing nodes and buoys, an empty region, links that stay bad for several rounds (rough
+    sea), wrong depth gauges, no common clock, and 20 or 50 sources."""
+    kinds = [("fail_nodes20", "--killRound=25 --killFrac=0.2"), ("fail_nodes40", "--killRound=25 --killFrac=0.4"),
+             ("fail_buoys3", "--killRound=25 --killSink=3"), ("hole100", "--holeR=100"), ("hole150", "--holeR=150"),
+             ("shadow6", "--shadowDb=6 --shadowRounds=5"), ("shadow10", "--shadowDb=10 --shadowRounds=5"),
+             ("depth2", "--depthErr=2"), ("depth10", "--depthErr=10"), ("clock2", "--clockErr=2"), ("clock10", "--clockErr=10")]
+    return ([case("harsh", name, n, 5, 3, 3.5, 9, x) for n in (300, 150) for name, x in kinds]
+            + [case("sources", "desync", n, s, 3, 3.5, 9) for n, s in ((300, 20), (300, 50), (500, 20))])
+
+
+def v5_ablation_cases():
+    """Each part of v5 on its own merits: thin and dense networks, light and heavy traffic, one buoy."""
+    return ([case("ablation", "desync", n, s, 3, 3.5, 9) for n, s in ((100, 5), (100, 10), (300, 5), (300, 10))]
+            + [case("ablation", "desync", 300, 5, 3, 3.5, 9, "--nSinks=1")])
+
+
+def heavy_cases():
+    """Heavy traffic, where v5 broke down (docs/38, section 13): 10 to 50 sources."""
+    return [case("heavy", "desync", n, s, 3, 3.5, k) for n, s, k in
+            ((100, 20, 9), (300, 15, 9), (300, 20, 9), (300, 20, -1), (300, 30, 9), (300, 50, 9), (500, 10, 9), (500, 20, 9), (500, 20, -1))]
+
+
+def v6_ablation_cases():
+    """As for v5, and heavy traffic."""
+    return v5_ablation_cases() + [case("ablation", "desync", 500, 20, 3, 3.5, 9)]
+
+
 UNSEEN = range(310, 320)  # v2 only
 FINAL = range(320, 330)  # v3, never used before
 HARD = range(330, 340)  # v3 under harder conditions, never used before
@@ -230,6 +337,10 @@ SETS = {
     "v4_payload": (payload_cases, V4),
     "v4_buoys": (buoy_cases, range(360, 370)),
     "real_ablation": (real_ablation_cases, REAL),
+    "v5_harsh": (harsh_cases, range(400, 410)),  # never used before v5
+    "v5_ablation": (v5_ablation_cases, range(390, 400)),
+    "v6_ablation": (v6_ablation_cases, range(480, 490)),  # never used before v6
+    "heavy": (heavy_cases, range(470, 480)),  # v6, never used before
     "devq": (devq_cases, range(101, 111)),
     "hard_trace": (trace_cases, HARD),
     "hard_scale": (scale_cases, HARD),
@@ -256,7 +367,8 @@ OUTCOLS = ["protocol", "n", "s", "v", "pdr", "delay", "energy_used", "lifetime",
 DIAG = ["delayP50", "delayP90", "delayP99", "lifeP50", "energyJain", "meanList", "fwdNodes", "retrySent", "retrySentSpurious",
         "retrySuppressed", "exhausted", "voidDrops", "gen", "dataTx", "lostFate", "noticeTx", "estMean", "trueMean", "ackFail",
         "earlyRetries", "sinkRetries", "answersGone", "answersAhead", "retryDead", "dataDead",
-        "pdrAnchored", "pdrMobile", "delayAnchored", "delayMobile"]
+        "pdrAnchored", "pdrMobile", "delayAnchored", "delayMobile",
+        "noticeRelays", "relaysCancelled", "thinHellos", "routeFallbacks", "openHeld", "openSent", "openEmptySent", "retryCrowded", "noticesAgain", "pkts"]
 COLS = (["variant", "experiment", "scenario", "nodes", "sources", "speed", "jitter", "fadingK", "extra", "seed"]
         + ["pdr", "delay", "energy_used", "lifetime", "tx_per_pkt", "helloTx", "sendFails"] + DIAG)
 
@@ -298,6 +410,7 @@ def main():
     a.add_argument("--bin")
     a.add_argument("--set", default="dev")
     a.add_argument("--seeds", help="first-last, instead of the set's own seeds")
+    a.add_argument("--nodes", help="only the cases with these node counts, e.g. 100,150")
     a.add_argument("--variants", default="")
     a.add_argument("--add", action="append", default=[], metavar="NAME=ARGS", help="extra variant; {FULL} etc. are expanded")
     a.add_argument("--extra", default="", help="arguments added to every run (recorded in the column extra)")
@@ -334,6 +447,8 @@ def main():
     todo = {}
     for s in seeds:
         for c in cases():
+            if o.nodes and str(c["nodes"]) not in o.nodes.split(","):
+                continue
             extra = " ".join(x for x in (c["extra"], o.extra) if x)
             for v, args in variants.items():
                 meta = (v, c["experiment"], c["scenario"], c["nodes"], c["sources"], c["speed"], c["jitter"], c["fadingK"], extra, s)

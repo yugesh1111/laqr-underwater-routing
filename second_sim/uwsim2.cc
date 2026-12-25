@@ -58,6 +58,23 @@ struct Opt
     double txDb = 114, threshDb = 10, fcKhz = 40, bwKhz = 20, rate = 20000, c = 1500;
     int dataBytes = 63, helloBytes = 30, noticeBytes = 30;
     bool perMin = false;
+    // LAQR-E v4, v5 and v6 (docs/36, docs/38, docs/39), written from their rules
+    bool qTime = false;      // Q-values = minus the expected time to a buoy
+    double qGammaT = 1;      // discount towards the depth rule (v4: 0.8, v5: 1)
+    bool dataLinks = true;   // candidates' links learned from data (v4); false: beacons only (v5)
+    bool strict = false;     // the retry limit holds for a packet's whole life, not per round
+    int noticeLast = 0;      // a notice repeats the last N deliveries
+    bool sinkRetry = false;  // retry a last hop when no notice comes back
+    bool oneSender = true;   // v5: step in only if one node was heard sending the packet
+    int stepRetx = -1;       // v6: retries of a node that stepped in on an open copy (-1 = like every node)
+    int openFrom = 0;        // copies are open from this attempt on (0 = never); thin areas: from the first
+    int thin = 0;            // fewer neighbours heard than this = thin area
+    int gateHidden = -1;     // >= 0: on the first copy, decline if more better-ranked nodes than this are hidden
+    int goneIds = 0;         // data packets name N packets known to be delivered
+    bool answer = false;     // a listed node that knows of the delivery says so
+    double sinkAgain = 0;    // > 0: a buoy repeats a notice for late copies, at most every so many seconds
+    double openSpan = 0.4, answerSlot = 0.05, goneAge = 15, rangeCut = 0;
+    bool noticeFar = false; // the range cut does not apply to the notices of buoys
 };
 
 struct Pkt
@@ -68,6 +85,9 @@ struct Pkt
     int64_t txseq = 0;
     double V = 0, depth = 0, energy = 0;
     std::vector<int> plist;
+    int attempt = 0;
+    bool open = false;
+    std::vector<uint64_t> known; // packets known to be delivered
     int bytes = 30;
     double slDb = 114;
     uint64_t Key() const { return (uint64_t(uint32_t(src)) << 32) | pktId; }
@@ -88,6 +108,7 @@ struct Arrival
 {
     PktP p;
     double pw; // received power, linear (uPa^2)
+    bool far = false;
 };
 
 struct Node
@@ -106,8 +127,12 @@ struct Node
     std::unordered_map<uint64_t, uint64_t> held; // packet -> token of the pending forward
     std::set<std::pair<uint64_t, int>> heardFwd;
     std::unordered_map<uint64_t, int> retxDone;
+    std::set<uint64_t> steppedIn; // packets taken from an open copy without being listed
     std::unordered_set<uint64_t> passedOn; // packets overheard from a node shallower than this one
     std::unordered_map<uint64_t, std::pair<double, int>> best; // packet -> shallowest depth heard sending it, and who
+    std::unordered_map<uint64_t, int> declined; // packet -> sender whose copy the gate declined
+    std::unordered_map<uint64_t, uint64_t> answers; // packet -> token of the pending answer
+    std::deque<std::pair<double, uint64_t>> news; // (time, packet) learned as delivered, newest first
     // modem state
     double txUntil = -1;
     std::deque<PktP> queue;
@@ -198,6 +223,21 @@ class Sim
     void Fire(int j, uint64_t key, uint64_t token);
     void CheckList(int i, uint64_t key, std::vector<int> list, std::vector<int> ages);
     void SendNotice(int k, uint64_t key);
+    void SendAnswer(int j, uint64_t key, uint64_t token);
+    void LearnGone(int j, uint64_t key);
+    int Heard(int i) const
+    {
+        int c = 0;
+        for (const auto& [j, n] : S[i].nbr)
+        {
+            c += Fresh(n) ? 1 : 0;
+        }
+        return c;
+    }
+    bool Thin(int i) const { return P.thin > 0 && Heard(i) < P.thin; }
+    double TimeValue(int i, int j); // expected time from i to a buoy through j, as a negative number
+    std::deque<uint64_t> recent;    // last deliveries, known to every buoy
+    std::map<std::pair<int, uint64_t>, double> noticeAt;
 };
 
 // ---------------------------------------------------------------------------------------- modem
@@ -233,6 +273,7 @@ Sim::StartTx(int i, PktP p)
         }
         double dx = S[j].x - n.x, dy = S[j].y - n.y, dz = S[j].z - n.z;
         double d = std::sqrt(dx * dx + dy * dy + dz * dz);
+        bool far = P.rangeCut > 0 && d > P.rangeCut && !(P.noticeFar && p->type == 3 && S[p->sender].sink); // beyond the maximal range: only interferes
         double rxDb = p->slDb - LossDb(d);
         if (P.fadingK >= 0)
         {
@@ -247,7 +288,7 @@ Sim::StartTx(int i, PktP p)
         }
         uint64_t id = ++arrSeq;
         double delay = d / P.c;
-        At(now + delay, [this, j, id, p, pw] { ArrivalStart(j, id, {p, pw}); });
+        At(now + delay, [this, j, id, p, pw, far] { ArrivalStart(j, id, {p, pw, far}); });
         At(now + delay + dur, [this, j, id] { ArrivalEnd(j, id); });
     }
     At(now + dur, [this, i] { TxEnd(i); });
@@ -358,7 +399,7 @@ Sim::ArrivalEnd(int j, uint64_t id)
         ps = std::exp(n.logS);
     }
     AbortRx(j); // charges the reception energy and unlocks
-    if (U() < ps)
+    if (U() < ps && !a.far)
     {
         Receive(j, a.p);
     }
@@ -385,6 +426,10 @@ Sim::Run()
         S[i].x = U() * P.area;
         S[i].y = U() * P.area;
         S[i].z = S[i].sink ? 0.0 : (i < P.nSources ? P.area : U() * P.area);
+    }
+    for (int i = 0; P.qTime && i < P.nSensors; ++i)
+    {
+        S[i].V = -S[i].z / 250.0; // start: 250 m of depth per second
     }
     listLen = P.listLen0;
     for (int r = 0; r < P.rounds; ++r)
@@ -483,6 +528,19 @@ Sim::UpdateQ()
             newV[i] = 0;
             continue;
         }
+        if (P.qTime)
+        {
+            double b = -30; // no shallower neighbour: as good as 30 s
+            for (auto& [j, n] : S[i].nbr)
+            {
+                if (Fresh(n) && n.depth < S[i].z)
+                {
+                    b = std::max(b, TimeValue(i, j));
+                }
+            }
+            newV[i] = (1 - P.alpha) * S[i].V + P.alpha * b;
+            continue;
+        }
         double ei = Energy(i), di = S[i].z, best = -1e18;
         bool any = false;
         for (auto& [j, n] : S[i].nbr)
@@ -556,6 +614,15 @@ Sim::Peff(int i, int j)
     return pe;
 }
 
+double
+Sim::TimeValue(int i, int j)
+{
+    const Nbr& n = S[i].nbr[j];
+    double rule = -n.depth / 250.0;
+    double onward = S[j].sink ? 0.0 : rule + P.qGammaT * (n.V - rule);
+    return -(0.1 + P.k / std::clamp(n.p, 0.02, 1.0)) + onward;
+}
+
 std::vector<int>
 Sim::List(int i)
 {
@@ -566,11 +633,30 @@ Sim::List(int i)
         if (Fresh(n) && n.depth < di)
         {
             auto q = S[i].Q.find(j);
-            c.emplace_back(q == S[i].Q.end() ? 0.0 : q->second, j);
+            c.emplace_back(P.qTime ? TimeValue(i, j) : q == S[i].Q.end() ? 0.0 : q->second, j);
         }
     }
     std::stable_sort(c.begin(), c.end(), [](auto& a, auto& b) { return a.first > b.first; });
     std::vector<int> out;
+    if (P.qTime)
+    {
+        if (P.dataLinks && int(c.size()) > P.listLenMax)
+        {
+            // more candidates than places: links learned from data choose them, the time to a buoy orders them
+            auto w = [&](const std::pair<double, int>& a) {
+                double pb = std::clamp(S[i].nbr[a.second].p, 0.02, 1.0);
+                return a.first + P.k / pb - P.k / std::max(0.02, Peff(i, a.second));
+            };
+            std::stable_sort(c.begin(), c.end(), [&](auto& a, auto& b) { return w(a) > w(b); });
+            c.resize(P.listLenMax);
+            std::stable_sort(c.begin(), c.end(), [](auto& a, auto& b) { return a.first > b.first; });
+        }
+        for (int n = 0; n < int(c.size()) && n < P.listLenMax; ++n)
+        {
+            out.push_back(c[n].second);
+        }
+        return out;
+    }
     if (P.laqr)
     {
         double miss = 1.0;
@@ -623,11 +709,23 @@ Sim::SendData(int i, int src, uint32_t id)
     p->plist = List(i);
     p->bytes = P.dataBytes;
     p->slDb = P.txDb;
-    if (p->plist.empty())
+    uint64_t key = p->Key();
+    if (P.openFrom > 0)
+    {
+        p->attempt = S[i].retxDone.count(key) ? S[i].retxDone[key] : 0;
+        p->open = p->plist.empty() || p->attempt >= (Thin(i) ? 0 : P.openFrom);
+    }
+    if (p->plist.empty() && !p->open)
     {
         return; // void: no shallower neighbour
     }
-    uint64_t key = p->Key();
+    for (auto& [t, k] : S[i].news)
+    {
+        if (now - t < P.goneAge)
+        {
+            p->known.push_back(k);
+        }
+    }
     if (P.notice && S[i].gone.count(key))
     {
         return;
@@ -635,10 +733,11 @@ Sim::SendData(int i, int src, uint32_t id)
     S[i].txseq++;
     dataTx++;
     std::vector<int> list = p->plist;
+    bool open = p->open;
     Send(i, p);
     if (P.laqr || P.retx > 0)
     {
-        double wait = P.k * double(list.size() - 1) + P.ackWait + U() * P.retxJitter;
+        double wait = P.k * (double(list.size()) - 1) + P.ackWait + U() * P.retxJitter + (open ? P.k + 1.25 * P.openSpan : 0.0);
         std::vector<int> ages;
         for (int j : list)
         {
@@ -655,10 +754,14 @@ Sim::Receive(int j, const PktP& p)
     int s = p->sender;
     if (p->type == 3)
     {
-        uint64_t gk = p->Key();
-        if (me.gone.insert(gk).second)
+        LearnGone(j, p->Key());
+        for (uint64_t k : p->known)
         {
-            me.held.erase(gk); // cancel a pending forward of a delivered packet
+            LearnGone(j, k);
+        }
+        if (!S[s].sink)
+        {
+            me.heardFwd.insert({p->Key(), s}); // an answer: s has the packet
         }
         return;
     }
@@ -686,6 +789,13 @@ Sim::Receive(int j, const PktP& p)
     {
         return;
     }
+    for (uint64_t k : p->known)
+    {
+        if (!me.sink)
+        {
+            LearnGone(j, k);
+        }
+    }
     uint64_t key = p->Key();
     // was this packet already heard from another node, shallower than this copy's sender?
     auto [front, first] = me.best.try_emplace(key, p->depth, s);
@@ -700,6 +810,12 @@ Sim::Receive(int j, const PktP& p)
     }
     me.heardFwd.insert({key, s});
     me.held.erase(key); // overheard a copy while holding: suppress
+    auto dec = me.declined.find(key);
+    bool released = dec != me.declined.end() && dec->second == s; // the sender whose copy we declined tries again
+    if (dec != me.declined.end())
+    {
+        me.declined.erase(dec);
+    }
     if (me.sink)
     {
         if (!delivered.count(key))
@@ -707,29 +823,75 @@ Sim::Receive(int j, const PktP& p)
             delivered[key] = now - t0[key];
             if (P.notice)
             {
+                recent.push_front(key);
+                recent.resize(std::min<size_t>(recent.size(), P.noticeLast + 1));
                 At(now + 0.001, [this, j, key] { SendNotice(j, key); });
             }
         }
+        else if (P.sinkAgain > 0 && (!noticeAt.count({j, key}) || now - noticeAt[{j, key}] > P.sinkAgain))
+        {
+            noticeAt[{j, key}] = now;
+            At(now + 0.001, [this, j, key] { SendNotice(j, key); });
+        }
         return;
     }
+    auto pos = std::find(p->plist.begin(), p->plist.end(), j);
+    bool listed = pos != p->plist.end();
     if (P.notice && me.gone.count(key))
     {
+        if (P.answer && listed && !me.answers.count(key))
+        {
+            uint64_t t = me.answers[key] = ++tokens;
+            At(now + 0.001 + P.answerSlot * double(pos - p->plist.begin()), [this, j, key, t] { SendAnswer(j, key, t); });
+        }
         return;
     }
     if (me.forwarded.count(key))
     {
         return;
     }
-    auto pos = std::find(p->plist.begin(), p->plist.end(), j);
-    if (pos == p->plist.end())
+    if (!listed)
     {
-        return;
+        // an open copy may be taken by a shallower node that has heard nobody else send the packet
+        int senders = 0;
+        for (auto h = me.heardFwd.lower_bound({key, -1}); h != me.heardFwd.end() && h->first == key; ++h)
+        {
+            senders++;
+        }
+        if (!p->open || me.z >= p->depth || (P.oneSender && senders > 1))
+        {
+            return;
+        }
     }
     if (P.progressMemory && stale)
     {
         return; // the packet is already further up: this copy would only start a duplicate path
     }
+    if (P.gateHidden >= 0 && p->attempt == 0 && listed && !released && !Thin(j))
+    {
+        int hidden = 0;
+        for (auto r = p->plist.begin(); r != pos; ++r)
+        {
+            auto nb = me.nbr.find(*r);
+            hidden += !S[*r].sink && (nb == me.nbr.end() || !Fresh(nb->second)) ? 1 : 0;
+        }
+        if (hidden > P.gateHidden)
+        {
+            me.declined[key] = s; // leave it to the others unless s has to try again
+            return;
+        }
+    }
     double tau = P.k * double(pos - p->plist.begin());
+    if (!listed)
+    {
+        double gain = std::clamp((p->depth - me.z) / P.R, 0.0, 1.0);
+        tau += P.openSpan * (1.0 - gain) + U() * P.openSpan / 4;
+        me.steppedIn.insert(key);
+    }
+    else
+    {
+        me.steppedIn.erase(key);
+    }
     uint64_t tok = ++tokens;
     me.held[key] = tok;
     At(now + tau, [this, j, key, tok] { Fire(j, key, tok); });
@@ -771,7 +933,7 @@ Sim::CheckList(int i, uint64_t key, std::vector<int> list, std::vector<int> ages
             break;
         }
     }
-    if (P.laqr)
+    if (P.laqr && P.dataLinks)
     {
         int last = m >= 0 ? m : int(list.size()) - 1;
         bool censored = P.noticeCensor && m < 0 && me.gone.count(key);
@@ -795,7 +957,9 @@ Sim::CheckList(int i, uint64_t key, std::vector<int> list, std::vector<int> ages
             me.predRate += P.betaD * (std::clamp(n.p, 0.0, 1.0) - me.predRate);
         }
     }
-    if (m < 0 && !hasSink && P.retx > 0 && me.retxDone[key] < P.retx)
+    bool lastHop = hasSink && P.sinkRetry && !me.gone.count(key); // no notice came back
+    int limit = P.stepRetx >= 0 && me.steppedIn.count(key) ? std::min(P.retx, P.stepRetx) : P.retx;
+    if (m < 0 && (!hasSink || lastHop) && P.retx > 0 && me.retxDone[key] < limit)
     {
         me.retxDone[key]++;
         if (P.retxSuppress && me.passedOn.count(key))
@@ -821,8 +985,53 @@ Sim::SendNotice(int k, uint64_t key)
     p->depth = S[k].z;
     p->bytes = P.noticeBytes;
     p->slDb = P.noticeDb;
+    for (uint64_t d : recent)
+    {
+        if (d != key && int(p->known.size()) < P.noticeLast)
+        {
+            p->known.push_back(d);
+        }
+    }
+    noticeAt[{k, key}] = now;
     noticeTx++;
     Send(k, p);
+}
+
+void
+Sim::SendAnswer(int j, uint64_t key, uint64_t token)
+{
+    auto a = S[j].answers.find(key);
+    if (a == S[j].answers.end() || a->second != token)
+    {
+        return; // someone else has said it
+    }
+    S[j].answers.erase(a);
+    auto p = std::make_shared<Pkt>();
+    p->type = 3;
+    p->sender = j;
+    p->src = int(key >> 32);
+    p->pktId = uint32_t(key & 0xffffffffu);
+    p->depth = S[j].z;
+    p->bytes = P.noticeBytes;
+    p->slDb = P.txDb;
+    noticeTx++;
+    Send(j, p);
+}
+
+void
+Sim::LearnGone(int j, uint64_t key)
+{
+    Node& me = S[j];
+    me.answers.erase(key);
+    if (me.gone.insert(key).second)
+    {
+        me.held.erase(key); // cancel a pending forward of a delivered packet
+        if (P.goneIds > 0)
+        {
+            me.news.emplace_front(now, key);
+            me.news.resize(std::min<size_t>(me.news.size(), P.goneIds));
+        }
+    }
 }
 
 void
@@ -831,7 +1040,10 @@ Sim::EndRound()
     for (auto& s : S)
     {
         s.heardFwd.clear();
-        s.retxDone.clear();
+        if (!P.strict)
+        {
+            s.retxDone.clear();
+        }
         s.passedOn.clear();
         s.best.clear();
     }
@@ -895,6 +1107,12 @@ main(int argc, char** argv)
         else if (k == "--fadingK") o.fadingK = std::stod(v);
         else if (k == "--noticeDb") o.noticeDb = std::stod(v);
         else if (k == "--per") o.perMin = v == "min";
+        else if (k == "--sinks") o.nSinks = std::stoi(v);
+        else if (k == "--k") o.k = std::stod(v);
+        else if (k == "--txDb") o.txDb = std::stod(v);
+        else if (k == "--rangeCut") o.rangeCut = std::stod(v);
+        else if (k == "--noticeFar") o.noticeFar = std::stoi(v) != 0;
+        else if (k == "--pdrTh") o.pdrTh = std::stod(v);
         else
         {
             std::fprintf(stderr, "unknown option %s\n", s.c_str());
@@ -921,6 +1139,41 @@ main(int argc, char** argv)
         o.retx = 2;
         o.helloEvery = o.freshRounds = 2;
         o.rho = proto == "laqr_full" ? 0.95 : 0.9999;
+    }
+    else if (proto == "laqr_v4" || proto == "laqr_v5" || proto == "qlfr_v5" || proto == "laqr_v6" || proto == "qlfr_v6")
+    {
+        o.laqr = o.qTime = proto.substr(0, 4) == "laqr";
+        o.notice = o.noticeCensor = o.retxSuppress = o.progressMemory = o.strict = o.sinkRetry = true;
+        o.retx = o.noticeLast = 3;
+        o.helloEvery = o.freshRounds = 2;
+        o.pdrTh = 1.01; // qlfr_v5, qlfr_v6: the list grows to the longest allowed
+        if (proto == "laqr_v4")
+        {
+            o.ageModel = true;
+            o.qGammaT = 0.8;
+        }
+        else
+        {
+            o.dataLinks = false;
+            o.openFrom = 2;
+            o.thin = 10;
+            o.gateHidden = 2;
+            o.goneIds = 2;
+            o.listLenMax = 6;
+            o.answer = true;
+            o.sinkAgain = 0.5;
+            if (proto.substr(5) == "v5")
+            {
+                o.ackWait = 0.3;
+                o.retxJitter = 0.5;
+            }
+            else
+            {
+                o.stepRetx = 1; // docs/39; the waits are v4's again, no gate
+                o.gateHidden = -1;
+                o.oneSender = false;
+            }
+        }
     }
     else if (proto == "laqr_e" || proto == "laqr_e_n")
     {

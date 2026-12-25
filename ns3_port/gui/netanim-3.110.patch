@@ -1,5 +1,5 @@
 diff --git a/src/animatormode.cpp b/src/animatormode.cpp
-index 71097b1..ded8033 100644
+index 71097b1..a7c8862 100644
 --- a/src/animatormode.cpp
 +++ b/src/animatormode.cpp
 @@ -26,6 +26,7 @@
@@ -18,7 +18,7 @@ index 71097b1..ded8033 100644
  
  }
  
-@@ -787,6 +789,45 @@ AnimatorMode::addAnimEvent (qreal t, AnimEvent * event)
+@@ -787,6 +789,51 @@ AnimatorMode::addAnimEvent (qreal t, AnimEvent * event)
    m_events.add (t, event);
  }
  
@@ -39,6 +39,12 @@ index 71097b1..ded8033 100644
 +  showMetaSlot ();
 +  m_clockFactor = clock;
 +  m_startedWithFile = true;
++  // two windows side by side on a laptop screen: a shorter slider, so that the clock beside it is not pushed out of the toolbar
++  if (m_topToolBar->window ()->width () < 850)
++    m_simulationTimeSlider->setFixedWidth (125);
++  m_qLcdNumber->setDigitCount (5);
++  m_qLcdNumber->setSegmentStyle (QLCDNumber::Flat);
++  m_qLcdNumber->setStyleSheet ("QLCDNumber {background:black; color:white;}");
 +  StatsMode::getInstance ()->showCounters ();
 +  PacketsMode::getInstance ()->prepareForStartFile ();
 +  if (!pairFolder.isEmpty ())
@@ -64,7 +70,7 @@ index 71097b1..ded8033 100644
  bool
  AnimatorMode::parseXMLTraceFile (QString traceFileName)
  {
-@@ -1235,6 +1276,14 @@ AnimatorMode::updateRateTimeoutSlot ()
+@@ -1235,16 +1282,32 @@ AnimatorMode::updateRateTimeoutSlot ()
    if (m_playing)
      {
        dispatchEvents ();
@@ -79,7 +85,14 @@ index 71097b1..ded8033 100644
  
        disconnect(m_simulationTimeSlider, &QSlider::valueChanged, this, qOverload<int>(&AnimatorMode::updateTimelineSlot));
        m_simulationTimeSlider->setValue (m_currentTime);
-@@ -1245,6 +1294,11 @@ AnimatorMode::updateRateTimeoutSlot ()
+       connect(m_simulationTimeSlider, &QSlider::valueChanged, this, qOverload<int>(&AnimatorMode::updateTimelineSlot));
+-      m_qLcdNumber->display (m_currentTime);
++      if (m_startedWithFile)
++        m_qLcdNumber->display (QString::number (m_currentTime, 'f', 1)); // laqr: tenths of a second are enough
++      else
++        m_qLcdNumber->display (m_currentTime);
+       keepAppResponsive ();
+       if (m_showPropertiesButton->isChecked ())
          {
            AnimPropertyBroswer::getInstance ()->refresh ();
          }
@@ -91,7 +104,7 @@ index 71097b1..ded8033 100644
        m_updateRateTimer->start ();
  
      }
-@@ -1253,6 +1307,7 @@ AnimatorMode::updateRateTimeoutSlot ()
+@@ -1253,6 +1316,7 @@ AnimatorMode::updateRateTimeoutSlot ()
  void
  AnimatorMode::updateUpdateRateSlot (int value)
  {
@@ -99,7 +112,7 @@ index 71097b1..ded8033 100644
    m_currentUpdateRate = m_updateRates[value];
    if (m_updateRateTimer)
      {
-@@ -1329,6 +1384,7 @@ AnimatorMode::clickPlaySlot ()
+@@ -1329,6 +1393,7 @@ AnimatorMode::clickPlaySlot ()
          }
        m_state = PLAYING;
        m_bottomStatusLabel->setText ("Playing");
@@ -107,6 +120,16 @@ index 71097b1..ded8033 100644
        if (m_simulationCompleted)
          {
            m_simulationCompleted = false;
+@@ -1368,7 +1433,8 @@ AnimatorMode::dispatchEvents ()
+       //  {
+       //    m_simulationTimeSlider->setEnabled (true);
+       //  }
+-      m_qLcdNumber->display (m_currentTime);
++      if (!m_startedWithFile) // laqr: with a start file, updateRateTimeoutSlot shows it after the late events
++        m_qLcdNumber->display (m_currentTime);
+ 
+ 
+       for (TimeValue<AnimEvent*>::TimeValue_t::const_iterator j = pp.first;
 diff --git a/src/animatormode.h b/src/animatormode.h
 index 74e7ba7..b78ffff 100644
 --- a/src/animatormode.h

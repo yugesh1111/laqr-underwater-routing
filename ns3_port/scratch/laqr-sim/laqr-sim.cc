@@ -223,6 +223,9 @@ class LaqrHeader : public Header
     bool hasAux{false};
     float aux{0};
     std::vector<uint32_t> plist;
+    // --goneIds: packets the sender knows were delivered (4 bytes each: source and sequence number). Their number shares the
+    // count byte of the candidate list, so a header without them keeps its size and content.
+    std::vector<uint32_t> goneList;
 
     static TypeId GetTypeId()
     {
@@ -237,7 +240,7 @@ class LaqrHeader : public Header
 
     uint32_t GetSerializedSize() const override
     {
-        return 1 + 4 * 4 + 3 * 4 + (hasAux ? 4 : 0) + 1 + 4 * plist.size();
+        return 1 + 4 * 4 + 3 * 4 + (hasAux ? 4 : 0) + 1 + 4 * plist.size() + 4 * goneList.size();
     }
 
     static uint32_t F2U(float f)
@@ -269,10 +272,14 @@ class LaqrHeader : public Header
         {
             i.WriteHtonU32(F2U(aux));
         }
-        i.WriteU8(static_cast<uint8_t>(plist.size()));
-        for (auto id : plist)
+        NS_ABORT_MSG_IF(!goneList.empty() && (plist.size() > 15 || goneList.size() > 15), "--goneIds: at most 15 ids and candidates");
+        i.WriteU8(static_cast<uint8_t>(plist.size() | (goneList.size() << 4)));
+        for (const auto* l : {&plist, &goneList})
         {
-            i.WriteHtonU32(id);
+            for (auto id : *l)
+            {
+                i.WriteHtonU32(id);
+            }
         }
     }
 
@@ -294,10 +301,14 @@ class LaqrHeader : public Header
             aux = U2F(i.ReadNtohU32());
         }
         uint8_t n = i.ReadU8();
-        plist.resize(n);
-        for (auto& id : plist)
+        plist.resize(n & 0x0f);
+        goneList.resize(n >> 4);
+        for (auto* l : {&plist, &goneList})
         {
-            id = i.ReadNtohU32();
+            for (auto& id : *l)
+            {
+                id = i.ReadNtohU32();
+            }
         }
         return GetSerializedSize();
     }
@@ -374,6 +385,7 @@ struct Params
     // rank-attributed implicit ACKs, and uses p_eff * g(age) in the list rule. Lets the protocol
     // beacon rarely (--helloEvery, --freshRounds) without listing neighbours that have moved away.
     bool ageModel{false};
+    uint32_t ageOnly{0}; // 1: from data packets a node learns only g(age); the link itself comes from beacons (no per-link estimate)
     // LAQR-E adaptive beaconing: > 0 makes a node beacon every round (instead of every helloEvery
     // rounds) while its learned survival of one-round-old entries, g(1), is below this threshold.
     // Mobility is roughly symmetric, so stale neighbours for i mean i is stale for them.
@@ -459,6 +471,17 @@ struct Params
     // end of the listening window and then backs off U(0, retxJitter) * min(1, b / N) s, where b is the number of
     // other packets it decoded in the last retryBusyS seconds. Uses only what the node overhears anyway.
     double retryBusy{0}, retryBusyS{1.0};
+    // Overload protection (off by default). Open copies (--openRetry) and quick retries help while the channel is mostly idle; with
+    // many packets in the air they only add collisions, which cause more retries. A node counts the other packets it decoded in the
+    // last retryBusyS seconds (b). --calm=N: with b >= N its copies are closed (only an empty list is still sent open).
+    // --loadBack=N: the random part of the retry timer is U(0, retxJitter) * max(1, b / N).
+    // --calmWait=w: with b >= N of --calm, the sender also listens w seconds longer before it retries.
+    // --calmAll=1: b counts every data copy decoded, not only different packets. --expBack=1: the random part of the retry timer
+    // doubles with every retry of a copy. --stepRetx=n (-1 = off): a node that took a packet by stepping in on an open copy sends
+    // at most n retries of it, so that an open copy cannot start several full-strength branches.
+    double calm{0}, loadBack{0}, calmWait{0};
+    uint32_t calmAll{0}, expBack{0};
+    int32_t stepRetx{-1};
     // Audible-slot holding time (1 = QLFR's k (n - 1)): a better-ranked sensor that candidate j cannot hear counts
     // holdHidden slots instead of 1, because waiting for it can never suppress j's copy. Sinks keep a full slot.
     double holdHidden{1.0};
@@ -514,6 +537,8 @@ struct Params
     // --noticeLast=N: each notice also names the last N packets delivered to any sink (4 bytes each: source and sequence
     // number), so a missed notice is repaired by the next one. The sinks share deliveries over their radio link.
     uint32_t noticeLast{0};
+    // --sinkShare=0: no radio link between the sinks; each names only the last N packets that it decoded itself
+    uint32_t sinkShare{1};
     // --shadowRounds=n: a link keeps its shadowing value for n rounds (1 = new value every round)
     uint32_t shadowRounds{1};
     // Delivery notices (off by default): when a sink first receives a packet it broadcasts a short notice with the
@@ -522,9 +547,83 @@ struct Params
     // of the notice (0 = txPowerDb); surface sinks are powered, so their transmissions cost no sensor energy.
     uint32_t notice{0};
     double noticeDb{0}, noticeGap{0.02};
+    // --noticeFar=1: --rangeCut, the base paper's maximal range R, holds for the sensors' modems only. How far a buoy's notice carries
+    // then follows from --noticeDb alone.
+    uint32_t noticeFar{0};
     uint32_t noticeCensor{0}; // 1 = a hop whose packet was reported delivered before its deadline gives no samples
     uint32_t noticeRepeat{0}; // each sink's notice is sent this many more times, noticeRepeatGap apart
     double noticeRepeatGap{0.25};
+    // --noticeRelay=W (0 = off): delivery notices travel back down. A notice reaches one hop below the buoys, but the copies that
+    // are still being retried are further down. A node that has sent the packet itself and hears for the first time that it was
+    // delivered, from a node above it, repeats the notice once (30-byte header, sensor power) after W * (1 - g / R) + U(0, W/4) s,
+    // g = its depth below the announcer: the deepest listener comes first. It stays silent if it hears relayCount relays from its
+    // own depth or deeper first, or if its last send is so long ago that no retry of that hop can still be waiting.
+    double noticeRelay{0};
+    uint32_t relayCount{1};
+    // LAQR-E v5, time-to-buoy field (--route=1, off by default; docs/38). Shallower is not the same as closer to a buoy: with v4,
+    // half of the useless copies come from nodes near the surface but out of reach of every buoy. Here a node learns the time D_i
+    // a packet still needs from it to a buoy, by Q-learning on every packet it overhears from a neighbour j,
+    //     Q_i(j) <- (1 - alpha) Q_i(j) + alpha (-(qHop + c / p_ij) - D_j),   D_i = -max_j Q_i(j)   (c = routeC, 0: k),
+    // and sends it in the V field. The energy field of the header (not used by LAQR) carries the round in which a buoy started the
+    // value; values older than routeAge rounds are not used, so wrong values die out instead of circulating. Candidates are the
+    // neighbours with a smaller remaining time than the sender (not: the shallower ones), best first, up to listGap s behind the best.
+    // Without any valid neighbour the depth rule is used (routeFallback = 1). Buoys beacon every round.
+    uint32_t route{0}, routeAge{2}, routeFallback{1}, routeLink{0};
+    double routeAlpha{1}, routeC{0}, listGap{0};
+    // --helloWave=w (0 = off): beacons go from the surface down, at (w depth / area + (1 - w) U) of the hello window, so that a
+    // value started by a buoy can reach the sea floor within one round.
+    double helloWave{0};
+    // Open retries (--openRetry=a, 0 = off; docs/38). The list holds the neighbours known when a copy is sent, but with moving nodes
+    // and sparse beacons many of them are out of range by then, while other nodes further along decode the copy and stay silent
+    // because they are not listed. From the a-th retry of a copy on, every node that is ahead of the sender (by the V field of the
+    // header with --route, else by depth) and has not sent the packet may take it. It waits until the slots of the listed nodes have
+    // passed, then openSpan (1 - depth gain / R) + U(0, openSpan / 4) s, and stands down as soon as it hears the packet again.
+    // The attempt number and depth are in the header already, so nothing is added to a packet. openEmpty = 1: a node with an empty list
+    // sends an open copy at once instead of dropping the packet.
+    // openHeard = c > 0: only for a rare packet, that is, a node steps in only if it has heard at most c different nodes send it.
+    // openFirst = 1: the first copy is open as well.
+    // openSparse = N > 0: a sender that has heard N or more neighbours lately opens one copy later. Whether a copy is open is
+    // one bit of the header (the top bit of the attempt number, which never exceeds 7 here).
+    uint32_t openRetry{0}, openEmpty{0}, openHeard{0}, openFirst{0}, openSparse{0};
+    double openSpan{0.4};
+    // --retryHeard=c (0 = off): no retry of a packet that this node has heard c or more different nodes send. Many copies are on
+    // the way then, and most of such retries are for packets that have already arrived.
+    uint32_t retryHeard{0};
+    // --sinkAgain=g (s, 0 = off): a buoy that decodes another copy of a packet already delivered repeats its notice, at most once every
+    // g s for a packet. Without this, a branch that reaches a buoy late hears nothing and spends all its retries.
+    double sinkAgain{0};
+    // --answerAlive=1: with --answer=2, a node says "already further up" only if that is likely true: it heard the packet from further
+    // up after sending it, or it still has retries left itself. Without this a node whose own branch has died also stops the sender.
+    // --answerOpen=1: an open retry (--openRetry) may also be answered "delivered" by nodes that are not on its list, after the slots
+    // of the listed ones and a random time up to openSpan.
+    uint32_t answerAlive{0}, answerOpen{0};
+    // --helloTarget=M (0 = off, then --helloEvery holds): each round a node beacons with probability min(1, M / D), where D is the
+    // number of different nodes it has heard in the last 4 rounds, so that everyone hears about M beacons a round at any density.
+    // Buoys beacon every round.
+    double helloTarget{0};
+    // --t2Recover=1: gives LQ-T2OR the recovery parts of LAQR-E v5 that fit a protocol without a candidate list. A node does not take
+    // or resend a packet that it knows was delivered (--notice, --goneIds) or that it has heard from further up (--progressMemory,
+    // --retxSuppress), waits up to --retxJitter s before a retry, and names delivered packets in its data (--goneIds). Open copies
+    // and answers need a list; in LQ-T2OR every receiver closer to a buoy may already take the packet.
+    bool t2Recover{false};
+    // Errors of cheap sensor nodes, the same for every protocol on a seed. --depthErr=X: the depth gauge of every sensor is off by a
+    // constant drawn from N(0, X m). --clockErr=X: there is no common clock: every node's beacon time is off by a constant of up
+    // to +-X s (10 with rounds of 20 s: beacons anywhere in the round, also among the data packets).
+    double depthErr{0}, clockErr{0};
+    // --thin=N (0 = off): a node that has heard fewer than N different neighbours lately is in a thin area and is generous: its
+    // copies are open from the thinOpen-th copy on (0 = the first) and it never declines a copy by --gate. All other nodes follow
+    // --openRetry and --gate. With --helloDense=N such a node also beacons every round.
+    uint32_t thin{0}, thinOpen{0};
+    // --goneIds=N (0 = off): every data packet names up to N packets its sender knows were delivered (learned in the last
+    // goneAge seconds, newest first), so the news spreads with the traffic itself. It fills spare room in the fixed-size packet
+    // first; ids that do not fit make the packet longer.
+    uint32_t goneIds{0};
+    double goneAge{15};
+    // --helloDense=N (0 = off): with sparse beacons (--helloEvery > 1), a node that heard fewer than N neighbours in the last
+    // freshRounds rounds beacons every round: in a thin, moving network old entries cost more than the beacons.
+    uint32_t helloDense{0};
+    // --perPacket=1: print the delay of every delivered packet, so two protocols can be compared on the same packets
+    uint32_t perPacket{0};
     // With --gate: gate only the sender's first N attempts (0 = all). N = retx leaves the last
     // attempt open, so a copy is never declined when no retry is left to release it.
     uint32_t gateAttempts{0};
@@ -610,6 +709,8 @@ MakePropModel(const Params& P)
                                                  P.fadeCorrS);
 }
 
+constexpr uint8_t OPEN_BIT = 8; // --openRetry: top bit of the attempt number in a data packet's header
+
 struct Nbr
 {
     double V{0}, depth{0}, energy{0};
@@ -637,6 +738,7 @@ struct Nbr
     Vector pos{0, 0, 0}, vel{0, 0, 0};
     double tPos{0};
     bool deadEnd{false}; // --voidLast: flag of the neighbour's last beacon
+    double epoch{-1000}; // --route: round in which a buoy started the neighbour's value
     double nFeasible{0}; // LQARP: the neighbour's advertised number of feasible forwarders
 };
 
@@ -661,6 +763,9 @@ struct NodeState
     std::map<uint32_t, double> Q;
     std::set<uint64_t> forwarded;
     std::map<uint64_t, EventId> answers; // --answer: answers waiting for their slot
+    double depthOff{0}, clockOff{0};                    // --depthErr, --clockErr
+    std::deque<std::pair<double, uint64_t>> goneRecent; // --goneIds: (time, packet) learned as delivered, newest first
+    std::map<uint64_t, std::pair<EventId, uint32_t>> relays; // --noticeRelay: waiting relay, relays heard from its depth or deeper
     std::set<uint64_t> gone; // packets a delivery notice has reported as delivered: never sent again
     std::map<uint64_t, EventId> held;
     std::map<uint64_t, float> heldFrom; // --holdProgress: depth of the sender of the copy being held
@@ -695,6 +800,7 @@ struct NodeState
     // --gate: packets this node declined as a candidate, with the sender whose copy it declined
     std::map<uint64_t, uint32_t> gatedFrom;
     bool dead{false}; // --killRound: this node failed
+    double epoch{-1000}; // --route: round in which a buoy started this node's value
     // LQ-T2OR
     Lnb2 lnb;
     std::set<std::pair<uint64_t, uint32_t>> fibHeard; // (packet, hop sender) FIBs overheard
@@ -817,7 +923,8 @@ class LaqrSim
 
     double Depth(uint32_t i) const
     {
-        return S[i].mob->GetPosition().z;
+        double z = S[i].mob->GetPosition().z;
+        return P.depthErr > 0 && !S[i].sink ? std::max(0.1, z + S[i].depthOff) : z;
     }
 
     double Energy(uint32_t i) const
@@ -925,7 +1032,7 @@ class LaqrSim
             hidden += h ? 1 : 0;
             first = false;
         }
-        return P.gate != 3 || hidden <= 1;
+        return P.gate < 3 || hidden <= P.gate - 2;
     }
 
     double holdsKept{0};                   // --holdProgress: holds a copy from behind did not cancel
@@ -1049,16 +1156,50 @@ class LaqrSim
     // why a candidate that decoded the copy was not heard, for every retry that was sent although one did (diagnostic
     // only): it had forwarded after this copy, had forwarded before it, held it still, dropped it on a notice, or stood down
     // because it heard another copy; and retries sent after the packet had reached a sink
-    void ScheduleAnswer(uint32_t j, uint64_t key, uint8_t type, const std::vector<uint32_t>& list);
+    void ScheduleAnswer(uint32_t j, uint64_t key, uint8_t type, const std::vector<uint32_t>& list, bool open);
     void SendAnswer(uint32_t j, uint64_t key, uint8_t type);
     void LearnGone(uint32_t j, uint64_t key);
+    void NoticeHeard(uint32_t j, uint32_t s, uint64_t key, float depth, bool fresh); // --noticeRelay
+    void SendRelay(uint32_t j, uint64_t key);
+    bool RouteValid(uint32_t i, uint32_t j, const Nbr& n) const; // --route
+    double RouteCost(uint32_t i, uint32_t j);
+    void LearnRoute(uint32_t i, uint32_t j, bool restart);
+    void UpdateRoute(uint32_t i);
+    std::vector<uint32_t> RouteList(uint32_t i);
+    /// How far a packet has come, seen in the header of a copy (smaller = further): remaining time, or depth without --route.
+    float Ahead(const LaqrHeader& h) const
+    {
+        return P.route ? -h.v : h.depth;
+    }
+    double AheadOwn(uint32_t i) const
+    {
+        return P.route ? -S[i].V : Depth(i);
+    }
+    uint32_t routeLists{0}, routeFallbacks{0};
+    uint32_t FreshCount(uint32_t i) const;
+    void AddGoneIds(uint32_t i, LaqrHeader& h);
+    bool Thin(uint32_t i) const
+    {
+        return P.thin > 0 && FreshCount(i) < P.thin;
+    }
+    bool OpenCopy(uint32_t i, const std::vector<uint32_t>& list, uint32_t attempt) const;
+    bool MayStepIn(uint32_t j, const LaqrHeader& h) const;
+    uint32_t SendersHeard(uint32_t i, uint64_t key) const;
+    uint32_t retryCrowded{0}, calmClosed{0};
+    std::map<std::pair<uint32_t, uint64_t>, double> noticeAt; // --sinkAgain: (buoy, packet) -> time of its last notice
+    uint32_t noticesAgain{0};
+    uint32_t openHeld{0}, openSent{0}, openEmptySent{0};
+    std::set<std::pair<uint32_t, uint64_t>> steppedIn; // diagnostic
+    uint32_t relaysSent{0}, relaysCancelled{0}, relaysFailed{0}, denseHellos{0}, goneIdsSent{0}, goneIdsNew{0};
     uint32_t answersGone{0}, answersAhead{0}, answersFailed{0};
     std::deque<uint64_t> recentDelivered; // --noticeLast: newest first
+    std::map<uint32_t, std::deque<uint64_t>> recentAt; // --sinkShare=0: the same for each sink alone
     uint32_t whyMissed{0}, whyBefore{0}, whyHeld{0}, whyGone{0}, whyStood{0}, retryDead{0}, dataDead{0};
     std::map<std::pair<uint32_t, uint64_t>, double> lastSend, fwdTime; // (node, packet): last send; first forward
     /// Number of candidate slots the sender waits for before it decides on a retry (--earlyRetry; else the whole list).
     uint32_t EarlySlots(uint32_t i, const std::vector<uint32_t>& list);
     void T2Check(uint32_t i, uint64_t key);
+    void T2Retry(uint32_t i, uint64_t key);
     uint32_t fibTx{0}, t2Wins{0}, t2NoWin{0}, t2Y1{0}, t2Y0{0};
     double t2PSum{0}, t2PN{0};
 };
@@ -1090,6 +1231,15 @@ LaqrSim::Build()
     if (P.deploy)
     {
         InitDeploy();
+    }
+    if (P.depthErr > 0 || P.clockErr > 0)
+    {
+        std::mt19937 er(P.seed * 69621u + 17u); // separate stream: everything else stays the same
+        for (uint32_t i = 0; i < N; ++i)
+        {
+            S[i].depthOff = std::normal_distribution<double>(0, 1)(er) * P.depthErr;
+            S[i].clockOff = std::uniform_real_distribution<double>(-1, 1)(er) * P.clockErr;
+        }
     }
     for (uint32_t i = 0; P.qTime > 0 && i < P.nSensors; ++i)
     {
@@ -1401,9 +1551,39 @@ LaqrSim::StartRound()
             }
             continue;
         }
-        if (fast || (round + i) % P.helloEvery == 0) // beacon once every helloEvery rounds
+        bool thin = false;
+        if (P.helloTarget > 0)
         {
-            Simulator::Schedule(Seconds(U() * (P.helloWindow - 0.2)), &LaqrSim::SendHello, this, i);
+            uint32_t d = 0;
+            for (const auto& [j, n] : S[i].nbr)
+            {
+                d += n.lastRound + 4 >= round ? 1 : 0;
+            }
+            bool beacon = S[i].sink || std::uniform_real_distribution<double>(0, 1)(tsRng) * d < P.helloTarget;
+            if (beacon)
+            {
+                Simulator::Schedule(Seconds(U() * (P.helloWindow - 0.2)), &LaqrSim::SendHello, this, i);
+            }
+            continue;
+        }
+        if (P.helloDense > 0)
+        {
+            thin = FreshCount(i) < P.helloDense && (round + i) % P.helloEvery != 0;
+            denseHellos += thin ? 1 : 0;
+        }
+        if (fast || thin || (round + i) % P.helloEvery == 0 || (P.route && S[i].sink)) // beacon once every helloEvery rounds
+        {
+            double at = U();
+            if (P.helloWave > 0)
+            {
+                at = P.helloWave * std::clamp(Depth(i) / P.area, 0.0, 1.0) + (1 - P.helloWave) * at;
+            }
+            double when = at * (P.helloWindow - 0.2);
+            if (P.clockErr > 0)
+            {
+                when = std::fmod(when + S[i].clockOff + P.roundS, P.roundS - 0.1);
+            }
+            Simulator::Schedule(Seconds(when), &LaqrSim::SendHello, this, i);
         }
     }
 }
@@ -1665,9 +1845,13 @@ LaqrSim::Transmit(uint32_t i, Ptr<Packet> pkt, uint32_t attempt, bool isData)
         h.sender = i;
         h.attempt = P.voidLast > 0 && DeadEnd(i) ? 1 : 0;
     }
+    if (P.route)
+    {
+        UpdateRoute(i);
+    }
     h.v = S[i].V;
     h.depth = Depth(i);
-    h.energy = Energy(i);
+    h.energy = P.route ? S[i].epoch : Energy(i);
     h.txseq = S[i].txseq + 1;
     if (Lqarp())
     {
@@ -1748,6 +1932,14 @@ LaqrSim::Overhearing(const Nbr& n) const
 void
 LaqrSim::UpdateQ()
 {
+    if (P.route)
+    {
+        for (uint32_t i = 0; i < S.size(); ++i)
+        {
+            UpdateRoute(i);
+        }
+        return;
+    }
     if (P.qTime > 0)
     {
         UpdateQTime();
@@ -1887,9 +2079,156 @@ LaqrSim::DeadEnd(uint32_t i) const
     return true;
 }
 
+uint32_t
+LaqrSim::FreshCount(uint32_t i) const
+{
+    uint32_t heard = 0;
+    for (const auto& [j, n] : S[i].nbr)
+    {
+        heard += Fresh(i, n) ? 1 : 0;
+    }
+    return heard;
+}
+
+bool
+LaqrSim::OpenCopy(uint32_t i, const std::vector<uint32_t>& list, uint32_t attempt) const
+{
+    if (P.openRetry == 0)
+    {
+        return false;
+    }
+    if (list.empty())
+    {
+        return P.openEmpty > 0;
+    }
+    uint32_t from = P.openFirst ? 0 : P.openRetry;
+    if (P.openSparse > 0 && FreshCount(i) >= P.openSparse)
+    {
+        from++; // many neighbours: one more closed copy first
+    }
+    from = Thin(i) ? P.thinOpen : from;
+    return attempt >= from;
+}
+
+uint32_t
+LaqrSim::SendersHeard(uint32_t i, uint64_t key) const
+{
+    uint32_t n = 0;
+    for (auto it = S[i].heardFwd.lower_bound({key, 0u}); it != S[i].heardFwd.end() && it->first == key; ++it)
+    {
+        n++;
+    }
+    return n;
+}
+
+bool
+LaqrSim::MayStepIn(uint32_t j, const LaqrHeader& h) const
+{
+    if (P.openHeard > 0 && SendersHeard(j, (uint64_t(h.src) << 32) | h.pktId) > P.openHeard)
+    {
+        return false;
+    }
+    if (P.route && h.v > -P.qDead && S[j].V > -P.qDead && S[j].epoch + P.routeAge >= round)
+    {
+        return S[j].V > h.v;
+    }
+    return Depth(j) < h.depth;
+}
+
+bool
+LaqrSim::RouteValid(uint32_t i, uint32_t j, const Nbr& n) const
+{
+    return Fresh(i, n) && n.epoch + P.routeAge >= round;
+}
+
+double
+LaqrSim::RouteCost(uint32_t i, uint32_t j)
+{
+    double pe = P.routeLink && !S[j].sink ? Peff(i, j) : S[i].nbr[j].p;
+    return P.qHop + (P.routeC > 0 ? P.routeC : P.k) / std::clamp(pe, 0.05, 1.0);
+}
+
+void
+LaqrSim::LearnRoute(uint32_t i, uint32_t j, bool restart)
+{
+    if (S[i].sink)
+    {
+        return;
+    }
+    double target = -RouteCost(i, j) + S[i].nbr[j].V;
+    auto it = S[i].Q.find(j);
+    S[i].Q[j] = restart || it == S[i].Q.end() ? target : (1 - P.routeAlpha) * it->second + P.routeAlpha * target;
+}
+
+void
+LaqrSim::UpdateRoute(uint32_t i)
+{
+    if (S[i].sink)
+    {
+        S[i].V = 0;
+        S[i].epoch = round;
+        return;
+    }
+    S[i].V = -P.qDead;
+    S[i].epoch = -1000;
+    for (const auto& [j, n] : S[i].nbr)
+    {
+        auto q = S[i].Q.find(j);
+        if (RouteValid(i, j, n) && q != S[i].Q.end() && q->second > S[i].V)
+        {
+            S[i].V = q->second;
+            S[i].epoch = n.epoch;
+        }
+    }
+}
+
+std::vector<uint32_t>
+LaqrSim::RouteList(uint32_t i)
+{
+    UpdateRoute(i);
+    std::vector<std::pair<double, uint32_t>> c;
+    for (const auto& [j, n] : S[i].nbr)
+    {
+        if (RouteValid(i, j, n) && n.V > S[i].V && S[i].Q.count(j))
+        {
+            c.emplace_back(S[i].Q[j], j);
+        }
+    }
+    routeLists++;
+    bool byDepth = c.empty() && P.routeFallback;
+    if (byDepth)
+    {
+        routeFallbacks++;
+        for (const auto& [j, n] : S[i].nbr)
+        {
+            if (Fresh(i, n) && n.depth < Depth(i))
+            {
+                c.emplace_back(-n.depth, j);
+            }
+        }
+    }
+    std::sort(c.begin(), c.end(), [](auto& a, auto& b) { return a.first > b.first; });
+    std::vector<uint32_t> out;
+    double miss = 1.0;
+    for (const auto& [q, j] : c)
+    {
+        if (out.size() >= P.listLenMax || 1.0 - miss >= P.rho || (P.listGap > 0 && !byDepth && q < c[0].first - P.listGap))
+        {
+            break;
+        }
+        out.push_back(j);
+        miss *= 1.0 - Peff(i, j);
+    }
+    return out;
+}
+
 std::vector<uint32_t>
 LaqrSim::PriorityList(uint32_t i)
 {
+    if (P.route)
+    {
+        return RouteList(i);
+    }
     double di = Depth(i);
     std::vector<std::pair<double, uint32_t>> c;
     double meanUsed = 0;
@@ -2054,6 +2393,19 @@ LaqrSim::GenerateData()
 }
 
 void
+LaqrSim::AddGoneIds(uint32_t i, LaqrHeader& h)
+{
+    for (const auto& [t, id] : S[i].goneRecent) // --goneIds
+    {
+        if (Simulator::Now().GetSeconds() - t < P.goneAge)
+        {
+            h.goneList.push_back(uint32_t((id >> 32) << 24) | uint32_t(id & 0xffffffu));
+            goneIdsSent++;
+        }
+    }
+}
+
+void
 LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
 {
     LaqrHeader h;
@@ -2122,6 +2474,10 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
         h.aux = float(SinkDistOf(i));
         uint64_t key = (uint64_t(src) << 32) | pktId;
         S[i].t2Win.erase(key); // this attempt's winner, if any, comes from its FIB
+        if (P.t2Recover)
+        {
+            AddGoneIds(i, h);
+        }
         uint32_t pay = P.payloadBytes > 0 ? P.payloadBytes
                                           : (P.dataBytes > h.GetSerializedSize()
                                                  ? P.dataBytes - h.GetSerializedSize()
@@ -2137,12 +2493,26 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     {
         h.plist = PriorityList(i);
     }
-    if (h.plist.empty() && !dbr)
+    uint32_t others = P.calm > 0 || P.loadBack > 0 ? RecentOthers(i, (uint64_t(src) << 32) | pktId) : 0;
+    bool busy = P.calm > 0 && others >= P.calm;
+    bool open = !dbr && OpenCopy(i, h.plist, h.attempt);
+    if (open && busy && !h.plist.empty())
+    {
+        open = false; // --calm
+        calmClosed++;
+    }
+    if (open)
+    {
+        h.attempt = uint8_t(std::min<uint32_t>(h.attempt, 7) | OPEN_BIT);
+    }
+    if (h.plist.empty() && !dbr && !open)
     {
         voidDrops++;
         return; // void: no shallower neighbour
     }
+    openEmptySent += open && h.plist.empty() ? 1 : 0;
     listSum += h.plist.size();
+    AddGoneIds(i, h);
     uint32_t pay =
         P.payloadBytes > 0
             ? P.payloadBytes
@@ -2159,17 +2529,20 @@ LaqrSim::SendData(uint32_t i, uint32_t src, uint32_t pktId)
     Transmit(i, pkt, 0, true);
     bool learn = P.ackMode >= 3 && P.protocol == "laqr";
     if ((learn || P.retx > 0) &&
-        !h.plist.empty()) // retransmission is offered to every protocol (fair baseline)
+        (!h.plist.empty() || open)) // retransmission is offered to every protocol (fair baseline)
     {
         // listen until the last-ranked candidate's holding time has passed, plus two propagation
         // delays and airtime
         uint64_t key = (uint64_t(src) << 32) | pktId;
         uint32_t slots = EarlySlots(i, h.plist);
-        double wait = P.k * double(slots - 1) + P.ackWait;
+        double wait = P.k * (double(slots) - 1) + P.ackWait + (open ? P.k + 1.25 * P.openSpan : 0.0);
         if (P.retxJitter > 0 && P.retryBusy <= 0) // with --retryBusy the backoff follows the decision
         {
-            wait += std::uniform_real_distribution<double>(0, P.retxJitter)(tsRng);
+            wait += std::uniform_real_distribution<double>(0, P.retxJitter)(tsRng) *
+                    (P.loadBack > 0 ? std::max(1.0, others / P.loadBack) : 1.0) *
+                    (P.expBack > 0 ? double(1u << (h.attempt & 3u)) : 1.0);
         }
+        wait += busy ? P.calmWait : 0.0;
         std::vector<uint32_t> ages;
         for (uint32_t j : h.plist)
         {
@@ -2191,7 +2564,13 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     LaqrHeader h;
     pkt->RemoveHeader(h);
     uint32_t s = h.sender;
-    if (P.rangeCut > 0 && CalculateDistance(S[s].mob->GetPosition(), S[j].mob->GetPosition()) > P.rangeCut)
+    bool open = P.openRetry > 0 && h.type == 1 && (h.attempt & OPEN_BIT); // --openRetry: open to nodes that are not listed
+    if (open)
+    {
+        h.attempt &= OPEN_BIT - 1;
+    }
+    if (P.rangeCut > 0 && !(P.noticeFar > 0 && h.type == 3 && S[s].sink) &&
+        CalculateDistance(S[s].mob->GetPosition(), S[j].mob->GetPosition()) > P.rangeCut)
     {
         rangeCutDrops++;
         return true; // --rangeCut: beyond the maximal range R of the base paper (it still interferes)
@@ -2209,10 +2588,15 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
         {
             S[j].heardFwd.insert({gk, s}); // an answer: s decoded the copy, so it counts as a forward heard
         }
+        bool fresh = !S[j].gone.count(gk);
         LearnGone(j, gk);
+        NoticeHeard(j, s, gk, h.depth, fresh);
         for (uint32_t id : h.plist) // --noticeLast: earlier deliveries
         {
-            LearnGone(j, (uint64_t(id >> 24) << 32) | (id & 0xffffffu));
+            uint64_t old = (uint64_t(id >> 24) << 32) | (id & 0xffffffu);
+            fresh = !S[j].gone.count(old);
+            LearnGone(j, old);
+            NoticeHeard(j, s, old, h.depth, fresh);
         }
         return true;
     }
@@ -2238,6 +2622,7 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     // routing knowledge exchange (QLFR Sec. V-B) and link learning (LAQR)
     Nbr& n = S[j].nbr[s];
+    bool restart = n.lastSeq < 0 || n.lastRound + P.freshRounds <= round;
     if (n.lastRound + P.freshRounds <= round)
     {
         n.lastSeq = -1; // neighbour timed out: do not count the absence as sequence gaps
@@ -2261,6 +2646,12 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     n.depth = h.depth;
     n.energy = h.energy;
     n.lastRound = round;
+    if (P.route)
+    {
+        restart = restart || !RouteValid(j, s, n);
+        n.epoch = h.energy;
+        LearnRoute(j, s, restart);
+    }
     if (Lqarp() && h.hasAux)
     {
         n.nFeasible = h.aux;
@@ -2312,17 +2703,28 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     dataRx++;
     n.dataHeard++;
+    for (uint32_t id : h.goneList) // --goneIds
+    {
+        uint64_t old = (uint64_t(id >> 24) << 32) | (id & 0xffffffu);
+        bool fresh = !S[j].sink && !S[j].gone.count(old);
+        if (fresh)
+        {
+            goneIdsNew++;
+            LearnGone(j, old);
+        }
+        NoticeHeard(j, s, old, h.depth, fresh);
+    }
     uint64_t key = (uint64_t(h.src) << 32) | h.pktId;
     if (tr.is_open())
     {
         tr << "R," << Now() << "," << j << "," << s << "," << h.src << "," << h.pktId << "," << int(h.attempt)
            << "\n"; // j decoded s's copy (attempt: 0 = first transmission of this copy)
     }
-    if (P.retryBusy > 0)
+    if (P.retryBusy > 0 || P.calm > 0 || P.loadBack > 0)
     {
         S[j].recent.emplace_back(Simulator::Now().GetSeconds(), key);
     }
-    bool behind = HeardAhead(j, s, key, h.depth);
+    bool behind = HeardAhead(j, s, key, Ahead(h));
     if (P.ackMode >= 3)
     {
         gtRecv.insert(
@@ -2332,7 +2734,7 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     {
         S[j].heardFwd.insert({key, s});
     }
-    if (P.retxSuppress > 0 && h.depth < Depth(j))
+    if (P.retxSuppress > 0 && Ahead(h) < AheadOwn(j))
     {
         S[j].heardShallower.insert(key);
     }
@@ -2365,6 +2767,15 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     if (S[j].sink)
     {
+        if (P.sinkShare == 0 && P.noticeLast > 0)
+        {
+            auto& own = recentAt[j];
+            if (std::find(own.begin(), own.end(), key) == own.end())
+            {
+                own.push_front(key);
+                own.resize(std::min<size_t>(own.size(), P.noticeLast + 1));
+            }
+        }
         if (!delivered.count(key))
         {
             delivered[key] = Simulator::Now().GetSeconds() - t0[key];
@@ -2412,6 +2823,16 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
                    << delivered[key] << "\n";
             }
         }
+        else if (P.sinkAgain > 0 && P.notice > 0)
+        {
+            auto last = noticeAt.find({j, key});
+            if (last == noticeAt.end() || Now() - last->second > P.sinkAgain)
+            {
+                noticeAt[{j, key}] = Now();
+                noticesAgain++;
+                Simulator::Schedule(MilliSeconds(1), &LaqrSim::SendNotice, this, j, key, s);
+            }
+        }
         if (Lqt2or() && S[j].fibSent.insert(key).second)
         {
             // a sink is the best possible relay: it claims the hop at once (after T_min) so the
@@ -2427,14 +2848,14 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     if (Gone(j, key))
     {
-        ScheduleAnswer(j, key, 3, h.plist);
+        ScheduleAnswer(j, key, 3, h.plist, open);
         return true; // already delivered: neither hold nor forward this copy
     }
     if (S[j].forwarded.count(key))
     {
         if (h.attempt > 0)
         {
-            ScheduleAnswer(j, key, 4, h.plist);
+            ScheduleAnswer(j, key, 4, h.plist, open);
         }
         if (std::find(h.plist.begin(), h.plist.end(), j) != h.plist.end())
         {
@@ -2458,11 +2879,15 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     }
     if (Lqt2or())
     {
-        T2Receive(j, s, key, h);
+        if (!(P.t2Recover && P.progressMemory > 0 && behind))
+        {
+            T2Receive(j, s, key, h);
+        }
         return true;
     }
     auto pos = std::find(h.plist.begin(), h.plist.end(), j);
-    if (pos == h.plist.end())
+    bool stepIn = pos == h.plist.end() && open && MayStepIn(j, h);
+    if (pos == h.plist.end() && !stepIn)
     {
         return true; // not a candidate (Alg. 1, lines 4-5)
     }
@@ -2471,7 +2896,7 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
     {
         if (behind && h.attempt > 0)
         {
-            ScheduleAnswer(j, key, 4, h.plist);
+            ScheduleAnswer(j, key, 4, h.plist, open);
         }
         return true;
     }
@@ -2486,6 +2911,18 @@ LaqrSim::Receive(Ptr<NetDevice> dev, Ptr<const Packet> p, uint16_t, const Addres
             slots += hidden ? P.holdHidden : 1.0;
         }
         tau = P.k * slots;
+    }
+    if (stepIn)
+    {
+        double gain = std::clamp((h.depth - Depth(j)) / P.R, 0.0, 1.0);
+        tau = P.k * double(h.plist.size()) + P.openSpan * (1.0 - gain) +
+              std::uniform_real_distribution<double>(0, P.openSpan / 4 + 1e-6)(tsRng);
+        openHeld++;
+        steppedIn.insert({j, key});
+    }
+    else if (P.openRetry > 0)
+    {
+        steppedIn.erase({j, key});
     }
     if (P.holdProgress > 0)
     {
@@ -2542,7 +2979,7 @@ LaqrSim::DropAsDuplicate(uint32_t j,
             return true;
         }
     }
-    if (P.gate == 0)
+    if (P.gate == 0 || Thin(j))
     {
         return false;
     }
@@ -3147,7 +3584,7 @@ void
 LaqrSim::T2Fire(uint32_t j, uint64_t key, uint32_t s)
 {
     S[j].held.erase(key);
-    if (S[j].forwarded.count(key) || S[j].fibHeard.count({key, s}))
+    if (S[j].forwarded.count(key) || S[j].fibHeard.count({key, s}) || (P.t2Recover && Gone(j, key)))
     {
         return;
     }
@@ -3229,9 +3666,32 @@ LaqrSim::T2Check(uint32_t i, uint64_t key)
     if (P.retx > 0 && S[i].retxDone[key] < P.retx)
     {
         S[i].retxDone[key]++;
+        if (P.t2Recover)
+        {
+            Simulator::Schedule(Seconds(std::uniform_real_distribution<double>(0, P.retxJitter + 1e-6)(tsRng)),
+                                &LaqrSim::T2Retry,
+                                this,
+                                i,
+                                key);
+            return;
+        }
         retxTx++;
         SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
     }
+}
+
+void
+LaqrSim::T2Retry(uint32_t i, uint64_t key)
+{
+    if (Gone(i, key) || (P.retxSuppress > 0 && S[i].heardShallower.count(key)))
+    {
+        retrySuppressed++;
+        return;
+    }
+    retxTx++;
+    retrySent++;
+    retryDead += delivered.count(key) ? 1 : 0;
+    SendData(i, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
 }
 
 double
@@ -3296,7 +3756,7 @@ LaqrSim::PeffLink(uint32_t i, uint32_t j)
 {
     const Nbr& n = S[i].nbr[j];
     double pb = std::clamp(n.p, 0.0, 1.0);
-    if (P.ackMode < 3 || S[j].sink)
+    if (P.ackMode < 3 || S[j].sink || P.ageOnly > 0)
     {
         return pb;
     }
@@ -3505,7 +3965,7 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         hopPredRule += predRule;
         hopPredTrue += predTrue;
     }
-    if (list.empty())
+    if (list.empty() && P.openRetry == 0)
     {
         return;
     }
@@ -3560,7 +4020,7 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         rhoSum += 1.0 - std::pow(10.0, S[i].rhoX);
         rhoN += 1.0;
     }
-    if (P.retx > 0 && !list.empty())
+    if (P.retx > 0 && (!list.empty() || P.openRetry > 0))
     {
         // retry test (diagnostic only; reads state, draws no random numbers)
         auto rit = S[i].retxDone.find(key);
@@ -3608,6 +4068,10 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
     }
     // optional time diversity: nobody was heard forwarding and no sink could have taken it
     uint32_t maxRetx = P.retx + ((P.adaptRetx && S[i].fast) ? 1u : 0u);
+    if (P.stepRetx >= 0 && steppedIn.count({i, key}))
+    {
+        maxRetx = std::min<uint32_t>(maxRetx, P.stepRetx);
+    }
     // QLAR: a sink never forwards, so no implicit ACK ever arrives and the paper's rule ("no
     // implicit ACK before the timeout -> retransmit") resends a sink hop up to the limit
     bool sinkRetx = Qlar() && hasSink && P.qlarSinkRetx;
@@ -3621,7 +4085,7 @@ LaqrSim::CheckList(uint32_t i, uint64_t key, std::vector<uint32_t> list, std::ve
         {
             fateGateHeld.insert(key);
         }
-        if (!gtRecv.count({i, key, list[0]}))
+        if (list.empty() || !gtRecv.count({i, key, list[0]}))
         {
             exhaustedNoRx++; // the (first) candidate never decoded any copy we sent
         }
@@ -3674,6 +4138,10 @@ LaqrSim::RecentOthers(uint32_t i, uint64_t key)
     {
         q.pop_front();
     }
+    if (P.calmAll > 0)
+    {
+        return uint32_t(q.size());
+    }
     std::set<uint64_t> others;
     for (const auto& [t, k] : q)
     {
@@ -3701,6 +4169,11 @@ LaqrSim::RetryDecide(uint32_t i, uint64_t key, bool firstRx)
     if (Gone(i, key))
     {
         return; // the packet has been delivered: no retry
+    }
+    if (P.retryHeard > 0 && SendersHeard(i, key) >= P.retryHeard)
+    {
+        retryCrowded++;
+        return;
     }
     retrySent++;
     retrySentSpurious += firstRx ? 1.0 : 0.0;
@@ -3748,6 +4221,11 @@ LaqrSim::LearnGone(uint32_t j, uint64_t key)
     }
     if (S[j].gone.insert(key).second)
     {
+        if (P.goneIds > 0)
+        {
+            S[j].goneRecent.emplace_front(Simulator::Now().GetSeconds(), key);
+            S[j].goneRecent.resize(std::min<size_t>(S[j].goneRecent.size(), P.goneIds));
+        }
         auto hit = S[j].held.find(key);
         if (hit != S[j].held.end())
         {
@@ -3759,18 +4237,90 @@ LaqrSim::LearnGone(uint32_t j, uint64_t key)
 }
 
 void
-LaqrSim::ScheduleAnswer(uint32_t j, uint64_t key, uint8_t type, const std::vector<uint32_t>& list)
+LaqrSim::NoticeHeard(uint32_t j, uint32_t s, uint64_t key, float depth, bool fresh)
+{
+    if (P.noticeRelay <= 0 || S[j].sink || S[j].dead)
+    {
+        return;
+    }
+    auto r = S[j].relays.find(key);
+    if (r != S[j].relays.end())
+    {
+        if (depth >= Depth(j) && ++r->second.second >= P.relayCount)
+        {
+            r->second.first.Cancel(); // the news is already as far down as j could take it
+            S[j].relays.erase(r);
+            relaysCancelled++;
+        }
+        return;
+    }
+    double gain = Depth(j) - depth;
+    auto sent = lastSend.find({j, key});
+    if (!fresh || gain <= 0 || sent == lastSend.end())
+    {
+        return; // not news, not below the announcer, or j never sent this packet
+    }
+    double wait = P.k * (P.listLenMax - 1) + P.ackWait + P.retxJitter; // the longest wait before one retry
+    if (Simulator::Now().GetSeconds() - sent->second > P.retx * wait)
+    {
+        return;
+    }
+    double tau = P.noticeRelay * (1.0 - std::min(1.0, gain / P.R)) +
+                 std::uniform_real_distribution<double>(0, 0.25 * P.noticeRelay)(tsRng);
+    S[j].relays[key] = {Simulator::Schedule(Seconds(tau), &LaqrSim::SendRelay, this, j, key), 0};
+}
+
+void
+LaqrSim::SendRelay(uint32_t j, uint64_t key)
+{
+    S[j].relays.erase(key);
+    if (S[j].dead)
+    {
+        return;
+    }
+    LaqrHeader h;
+    h.type = 3;
+    h.sender = j;
+    h.txseq = UINT32_MAX;
+    h.src = uint32_t(key >> 32);
+    h.pktId = uint32_t(key & 0xffffffffu);
+    h.depth = Depth(j);
+    Ptr<Packet> out = Create<Packet>(0);
+    out->AddHeader(h);
+    if (!S[j].dev->Send(out, S[j].dev->GetBroadcast(), 0))
+    {
+        relaysFailed++;
+        return;
+    }
+    relaysSent++;
+    if (tr.is_open())
+    {
+        tr << "A," << Now() << "," << j << "," << h.src << "," << h.pktId << ",3\n"; // a relayed notice
+    }
+}
+
+void
+LaqrSim::ScheduleAnswer(uint32_t j, uint64_t key, uint8_t type, const std::vector<uint32_t>& list, bool open)
 {
     if (P.answer < (type == 3 ? 1u : 2u) || !HoldingTimeAnypath() || S[j].sink || S[j].answers.count(key))
     {
         return;
     }
+    if (type == 4 && P.answerAlive && !S[j].heardShallower.count(key) && S[j].retxDone[key] >= P.retx)
+    {
+        return; // our own branch has died: let the sender try again
+    }
     auto pos = std::find(list.begin(), list.end(), j);
+    double extra = 0;
     if (pos == list.end())
     {
-        return;
+        if (type != 3 || !P.answerOpen || !open)
+        {
+            return;
+        }
+        extra = std::uniform_real_distribution<double>(0, P.openSpan)(tsRng);
     }
-    S[j].answers[key] = Simulator::Schedule(MilliSeconds(1) + Seconds(P.answerSlot * double(pos - list.begin())),
+    S[j].answers[key] = Simulator::Schedule(MilliSeconds(1) + Seconds(P.answerSlot * double(pos - list.begin()) + extra),
                                             &LaqrSim::SendAnswer,
                                             this,
                                             j,
@@ -3826,12 +4376,16 @@ LaqrSim::SendNotice(uint32_t k, uint64_t key, uint32_t via)
     h.src = uint32_t(key >> 32);
     h.pktId = uint32_t(key & 0xffffffffu);
     h.depth = Depth(k);
-    for (uint64_t d : recentDelivered)
+    for (uint64_t d : P.sinkShare ? recentDelivered : recentAt[k])
     {
         if (d != key && h.plist.size() < P.noticeLast)
         {
             h.plist.push_back(uint32_t((d >> 32) << 24) | uint32_t(d & 0xffffffu));
         }
+    }
+    if (P.sinkAgain > 0)
+    {
+        noticeAt[{k, key}] = Now();
     }
     Ptr<Packet> out = Create<Packet>(0);
     out->AddHeader(h);
@@ -3883,6 +4437,7 @@ LaqrSim::Fire(uint32_t j, uint64_t key)
         return;
     }
     S[j].forwarded.insert(key);
+    openSent += P.openRetry > 0 && steppedIn.count({j, key}) ? 1 : 0;
     SendData(j, uint32_t(key >> 32), uint32_t(key & 0xffffffffu));
 }
 
@@ -3966,6 +4521,20 @@ LaqrSim::Report() const
               << (delivered.empty() ? NAN : delay / delivered.size()) << "," << used << ","
               << minLife << "," << double(dataTx) / std::max(gen, 1u) << "," << helloTx << ","
               << sendFails << std::endl;
+    if (P.noticeRelay > 0 || P.helloDense > 0 || P.goneIds > 0 || P.route || P.openRetry > 0 || P.retryHeard > 0 || P.sinkAgain > 0)
+    {
+        std::cerr << "v5 routeLists=" << routeLists << " routeFallbacks=" << routeFallbacks << " openHeld=" << openHeld << " openSent=" << openSent << " openEmptySent=" << openEmptySent << " calmClosed=" << calmClosed << " retryCrowded=" << retryCrowded << " noticesAgain=" << noticesAgain << " noticeRelays=" << relaysSent << " relaysCancelled=" << relaysCancelled << " relaysFailed=" << relaysFailed
+                  << " thinHellos=" << denseHellos << " goneIdsSent=" << goneIdsSent << " goneIdsNew=" << goneIdsNew << std::endl;
+    }
+    if (P.perPacket)
+    {
+        std::cerr << "packets pkts=";
+        for (auto& [k, d] : delivered)
+        {
+            std::cerr << (k >> 32) << ":" << (k & 0xffffffffu) << ":" << d << ";";
+        }
+        std::cerr << std::endl;
+    }
     {
         // richer metrics (diagnostic only, stderr): delay percentiles over delivered packets,
         // projected lifetime of every sensor (e_ini * T / energy used; the first-node lifetime
@@ -4292,6 +4861,7 @@ main(int argc, char* argv[])
     cmd.AddValue("ageModel",
                  "laqr: learned link-survival model g(age) from implicit ACKs (LAQR-A)",
                  P.ageModel);
+    cmd.AddValue("ageOnly", "ageModel: 1 = links from beacons, only the survival factor g(age) is learned from data packets", P.ageOnly);
     cmd.AddValue("adaptBeacon",
                  "laqr: beacon every round while the learned g(1) is below this (0 = off)",
                  P.adaptBeacon);
@@ -4327,8 +4897,8 @@ main(int argc, char* argv[])
                  P.qlarSinkRetx);
     cmd.AddValue("retxJitter", "random extra implicit-ACK timeout U(0, x) s", P.retxJitter);
     cmd.AddValue("gate",
-                 "Audibility gating: 1 all better-ranked audible, 2 top-ranked audible, 3 at most "
-                 "one hidden",
+                 "Audibility gating: 1 all better-ranked audible, 2 top-ranked audible, g >= 3 at most g - 2 "
+                 "hidden",
                  P.gate);
     cmd.AddValue("gateRelease",
                  "With --gate: 1 = a sender's retry releases candidates that declined its copy",
@@ -4340,6 +4910,7 @@ main(int argc, char* argv[])
     cmd.AddValue("notice",
                  "Delivery notices from sinks: 0 = off, 1 = receiving sink, 2 = every sink",
                  P.notice);
+    cmd.AddValue("noticeFar", "1 = --rangeCut does not apply to the notices of buoys", P.noticeFar);
     cmd.AddValue("noticeDb", "Source level of delivery notices (dB re uPa; 0 = txPowerDb)", P.noticeDb);
     cmd.AddValue("noticeGap", "With --notice=2: stagger between the sinks' notices (s)", P.noticeGap);
     cmd.AddValue("noticeRepeat", "Extra copies of each delivery notice (0 = one notice)", P.noticeRepeat);
@@ -4365,7 +4936,40 @@ main(int argc, char* argv[])
                  "candidates that will not forward answer the sender: 1 = packet delivered, 2 = also, on a repeat, packet "
                  "already further up (0 = stay silent)",
                  P.answer);
+    cmd.AddValue("noticeRelay",
+                 "a node that sent a packet repeats its delivery notice further down, within this many seconds (0 = off)",
+                 P.noticeRelay);
+    cmd.AddValue("goneIds", "each data packet names up to N packets its sender knows were delivered (0 = off)", P.goneIds);
+    cmd.AddValue("goneAge", "goneIds: seconds after which an id is no longer passed on", P.goneAge);
+    cmd.AddValue("route", "LAQR v5: 1 = candidates by the learned remaining time to a buoy instead of depth", P.route);
+    cmd.AddValue("openRetry", "LAQR v5: from this retry on, nodes ahead of the sender that are not listed may take the copy (0 = off)", P.openRetry);
+    cmd.AddValue("openHeard", "openRetry: step in only if at most this many nodes were heard sending the packet (0 = no limit)", P.openHeard);
+    cmd.AddValue("retryHeard", "LAQR v5: no retry once this many different nodes were heard sending the packet (0 = off)", P.retryHeard);
+    cmd.AddValue("sinkAgain", "LAQR v5: a buoy repeats its notice for a late copy, at most once in this time (s, 0 = off)", P.sinkAgain);
+    cmd.AddValue("answerAlive", "answer=2: say 'already further up' only while that is likely true", P.answerAlive);
+    cmd.AddValue("answerOpen", "answer: nodes that are not listed may answer an open retry with 'delivered'", P.answerOpen);
+    cmd.AddValue("openFirst", "openRetry: 1 = the first copy is open too", P.openFirst);
+    cmd.AddValue("openSparse", "openRetry: a sender that hears this many neighbours opens one copy later (0 = off)", P.openSparse);
+    cmd.AddValue("helloTarget", "LAQR v5: beacon with probability min(1, M / nodes heard lately) each round (0 = off)", P.helloTarget);
+    cmd.AddValue("t2Recover", "1 = LQ-T2OR with the recovery parts of LAQR v5 that need no candidate list", P.t2Recover);
+    cmd.AddValue("depthErr", "standard deviation (m) of the constant error of every sensor's depth gauge", P.depthErr);
+    cmd.AddValue("clockErr", "beacon times are off by a constant of up to +-X s per node: no common clock", P.clockErr);
+    cmd.AddValue("thin", "LAQR v5: a node that hears fewer neighbours than this is generous (0 = off)", P.thin);
+    cmd.AddValue("thinOpen", "thin: copies of such a node are open from this one on (0 = the first)", P.thinOpen);
+    cmd.AddValue("openEmpty", "openRetry: 1 = a node with an empty list sends an open copy", P.openEmpty);
+    cmd.AddValue("openSpan", "openRetry: longest wait for progress of a node that is not listed (s)", P.openSpan);
+    cmd.AddValue("routeAge", "route: a value is used up to this many rounds after a buoy started it", P.routeAge);
+    cmd.AddValue("routeFallback", "route: 1 = use the depth rule while no neighbour has a valid value", P.routeFallback);
+    cmd.AddValue("routeLink", "route: 1 = links learned from data in the cost of a hop, 0 = links from beacons", P.routeLink);
+    cmd.AddValue("routeAlpha", "route: learning rate", P.routeAlpha);
+    cmd.AddValue("routeC", "route: cost of a hop is qHop + routeC / p (s; 0 = the holding step k)", P.routeC);
+    cmd.AddValue("listGap", "route: list only candidates up to this many seconds behind the best (0 = no limit)", P.listGap);
+    cmd.AddValue("helloWave", "share of a beacon's time that follows the depth, surface first (0 = random times)", P.helloWave);
+    cmd.AddValue("relayCount", "noticeRelay: relays heard from the same depth or deeper that cancel an own one", P.relayCount);
+    cmd.AddValue("helloDense", "beacon every round while fewer than N neighbours are heard (0 = off)", P.helloDense);
+    cmd.AddValue("perPacket", "1 = print the delay of every delivered packet", P.perPacket);
     cmd.AddValue("answerSlot", "answer: slot per better-ranked candidate (s)", P.answerSlot);
+    cmd.AddValue("sinkShare", "1 = the sinks share deliveries by radio, so a notice names packets of all sinks; 0 = only its own", P.sinkShare);
     cmd.AddValue("noticeLast", "each notice also names the last N delivered packets (4 bytes each)", P.noticeLast);
     cmd.AddValue("shadowRounds", "rounds a link keeps its shadowing value", P.shadowRounds);
     cmd.AddValue("progressMemory",
@@ -4384,7 +4988,13 @@ main(int argc, char* argv[])
                  "N > 0: retry backoff U(0, retxJitter) * min(1, b/N), b = other packets decoded in the last "
                  "retryBusyS seconds (0 = fixed U(0, retxJitter) in the timer)",
                  P.retryBusy);
-    cmd.AddValue("retryBusyS", "retryBusy: length of the look-back window (s)", P.retryBusyS);
+    cmd.AddValue("retryBusyS", "retryBusy, calm, loadBack: length of the look-back window (s)", P.retryBusyS);
+    cmd.AddValue("calm", "N > 0: no open copies while a node heard N or more other packets in the last retryBusyS s", P.calm);
+    cmd.AddValue("loadBack", "N > 0: the random retry wait grows with the other packets b heard lately: times max(1, b/N)", P.loadBack);
+    cmd.AddValue("calmAll", "calm, loadBack: 1 = count every data copy decoded, 0 = different packets", P.calmAll);
+    cmd.AddValue("expBack", "1 = the random retry wait doubles with every retry", P.expBack);
+    cmd.AddValue("stepRetx", "openRetry: a node that stepped in retries at most this often (-1 = like every node)", P.stepRetx);
+    cmd.AddValue("calmWait", "calm: extra listening time before a retry (s)", P.calmWait);
     cmd.AddValue("rankLink", "LAQR: rank candidates by Q - rankLink * (1 - learned p_eff) (0 = Q only)", P.rankLink);
     cmd.AddValue("listMax", "longest candidate list L_max (any protocol; QLFR paper: 8)", P.listLenMax);
     cmd.AddValue("sharedWorld", "1 = same drift and packet times for every protocol with the same seed (0: same start only)",
